@@ -9,7 +9,7 @@ This repository provides a portable set of Skills and Prompts for building and m
 
 ## Project invariants
 
-1. The primary knowledge entity is **Process**, not an internal source-code module.
+1. The primary system-knowledge entity is **Process**. Repository-scoped **Module** pages add implementation detail but never replace Process.
 2. The upper knowledge layer is **System**, describing cross-process architecture and behavior.
 3. Repository and Process are distinct entities with a many-to-many relationship.
 4. Process-to-Platform Profile applicability is recorded independently from Repository inventory.
@@ -17,7 +17,7 @@ This repository provides a portable set of Skills and Prompts for building and m
 6. Important claims are atomic and mapped to source evidence at exact pinned commits.
 7. Claim status, Evidence status, Change status, Review decision, Human decision, and Publication status are separate domains.
 8. Build dependency, runtime dependency, IPC relationship, and startup ordering must never be conflated.
-9. CMake DOT is optional build-dependency evidence only. AST is deferred.
+9. Code Analysis is optional and provider-backed (CodeWiki 2.x is the first reference adapter); no first-party AST engine or mandatory provider is introduced. CMake DOT remains optional build-dependency evidence only.
 10. No generated page is accepted without Lint, automatically delegated independent LLM Review through a host-native Subagent, and human approval.
 11. Approval binds to an exact Wiki diff/revision and relevant Source Manifest/source revisions; material changes invalidate it.
 12. Human edits and accepted history must be preserved. Conflicts stop automatic application.
@@ -25,6 +25,8 @@ This repository provides a portable set of Skills and Prompts for building and m
 ## Normative documents
 
 All Skills MUST follow:
+- docs/code-analysis-model.md
+- docs/code-analysis-provider.md
 - docs/wiki-schema.md
 - docs/claim-evidence-model.md
 - docs/state-machine.md
@@ -47,6 +49,7 @@ Keep Skill instructions and reusable prompt templates in this repository in Engl
 ## Route the task
 
 - Initialize a source superproject/Wiki pair: use skills/code-wiki-init/SKILL.md.
+- Extract repository-internal Module / Component / Code Relation facts when requested or useful: use skills/code-wiki-code-analysis/SKILL.md. It is an optional sub-workflow of Ingest, not a replacement for Process analysis.
 - Analyze one repository or process: use skills/code-wiki-ingest/SKILL.md. Ingest uses bounded Analysis Tasks and durable Checkpoint/Resume; do not load an entire repository into one context.
 - Synthesize multiple processes: use skills/code-wiki-integrate/SKILL.md.
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md; navigate from the index and keep ordinary queries read-only.

@@ -13,6 +13,8 @@ Perform a rule-driven structural and provenance audit. This Skill does not requi
 
 Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/failure-handling.md, and docs/language-policy.md. Use references/lint-report-template.md.
 
+Follow docs/code-analysis-model.md and docs/code-analysis-provider.md when the candidate contains Module pages, Code Analysis snapshots, relations, or diagrams.
+
 Follow docs/wiki-maintenance.md for maintenance-file validation. Administrative files do not require fabricated Claim/Evidence or Page-Source Map entries.
 
 ## Inputs
@@ -73,6 +75,23 @@ If a required input is missing, report the affected checks as FAIL or NOT RUN/PA
 - Dependent pages resolve.
 - Stale evidence propagates to affected claims/pages.
 - Approval binding matches the candidate diff, Wiki revision, Source Manifest, and relevant source revisions.
+
+### 5.1 Code Analysis integrity
+
+When Code Analysis artifacts are in scope:
+
+- Every snapshot references an existing Repository ID and the exact full source commit in the Source Manifest.
+- Provider ID/version, mode, configuration digest, included/excluded paths, coverage, and diagnostics are recorded.
+- Every Module belongs to one Repository in schema v1; Module IDs are stable and parent/child references resolve.
+- Every Code Component ID is unique within its Repository and has a valid kind, path, symbol/signature where available, and source revision.
+- Every Code Relation has valid endpoints, a declared relation type, source locator(s), resolution status, and provider/snapshot provenance.
+- Unresolved, ambiguous, external, and unsupported edges remain explicit; they are not counted as resolved calls.
+- Process-to-Module mappings have evidence and explicit mapping status; Module names or directory names alone do not confirm a mapping.
+- Page-Source Map code_analysis_refs resolve to the snapshot and only list IDs actually used by that page.
+- Diagram edges map to Code Relations / Evidence. CFG, Sequence, State, and Data Flow diagrams use evidence capable of supporting those semantics.
+- Mermaid syntax PASS is not treated as semantic validation. Human-edited diagrams are preserved.
+- Temporary provider workspace paths are not used as durable references after session cleanup.
+- Missing provider capability is reported NOT_RUN/PARTIAL; no synthetic component inventory or graph is accepted as complete.
 
 ### 6. Links and consistency
 

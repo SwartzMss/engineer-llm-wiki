@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add repository-scoped Module / Code Component / Code Relation / Diagram knowledge beneath the existing Process-centric model.
+- Define an optional Code Analysis provider contract with CodeWiki 2.x as the reference adapter; normalize and persist source-bound snapshots before temporary MCP session cleanup.
+- Add the code-analysis Skill, Module page template, analysis snapshot/report templates, and update/Lint rules for code-level provenance and incremental invalidation.
 - Define versioned snapshot-binding bundles, portable registry references, integrity/reconstruction checks, and cross-session recovery/archival; bind Change Set, Review, and Human Decision to the same record digest.
 - Define publication plans and durable progress/authorization records with write-ahead commit identities, checked target updates, idempotent retry, and receipt-gated visibility for new publications.
 - Apply explicit candidate-only/no-Review boundaries before gate steps in Ingest, Integrate, and Update, including direct and nested invocation.

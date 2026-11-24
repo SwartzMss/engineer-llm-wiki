@@ -19,6 +19,11 @@
 | System | system_id | Complete software system assembled from repositories/processes |
 | Repository | repository_id | Git repository and pinned source revision |
 | Process | process_id | Independent process/service and its responsibility boundary |
+| Module | module_id + repository_id | Repository-scoped logical code grouping |
+| Code Component | component_id + repository_id | Source-level file, type, function, or other indexed symbol |
+| Code Relation | relation_id | Typed, evidence-backed relationship between code entities |
+| Diagram Artifact | diagram_id | Derived visualization with source relation/evidence references |
+| Code Analysis Snapshot | analysis_id | Provider run bound to a repository commit and declared analysis scope |
 | Interface | interface_id | Contract between processes or with an external system |
 | Workflow | workflow_id | Multi-step or lifecycle behavior |
 | Platform Profile | profile_id | Atomic OS/deployment scope |
@@ -55,7 +60,9 @@ Use explicit relationship types:
 - provides_interface / consumes_interface: interface roles.
 - runs_on: Process is supported by a Platform Profile.
 
-Every relationship record includes relationship_id, from_id, relationship_type, to_id, profile_ids, evidence_refs, status, constraints, and notes. Never infer one relationship type from another. A CMake target edge is build_depends_on only.
+Every system relationship record includes relationship_id, from_id, relationship_type, to_id, profile_ids, evidence_refs, status, constraints, and notes. Never infer one relationship type from another. A CMake target edge is build_depends_on only.
+
+Code-level relationships (contains, defines, declares, includes, depends_on, calls, inherits, implements, reads, writes) use the separate Code Relation model in docs/code-analysis-model.md. Do not conflate code-level depends_on/calls with Process runtime_depends_on or communicates_with.
 
 ## 5. Page organization
 
@@ -69,7 +76,12 @@ The destination repository root also contains `AGENTS.md`, the Wiki-local mainte
         overview.md
         common/
         profiles/<profile-id>/
-      repositories/
+      repositories/<repository-id>/
+        overview.md
+        modules/<module-id>/
+          overview.md
+          architecture.md
+          components.md
       interfaces/
       workflows/
       platform-profiles/
@@ -124,12 +136,13 @@ See docs/source-evidence.md and docs/claim-evidence-model.md.
 
 Every substantive page is mapped to:
 - page_id and path;
+- for Module / code-detail pages, optional Code Analysis Snapshot references plus the Module, Component, Relation, and Diagram IDs actually used;
 - claim_ids;
 - source repository IDs, full commit SHAs, relevant paths, and evidence IDs;
 - dependent page IDs;
 - last reviewed change and Wiki commit.
 
-This reverse index is required for reliable incremental updates. See references/page-source-map-template.md.
+This reverse index is required for reliable incremental updates. See references/page-source-map-template.md. Code-level reverse references are described in docs/code-analysis-model.md.
 
 ## 10. Canonical metadata storage
 
@@ -145,6 +158,10 @@ Use the following default layout in the Engineering Wiki repository:
         evidence/<evidence-id>.yaml
         changes/<change-id>/
           change-set.yaml
+          code-analysis/<repository-id>/
+            snapshot.yaml
+            report.md
+            raw/
           init-report.md
           ingestion-report.md
           integration-report.md

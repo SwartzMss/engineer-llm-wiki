@@ -12,6 +12,8 @@ Build accurate Process-level knowledge from pinned source revisions without load
 ## Normative references
 
 Follow:
+- docs/code-analysis-model.md
+- docs/code-analysis-provider.md
 - docs/context-management.md
 - docs/skill-contracts.md
 - docs/independent-review-execution.md
@@ -24,6 +26,9 @@ Follow:
 - docs/wiki-maintenance.md
 
 Use:
+- references/module-template.md
+- references/code-analysis-snapshot-template.md
+- references/code-analysis-report-template.md
 - references/process-template.md
 - references/claim-template.md
 - references/analysis-task-template.md
@@ -57,10 +62,22 @@ If the source commit does not match the manifest, stop ingestion for that reposi
 
 Generated output, build directories, vendored dependencies, and unrelated test data are excluded by default. Include them only when a specific task requires them. Tests may be necessary evidence and must be selected when they demonstrate behavior.
 
+### 2. Optional repository-internal Code Analysis
+
+When the user requests module/class/function detail, diagrams, or the selected Process benefits from implementation mapping, invoke \`skills/code-wiki-code-analysis/SKILL.md\` for the relevant Repository and pinned commit.
+
+- Keep the analysis repository-scoped; do not equate Module with Process.
+- Prefer the optional CodeWiki 2.x provider when already available. Do not install/configure it without authorization.
+- Persist its normalized snapshot, raw artifacts, coverage, and diagnostics under the candidate Change Set before the provider session is closed.
+- Use the Module Tree and Code Relations to guide targeted Analysis Tasks; do not bulk-read all component source into one context.
+- Map Modules to Process IDs only with evidence. Preserve candidate/unknown mappings.
+- If the provider is unavailable, record code-analysis NOT_RUN and partial/not_started coverage; continue the Process tasks that can be completed through bounded source inspection.
+- Use the Module template for high-value internal modules. Do not create a page for every function.
+
 ### 2. Build an Analysis Plan before deep reading
 
 1. Identify the Process or bounded Process scope selected for ingestion. Analyze multiple Processes separately even when they share one repository.
-2. Break the work into Analysis Tasks by engineering concern, not by file. Typical concerns include process boundary/entry, startup/shutdown, suspend/resume, IPC/interface, data flow, concurrency/resource ownership, security/permissions, deployment, and profile differences.
+2. Break the work into Analysis Tasks by engineering concern, not by file. Typical concerns include process boundary/entry, startup/shutdown, suspend/resume, IPC/interface, data flow, concurrency/resource ownership, security/permissions, deployment, profile differences, Module architecture, key Class/Function behavior, and selected call/data-flow paths. Include code-level tasks only when they serve the selected Process scope.
 3. Create only tasks relevant to the actual Process. Do not force every category or create one task per source file.
 4. Each task must state its objective, Process/Profile/repository scope, pinned revisions, candidate input paths/symbols/configuration, dependencies, exclusions, and acceptance criteria.
 5. Keep profile-specific behavior separate where implementations may differ. A common claim requires evidence across every applicable profile.

@@ -87,3 +87,14 @@ Use one overall run outcome, stored separately from Change Set status:
 - `FAIL`: a required deterministic check found a violation that has not been corrected.
 
 `BLOCKED` is not a Change Set status, Review execution status, or LLM review decision. A PARTIAL or BLOCKED run cannot create accepted Wiki knowledge. A failed optional CMake DOT attempt alone does not make an otherwise complete ingestion fail.
+
+## 7. Optional Code Analysis Provider failures
+
+- **Provider not configured or unavailable:** mark provider execution NOT_RUN and code-level coverage partial/not_started. Continue unrelated bounded Process analysis; do not claim a complete Module Tree, symbol index, or call graph.
+- **Repository / commit mismatch:** block Code Analysis for the affected Repository until the checkout matches the Source Manifest.
+- **Unsupported language, parser error, excluded paths, or unresolved symbols:** record exact counts/scope when available and retain unresolved edges. Do not fill gaps with guessed relations.
+- **Provider schema/version change:** stop normalization for the incompatible artifact, record the exact provider version and field mismatch, and do not silently reinterpret old snapshots.
+- **Temporary MCP session expired or closed:** if required artifacts were not persisted, rerun the analysis. Never cite a path under a deleted session workspace as durable evidence.
+- **Configuration / Profile not represented:** do not generalize one parse result to QNX, Android, and Linux-TBOX. Keep uninspected variants Unknown.
+- **Generated provider Markdown conflicts with source or human edits:** source evidence and accepted human edits take precedence; preserve the conflict for review.
+- **Diagram evidence insufficient:** syntax-valid but semantically unsupported diagrams remain candidate or are omitted. Static calls do not prove runtime sequence.

@@ -6,15 +6,15 @@
 
 ## 当前设计范围
 
-- **知识模型**：Process 为核心，System 为跨进程知识整合层。
+- **知识模型**：Process 为系统级知识核心，System 为跨进程整合层；Module 是 Repository 内部的代码知识层，不替代 Process。
 - **仓库关系**：Repository 与 Process 为多对多关系；Process/Profile 映射独立记录。
 - **平台范围**：QNX、Android、Linux（TBOX）。
 - **平台建模**：通过 Platform Profile 区分平台共性和特有实现。
 - **源码证据**：重要结论拆分为 Claim，并关联 Evidence、repository、full commit 和 locator。
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
-- **AST**：第一阶段暂不引入。
-- **Ingest**：Repository Discovery → bounded Analysis Tasks → Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
+- **代码分析**：可选接入 CodeWiki 2.x 等 Provider，提取 Module、Component、Call/Dependency 关系；不建设自有 AST 引擎，也不把 Provider 作为强制依赖。
+- **Ingest**：Repository Discovery → optional Code Analysis → bounded Analysis Tasks → Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
 - **上下文管理**：任务范围、逻辑单元级持久化、Sequential Session Handoff/Resume 与最小 Context Pack 均由 Skill/Prompt 规范；不依赖 Subagent 或独立运行时。
 - **质量门禁**：Lint → 自动委派独立 Review Subagent → Human Review → 显式授权发布。
 - **状态管理**：Claim、Evidence、Change Set、Review、Human Decision 和 Publication 状态分开管理。
@@ -45,7 +45,7 @@ Init
 ## 仓库结构
 
 - `SKILL.md`：入口 Skill 与工作流路由。
-- `skills/`：7 个独立工作流 Skill。
+- `skills/`：8 个独立工作流 Skill（含可选 Code Analysis）。
 - `docs/`：架构、Schema、Claim/Evidence、状态机、失败处理、质量门禁、人工审批和 Skill 合约。
 - `references/`：知识模板、Manifest、Page-Source Map、各类报告和决策记录模板。
 - `examples/`：合成示例材料。
@@ -94,6 +94,8 @@ wiki/
 - [Wiki Navigation, Logging, and Query Capture](docs/wiki-maintenance.md)
 - [Snapshot Binding and Cross-session Recovery](docs/snapshot-binding.md)
 - [Publication Progress and Safe Retry](docs/publication-recovery.md)
+- [Repository-Scoped Code Analysis Model](docs/code-analysis-model.md)
+- [Code Analysis Provider Contract](docs/code-analysis-provider.md)
 - [Claim / Evidence / Page-Source Map](docs/claim-evidence-model.md)
 - [Workflow State Model](docs/state-machine.md)
 - [Failure Handling](docs/failure-handling.md)
@@ -122,10 +124,12 @@ wiki/
 - Automatic Review Subagent Task: `references/review-agent-task-template.md`
 - Human Review Summary: `references/human-review-summary-template.md`
 - Human Decision: `references/human-decision-template.md`
+- Code Analysis Snapshot / Report: `references/code-analysis-snapshot-template.md`, `references/code-analysis-report-template.md`
+- Repository Module page: `references/module-template.md`
 - Destination Wiki Entry: `references/wiki-agents-template.md`
 - Content Index / Operation Log: `references/wiki-index-template.md`, `references/wiki-log-template.md`
 - Query Capture: `references/query-capture-template.md`
 - Snapshot Binding: `references/snapshot-binding-template.md`
 - Publication Plan / Progress and Authorization: `references/publication-plan-template.md`, `references/publication-progress-template.md`
 
-The current design defines a context-bounded, resumable Skill/Prompt workflow and its design contracts. It does not claim that a real business repository has passed an end-to-end POC.
+The current design defines a context-bounded, resumable Skill/Prompt workflow and its design contracts. CodeWiki is an optional analysis provider; its outputs remain candidate evidence and are normalized into the existing Wiki model. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.

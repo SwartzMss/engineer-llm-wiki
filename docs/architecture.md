@@ -9,6 +9,7 @@ The central questions are:
 - What responsibility and lifecycle does each process own?
 - How do processes communicate and depend on one another?
 - How does the system differ across QNX, Android, and Linux (TBOX)?
+- Which repository-internal Modules, Classes, Functions, and code relationships implement a Process?
 - What source evidence supports each conclusion?
 - Which knowledge is accepted, stale, unknown, or still under review?
 
@@ -44,6 +45,10 @@ The destination-root AGENTS.md provides portable maintenance instructions and a 
 
 - **System:** the complete software system assembled from multiple repositories and processes.
 - **Repository:** a versioned source repository. A repository may implement one or multiple processes; a process may span multiple repositories.
+- **Module:** a logical code grouping scoped to one Repository; it is not automatically a Process, executable, or runtime boundary.
+- **Code Component:** a source-level entity such as File, Class, Struct, Function, Method, or Interface.
+- **Code Relation:** an evidenced relation such as calls, includes, inherits, implements, reads, writes, or depends_on.
+- **Diagram Artifact:** a source-bound visualization derived from Code Relations and Claims/Evidence.
 - **Process:** the primary unit of engineering knowledge. A process page describes responsibility, boundaries, lifecycle, interfaces, runtime dependencies, data flow, security, deployment, and constraints.
 - **Interface:** a contract between processes or between a process and an external system.
 - **Workflow:** behavior spanning time or multiple components, such as startup, shutdown, suspend/resume, recovery, or update.
@@ -97,7 +102,12 @@ Do not assume QNX means IVI or Android means IVI. Those associations must come f
             qnx/
             android/
             linux-tbox/
-      repositories/
+      repositories/<repository-id>/
+        overview.md
+        modules/<module-id>/
+          overview.md
+          architecture.md
+          components.md
       interfaces/
       workflows/
       platform-profiles/
@@ -118,13 +128,28 @@ Use explicit relationship types:
 
 Every relationship needs evidence, status, and profile scope when platform-dependent. A build edge cannot be converted into a runtime edge.
 
-## 9. CMake DOT
+## 9. Repository-scoped Code Analysis
+
+Code Analysis adds implementation detail below Process pages without changing the Process-centric system model.
+
+- Run analysis independently for each Repository at its pinned full commit.
+- Prefer an optional provider such as CodeWiki 2.x; normalize its output into a candidate Code Analysis Snapshot.
+- Persist raw and normalized artifacts under \`wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/\`; never rely on an expiring MCP workspace.
+- Organize Module pages under \`wiki/repositories/<repository-id>/modules/<module-id>/\`.
+- Link Process pages to relevant Modules through an evidence-backed Process-to-Module mapping.
+- Keep ordinary symbols in a component index; create separate Class / Function pages only for high-value implementation details.
+- Generate dependency and call diagrams from normalized relations. CFG, Sequence, State, and Data Flow diagrams require analyzers or source evidence capable of establishing those facts.
+- Static calls do not establish runtime execution order, Process boundaries, IPC, startup order, or Profile support.
+
+See \`docs/code-analysis-model.md\`, \`docs/code-analysis-provider.md\`, and \`skills/code-wiki-code-analysis/SKILL.md\`.
+
+## 10. CMake DOT
 
 CMake Graphviz output is optional ingestion evidence for repositories that use CMake and can be configured with an available, representative toolchain/configuration. It may help identify executable/library targets and target-level build dependencies. Record source commit and configure context.
 
 It does not establish process-to-process runtime dependencies, IPC/data flow, startup order, or runtime call graphs. If CMake configuration or Graphviz generation fails, record the reason and continue unrelated ingestion without inventing a graph.
 
-## 10. Quality, state, and trust boundaries
+## 11. Quality, state, and trust boundaries
 
 Claim status, Evidence status, Change status, LLM Review decision, Human decision, and Publication status are separate. See docs/state-machine.md.
 
@@ -132,6 +157,6 @@ Source code and repository documentation are authoritative inputs but may contai
 
 Generated claims remain provisional until Lint, independent Review, human approval, and authorized publication have completed.
 
-## 11. Explicitly deferred
+## 12. Explicitly deferred
 
-Phase one does not include AST/Tree-sitter/Clang extraction, a TypeScript runtime, LangChain/LangGraph, MCP server, vector database, custom indexing service, or automatic code changes.
+Phase one does not include a first-party AST/Tree-sitter/Clang extractor, a mandatory CodeWiki installation, a custom graph runtime, LangChain/LangGraph, MCP server, vector database, custom indexing service, or automatic source-code changes. Optional external Code Analysis provider outputs are governed by docs/code-analysis-provider.md and do not change the Skill/Prompt-first implementation form.

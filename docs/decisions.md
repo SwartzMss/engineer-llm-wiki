@@ -98,3 +98,9 @@ Large Ingest runs may outlive a single model context. The workflow therefore sup
 **Status:** Accepted
 
 Adapt the configurable LLM Wiki pattern with a destination-root AGENTS.md, a synchronized content index, contextual page links, an append-only operation log, and explicit query-to-Update capture. Keep Process/System entities and source-evidence gates. Source repositories at pinned commits serve as raw sources. Query remains read-only by default; opt-in logging permits log-only writes, and requested answer retention creates a reviewed candidate even when source commits are unchanged. Preserve existing human instructions and history. Operational events never establish knowledge validity and must not mutate frozen review/approval snapshots. See docs/wiki-maintenance.md.
+
+## ADR-017: Repository-scoped Module and Code Knowledge Layer
+
+**Status:** Accepted for the next Code LLM Wiki iteration
+
+Keep Process as the primary system/behavior knowledge entity and add a separate Repository-scoped Module / Code Component / Code Relation layer for implementation details. Module IDs are repository-scoped; Process-to-Module mappings are explicit and evidence-backed. Component and relation facts are pinned to source revisions and provider provenance. High-value Module pages are generated within the existing Wiki, while ordinary symbols remain in structured indexes. This narrows ADR-004: no first-party AST engine is introduced, but an optional external Code Analysis provider may supply structured facts. See docs/code-analysis-model.md and docs/code-analysis-provider.md.

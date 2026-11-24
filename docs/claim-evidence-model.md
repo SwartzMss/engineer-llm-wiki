@@ -52,13 +52,24 @@ Required fields:
 | `path` | yes | Repository-relative path |
 | `locator_type` | yes | `line_range`, `symbol`, `config_key`, `document_heading`, or `artifact` |
 | `locator` | yes | Exact line range, symbol, key, heading, or artifact locator |
-| `evidence_type` | yes | `implementation`, `declaration`, `configuration`, `build_graph`, `documentation`, `test`, or `history` |
+| `evidence_type` | yes | `implementation`, `declaration`, `configuration`, `build_graph`, `static_analysis`, `documentation`, `test`, or `history` |
 | `profile_ids` | yes | Profiles for which the evidence was inspected |
 | `status` | yes | Evidence status from docs/state-machine.md |
 | `checked_at` | yes | When the locator was last resolved |
 | `excerpt` | optional | Short supporting excerpt; omit or redact sensitive content |
 
 An evidence-to-claim link MUST also state its role: `supports`, `contradicts`, or `qualifies`.
+
+### Optional static-analysis provenance
+
+When an Evidence record is based on a Code Analysis provider, retain the ordinary source fields above and add:
+
+- \`analysis_snapshot_ref\`: candidate-relative path to the normalized snapshot;
+- \`provider_id\` and exact \`provider_version\`;
+- \`configuration_id\` / \`configuration_digest\`, when build or profile configuration affects the observation;
+- the original source path and locator supporting the extracted fact.
+
+A provider result is derived evidence, not a substitute for the source locator. Static analysis may support structural facts within the parser's scope (for example, a declaration or a resolved call expression); it does not by itself establish business intent, runtime reachability, platform support, or execution order. Generated diagrams are not source Evidence; their edges must point to Code Relations and underlying Evidence.
 
 ## 5. Claim-to-evidence rules
 
@@ -71,6 +82,8 @@ An evidence-to-claim link MUST also state its role: `supports`, `contradicts`, o
 - A common claim must be supported across every profile declared applicable to that claim.
 - Negative claims require a bounded search scope and method. Prefer "No handler was found in the inspected paths at commit X" over a system-wide assertion.
 - Inferred claims must expose the reasoning chain and assumptions.
+- Static-analysis evidence must identify its provider/version, pinned source commit, analyzed scope, and known resolution limitations. Do not treat unresolved or heuristic matches as verified edges.
+- A Mermaid diagram passing syntax validation is not semantic evidence; every material edge must map to source-backed Code Relations / Evidence.
 - Unknown claims must identify the missing evidence or unresolved question.
 - Do not copy secrets, tokens, private keys, personal data, or sensitive payloads into evidence excerpts. Preserve the locator and mark the evidence redacted where necessary.
 
