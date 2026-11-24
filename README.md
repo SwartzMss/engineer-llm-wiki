@@ -13,8 +13,8 @@
 - **源码证据**：重要结论拆分为 Claim，并关联 Evidence、repository、full commit 和 locator。
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
-- **代码分析**：可选接入 CodeWiki 2.x 等 Provider，提取 Module、Component、Call/Dependency 关系；不建设自有 AST 引擎，也不把 Provider 作为强制依赖。
-- **Ingest**：Repository Discovery → optional Code Analysis → bounded Analysis Tasks → Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
+- **代码分析**：以 Skill 直接读取固定版本源码为默认方式，拆解 Module、筛选关键 Component、验证 Code Relation 并生成有证据的图表；外部 Provider 仅为未来可选增强，不是当前依赖。
+- **Ingest**：Repository Discovery → bounded Analysis Tasks（按需包含 Skill-first Code Analysis）→ Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
 - **上下文管理**：任务范围、逻辑单元级持久化、Sequential Session Handoff/Resume 与最小 Context Pack 均由 Skill/Prompt 规范；不依赖 Subagent 或独立运行时。
 - **质量门禁**：Lint → 自动委派独立 Review Subagent → Human Review → 显式授权发布。
 - **状态管理**：Claim、Evidence、Change Set、Review、Human Decision 和 Publication 状态分开管理。
@@ -134,4 +134,4 @@ wiki/
 - Snapshot Binding: `references/snapshot-binding-template.md`
 - Publication Plan / Progress and Authorization: `references/publication-plan-template.md`, `references/publication-progress-template.md`
 
-The current design defines a context-bounded, resumable Skill/Prompt workflow and its design contracts. CodeWiki is an optional analysis provider; its outputs remain candidate evidence and are normalized into the existing Wiki model. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.
+The current design defines a context-bounded, resumable Skill/Prompt workflow and its design contracts. Code Analysis is performed directly by the Skill through bounded source inspection; external analyzers are deferred optional extensions. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.

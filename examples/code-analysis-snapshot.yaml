@@ -1,18 +1,11 @@
 # Synthetic example only; IDs, paths, line numbers, and commit are illustrative.
 schema_version: 1
 analysis_id: synthetic.power-management.analysis-001
+analysis_method: skill_source_inspection
 repository_id: tbox-platform
 source_commit: "0000000000000000000000000000000000000000"
 created_at: "2026-11-24T00:00:00Z"
-
-provider:
-  id: codewiki
-  version: "2.x-synthetic"
-  mode: mcp
-  configuration_digest: null
-  raw_artifacts:
-    - wiki/_meta/changes/change-example/code-analysis/tbox-platform/raw/component_index.json
-    - wiki/_meta/changes/change-example/code-analysis/tbox-platform/raw/module_tree.json
+provider: null
 
 scope:
   included_paths:
@@ -24,23 +17,26 @@ scope:
   profile_ids: [qnx]
   build_configuration_id: qnx-debug
   compile_commands_digest: null
+  task_ids:
+    - task.power-management.suspend-flow
 
 coverage:
   execution_status: COMPLETED
-  coverage_status: partial
+  coverage_status: complete
   files_discovered: 12
-  files_analyzed: 10
+  files_inspected: 10
   files_skipped: 2
-  components_indexed: 3
-  relations_indexed: 2
+  components_documented: 3
+  relations_documented: 2
   unresolved_relations: 1
-  unsupported_files: 0
+  unassigned_component_ids: []
+  inventory_policy: selected_relevant_components_not_exhaustive
   limitations:
+    - "覆盖仅针对 Suspend Flow 任务，不代表整个仓库或全部调用关系。"
     - "虚函数和回调目标未完整解析；本快照不能证明完整运行时调用链。"
 
 modules:
   - module_id: tbox-platform.module.power-management
-    provider_module_id: "Power Management"
     name: "Power Management"
     parent_module_id: null
     component_ids:
@@ -48,11 +44,13 @@ modules:
       - "tbox-platform:src/power/power_manager.cpp#method:PowerManager::Suspend()"
       - "tbox-platform:src/device/device_manager.cpp#method:DeviceManager::PrepareSuspend()"
     grouping_status: candidate
-    rationale: "基于候选组件职责和调用关系形成的逻辑分组，仍需人工确认边界。"
+    rationale: "基于职责、头文件接口和已检查的实现协作形成候选分组，仍需确认模块边界。"
+    evidence_ids:
+      - ev.power-manager.definition
+      - ev.device-manager.definition
 
 components:
   - component_id: "tbox-platform:src/power/power_manager.cpp#class:PowerManager"
-    provider_component_id: "src/power/power_manager.cpp::PowerManager"
     kind: class
     qualified_name: "PowerManager"
     signature: null
@@ -61,8 +59,9 @@ components:
     end_line: 120
     identity_quality: strong
     module_id: tbox-platform.module.power-management
+    evidence_ids:
+      - ev.power-manager.definition
   - component_id: "tbox-platform:src/power/power_manager.cpp#method:PowerManager::Suspend()"
-    provider_component_id: "src/power/power_manager.cpp::PowerManager::Suspend"
     kind: method
     qualified_name: "PowerManager::Suspend"
     signature: "int PowerManager::Suspend()"
@@ -71,8 +70,9 @@ components:
     end_line: 78
     identity_quality: strong
     module_id: tbox-platform.module.power-management
+    evidence_ids:
+      - ev.power-manager.suspend.definition
   - component_id: "tbox-platform:src/device/device_manager.cpp#method:DeviceManager::PrepareSuspend()"
-    provider_component_id: "src/device/device_manager.cpp::DeviceManager::PrepareSuspend"
     kind: method
     qualified_name: "DeviceManager::PrepareSuspend"
     signature: "bool DeviceManager::PrepareSuspend()"
@@ -81,16 +81,19 @@ components:
     end_line: 110
     identity_quality: strong
     module_id: tbox-platform.module.power-management
+    evidence_ids:
+      - ev.device-manager.prepare-suspend.definition
 
 relations:
   - relation_id: "rel.power-manager.suspend.prepare-devices"
     from_id: "tbox-platform:src/power/power_manager.cpp#method:PowerManager::Suspend()"
     relation_type: calls
     to_id: "tbox-platform:src/device/device_manager.cpp#method:DeviceManager::PrepareSuspend()"
-    source_locator:
-      path: "src/power/power_manager.cpp"
-      start_line: 61
-      end_line: 61
+    source_locators:
+      - path: "src/power/power_manager.cpp"
+        locator_type: line_range
+        locator: "61"
+    provider_artifact_locator: null
     resolution_status: resolved
     verification_status: candidate
     evidence_ids:
@@ -101,10 +104,11 @@ relations:
     from_id: "tbox-platform:src/power/power_manager.cpp#method:PowerManager::Suspend()"
     relation_type: calls
     to_id: "unresolved:DeviceCallback"
-    source_locator:
-      path: "src/power/power_manager.cpp"
-      start_line: 70
-      end_line: 70
+    source_locators:
+      - path: "src/power/power_manager.cpp"
+        locator_type: line_range
+        locator: "70"
+    provider_artifact_locator: null
     resolution_status: unresolved
     verification_status: unknown
     evidence_ids: []
@@ -120,8 +124,8 @@ diagrams:
       - rel.power-manager.suspend.callback
     evidence_ids:
       - ev.power-manager.suspend.callsite
-    generator: normalized-graph-renderer
-    generator_version: "0.1"
+    generator: skill_authored_mermaid
+    generator_version: "workflow-example"
     syntax_validation: NOT_RUN
     semantic_review_status: candidate
     limitations:

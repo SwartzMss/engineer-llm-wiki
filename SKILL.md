@@ -17,7 +17,7 @@ This repository provides a portable set of Skills and Prompts for building and m
 6. Important claims are atomic and mapped to source evidence at exact pinned commits.
 7. Claim status, Evidence status, Change status, Review decision, Human decision, and Publication status are separate domains.
 8. Build dependency, runtime dependency, IPC relationship, and startup ordering must never be conflated.
-9. Code Analysis is optional and provider-backed (CodeWiki 2.x is the first reference adapter); no first-party AST engine or mandatory provider is introduced. CMake DOT remains optional build-dependency evidence only.
+9. Code Analysis is Skill-first and source-first: the Skill itself performs bounded repository discovery, Module decomposition, selected symbol inspection, relation verification, and evidence-backed diagram generation. No CLI, MCP server, external provider, or AST engine is required; external analyzers are deferred optional enhancements. CMake DOT remains optional build-dependency evidence only.
 10. No generated page is accepted without Lint, automatically delegated independent LLM Review through a host-native Subagent, and human approval.
 11. Approval binds to an exact Wiki diff/revision and relevant Source Manifest/source revisions; material changes invalidate it.
 12. Human edits and accepted history must be preserved. Conflicts stop automatic application.
@@ -49,7 +49,7 @@ Keep Skill instructions and reusable prompt templates in this repository in Engl
 ## Route the task
 
 - Initialize a source superproject/Wiki pair: use skills/code-wiki-init/SKILL.md.
-- Extract repository-internal Module / Component / Code Relation facts when requested or useful: use skills/code-wiki-code-analysis/SKILL.md. It is an optional sub-workflow of Ingest, not a replacement for Process analysis.
+- Build repository-internal Module / Component / Code Relation knowledge when requested or useful: use skills/code-wiki-code-analysis/SKILL.md. It is a source-first Skill sub-workflow of Ingest, not a provider wrapper or replacement for Process analysis.
 - Analyze one repository or process: use skills/code-wiki-ingest/SKILL.md. Ingest uses bounded Analysis Tasks and durable Checkpoint/Resume; do not load an entire repository into one context.
 - Synthesize multiple processes: use skills/code-wiki-integrate/SKILL.md.
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md; navigate from the index and keep ordinary queries read-only.
