@@ -4,7 +4,7 @@
 
 Status: extension point only; not required by the current Skill-first workflow.
 
-The default Code LLM Wiki implementation builds code knowledge directly through the code-wiki-code-analysis Skill and bounded source inspection. It does not require an external analyzer, CodeWiki installation, CLI, MCP server, database, graph service, or first-party parser.
+The Code Analysis Skill is the orchestrator and semantic authority. It may use the optional first-party Tree-sitter C/C++ syntax helper; this helper is not an external Provider. No CodeWiki installation, MCP server, database, graph service, Clang AST, or target-project build is required.
 
 This document defines the compatibility boundary for a future external provider. It is not an instruction to install, launch, or invoke one. CodeWiki 2.x is a candidate for future evaluation, not an active runtime dependency or a required adapter in this iteration.
 

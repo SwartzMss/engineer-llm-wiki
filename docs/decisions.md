@@ -22,9 +22,9 @@ Process-to-Profile applicability is separate from Repository inventory because p
 
 ## ADR-004: Defer AST
 
-**Status:** Accepted for v0.1.0
+**Status:** Superseded by ADR-018
 
-Do not introduce Tree-sitter, Clang AST, or other AST extraction in phase one. Reconsider only when concrete Wiki quality or engineering queries cannot be answered reliably from source/document inspection.
+Original v0.1.0 decision: do not introduce Tree-sitter, Clang AST, or other AST extraction in the first Skill/Prompt-only iteration. ADR-018 supersedes this decision only for optional Tree-sitter syntax extraction; Clang AST and compiler-backed semantic analysis remain deferred.
 
 ## ADR-005: Include optional CMake Graphviz DOT
 
@@ -103,4 +103,11 @@ Adapt the configurable LLM Wiki pattern with a destination-root AGENTS.md, a syn
 
 **Status:** Accepted for the next Code LLM Wiki iteration
 
-Keep Process as the primary system/behavior knowledge entity and add a separate Repository-scoped Module / Code Component / Code Relation layer for implementation details. The default implementation is Skill-first and source-first: bounded source discovery, candidate Module decomposition, selective symbol inventory, source-verified relations, and evidence-backed diagrams. No CLI, MCP server, external provider, or AST engine is required. High-value Module pages are generated within the existing Wiki, while ordinary symbols remain in structured indexes. An external analyzer may be evaluated later as an opt-in enhancement under a provider-neutral contract, but it cannot replace source verification. See docs/code-analysis-model.md, docs/code-analysis-provider.md, and skills/code-wiki-code-analysis/SKILL.md.
+Keep Process as the primary system/behavior knowledge entity and add a separate Repository-scoped Module / Code Component / Code Relation layer for implementation details. The implementation is Skill-first: bounded source discovery, candidate Module decomposition, selective symbol inventory, source-verified relations, and evidence-backed diagrams. The Skill may invoke an optional Tree-sitter C/C++ syntax extractor using prebuilt wheels; it does not require Clang AST, target compilation, MCP, or an external Provider. High-value Module pages are generated within the existing Wiki, while ordinary symbols remain in structured indexes. External analyzers remain separate opt-in enhancements and cannot replace source verification. See docs/code-analysis-model.md, docs/code-analysis-provider.md, and skills/code-wiki-code-analysis/SKILL.md.
+
+
+## ADR-018: Adopt optional Tree-sitter syntax extraction
+
+**Status:** Accepted for the next Code LLM Wiki iteration
+
+Keep the Code Analysis Skill as the orchestrator and semantic authority, and add an optional first-party Tree-sitter helper for C/C++ syntax extraction. Use pinned Python bindings and prebuilt C/C++ grammar wheels with binary-only installation; do not compile the target project, introduce Clang AST, add MCP, or create a parser service. Persist normalized Component, Relation, Evidence, diagnostics, parser/grammar/extractor versions, checksums, scope, and source commit in the candidate Change Set; do not persist raw CST by default. Syntactic call sites remain unresolved until the Skill verifies their targets from source context. If compatible wheels are unavailable, fall back to bounded Skill source inspection. This supersedes ADR-004 only for optional Tree-sitter syntax extraction.
