@@ -49,6 +49,13 @@ Each mapping records process_id, profile_id, support_status (supported_verified 
 
 A repository can implement several processes with different profile support. A process can span repositories. Repository-level profile observations are inventory hints, not proof that every process in the repository supports that profile.
 
+### Process-to-Module mapping
+
+Each mapping records \`process_id\`, \`repository_id\`, \`module_id\`, mapping status (\`confirmed\` / \`candidate\` / \`unknown\` / \`rejected\`), \`evidence_refs\`, applicable \`profile_ids\`, responsibility note, and constraints.
+
+A Process may map to Modules in multiple repositories; a Module remains scoped to exactly one Repository in schema v1. Do not infer this mapping from a module name, directory, generated cluster, or build target alone. The canonical Code Relation and Module rules are in docs/code-analysis-model.md.
+
+
 ## 4. Relationship semantics
 
 Use explicit relationship types:

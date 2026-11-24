@@ -22,6 +22,9 @@ Every run receives:
 
 A provider must not silently analyze a different checkout, expand beyond the allowed source scope, or use unrecorded local modifications as if they belonged to the pinned commit.
 
+Provider execution and coverage fields are analysis-run metadata, not Claim, Evidence, Change Set, Review, Human Decision, or Publication states. They must not alter the canonical state domains in docs/state-machine.md.
+
+
 ### Required normalized outputs
 
 Normalize provider-specific data into the schema in \`references/code-analysis-snapshot-template.md\`:
