@@ -62,7 +62,7 @@ If the source commit does not match the manifest, stop ingestion for that reposi
 
 Generated output, build directories, vendored dependencies, and unrelated test data are excluded by default. Include them only when a specific task requires them. Tests may be necessary evidence and must be selected when they demonstrate behavior.
 
-### 2. Optional repository-internal Code Analysis
+### Optional repository-internal Code Analysis
 
 When the user requests module/class/function detail, diagrams, or the selected Process benefits from implementation mapping, invoke \`skills/code-wiki-code-analysis/SKILL.md\` for the relevant Repository and pinned commit.
 

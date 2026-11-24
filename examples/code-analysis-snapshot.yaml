@@ -1,0 +1,128 @@
+# Synthetic example only; IDs, paths, line numbers, and commit are illustrative.
+schema_version: 1
+analysis_id: synthetic.power-management.analysis-001
+repository_id: tbox-platform
+source_commit: "0000000000000000000000000000000000000000"
+created_at: "2026-11-24T00:00:00Z"
+
+provider:
+  id: codewiki
+  version: "2.x-synthetic"
+  mode: mcp
+  configuration_digest: null
+  raw_artifacts:
+    - wiki/_meta/changes/change-example/code-analysis/tbox-platform/raw/component_index.json
+    - wiki/_meta/changes/change-example/code-analysis/tbox-platform/raw/module_tree.json
+
+scope:
+  included_paths:
+    - src/power/
+    - include/power/
+  excluded_paths:
+    - third_party/
+    - build/
+  profile_ids: [qnx]
+  build_configuration_id: qnx-debug
+  compile_commands_digest: null
+
+coverage:
+  execution_status: COMPLETED
+  coverage_status: partial
+  files_discovered: 12
+  files_analyzed: 10
+  files_skipped: 2
+  components_indexed: 3
+  relations_indexed: 2
+  unresolved_relations: 1
+  unsupported_files: 0
+  limitations:
+    - "虚函数和回调目标未完整解析；本快照不能证明完整运行时调用链。"
+
+modules:
+  - module_id: tbox-platform.module.power-management
+    provider_module_id: "Power Management"
+    name: "Power Management"
+    parent_module_id: null
+    component_ids:
+      - "tbox-platform:src/power/power_manager.cpp#class:PowerManager"
+      - "tbox-platform:src/power/power_manager.cpp#method:PowerManager::Suspend()"
+      - "tbox-platform:src/device/device_manager.cpp#method:DeviceManager::PrepareSuspend()"
+    grouping_status: candidate
+    rationale: "基于候选组件职责和调用关系形成的逻辑分组，仍需人工确认边界。"
+
+components:
+  - component_id: "tbox-platform:src/power/power_manager.cpp#class:PowerManager"
+    provider_component_id: "src/power/power_manager.cpp::PowerManager"
+    kind: class
+    qualified_name: "PowerManager"
+    signature: null
+    path: "src/power/power_manager.cpp"
+    start_line: 20
+    end_line: 120
+    identity_quality: strong
+    module_id: tbox-platform.module.power-management
+  - component_id: "tbox-platform:src/power/power_manager.cpp#method:PowerManager::Suspend()"
+    provider_component_id: "src/power/power_manager.cpp::PowerManager::Suspend"
+    kind: method
+    qualified_name: "PowerManager::Suspend"
+    signature: "int PowerManager::Suspend()"
+    path: "src/power/power_manager.cpp"
+    start_line: 42
+    end_line: 78
+    identity_quality: strong
+    module_id: tbox-platform.module.power-management
+  - component_id: "tbox-platform:src/device/device_manager.cpp#method:DeviceManager::PrepareSuspend()"
+    provider_component_id: "src/device/device_manager.cpp::DeviceManager::PrepareSuspend"
+    kind: method
+    qualified_name: "DeviceManager::PrepareSuspend"
+    signature: "bool DeviceManager::PrepareSuspend()"
+    path: "src/device/device_manager.cpp"
+    start_line: 88
+    end_line: 110
+    identity_quality: strong
+    module_id: tbox-platform.module.power-management
+
+relations:
+  - relation_id: "rel.power-manager.suspend.prepare-devices"
+    from_id: "tbox-platform:src/power/power_manager.cpp#method:PowerManager::Suspend()"
+    relation_type: calls
+    to_id: "tbox-platform:src/device/device_manager.cpp#method:DeviceManager::PrepareSuspend()"
+    source_locator:
+      path: "src/power/power_manager.cpp"
+      start_line: 61
+      end_line: 61
+    resolution_status: resolved
+    verification_status: candidate
+    evidence_ids:
+      - ev.power-manager.suspend.callsite
+    limitations:
+      - "静态调用关系；不表示该调用在所有运行路径或 Profile 下必然执行。"
+  - relation_id: "rel.power-manager.suspend.callback"
+    from_id: "tbox-platform:src/power/power_manager.cpp#method:PowerManager::Suspend()"
+    relation_type: calls
+    to_id: "unresolved:DeviceCallback"
+    source_locator:
+      path: "src/power/power_manager.cpp"
+      start_line: 70
+      end_line: 70
+    resolution_status: unresolved
+    verification_status: unknown
+    evidence_ids: []
+    limitations:
+      - "回调目标未解析。"
+
+diagrams:
+  - diagram_id: "diagram.power-management.call-graph"
+    diagram_type: call_graph
+    page_id: "module.power-management.overview"
+    source_relation_ids:
+      - rel.power-manager.suspend.prepare-devices
+      - rel.power-manager.suspend.callback
+    evidence_ids:
+      - ev.power-manager.suspend.callsite
+    generator: normalized-graph-renderer
+    generator_version: "0.1"
+    syntax_validation: NOT_RUN
+    semantic_review_status: candidate
+    limitations:
+      - "包含一个未解析调用边；不得作为完整调用图发布。"
