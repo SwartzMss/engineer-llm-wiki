@@ -104,19 +104,19 @@ A static `calls` edge is not a complete execution trace and does not prove that 
 
 The initial parser-assisted implementation uses Tree-sitter for **C and C++ syntax extraction only**. It is a first-party optional helper invoked by the Code Analysis Skill, not an external Provider and not a separate service.
 
-Snapshot \`analysis_method\` values are:
-- \`skill_source_inspection\`: Skill-driven bounded source inspection without a parser.
-- \`tree_sitter_assisted\`: the bundled Tree-sitter helper actually ran and its normalized artifacts were persisted.
-- \`external_provider_assisted\`: an explicitly selected external analyzer actually ran. Tree-sitter does not use this value.
+Snapshot `analysis_method` values are:
+- `skill_source_inspection`: Skill-driven bounded source inspection without a parser.
+- `tree_sitter_assisted`: the bundled Tree-sitter helper actually ran and its normalized artifacts were persisted.
+- `external_provider_assisted`: an explicitly selected external analyzer actually ran. Tree-sitter does not use this value.
 
-- Install the pinned Python runtime and C/C++ grammar wheels from \`scripts/code_analysis/requirements-tree-sitter.txt\` with \`--only-binary=:all:\`. This prevents source builds; no target-project compiler, Clang toolchain, compile, link, or execution is required.
+- Install the pinned Python runtime and C/C++ grammar wheels from `scripts/code_analysis/requirements-tree-sitter.txt` with `--only-binary=:all:`. This prevents source builds; no target-project compiler, Clang toolchain, compile, link, or execution is required.
 - The helper inventories Git-tracked files at the exact pinned commit, applies explicit include/exclude scope and size limits, and writes only to the candidate Wiki workspace. It refuses a mismatched commit, dirty tracked source worktree, or output path inside the source repository.
-- The initial grammar set is C and C++. A \`.h\` file is parsed as both C and C++; the parse with fewer syntax errors is selected, with C++ as the tie-breaker.
+- The initial grammar set is C and C++. A `.h` file is parsed as both C and C++; the parse with fewer syntax errors is selected, with C++ as the tie-breaker.
 - Tree-sitter produces a concrete syntax tree (CST). The helper normalizes file, namespace, class, struct, enum, function/method, include-directive, and syntactic call-site observations into Components, Relations, and Evidence. It does not persist the full raw syntax tree by default.
-- Persist normalized artifacts under \`wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/tree-sitter/\`: \`manifest.json\`, \`components.jsonl\`, \`relations.jsonl\`, \`evidence.jsonl\`, and \`diagnostics.json\`. Record SHA-256 checksums, source commit, profile labels, parser/runtime version, grammar versions, extractor version, scope, counts, and parse diagnostics.
-- \`profile_ids\` and \`build_configuration_id\` are provenance labels only unless actual compile configuration was applied. The helper does not consume \`compile_commands.json\`, evaluate target macros, select preprocessor branches, or resolve include search paths.
-- Syntactic call expressions are emitted with unresolved targets. A Tree-sitter call-site observation alone MUST NOT become a resolved \`calls\` edge. The Skill must inspect declarations, types, namespaces, overloads, and source context before promoting a target to resolved.
-- Do not infer \`reads\`, \`writes\`, complete call graphs, CFGs, runtime sequences, or semantic data flow from the initial syntax extractor.
+- Persist normalized artifacts under `wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/tree-sitter/`: `manifest.json`, `components.jsonl`, `relations.jsonl`, `evidence.jsonl`, and `diagnostics.json`. Record SHA-256 checksums, source commit, profile labels, parser/runtime version, grammar versions, extractor version, scope, counts, and parse diagnostics.
+- `profile_ids` and `build_configuration_id` are provenance labels only unless actual compile configuration was applied. The helper does not consume `compile_commands.json`, evaluate target macros, select preprocessor branches, or resolve include search paths.
+- Syntactic call expressions are emitted with unresolved targets. A Tree-sitter call-site observation alone MUST NOT become a resolved `calls` edge. The Skill must inspect declarations, types, namespaces, overloads, and source context before promoting a target to resolved.
+- Do not infer `reads`, `writes`, complete call graphs, CFGs, runtime sequences, or semantic data flow from the initial syntax extractor.
 - If the optional wheels are unavailable or unsupported on the host, continue with bounded Skill source inspection. Do not silently install dependencies, download grammars, compile parsers, or block unrelated Ingest work.
 
 The normalized JSONL records are the reusable storage layer; Wiki Markdown and Mermaid diagrams are derived views. Raw CST serialization is not a canonical Wiki artifact.
