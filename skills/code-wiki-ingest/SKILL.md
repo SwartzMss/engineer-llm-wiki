@@ -66,8 +66,9 @@ Generated output, build directories, vendored dependencies, and unrelated test d
 
 When the user requests module/class/function detail, diagrams, or the selected Process benefits from implementation mapping, invoke `skills/code-wiki-code-analysis/SKILL.md` for the relevant Repository and pinned commit.
 
-- The Skill itself performs source-first analysis through bounded discovery, targeted source reads, Module decomposition, selected Component inventory, relation verification, and diagram generation.
-- No CodeWiki CLI, MCP server, external provider, AST package, or separate service is required or assumed.
+- The Skill performs semantic analysis through bounded source discovery, Module decomposition, targeted source reads, relation verification, and diagram generation.
+- For C/C++, use the optional bundled Tree-sitter helper when pinned prebuilt wheels are available; it extracts syntax facts without compiling the target project. It is not an MCP service or external Provider.
+- Persist normalized parser artifacts and checksums in the candidate Change Set. If parser wheels are unavailable, continue with Skill source inspection; do not install/build dependencies implicitly.
 - Use the Module Tree and selected Code Relations to guide bounded Analysis Tasks; do not bulk-read all component source into one context.
 - Map Modules to Process IDs only with evidence. Preserve candidate/unknown mappings.
 - Record the exact inspected paths/ranges and unresolved scope. Coverage complete means the declared tasks met their acceptance criteria, not that every repository symbol or call edge was indexed.
@@ -148,7 +149,7 @@ If the Checkpoint is missing or inconsistent, reconstruct task state from durabl
 3. If substantial new source analysis is required, create a focused follow-up Analysis Task and checkpoint it.
 4. Analyze responsibility, boundaries, lifecycle, interfaces, runtime dependencies, data flow, security, deployment, resource constraints, and failure behavior only to the extent supported by the task coverage.
 5. Inspect QNX, Android, and Linux-TBOX separately, but only for profiles present or explicitly in scope. Record Process-to-Profile support status and evidence.
-6. Treat CMake Graphviz DOT only as optional build-target dependency evidence. It does not prove runtime dependencies, IPC, startup order, or call flow. Code-level Module/Component/Relation analysis is performed by the source-first Code Analysis Skill when in scope; AST/Tree-sitter/Clang extraction and external CodeWiki adapters remain deferred.
+6. Treat CMake Graphviz DOT only as optional build-target dependency evidence. It does not prove runtime dependencies, IPC, startup order, or call flow. Code-level Module/Component/Relation analysis is performed by the Code Analysis Skill; optional Tree-sitter extracts C/C++ syntax facts without building the target project. Clang AST and external CodeWiki adapters remain deferred.
 7. Split material statements into atomic Claims. Map each Claim to exact Evidence records with repository, full commit, path, locator, evidence type, profile scope, and supports/contradicts/qualifies relation.
 8. Mark claims verified, inferred, unknown, stale, or contradicted. Inferred claims require explicit reasoning; unknown claims require a gap description.
 9. Inspect both sides of interfaces when possible. A one-sided interface remains candidate/unknown.

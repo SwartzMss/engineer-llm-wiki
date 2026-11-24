@@ -81,11 +81,14 @@ If a required input is missing, report the affected checks as FAIL or NOT RUN/PA
 When Code Analysis artifacts are in scope:
 
 - Every snapshot references an existing Repository ID and the exact full source commit in the Source Manifest.
-- Every snapshot records its analysis method, source commit, included/excluded paths, declared task scope, coverage, diagnostics, and limitations. Provider ID/version/mode/configuration/artifact provenance is required only when an external provider was actually used.
+- Every snapshot records its analysis method, source commit, included/excluded paths, declared task scope, coverage, diagnostics, and limitations. Tree-Sitter runtime/grammar/extractor versions, artifact paths, and checksums are required when parser metadata is present. Provider ID/version/mode/configuration/artifact provenance is required only when an external provider was actually used.
+- When parser metadata is present, all normalized artifact files exist, their SHA-256 checksums match the manifest, and each record is bound to the snapshot's exact source commit and repository.
+- Parser coverage, syntax errors, skipped files, unsupported languages, profile labels, and the fact that compiler configuration was not applied are explicit.
+- Tree-sitter parser artifacts are not treated as compiler-semantic facts; no call target is resolved solely from a syntactic identifier.
 - Every Module belongs to one Repository in schema v1; Module IDs are stable and parent/child references resolve.
 - Every Code Component ID is unique within its Repository and has a valid kind, path, symbol/signature where available, and source revision.
 - Every Code Relation has valid endpoints, a declared relation type, source locator(s), resolution status, evidence references, and an analysis-snapshot reference. Provider artifact locators are required only for relations derived from external-provider artifacts.
-- A `calls` relation has call-site and target-resolution evidence; generic provider `depends_on` edges are not relabeled as calls.
+- A `calls` relation has call-site and target-resolution evidence. Tree-sitter call-expression records alone must remain unresolved; a matching identifier is not target-resolution evidence. Generic provider `depends_on` edges are not relabeled as calls.
 - Unresolved, ambiguous, external, and unsupported edges remain explicit; they are not counted as resolved calls.
 - Process-to-Module mappings have evidence and explicit mapping status; Module names or directory names alone do not confirm a mapping.
 - Page-Source Map code_analysis_refs resolve to the snapshot and only list IDs actually used by that page.

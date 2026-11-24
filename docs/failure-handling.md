@@ -90,6 +90,11 @@ Use one overall run outcome, stored separately from Change Set status:
 
 ## 7. Source-first Code Analysis failures and optional provider failures
 
+- **Tree-sitter wheels unavailable or unsupported on the host:** normal. Continue bounded Skill source inspection; do not install/build dependencies implicitly and do not mark Code Analysis partial solely because the optional parser is absent.
+- **Tree-sitter parse errors or file limits reached:** preserve per-file diagnostics and mark parser coverage partial; continue independent source inspection and do not claim complete parser coverage.
+- **Tree-sitter source commit mismatch, dirty tracked worktree, or output path inside source checkout:** reject the parser run and do not use its artifacts.
+- **Tree-sitter artifact checksum/provenance mismatch:** reject the affected parser artifacts; independently verified source findings may continue.
+- **Tree-sitter call expression without semantic target resolution:** retain an unresolved call relation; never resolve by name matching alone.
 - **External provider not installed, not configured, or not selected:** normal. Run the Skill's bounded source-inspection workflow; do not mark Code Analysis NOT_RUN or partial solely because no provider exists.
 - **Repository / commit mismatch:** block Code Analysis for the affected Repository until the checkout matches the Source Manifest.
 - **Required source, configuration, or test is inaccessible:** mark only the affected finding/task unknown or partial; continue independent bounded tasks.
