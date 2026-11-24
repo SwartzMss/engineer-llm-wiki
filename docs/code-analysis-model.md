@@ -45,7 +45,7 @@ Provider-native IDs may be retained as aliases when an external analyzer is used
 
 Anonymous symbols, generated code, macro-expanded entities, and entities without a reliable qualified name may require a locator-based provisional ID. Mark their identity quality as weak/candidate and reconcile them during updates rather than guessing continuity.
 
-Line numbers are locators, not stable identities. Every component observation is bound to a full source commit SHA. Set `identity_quality` to `strong` when repository path, qualified symbol, and signature provide a stable key; use `weak` for anonymous, generated, macro-dependent, or locator-only identities that require reconciliation.
+Line numbers are locators, not stable identities. Every component observation is bound to a full source commit SHA. Set `identity_quality` to `strong` when repository path, qualified symbol, and signature provide a stable key; use `weak` for anonymous, generated, macro-dependent, or locator-only identities that require reconciliation. Tree-sitter-derived Components may include `parser_artifact_locator` pointing to their exact normalized JSONL record.
 
 ## 4. Component kinds
 

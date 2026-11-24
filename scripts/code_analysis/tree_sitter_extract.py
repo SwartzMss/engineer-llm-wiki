@@ -177,7 +177,7 @@ class Extractor:
             "analysis_snapshot_ref": "manifest.json", "analysis_method": "tree_sitter_assisted",
             "parser_id": "tree-sitter", "parser_version": self.versions["runtime"],
             "grammar_id": f"tree-sitter-{lang}", "grammar_version": self.versions[lang],
-            "extractor_version": VERSION, "build_configuration_id": self.build_id, "artifact_ref": artifact}
+            "extractor_version": VERSION, "build_configuration_id": self.build_id, "analysis_artifact_ref": artifact}
         return eid
 
     def relation(self, typ, source_id, target_id, path, locator, canonical, status, lang, notes=None):
@@ -330,11 +330,13 @@ def run(args):
     components = sorted(ex.components.values(), key=lambda x: (x["path"], x["start_line"], x["kind"], x["qualified_name"]))
     relations = sorted(ex.relations.values(), key=lambda x: (x["source_locators"][0]["path"], x["source_locators"][0]["locator"], x["relation_type"], x["from_id"], x["to_id"]))
     for i, item in enumerate(components, 1):
+        item["parser_artifact_locator"] = f"components.jsonl#L{i}"
         for eid in item["evidence_ids"]:
-            ex.evidence[eid]["artifact_ref"] = f"components.jsonl#L{i}"
+            ex.evidence[eid]["analysis_artifact_ref"] = f"components.jsonl#L{i}"
     for i, item in enumerate(relations, 1):
+        item["parser_artifact_locator"] = f"relations.jsonl#L{i}"
         for eid in item["evidence_ids"]:
-            ex.evidence[eid]["artifact_ref"] = f"relations.jsonl#L{i}"
+            ex.evidence[eid]["analysis_artifact_ref"] = f"relations.jsonl#L{i}"
     evidence = sorted(ex.evidence.values(), key=lambda x: (x["path"], x["locator"], x["evidence_id"]))
     out.mkdir(parents=True, exist_ok=True)
     artifacts = {}
