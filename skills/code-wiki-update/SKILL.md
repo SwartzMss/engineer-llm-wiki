@@ -1,17 +1,28 @@
 ---
 name: code-wiki-update
-description: Incrementally update Code LLM Wiki pages after source repository or submodule revisions change, preserving provenance, human edits, and approval validity.
+description: Update Code LLM Wiki after source changes or explicitly requested query writeback, preserving evidence, human edits, navigation, and approval validity.
 ---
 
 # code-wiki-update
 
 ## Goal
 
-Refresh only the knowledge affected by source changes while keeping every accepted Claim tied to the exact revision that supports it.
+Refresh affected knowledge or retain a requested query finding as a candidate change, keeping every accepted Claim tied to the exact revision that supports it.
 
 ## Normative references
 
 Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md and references/update-report-template.md.
+
+Follow docs/wiki-maintenance.md for navigation, logging, and query capture. Use references/query-capture-template.md for requested answer writeback.
+
+## Modes
+
+- **Source update:** compare old/new source revisions and revalidate affected knowledge.
+- **Query capture:** the user requests saving an answer or new finding. Source revisions may be unchanged; inspect the finding and create a reviewed knowledge diff. A normal question does not authorize capture.
+
+Both modes use a candidate branch/worktree and the shared finish below. If the Wiki has no prior initialized manifest/base, route to Init before attempting capture; do not invent a baseline.
+
+Respect an explicit candidate-only or no-Review request under docs/skill-contracts.md. Prepare the requested diff and record later gates as not run; candidate delivery is not publication readiness. Snapshot binding, including uncommitted candidates, follows docs/human-review.md section 4.
 
 ## Preconditions
 
@@ -22,7 +33,7 @@ Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-
 
 If the previous mapping is missing or incomplete, report impact analysis as PARTIAL and broaden the review scope.
 
-## Procedure
+## Source-update procedure
 
 1. Read the previous Source Manifest, Page-Source Map, accepted Wiki revision, and pending user edits.
 2. Inspect current superproject commit and every relevant submodule pin.
@@ -37,8 +48,23 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 11. Update only affected pages. Do not regenerate unrelated pages.
 12. Update Source Manifest and Page-Source Map only for source revisions and pages actually inspected.
 13. Assess whether prior approvals are invalidated. Any relevant source, diff, manifest mapping, or scope change makes the approval stale.
-14. Run Lint on changed pages and their dependencies. If Lint PASS, the orchestrator MUST automatically delegate a fresh host-native Review Subagent using references/review-agent-task-template.md and skills/code-wiki-review/SKILL.md. Wait for a completed, snapshot-bound report. Do not ask the user to open a second conversation. If Subagent delegation/isolation is unavailable, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED.
-15. Present old/new revisions, impact report, diff, findings, and open questions for a new human decision.
+14. Continue through the shared finish.
+
+## Query-capture procedure
+
+1. Confirm the authorized finding/scope from the user's request; read the destination entry point, accepted index/pages, manifest/map, exact source revisions, and human edits.
+2. Locate the best existing page to extend. Create a new page only when its scope is distinct, using an existing entity type. Report a no-op if the requested knowledge is already represented accurately.
+3. Create a new draft Change Set with origin query_capture and a query-capture.md record using references/query-capture-template.md. Record the question as a bounded summary; do not persist the full chat.
+4. Reuse existing Claim IDs and original Evidence where they support the same fact. Inspect evidence for new conclusions; create new atomic Claims with justified verified/inferred/unknown status. Neither a prior answer nor a Wiki summary substitutes for original source evidence. Use bounded Ingest for authorized missing source inspection.
+5. Prepare candidate page/Claim/Evidence changes and update Page-Source Map dependencies. Preserve human edits and accepted knowledge. Record unchanged source revisions honestly; assess approval invalidation from the new knowledge diff even without a source diff.
+6. Continue through the shared finish. Capture has no shortcut to accepted/published knowledge.
+
+## Shared finish
+
+1. Synchronize contextual page links and wiki/index.md in the candidate diff. Include actual content/change state and keep unpublished findings out of accepted navigation. Record changed administrative paths as well as knowledge pages.
+2. Persist the update report and an observed update or capture event. Freeze the candidate snapshot; Lint/Review and later publication events are returned to the orchestrator and persisted outside that frozen snapshot under docs/wiki-maintenance.md.
+3. Recheck the execution boundary in docs/skill-contracts.md: candidate-only stops before Lint; no-Review never delegates a reviewer. If Lint is in scope, run it on changed pages and dependencies. After PASS, verify the binding under docs/snapshot-binding.md and automatically delegate a fresh host-native Review Subagent through references/review-agent-task-template.md and skills/code-wiki-review/SKILL.md only if Review is in scope. Wait for a completed, bound report. For requested Review that cannot execute, use execution NOT_RUN, decision null, Change Status pending_llm_review, and run outcome BLOCKED; a user-selected stop is reported separately as scoped completion with later gates not run.
+4. Present the source revision summary, impact/capture report, actual diff, findings, open questions, and the reached stop boundary. Proceed to human review only when it is in scope and the required gates passed. Retain existing approval/publication boundaries.
 
 ## Required outputs
 
@@ -48,8 +74,9 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 - Stale claims not yet revalidated.
 - Human-edit conflict report, if any.
 - Approval invalidation assessment.
-- Lint and independent Review results; if delegation is blocked, record Review execution status, null Review decision, unchanged Change Status, and Run outcome BLOCKED.
+- Reports for gates actually requested and run. For a user-selected stop, list omitted gates as NOT RUN due to scope without fabricating reports. If requested Review delegation is blocked after Lint PASS, record execution NOT_RUN, decision null, Change Status pending_llm_review, and Run outcome BLOCKED.
 - Proposed Git diff and update report.
+- Update origin (source_update or query_capture), capture record when applicable, synchronized index/cross-links, and operation event persistence status.
 
 ## Failure behavior
 

@@ -21,6 +21,7 @@ Follow:
 - docs/state-machine.md
 - docs/failure-handling.md
 - docs/language-policy.md
+- docs/wiki-maintenance.md
 
 Use:
 - references/process-template.md
@@ -136,12 +137,15 @@ If the Checkpoint is missing or inconsistent, reconstruct task state from durabl
 8. Mark claims verified, inferred, unknown, stale, or contradicted. Inferred claims require explicit reasoning; unknown claims require a gap description.
 9. Inspect both sides of interfaces when possible. A one-sided interface remains candidate/unknown.
 10. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and all existing candidate/accepted state boundaries.
+11. Add contextual links between related knowledge pages and synchronize wiki/index.md with candidate pages and actual page/change status. Persist the ingestion report and append the observed ingest event before freezing the candidate; deferred gate events follow docs/wiki-maintenance.md.
 
 ### 8. Quality gates
 
-Run Lint. If Lint PASS, the orchestrator MUST automatically delegate a fresh host-native Review Subagent using references/review-agent-task-template.md and skills/code-wiki-review/SKILL.md. Wait for a completed, snapshot-bound report.
+First apply the execution boundary in docs/skill-contracts.md, even for direct invocation. Candidate-only stops before Lint; no-Review never delegates a reviewer. Preserve the boundary for any nested task and report later gates as NOT RUN due to scope, not missing host capability.
 
-Do not ask the user to open a second conversation or copy a prompt. If Subagent delegation/isolation is unavailable, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED. There is no manual-session or same-context fallback for independent Review.
+If Lint is in scope, run it. If it passes and Review is also in scope, verify the immutable binding under docs/snapshot-binding.md and automatically delegate a fresh host-native Review Subagent using references/review-agent-task-template.md and skills/code-wiki-review/SKILL.md. Wait for a completed, snapshot-bound report. A full-workflow request still requires this automatic delegation.
+
+For Review within the requested scope, do not ask the user to open a second conversation or copy a prompt. If Subagent delegation/isolation is unavailable, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED. There is no manual-session or same-context fallback for independent Review.
 
 Keep all generated content as a candidate diff until human approval and explicit publication authorization.
 
@@ -158,7 +162,8 @@ Keep all generated content as a candidate diff until human approval and explicit
 - Page-Source Map entries for inspected sources only.
 - Ingestion report with planned/completed/partial/blocked tasks, coverage, failures, unknowns, and open questions.
 - Proposed Wiki diff.
-- Lint report and independent Review report; if delegation is blocked, record Review execution status, null Review decision, unchanged Change Status, and Run outcome BLOCKED.
+- Synchronized index, contextual page links, and ingestion event or explicit deferred-event location.
+- Reports for gates actually requested and run. For a user-selected stop, list omitted gates as NOT RUN due to scope without fabricating reports. If requested Review delegation is blocked after Lint PASS, record execution NOT_RUN, decision null, Change Status pending_llm_review, and Run outcome BLOCKED.
 
 ## Failure behavior
 
