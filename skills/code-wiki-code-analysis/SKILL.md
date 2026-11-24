@@ -63,14 +63,15 @@ For C/C++ repositories, prefer the bundled syntax extractor when its optional wh
 
 ```sh
 python scripts/code_analysis/tree_sitter_extract.py \\
-  --repo-root <source-repository> \\
-  --repository-id <repository-id> \\
-  --source-commit <full-40-character-sha> \\
-  --output-dir <wiki-candidate>/wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/tree-sitter \\
-  --profile <qnx|android|linux-tbox> \\
+  --repo-root <source-repository> \
+  --repository-id <repository-id> \
+  --source-commit <full-40-character-sha> \
+  --output-dir <wiki-candidate>/wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/tree-sitter \
+  --profile <qnx|android|linux-tbox> \
   --include src --include include
 ```
 
+- Run on a development host with Python 3.10+; this is not intended to run on the QNX target.
 - Install only with explicit authorization, using prebuilt wheels: `python -m pip install --only-binary=:all: -r scripts/code_analysis/requirements-tree-sitter.txt`. If a compatible wheel is unavailable, do not fall back to a source build; use Skill source inspection.
 - The helper reads Git-tracked C/C++ files at the pinned, clean commit, applies include/exclude and size limits, and writes only to the candidate Wiki workspace. It does not modify the source repository.
 - The first version extracts files, namespaces, classes, structs, enums, function/method declarations and definitions, include directives, and syntactic call sites. It emits normalized `components.jsonl`, `relations.jsonl`, `evidence.jsonl`, `diagnostics.json`, and `manifest.json`.

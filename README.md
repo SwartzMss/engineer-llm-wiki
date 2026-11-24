@@ -13,7 +13,7 @@
 - **源码证据**：重要结论拆分为 Claim，并关联 Evidence、repository、full commit 和 locator。
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
-- **代码分析**：Skill 负责模块理解和 Wiki 生成；C/C++ 可选使用 Tree-sitter 预编译 wheel 提取结构化语法事实，并将 Component / Relation / Evidence 持久化为 JSONL；不需要编译目标工程或引入 Clang AST。解析器不可用时回退到 Skill 源码分析。
+- **代码分析**：Skill 负责模块理解和 Wiki 生成；C/C++ 可选使用 Python 3.10+ 与 Tree-sitter 预编译 wheel 提取结构化语法事实，并将 Component / Relation / Evidence 持久化为 JSONL；不需要编译目标工程或引入 Clang AST。解析器不可用时回退到 Skill 源码分析。
 - **Ingest**：Repository Discovery → bounded Analysis Tasks（按需包含 Skill-first Code Analysis）→ Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
 - **上下文管理**：任务范围、逻辑单元级持久化、Sequential Session Handoff/Resume 与最小 Context Pack 均由 Skill/Prompt 规范；不依赖 Subagent 或独立运行时。
 - **质量门禁**：Lint → 自动委派独立 Review Subagent → Human Review → 显式授权发布。
