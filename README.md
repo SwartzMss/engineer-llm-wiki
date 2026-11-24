@@ -13,7 +13,7 @@
 - **源码证据**：重要结论拆分为 Claim，并关联 Evidence、repository、full commit 和 locator。
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
-- **代码分析**：以 Skill 直接读取固定版本源码为默认方式，拆解 Module、筛选关键 Component、验证 Code Relation 并生成有证据的图表；外部 Provider 仅为未来可选增强，不是当前依赖。
+- **代码分析**：Skill 负责模块理解和 Wiki 生成；C/C++ 可选使用 Tree-sitter 预编译 wheel 提取结构化语法事实，并将 Component / Relation / Evidence 持久化为 JSONL；不需要编译目标工程或引入 Clang AST。解析器不可用时回退到 Skill 源码分析。
 - **Ingest**：Repository Discovery → bounded Analysis Tasks（按需包含 Skill-first Code Analysis）→ Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
 - **上下文管理**：任务范围、逻辑单元级持久化、Sequential Session Handoff/Resume 与最小 Context Pack 均由 Skill/Prompt 规范；不依赖 Subagent 或独立运行时。
 - **质量门禁**：Lint → 自动委派独立 Review Subagent → Human Review → 显式授权发布。
@@ -50,6 +50,9 @@ Init
 - `docs/`：架构、Schema、Claim/Evidence、状态机、失败处理、质量门禁、人工审批和 Skill 合约。
 - `references/`：知识模板、Manifest、Page-Source Map、各类报告和决策记录模板。
 - `examples/`：合成示例材料。
+- `scripts/code_analysis/tree_sitter_extract.py`：可选 Tree-sitter C/C++ 结构提取器，由 Code Analysis Skill 调用；不编译目标工程。
+- `scripts/code_analysis/requirements-tree-sitter.txt`：固定的预编译 Python wheel 依赖。
+- `tests/test_tree_sitter_extract.py`：Tree-sitter 提取器测试（未安装可选 wheel 时跳过集成测试）。
 - `tests/recovery_fixture.py`：生成和检查恢复演练的数据，不执行 Wiki 工作流；见 [合成恢复验证](examples/recovery-validation.md)。
 
 ## 核心约束
@@ -134,4 +137,4 @@ wiki/
 - Snapshot Binding: `references/snapshot-binding-template.md`
 - Publication Plan / Progress and Authorization: `references/publication-plan-template.md`, `references/publication-progress-template.md`
 
-The current design defines a context-bounded, resumable Skill/Prompt workflow and its design contracts. Code Analysis is performed directly by the Skill through bounded source inspection; external analyzers are deferred optional extensions. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.
+The current design defines a context-bounded, resumable Skill workflow. Code Analysis is performed by the Skill, with optional Tree-sitter C/C++ syntax extraction through prebuilt wheels; Clang AST and external analyzers remain deferred. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.

@@ -3,8 +3,9 @@
 ## Unreleased
 
 - Add repository-scoped Module / Code Component / Code Relation / Diagram knowledge beneath the existing Process-centric model, without changing Process as the primary system-knowledge entity.
-- Add a Skill-first, source-first Code Analysis workflow: bounded Module decomposition, selective Component inventory, source-verified Code Relations, and evidence-backed diagrams.
-- Add source-first Analysis Snapshot/Report templates and update/Lint rules; defer CodeWiki CLI/MCP integration and all external analyzers to a future opt-in extension.
+- Add a Skill-first Code Analysis workflow with optional Tree-sitter C/C++ syntax extraction using prebuilt wheels; no target-project compile, Clang AST, or MCP service.
+- Persist normalized Component/Relation/Evidence JSONL artifacts, parser provenance, checksums, and diagnostics in candidate snapshots; retain Skill source inspection as fallback.
+- Add parser-aware Snapshot/Report templates and Update/Lint rules; keep CodeWiki CLI/MCP and external analyzers as separate future opt-in extensions.
 - Define versioned snapshot-binding bundles, portable registry references, integrity/reconstruction checks, and cross-session recovery/archival; bind Change Set, Review, and Human Decision to the same record digest.
 - Define publication plans and durable progress/authorization records with write-ahead commit identities, checked target updates, idempotent retry, and receipt-gated visibility for new publications.
 - Apply explicit candidate-only/no-Review boundaries before gate steps in Ingest, Integrate, and Update, including direct and nested invocation.

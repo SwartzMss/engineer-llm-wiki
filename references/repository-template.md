@@ -28,7 +28,9 @@ Describe the repository's evidenced responsibility. Do not assume one repository
 ## 3. Repository-Internal Code Analysis
 
 - Code Analysis Snapshot:
-- Analysis method (source-first by default):
+- Analysis method (Skill source inspection by default; optional Tree-sitter-assisted):
+- Optional Tree-sitter runtime / grammar / extractor versions and artifact path:
+- Parser coverage / syntax errors / skipped files:
 - Optional Provider / version / configuration digest (only when actually used):
 - Included / excluded source scope:
 - Coverage and diagnostics:
