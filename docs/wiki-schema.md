@@ -110,7 +110,7 @@ Every substantive page begins with metadata equivalent to the following. Root AG
     last_reviewed: null
     ---
 
-Use stable IDs. `content_status` is candidate / accepted / stale / superseded. Change Set status is tracked separately. Keep machine-readable keys, IDs, profile IDs, relationship types, and status enums in canonical English. Human-readable titles and descriptions use Simplified Chinese by default.
+Use stable IDs. `content_status` is candidate / accepted / stale / superseded. Change Set status is tracked separately. Repository-scoped Module pages use `type: module`; optional high-value symbol pages use `type: code_component`. Keep machine-readable keys, IDs, profile IDs, relationship types, and status enums in canonical English. Human-readable titles and descriptions use Simplified Chinese by default.
 
 ## 7. Claim representation
 

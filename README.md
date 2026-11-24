@@ -40,6 +40,7 @@ Init
 - `query`：从索引定位已发布知识，显式区分推断、未知和过期内容；需要保存答案时转入 `update`。
 - `update`：根据源码变化和 Page-Source Map，或明确要求保存的查询发现，生成候选更新；同步页面链接和索引。
 - `review`：由入口 Skill 自动委派独立 Subagent，在新上下文中复核知识结论、证据和关系；不支持手动新建会话的回退流程。
+- `code-analysis`：可选提取 Repository 内部 Module、Component、调用/依赖关系和分析覆盖率。
 - `lint`：检查结构、链接、证据、映射、状态和一致性。
 
 ## 仓库结构
@@ -125,6 +126,7 @@ wiki/
 - Human Review Summary: `references/human-review-summary-template.md`
 - Human Decision: `references/human-decision-template.md`
 - Code Analysis Snapshot / Report: `references/code-analysis-snapshot-template.md`, `references/code-analysis-report-template.md`
+- Example Code Analysis Snapshot: `examples/code-analysis-snapshot.yaml`
 - Repository Module page: `references/module-template.md`
 - Destination Wiki Entry: `references/wiki-agents-template.md`
 - Content Index / Operation Log: `references/wiki-index-template.md`, `references/wiki-log-template.md`

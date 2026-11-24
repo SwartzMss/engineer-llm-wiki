@@ -25,8 +25,6 @@ This repository provides a portable set of Skills and Prompts for building and m
 ## Normative documents
 
 All Skills MUST follow:
-- docs/code-analysis-model.md
-- docs/code-analysis-provider.md
 - docs/wiki-schema.md
 - docs/claim-evidence-model.md
 - docs/state-machine.md
@@ -39,6 +37,8 @@ All Skills MUST follow:
 - docs/wiki-maintenance.md
 
 The Ingest Skill MUST additionally follow docs/context-management.md. Sequential Session Handoff/Resume is supported through durable Checkpoints, Handoff Notes, and minimal Context Packs; it does not require Subagents and cannot create a new host conversation unless the host exposes that capability.
+
+The Code Analysis Skill and any Skill that creates or consumes Module, Code Component, Code Relation, Diagram, or Code Analysis Snapshot records MUST additionally follow docs/code-analysis-model.md and docs/code-analysis-provider.md.
 
 ## Output language policy
 
