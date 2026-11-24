@@ -98,9 +98,12 @@ def qualify(name: str, scopes: list[str]) -> str:
         return name[2:]
     if not name:
         return ""
-    if "::" in name and scopes and name.startswith("::".join(scopes) + "::"):
-        return name
-    return "::".join([*scopes, name]) if scopes and "::" not in name else name
+    if "::" in name:
+        prefix = "::".join(scopes)
+        if prefix and (name == prefix or name.startswith(prefix + "::")):
+            return name
+        return "::".join([*scopes, name]) if scopes else name
+    return "::".join([*scopes, name]) if scopes else name
 
 
 def parse_errors(root, limit=50):
@@ -300,9 +303,11 @@ def run(args):
     scope = {"included_paths": args.include or ["all tracked C/C++ files outside default exclusions"],
              "excluded_paths": sorted(set(args.exclude + ["**/" + x + "/**" for x in EXCLUDED]))}
     created = args.created_at or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    limits = {"max_file_bytes": args.max_file_bytes, "max_total_bytes": args.max_total_bytes,
+              "max_files": args.max_files}
     analysis_id = args.analysis_id or "tree-sitter-" + digest(json.dumps(
         [args.repository_id, args.source_commit.lower(), scope, sorted(set(args.profile)), args.build_configuration_id,
-         versions, VERSION], sort_keys=True))[:16]
+         limits, versions, VERSION], sort_keys=True))[:16]
     ex = Extractor(args.repository_id, args.source_commit.lower(), args.profile, args.build_configuration_id,
                    analysis_id, created, versions)
     inspected, skipped, diagnostics = [], [], []
@@ -319,6 +324,9 @@ def run(args):
         if result["parse_error_count"]:
             diagnostics.append({"path": path, "parse_error_count": result["parse_error_count"],
                                 "samples": result["parse_error_samples"]})
+    # Detect edits made while parsing so one snapshot cannot mix source revisions.
+    if verify_checkout(root, args.source_commit) != tracked:
+        raise RuntimeError("tracked source inventory changed during extraction; discard this run and retry")
     components = sorted(ex.components.values(), key=lambda x: (x["path"], x["start_line"], x["kind"], x["qualified_name"]))
     relations = sorted(ex.relations.values(), key=lambda x: (x["source_locators"][0]["path"], x["source_locators"][0]["locator"], x["relation_type"], x["from_id"], x["to_id"]))
     for i, item in enumerate(components, 1):
@@ -336,6 +344,7 @@ def run(args):
     partial = not inspected or bool(skipped) or bool(errors)
     diagnostic_doc = {"schema_version": 1, "files": inspected, "files_excluded": len(excluded),
         "files_skipped_by_limits": skipped, "total_source_bytes": total, "parse_error_count": errors,
+        "diagnostics": diagnostics,
         "limitations": ["Syntax parsing only; target compiler and compile_commands.json are not executed.",
           "Preprocessor branches, target macros, include search paths, and platform build variants are not resolved.",
           "Call expressions remain unresolved; C++ overloads, types, virtual dispatch, callbacks, and function pointers are not semantically resolved.",
@@ -347,7 +356,7 @@ def run(args):
         "repository_id": args.repository_id, "source_commit": args.source_commit.lower(), "created_at": created,
         "execution_status": "COMPLETED", "coverage_status": "partial" if partial else "complete", "scope": scope,
         "profile_ids": sorted(set(args.profile)), "build_configuration_id": args.build_configuration_id,
-        "compile_commands_digest": None, "parser": {"id": "tree-sitter", "runtime_version": versions["runtime"],
+        "compile_commands_digest": None, "limits": limits, "parser": {"id": "tree-sitter", "runtime_version": versions["runtime"],
           "extractor_version": VERSION, "grammars": {"c": versions["c"], "cpp": versions["cpp"]},
           "header_policy": ".h is parsed as C and C++; choose fewer syntax errors, tie-break to C++",
           "compile_configuration_applied": False, "semantic_resolution": False},
