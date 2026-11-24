@@ -88,13 +88,16 @@ Use one overall run outcome, stored separately from Change Set status:
 
 `BLOCKED` is not a Change Set status, Review execution status, or LLM review decision. A PARTIAL or BLOCKED run cannot create accepted Wiki knowledge. A failed optional CMake DOT attempt alone does not make an otherwise complete ingestion fail.
 
-## 7. Optional Code Analysis Provider failures
+## 7. Source-first Code Analysis failures and optional provider failures
 
-- **Provider not configured or unavailable:** mark provider execution NOT_RUN and code-level coverage partial/not_started. Continue unrelated bounded Process analysis; do not claim a complete Module Tree, symbol index, or call graph.
+- **External provider not installed, not configured, or not selected:** normal. Run the Skill's bounded source-inspection workflow; do not mark Code Analysis NOT_RUN or partial solely because no provider exists.
 - **Repository / commit mismatch:** block Code Analysis for the affected Repository until the checkout matches the Source Manifest.
-- **Unsupported language, parser error, excluded paths, or unresolved symbols:** record exact counts/scope when available and retain unresolved edges. Do not fill gaps with guessed relations.
-- **Provider schema/version change:** stop normalization for the incompatible artifact, record the exact provider version and field mismatch, and do not silently reinterpret old snapshots.
-- **Temporary MCP session expired or closed:** if required artifacts were not persisted, rerun the analysis. Never cite a path under a deleted session workspace as durable evidence.
-- **Configuration / Profile not represented:** do not generalize one parse result to QNX, Android, and Linux-TBOX. Keep uninspected variants Unknown.
-- **Generated provider Markdown conflicts with source or human edits:** source evidence and accepted human edits take precedence; preserve the conflict for review.
-- **Diagram evidence insufficient:** syntax-valid but semantically unsupported diagrams remain candidate or are omitted. Static calls do not prove runtime sequence.
+- **Required source, configuration, or test is inaccessible:** mark only the affected finding/task unknown or partial; continue independent bounded tasks.
+- **Module boundary or symbol identity is ambiguous:** preserve candidate/ambiguous status and the competing evidence; do not force a grouping or merge identities.
+- **Call target cannot be resolved:** preserve the call-site as unresolved; do not infer a callee from a matching name or comment.
+- **Unsupported language construct, macro, conditional compilation, generated code, virtual dispatch, callback, or function pointer:** record the limitation and keep unverified edges unknown/unresolved.
+- **Source locator cannot be reopened at the pinned commit:** do not promote the related fact to verified.
+- **Optional provider invocation fails or its schema/provenance is invalid:** reject only the affected provider artifact and continue with source inspection where possible.
+- **Optional provider workspace expires:** rerun only if its artifacts are genuinely needed; never cite a vanished temporary path.
+- **Configuration / Profile not inspected:** do not generalize findings to QNX, Android, and Linux-TBOX; keep uninspected variants Unknown.
+- **Diagram evidence insufficient:** omit the diagram or mark it candidate with explicit gaps. Static calls do not prove runtime sequence.
