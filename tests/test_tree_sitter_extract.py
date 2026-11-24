@@ -33,8 +33,12 @@ class PureHelperTests(unittest.TestCase):
                          "vehicle::PowerManager::Suspend")
         self.assertEqual(extractor.qualify("::global_fn", ["vehicle"]), "global_fn")
 
+    @unittest.skipIf(HAS_TREE_SITTER, "Tree-sitter wheels are installed")
+    def test_missing_parser_explains_binary_only_install(self):
+        with self.assertRaisesRegex(RuntimeError, "only-binary=:all:"):
+            extractor.load_parsers()
 
-@unittest.skipUnless(HAS_TREE_SITTER, "optional Tree-sitter wheels are not installed")
+
 class ExtractorIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="code-wiki-tree-sitter-")
@@ -72,6 +76,7 @@ class ExtractorIntegrationTests(unittest.TestCase):
         values.update(overrides)
         return Namespace(**values)
 
+    @unittest.skipUnless(HAS_TREE_SITTER, "optional Tree-sitter wheels are not installed")
     def test_extracts_components_unresolved_calls_and_provenance(self):
         metadata = extractor.run(self.args())
         self.assertEqual(metadata["analysis_method"], "tree_sitter_assisted")
@@ -90,6 +95,9 @@ class ExtractorIntegrationTests(unittest.TestCase):
         self.assertTrue(any(item["relation_type"] == "includes" for item in relations))
         self.assertTrue(all(item["evidence_type"] == "static_analysis" for item in evidence))
         self.assertTrue(all(item["commit"] == self.commit for item in evidence))
+        self.assertTrue(all(item.get("parser_artifact_locator") for item in components))
+        self.assertTrue(all(item.get("parser_artifact_locator") for item in relations))
+        self.assertTrue(all(item.get("analysis_artifact_ref") for item in evidence))
         self.assertTrue(all(item.get("parser_artifact_locator") for item in components))
         self.assertTrue(all(item.get("parser_artifact_locator") for item in relations))
         self.assertTrue(all(item.get("analysis_artifact_ref") for item in evidence))
