@@ -104,6 +104,11 @@ A static `calls` edge is not a complete execution trace and does not prove that 
 
 The initial parser-assisted implementation uses Tree-sitter for **C and C++ syntax extraction only**. It is a first-party optional helper invoked by the Code Analysis Skill, not an external Provider and not a separate service.
 
+Snapshot \`analysis_method\` values are:
+- \`skill_source_inspection\`: Skill-driven bounded source inspection without a parser.
+- \`tree_sitter_assisted\`: the bundled Tree-sitter helper actually ran and its normalized artifacts were persisted.
+- \`external_provider_assisted\`: an explicitly selected external analyzer actually ran. Tree-sitter does not use this value.
+
 - Install the pinned Python runtime and C/C++ grammar wheels from \`scripts/code_analysis/requirements-tree-sitter.txt\` with \`--only-binary=:all:\`. This prevents source builds; no target-project compiler, Clang toolchain, compile, link, or execution is required.
 - The helper inventories Git-tracked files at the exact pinned commit, applies explicit include/exclude scope and size limits, and writes only to the candidate Wiki workspace. It refuses a mismatched commit, dirty tracked source worktree, or output path inside the source repository.
 - The initial grammar set is C and C++. A \`.h\` file is parsed as both C and C++; the parse with fewer syntax errors is selected, with C++ as the tie-breaker.
