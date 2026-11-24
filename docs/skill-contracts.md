@@ -22,7 +22,7 @@ The detailed shared rules live in docs/wiki-schema.md, docs/claim-evidence-model
 
 | Skill | Required inputs | Primary outputs | Mutation boundary | Stop / blocked conditions |
 |---|---|---|---|---|
-| code-analysis | Pinned Repository, scope, Process/Profile context, optional CodeWiki/provider | Normalized Code Analysis Snapshot, Module Tree, Code Relations, diagnostics and report | Candidate Change Set metadata only; never writes accepted pages directly | Provider absence is NOT_RUN/PARTIAL and does not block unrelated Process Ingest; commit mismatch, corrupt snapshot, or invalid source locators block the affected code-analysis scope |
+| code-analysis | Pinned Repository, bounded source scope, Process/Profile context, authorized Wiki candidate | Source-first Code Analysis Snapshot, candidate Module Tree, selected Components, verified/unresolved Code Relations, evidence-backed diagrams and report | Candidate Change Set metadata/pages only; never writes accepted pages directly | Commit mismatch, inaccessible required source, unresolved conflicts, or invalid evidence locators block/limit the affected scope; external provider absence is not a failure |
 | init | Source superproject, Wiki destination, Git/submodule state | Source Manifest, repository inventory, candidate mappings, Wiki skeleton, destination AGENTS.md, index/log, init report | Creates inventory and maintenance artifacts in authorized Wiki only; preserves existing instructions | Missing source access, unsafe Git state, unresolved source snapshot; unresolved mappings stay candidate/unknown |
 | ingest | Manifest, repository ID, pinned commit, process/profile scope, applicable instructions, prior plan/checkpoint/context pack when resuming | Repository Map, bounded Analysis Plan/Task Reports, Checkpoint, Session Handoff Note, next Context Pack, Process pages, claims/evidence, page-source map entries, ingestion report | Candidate Wiki pages and Change Set-scoped workflow artifacts only | Commit mismatch, missing required scope, inaccessible repository, context/task cannot be safely recovered, stale/missing handoff artifacts, unresolved conflict, sensitive data exposure |
 | integrate | Process pages with explicit review/content status, manifest, profile mappings, interface evidence | System pages, relationship records, interface/workflow pages, integration report | Candidate System-level Wiki pages only | Missing prerequisites or unresolved critical relationship evidence; produce gap report instead |
@@ -147,13 +147,14 @@ The Ingest Skill MUST support sequential Session Handoff and Resume without requ
 - Session metadata, Task execution status, and coverage status are workflow metadata. They MUST NOT be conflated with Claim, Evidence, Change Set, Review, Human Decision, or Publication states.
 - This manual fresh-session mechanism applies to sequential Ingest only. It MUST NOT be used as a manual-session or same-context fallback for the independent Review gate.
 
-## 7. Optional Code Analysis contract
+## 7. Source-first Code Analysis contract
 
-The optional `code-analysis` Skill follows docs/code-analysis-model.md and docs/code-analysis-provider.md.
+The code-analysis Skill follows docs/code-analysis-model.md and docs/code-analysis-provider.md.
 
-- It runs only when code-level detail is in scope or the user requests it; it does not replace Process discovery or bounded Analysis Tasks.
-- It analyzes each Repository at its own pinned commit and records provider/version, configuration, included/excluded paths, coverage, diagnostics, and unresolved relations.
-- Provider-native artifacts are normalized and persisted inside the candidate Change Set before any temporary provider workspace is closed.
-- It returns candidate Module / Component / Relation facts. Ingest remains responsible for semantic Process mapping, Claim wording, final Wiki pages, and the existing gates.
-- No provider is mandatory. If unavailable, report provider execution NOT_RUN and code-level coverage partial/not_started; continue unrelated Process work without claiming a complete index.
-- Provider facts, diagrams, and generated Markdown remain candidate material. They do not bypass Claim/Evidence, Lint, independent Review, Human Approval, or explicit Publication.
+- It runs when code-level detail is requested or materially improves the selected Ingest scope; it does not replace Process discovery or bounded Analysis Tasks.
+- It analyzes each Repository at its own pinned commit using the host's normal file/Git capabilities. No CLI, MCP server, external provider, AST engine, or separate service is required.
+- It records the declared source scope, inspected paths/ranges, selected Component inventory, Module grouping rationale, evidence-backed relations, diagrams, coverage, diagnostics, and unresolved items.
+- Coverage is scoped to declared Analysis Tasks; it must never imply exhaustive repository-wide symbol or call-graph coverage.
+- An external provider is a future opt-in enhancement only. If one is explicitly used, its provenance and raw artifact locators are recorded and its findings are reconciled against source.
+- It returns candidate Module / Component / Relation facts. Ingest remains responsible for semantic Process mapping, Claim wording, final Wiki pages, Page-Source Map, and the existing gates.
+- Source findings, provider facts, and diagrams remain candidate material. They do not bypass Claim/Evidence, Lint, independent Review, Human Approval, or explicit Publication.

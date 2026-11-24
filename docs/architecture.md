@@ -133,15 +133,15 @@ Every relationship needs evidence, status, and profile scope when platform-depen
 Code Analysis adds implementation detail below Process pages without changing the Process-centric system model.
 
 - Run analysis independently for each Repository at its pinned full commit.
-- Prefer an optional provider such as CodeWiki 2.x; normalize its output into a candidate Code Analysis Snapshot.
-- Persist raw and normalized artifacts under `wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/`; never rely on an expiring MCP workspace.
+- The code-wiki-code-analysis Skill directly inspects the pinned source in bounded tasks and writes a candidate Code Analysis Snapshot. No CodeWiki CLI, MCP server, external provider, or AST engine is required.
+- An external analyzer may be evaluated later as an opt-in accelerator; its output must be reconciled against source and normalized into the same snapshot. It is not part of the default execution path.
 - Organize Module pages under `wiki/repositories/<repository-id>/modules/<module-id>/`.
 - Link Process pages to relevant Modules through an evidence-backed Process-to-Module mapping.
 - Keep ordinary symbols in a component index; create separate Class / Function pages only for high-value implementation details.
 - Generate dependency and call diagrams from normalized relations. CFG, Sequence, State, and Data Flow diagrams require analyzers or source evidence capable of establishing those facts.
 - Static calls do not establish runtime execution order, Process boundaries, IPC, startup order, or Profile support.
 
-See `docs/code-analysis-model.md`, `docs/code-analysis-provider.md`, and `skills/code-wiki-code-analysis/SKILL.md`.
+See `docs/code-analysis-model.md`, `docs/code-analysis-provider.md` (future optional extension contract), and `skills/code-wiki-code-analysis/SKILL.md`.
 
 ## 10. CMake DOT
 

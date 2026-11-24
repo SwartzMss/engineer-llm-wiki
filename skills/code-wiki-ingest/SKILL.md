@@ -62,16 +62,15 @@ If the source commit does not match the manifest, stop ingestion for that reposi
 
 Generated output, build directories, vendored dependencies, and unrelated test data are excluded by default. Include them only when a specific task requires them. Tests may be necessary evidence and must be selected when they demonstrate behavior.
 
-### Optional repository-internal Code Analysis
+### Repository-internal Code Analysis
 
 When the user requests module/class/function detail, diagrams, or the selected Process benefits from implementation mapping, invoke `skills/code-wiki-code-analysis/SKILL.md` for the relevant Repository and pinned commit.
 
-- Keep the analysis repository-scoped; do not equate Module with Process.
-- Prefer the optional CodeWiki 2.x provider when already available. Do not install/configure it without authorization.
-- Persist its normalized snapshot, raw artifacts, coverage, and diagnostics under the candidate Change Set before the provider session is closed.
-- Use the Module Tree and Code Relations to guide targeted Analysis Tasks; do not bulk-read all component source into one context.
+- The Skill itself performs source-first analysis through bounded discovery, targeted source reads, Module decomposition, selected Component inventory, relation verification, and diagram generation.
+- No CodeWiki CLI, MCP server, external provider, AST package, or separate service is required or assumed.
+- Use the Module Tree and selected Code Relations to guide bounded Analysis Tasks; do not bulk-read all component source into one context.
 - Map Modules to Process IDs only with evidence. Preserve candidate/unknown mappings.
-- If the provider is unavailable, record code-analysis NOT_RUN and partial/not_started coverage; continue the Process tasks that can be completed through bounded source inspection.
+- Record the exact inspected paths/ranges and unresolved scope. Coverage complete means the declared tasks met their acceptance criteria, not that every repository symbol or call edge was indexed.
 - Use the Module template for high-value internal modules. Do not create a page for every function.
 
 ### 2. Build an Analysis Plan before deep reading
@@ -149,7 +148,7 @@ If the Checkpoint is missing or inconsistent, reconstruct task state from durabl
 3. If substantial new source analysis is required, create a focused follow-up Analysis Task and checkpoint it.
 4. Analyze responsibility, boundaries, lifecycle, interfaces, runtime dependencies, data flow, security, deployment, resource constraints, and failure behavior only to the extent supported by the task coverage.
 5. Inspect QNX, Android, and Linux-TBOX separately, but only for profiles present or explicitly in scope. Record Process-to-Profile support status and evidence.
-6. Treat CMake Graphviz DOT only as optional build-target dependency evidence. It does not prove runtime dependencies, IPC, startup order, or call flow. AST/Tree-sitter/Clang extraction remains deferred.
+6. Treat CMake Graphviz DOT only as optional build-target dependency evidence. It does not prove runtime dependencies, IPC, startup order, or call flow. Code-level Module/Component/Relation analysis is performed by the source-first Code Analysis Skill when in scope; AST/Tree-sitter/Clang extraction and external CodeWiki adapters remain deferred.
 7. Split material statements into atomic Claims. Map each Claim to exact Evidence records with repository, full commit, path, locator, evidence type, profile scope, and supports/contradicts/qualifies relation.
 8. Mark claims verified, inferred, unknown, stale, or contradicted. Inferred claims require explicit reasoning; unknown claims require a gap description.
 9. Inspect both sides of interfaces when possible. A one-sided interface remains candidate/unknown.
