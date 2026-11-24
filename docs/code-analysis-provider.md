@@ -52,23 +52,34 @@ The analysis snapshot is part of the candidate Change Set and must be included i
 
 CodeWiki provides both an MCP / IDE-driven workflow and a CLI workflow. Its upstream file layout and tool schemas may evolve; record the exact CodeWiki version and inspect the actual output for that version rather than assuming a permanent schema.
 
+The adapter notes below were checked against the upstream main source at commit `f07bb460b737c060745bf69514ee8302750e28ee` on 2026-11-24. This is a reproducible inspection baseline, not a substitute for recording the exact installed release/commit on each run.
+
 ### MCP / IDE-driven mode
 
-The upstream MCP guide documents these analysis artifacts in the session workspace:
+The MCP workflow writes artifacts to two locations; do not assume that every file is in the session workspace.
 
-- `component_index.json`
-- `leaf_nodes.json`
-- `languages.json`
-- `summary.json`
-- optional `changes.json`
-- after clustering: `module_tree.json`, `first_module_tree.json`, `processing_order.json`, and `module_tree_validation.json`
-- after component reads: `sources/*.src`
+**Session workspace** (`.codewiki/sessions/<session_id>/` under the analysis checkout):
+
+- `component_index.json` — compact array of component id, type and file; join with the full dependency graph for richer Node metadata.
+- `leaf_nodes.json` — clustering candidate component IDs, not the complete component inventory.
+- `languages.json` and `summary.json` — coverage summary and bounded preview, not a substitute for the full files.
+- optional `changes.json` — incremental-change hint.
+- after module clustering: `processing_order.json` and `module_tree_validation.json`.
+- after component reads: `sources/*.src`.
+
+**Provider output directory** (the `output_dir` returned by `analyze_repo`):
+
+- `temp/dependency_graphs/<sanitized_repo_name>_dependency_graph.json` — full component Node records and serialized `depends_on` arrays.
+- optional `temp/artifact_index.json` — artifact inventory when artifact analysis is enabled.
+- after module clustering: `module_tree.json` and `first_module_tree.json`.
+
+The provider output directory defaults to `repo_path/docs` in the inspected MCP implementation. Always pass an explicit output_dir outside the analysis checkout; do not let CodeWiki write generated output into the user's source worktree. The session workspace is still created below the analysis checkout, so run MCP mode against a disposable analysis worktree/copy pinned to the exact commit, not the authoritative source worktree. Verify the source repository remains unchanged.
 
 The documented workflow uses `analyze_repo`, `read_code_components`, `get_prompt`, `save_module_tree`, and `get_processing_order`. Use the provider's component index and dependency facts as analysis inputs; do not treat its generated Markdown pages as the canonical destination Wiki.
 
-**Important lifecycle rule:** CodeWiki MCP stores large outputs in `.codewiki/sessions/<session_id>/`. Its `close_session` operation writes metadata and removes the session workspace. Copy or normalize all required artifacts into the candidate Change Set before closing the session. If the workspace has already expired or been removed, rerun analysis; do not cite the vanished path.
+**Important lifecycle rule:** the session workspace is temporary and the session expires after two hours of inactivity in the inspected implementation. `close_session` removes the session workspace. Copy or normalize required workspace artifacts into the candidate Change Set before closing the session or allowing it to expire. Provider-output-directory artifacts are separate; persist and checksum those as well. If a required artifact has disappeared, rerun analysis rather than citing a vanished path.
 
-The MCP mode's module-level change detection is a hint for routing work. The canonical impact decision remains based on this Wiki's Page-Source Map and verified source revisions.
+`processing_order.json` is a leaf-first documentation-generation order, not runtime execution order. `changes.json` is an advisory hint; the inspected helper can use mtime fallback and substring path matching. Canonical impact remains based on exact Git diffs and this Wiki's Page-Source Map.
 
 ### CLI mode
 
@@ -84,7 +95,7 @@ Capture the graph and metadata artifacts required for the normalized snapshot. T
 
 ### What CodeWiki can and cannot establish
 
-CodeWiki 2.x uses Tree-sitter-based repository analysis and includes C/C++ component and call-relationship extraction. Its C++ call resolution is still a static analysis result with explicit unresolved cases and heuristic boundaries.
+CodeWiki 2.x uses Tree-sitter-based repository analysis and includes C/C++ component and call-relationship extraction. Its internal analysis may track caller/callee resolution details, but the inspected MCP/CLI dependency-graph serialization converts those relationships into Node `depends_on` arrays. The persisted Node graph does not retain the original call-site line or `is_resolved` flag. Therefore, normalize those persisted edges as generic `depends_on` relations; do not label them `calls` or claim call-site/resolution completeness unless a separate raw provider artifact exposes that metadata and the adapter preserves it.
 
 It can help identify files, symbols, module groupings, structural dependencies, and candidate call relationships. Do not assume it provides compiler-complete C++ semantic resolution, complete virtual dispatch, all function-pointer/callback targets, macro-expanded behavior, build-variant coverage, runtime reachability, CFG, PDG/DDG, lock ownership, or actual execution order.
 

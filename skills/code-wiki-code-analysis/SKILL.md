@@ -63,14 +63,19 @@ If no provider is available:
 
 ### 3. Run the provider
 
-For CodeWiki MCP mode, use the configured tools when available:
+For CodeWiki MCP mode, first create a disposable analysis worktree/copy at the exact pinned commit. Do not run against the authoritative source worktree: CodeWiki creates `.codewiki/sessions/<session_id>/` below its repository path. Verify the analysis checkout's HEAD and tracked-file state before and after the run.
 
-1. Call `analyze_repo` for the pinned repository and declared scope.
-2. Read the workspace's `component_index.json`, `leaf_nodes.json`, `languages.json`, `summary.json`, and `changes.json` when present. Large files must be read through the host's file tools, not copied wholesale into the model context.
-3. Use `read_code_components` in bounded batches for components relevant to the selected Process / Module tasks.
-4. Use `get_prompt("cluster")` and `save_module_tree` to create a functional Module Tree when clustering is in scope. Group by functional cohesion and evidenced relationships; directory proximity is only a hint. Do not force a fixed module count.
-5. Read `processing_order.json` and any validation diagnostics. Preserve unassigned/orphan components as unresolved rather than silently dropping them.
-6. Capture provider version, workspace paths, diagnostics, and the actual tool mode.
+Pass an explicit `output_dir` outside that disposable checkout. The inspected CodeWiki MCP implementation defaults this path to `repo_path/docs`, which can otherwise pollute the source checkout. Keep the source files at the pinned revision and allow only provider scratch/output writes in the disposable analysis area.
+
+Use the configured tools when available:
+
+1. Call `analyze_repo` with the disposable repo_path, explicit output_dir, pinned scope, include/exclude patterns, and recorded gitignore/artifact options.
+2. Read `component_index.json`, `leaf_nodes.json`, `languages.json`, `summary.json`, and `changes.json` from the returned session workspace when present. Large files must be read through host file tools, not copied wholesale into the model context.
+3. Read the full dependency graph from the returned output_dir under `temp/dependency_graphs/`; read `temp/artifact_index.json` when artifact analysis is enabled. Do not assume these graph artifacts are in the session workspace.
+4. Use `read_code_components` in bounded batches for components relevant to the selected Process / Module tasks.
+5. Use `get_prompt("cluster")` and `save_module_tree` to create a functional Module Tree when clustering is in scope. The saved module_tree.json and first_module_tree.json are under output_dir; processing_order.json and module_tree_validation.json are in the session workspace. Group by functional cohesion and evidenced relationships; directory proximity is only a hint. Do not force a fixed module count.
+6. Preserve unassigned/orphan components and validation diagnostics as unresolved rather than silently dropping them.
+7. Capture provider version/source commit, output_dir, workspace paths, diagnostics, and actual tool mode.
 
 For CodeWiki CLI mode, inspect the actual version's `module_tree.json`, `metadata.json`, `temp/dependency_graphs/`, and `temp/artifact_index.json` when present. Treat generated Markdown as provisional material, not as the canonical Wiki output.
 
@@ -82,7 +87,8 @@ Do not assume every CodeWiki version or mode emits every artifact. Record unavai
 2. In MCP mode, persist all required data **before** `close_session`, because the documented cleanup removes the session workspace.
 3. Normalize provider-specific IDs and records according to `references/code-analysis-snapshot-template.md`.
 4. Bind every component and relation to the exact source commit, repository-relative path, locator, provider version, and configuration scope.
-5. Keep unresolved, ambiguous, external, unsupported, and excluded relations explicit.
+5. For the inspected CodeWiki dependency graph, preserve exported Node.depends_on edges as depends_on. Do not promote them to calls: the serialized graph does not retain call-site lines or the original is_resolved flag. Use calls only when another preserved provider artifact or direct source inspection supplies call-specific evidence and endpoint resolution.
+6. Keep unresolved, ambiguous, external, unsupported, and excluded relations explicit.
 6. Generate a Code Analysis Report using `references/code-analysis-report-template.md`.
 7. Do not use CodeWiki's `write_doc_file` output as the final destination Wiki. Ingest generates Module pages using this repository's schema, Chinese language policy, Claim/Evidence model, and quality gates.
 

@@ -84,13 +84,14 @@ When Code Analysis artifacts are in scope:
 - Provider ID/version, mode, configuration digest, included/excluded paths, coverage, and diagnostics are recorded.
 - Every Module belongs to one Repository in schema v1; Module IDs are stable and parent/child references resolve.
 - Every Code Component ID is unique within its Repository and has a valid kind, path, symbol/signature where available, and source revision.
-- Every Code Relation has valid endpoints, a declared relation type, source locator(s), resolution status, and provider/snapshot provenance.
+- Every Code Relation has valid endpoints, a declared relation type, source locator(s) where available, provider artifact locator where derived from a graph, resolution status, and provider/snapshot provenance.
+- A `calls` relation has call-site and target-resolution evidence; generic provider `depends_on` edges are not relabeled as calls.
 - Unresolved, ambiguous, external, and unsupported edges remain explicit; they are not counted as resolved calls.
 - Process-to-Module mappings have evidence and explicit mapping status; Module names or directory names alone do not confirm a mapping.
 - Page-Source Map code_analysis_refs resolve to the snapshot and only list IDs actually used by that page.
 - Diagram edges map to Code Relations / Evidence. CFG, Sequence, State, and Data Flow diagrams use evidence capable of supporting those semantics.
 - Mermaid syntax PASS is not treated as semantic validation. Human-edited diagrams are preserved.
-- Temporary provider workspace paths are not used as durable references after session cleanup.
+- Temporary provider workspace paths are not used as durable references after session cleanup; CodeWiki MCP output_dir and its dependency-graph/artifact-index paths are recorded separately from the session workspace.
 - Missing provider capability is reported NOT_RUN/PARTIAL; no synthetic component inventory or graph is accepted as complete.
 
 ### 6. Links and consistency

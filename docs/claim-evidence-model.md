@@ -67,9 +67,10 @@ When an Evidence record is based on a Code Analysis provider, retain the ordinar
 - `analysis_snapshot_ref`: candidate-relative path to the normalized snapshot;
 - `provider_id` and exact `provider_version`;
 - `configuration_id` / `configuration_digest`, when build or profile configuration affects the observation;
-- the original source path and locator supporting the extracted fact.
+- `provider_artifact_ref`: candidate-relative raw artifact path plus the exact record key / JSON pointer;
+- the original repository-relative source path and symbol/line locator supporting the extracted fact.
 
-A provider result is derived evidence, not a substitute for the source locator. Static analysis may support structural facts within the parser's scope (for example, a declaration or a resolved call expression); it does not by itself establish business intent, runtime reachability, platform support, or execution order. Generated diagrams are not source Evidence; their edges must point to Code Relations and underlying Evidence.
+The Evidence `path` and `locator` continue to identify the original source repository and source location. `provider_artifact_ref` separately identifies the derived provider record; do not put a temporary workspace path in the source `path` field. When a provider exposes only a generic dependency edge, the evidence supports only that provider-reported dependency. A `calls` relation requires call-site and target-resolution evidence. Static analysis does not by itself establish business intent, runtime reachability, platform support, or execution order. Generated diagrams are not source Evidence; their edges must point to Code Relations and underlying Evidence.
 
 ## 5. Claim-to-evidence rules
 

@@ -66,12 +66,15 @@ components:
 relations:
   - relation_id: <stable-relation-id>
     from_id: <component-or-module-id>
-    relation_type: calls
+    relation_type: depends_on # use calls only with call-site and target-resolution evidence
     to_id: <component-id-or-external-target>
-    source_locator:
-      path: <repository-relative-path>
-      start_line: <integer>
-      end_line: <integer-or-null>
+    source_locators: # original source locations; may be empty when the provider exposes no direct locator
+      - path: <repository-relative-path>
+        locator_type: symbol # line_range | symbol | config_key | artifact
+        locator: <symbol-or-exact-source-locator>
+    provider_artifact_locator:
+      artifact_path: <candidate-relative-raw-artifact-path>
+      record_locator: <JSON-pointer-or-provider-record-key>
     resolution_status: resolved # resolved | unresolved | ambiguous | external | unsupported
     verification_status: candidate # verified | inferred | unknown | stale | contradicted
     evidence_ids:

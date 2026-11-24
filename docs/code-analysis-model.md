@@ -89,6 +89,7 @@ A Code Relation record must include:
 - `repository_id` and full `source_commit`;
 - source locator(s), including the call-site line for `calls` where available;
 - provider ID/version and analysis snapshot reference;
+- provider artifact path and exact record locator / JSON pointer when the relation is derived from a serialized graph;
 - configuration/profile scope when it affects the result;
 - `resolution_status`: `resolved`, `unresolved`, `ambiguous`, `external`, or `unsupported`;
 - verification status aligned with Claim status: `verified`, `inferred`, `unknown`, `stale`, or `contradicted`;
