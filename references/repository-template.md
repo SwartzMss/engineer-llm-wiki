@@ -28,7 +28,8 @@ Describe the repository's evidenced responsibility. Do not assume one repository
 ## 3. Repository-Internal Code Analysis
 
 - Code Analysis Snapshot:
-- Provider / version / configuration digest:
+- Analysis method (source-first by default):
+- Optional Provider / version / configuration digest (only when actually used):
 - Included / excluded source scope:
 - Coverage and diagnostics:
 - Module Tree:

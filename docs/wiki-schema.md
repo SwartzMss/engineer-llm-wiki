@@ -23,7 +23,7 @@
 | Code Component | component_id + repository_id | Source-level file, type, function, or other indexed symbol |
 | Code Relation | relation_id | Typed, evidence-backed relationship between code entities |
 | Diagram Artifact | diagram_id | Derived visualization with source relation/evidence references |
-| Code Analysis Snapshot | analysis_id | Provider run bound to a repository commit and declared analysis scope |
+| Code Analysis Snapshot | analysis_id | Bounded Skill source-inspection pass, optionally assisted by an external provider, bound to a repository commit and declared scope |
 | Interface | interface_id | Contract between processes or with an external system |
 | Workflow | workflow_id | Multi-step or lifecycle behavior |
 | Platform Profile | profile_id | Atomic OS/deployment scope |
