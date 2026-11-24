@@ -149,7 +149,7 @@ The Ingest Skill MUST support sequential Session Handoff and Resume without requ
 
 ## 7. Optional Code Analysis contract
 
-The optional \`code-analysis\` Skill follows docs/code-analysis-model.md and docs/code-analysis-provider.md.
+The optional `code-analysis` Skill follows docs/code-analysis-model.md and docs/code-analysis-provider.md.
 
 - It runs only when code-level detail is in scope or the user requests it; it does not replace Process discovery or bounded Analysis Tasks.
 - It analyzes each Repository at its own pinned commit and records provider/version, configuration, included/excluded paths, coverage, diagnostics, and unresolved relations.

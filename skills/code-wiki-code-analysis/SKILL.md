@@ -65,26 +65,26 @@ If no provider is available:
 
 For CodeWiki MCP mode, use the configured tools when available:
 
-1. Call \`analyze_repo\` for the pinned repository and declared scope.
-2. Read the workspace's \`component_index.json\`, \`leaf_nodes.json\`, \`languages.json\`, \`summary.json\`, and \`changes.json\` when present. Large files must be read through the host's file tools, not copied wholesale into the model context.
-3. Use \`read_code_components\` in bounded batches for components relevant to the selected Process / Module tasks.
-4. Use \`get_prompt("cluster")\` and \`save_module_tree\` to create a functional Module Tree when clustering is in scope. Group by functional cohesion and evidenced relationships; directory proximity is only a hint. Do not force a fixed module count.
-5. Read \`processing_order.json\` and any validation diagnostics. Preserve unassigned/orphan components as unresolved rather than silently dropping them.
+1. Call `analyze_repo` for the pinned repository and declared scope.
+2. Read the workspace's `component_index.json`, `leaf_nodes.json`, `languages.json`, `summary.json`, and `changes.json` when present. Large files must be read through the host's file tools, not copied wholesale into the model context.
+3. Use `read_code_components` in bounded batches for components relevant to the selected Process / Module tasks.
+4. Use `get_prompt("cluster")` and `save_module_tree` to create a functional Module Tree when clustering is in scope. Group by functional cohesion and evidenced relationships; directory proximity is only a hint. Do not force a fixed module count.
+5. Read `processing_order.json` and any validation diagnostics. Preserve unassigned/orphan components as unresolved rather than silently dropping them.
 6. Capture provider version, workspace paths, diagnostics, and the actual tool mode.
 
-For CodeWiki CLI mode, inspect the actual version's \`module_tree.json\`, \`metadata.json\`, \`temp/dependency_graphs/\`, and \`temp/artifact_index.json\` when present. Treat generated Markdown as provisional material, not as the canonical Wiki output.
+For CodeWiki CLI mode, inspect the actual version's `module_tree.json`, `metadata.json`, `temp/dependency_graphs/`, and `temp/artifact_index.json` when present. Treat generated Markdown as provisional material, not as the canonical Wiki output.
 
 Do not assume every CodeWiki version or mode emits every artifact. Record unavailable artifacts as NOT_RUN / unavailable.
 
 ### 4. Persist and normalize
 
-1. Copy required raw artifacts out of temporary workspaces into \`wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/\`.
-2. In MCP mode, persist all required data **before** \`close_session\`, because the documented cleanup removes the session workspace.
-3. Normalize provider-specific IDs and records according to \`references/code-analysis-snapshot-template.md\`.
+1. Copy required raw artifacts out of temporary workspaces into `wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/`.
+2. In MCP mode, persist all required data **before** `close_session`, because the documented cleanup removes the session workspace.
+3. Normalize provider-specific IDs and records according to `references/code-analysis-snapshot-template.md`.
 4. Bind every component and relation to the exact source commit, repository-relative path, locator, provider version, and configuration scope.
 5. Keep unresolved, ambiguous, external, unsupported, and excluded relations explicit.
-6. Generate a Code Analysis Report using \`references/code-analysis-report-template.md\`.
-7. Do not use CodeWiki's \`write_doc_file\` output as the final destination Wiki. Ingest generates Module pages using this repository's schema, Chinese language policy, Claim/Evidence model, and quality gates.
+6. Generate a Code Analysis Report using `references/code-analysis-report-template.md`.
+7. Do not use CodeWiki's `write_doc_file` output as the final destination Wiki. Ingest generates Module pages using this repository's schema, Chinese language policy, Claim/Evidence model, and quality gates.
 
 ### 5. Reconcile Modules with Processes
 

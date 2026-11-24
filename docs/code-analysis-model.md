@@ -19,11 +19,11 @@ For schema version 1, each Module belongs to exactly one Repository. A Process m
 
 | Entity | Stable identity | Purpose |
 |---|---|---|
-| Module | \`module_id\` scoped by \`repository_id\` | Logical repository-internal grouping with an optional parent |
-| Code Component | \`component_id\` scoped by \`repository_id\` | File, namespace, class, struct, enum, function, method, variable, type alias, interface, macro, or other indexed code entity |
-| Code Relation | \`relation_id\` | Directed or explicitly undirected relation between code components or modules |
-| Diagram Artifact | \`diagram_id\` | Versioned diagram derived from relations and/or cited source evidence |
-| Code Analysis Snapshot | \`analysis_id\` | Immutable record of one provider run against pinned source revisions and a declared scope |
+| Module | `module_id` scoped by `repository_id` | Logical repository-internal grouping with an optional parent |
+| Code Component | `component_id` scoped by `repository_id` | File, namespace, class, struct, enum, function, method, variable, type alias, interface, macro, or other indexed code entity |
+| Code Relation | `relation_id` | Directed or explicitly undirected relation between code components or modules |
+| Diagram Artifact | `diagram_id` | Versioned diagram derived from relations and/or cited source evidence |
+| Code Analysis Snapshot | `analysis_id` | Immutable record of one provider run against pinned source revisions and a declared scope |
 
 These are implementation-knowledge entities. They do not add or replace Claim, Evidence, Change Set, Review, Human Decision, or Publication state domains.
 
@@ -51,18 +51,18 @@ Line numbers are locators, not stable identities. Every component observation is
 
 Use the closest applicable kind and preserve the provider's original kind separately when needed:
 
-- \`file\`
-- \`namespace\`
-- \`class\`
-- \`struct\`
-- \`enum\`
-- \`function\`
-- \`method\`
-- \`variable\`
-- \`type_alias\`
-- \`interface\`
-- \`macro\`
-- \`build_target\` (only when a provider actually supplies it)
+- `file`
+- `namespace`
+- `class`
+- `struct`
+- `enum`
+- `function`
+- `method`
+- `variable`
+- `type_alias`
+- `interface`
+- `macro`
+- `build_target` (only when a provider actually supplies it)
 
 Do not invent a component kind to force an unsupported source construct into the model. Unknown provider kinds remain explicit and are reported for adapter review.
 
@@ -72,42 +72,42 @@ Use only relationships supported by the extracted source facts:
 
 | Relation | Meaning | Typical evidence |
 |---|---|---|
-| \`contains\` | Module / namespace / class structurally contains another component | Source scope or validated module tree |
-| \`defines\` | File defines a symbol | Definition locator |
-| \`declares\` | File declares a symbol | Declaration locator |
-| \`includes\` | Source file includes another file/header | Include directive |
-| \`depends_on\` | One code component or module depends on another | Explicit dependency/import/reference evidence |
-| \`calls\` | A call site in one function references a callee | Call expression and resolution result |
-| \`inherits\` | Class derives from another class | Base-class declaration |
-| \`implements\` | Class provides an interface implementation | Explicit interface / override evidence |
-| \`reads\` | Function reads a variable or field | Read access evidence from an analyzer that supports it |
-| \`writes\` | Function writes a variable or field | Write access evidence from an analyzer that supports it |
+| `contains` | Module / namespace / class structurally contains another component | Source scope or validated module tree |
+| `defines` | File defines a symbol | Definition locator |
+| `declares` | File declares a symbol | Declaration locator |
+| `includes` | Source file includes another file/header | Include directive |
+| `depends_on` | One code component or module depends on another | Explicit dependency/import/reference evidence |
+| `calls` | A call site in one function references a callee | Call expression and resolution result |
+| `inherits` | Class derives from another class | Base-class declaration |
+| `implements` | Class provides an interface implementation | Explicit interface / override evidence |
+| `reads` | Function reads a variable or field | Read access evidence from an analyzer that supports it |
+| `writes` | Function writes a variable or field | Write access evidence from an analyzer that supports it |
 
 A Code Relation record must include:
 
-- \`relation_id\`, \`from_id\`, \`relation_type\`, and \`to_id\` (or an explicit external/unresolved target);
-- \`repository_id\` and full \`source_commit\`;
-- source locator(s), including the call-site line for \`calls\` where available;
+- `relation_id`, `from_id`, `relation_type`, and `to_id` (or an explicit external/unresolved target);
+- `repository_id` and full `source_commit`;
+- source locator(s), including the call-site line for `calls` where available;
 - provider ID/version and analysis snapshot reference;
 - configuration/profile scope when it affects the result;
-- \`resolution_status\`: \`resolved\`, \`unresolved\`, \`ambiguous\`, \`external\`, or \`unsupported\`;
-- verification status aligned with Claim status: \`verified\`, \`inferred\`, \`unknown\`, \`stale\`, or \`contradicted\`;
+- `resolution_status`: `resolved`, `unresolved`, `ambiguous`, `external`, or `unsupported`;
+- verification status aligned with Claim status: `verified`, `inferred`, `unknown`, `stale`, or `contradicted`;
 - limitations and notes.
 
 An unresolved call must remain unresolved. A name-only match is not proof of a resolved target. Virtual dispatch, function pointers, callbacks, templates, macros, dynamic loading, generated code, and conditional compilation may make a static call graph incomplete. Record the boundary instead of fabricating an edge.
 
-A static \`calls\` edge is not a complete execution trace and does not prove that the call occurs on every path or at runtime in every profile. A \`depends_on\` edge is not automatically a Process runtime dependency.
+A static `calls` edge is not a complete execution trace and does not prove that the call occurs on every path or at runtime in every profile. A `depends_on` edge is not automatically a Process runtime dependency.
 
 ## 6. Module-to-Process and profile mapping
 
 Represent the mapping independently:
 
-- \`process_id\`
-- \`module_id\`
-- \`repository_id\`
-- mapping status: \`confirmed\`, \`candidate\`, \`unknown\`, or \`rejected\`
+- `process_id`
+- `module_id`
+- `repository_id`
+- mapping status: `confirmed`, `candidate`, `unknown`, or `rejected`
 - evidence references
-- applicable \`profile_ids\`
+- applicable `profile_ids`
 - responsibility note and constraints
 
 Do not infer a Process-to-Module mapping from a directory name, module title, or generated cluster alone. A module may support only some profiles or build variants. Record the exact build/configuration scope and evidence; do not inherit Process profile support automatically to every Module or Component.
@@ -116,14 +116,14 @@ Do not infer a Process-to-Module mapping from a directory name, module title, or
 
 Supported diagram types include:
 
-- \`module_dependency\`
-- \`component_dependency\`
-- \`call_graph\`
-- \`cfg\` (control-flow graph)
-- \`sequence\`
-- \`state\`
-- \`data_flow\`
-- \`class\`
+- `module_dependency`
+- `component_dependency`
+- `call_graph`
+- `cfg` (control-flow graph)
+- `sequence`
+- `state`
+- `data_flow`
+- `class`
 
 Each Diagram Artifact records its ID, type, owning page, source commit(s), module/component/relation IDs, Claim/Evidence references, generator and version, source format (for example Mermaid), syntax-validation result, semantic-review status (`candidate`, `reviewed`, or `rejected`), configuration/profile scope, and limitations.
 

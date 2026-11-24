@@ -2,7 +2,7 @@
 
 This is a normalized, provider-neutral snapshot. Keep provider-native IDs and raw artifact paths as provenance; do not make them the only canonical identities.
 
-\`\`\`yaml
+```yaml
 schema_version: 1
 analysis_id: <stable-analysis-id>
 repository_id: <repository-id>
@@ -93,12 +93,12 @@ diagrams:
     semantic_review_status: candidate # candidate | reviewed | rejected
     limitations:
       - <explicit-limitation>
-\`\`\`
+```
 
 ## Rules
 
 - The example values are placeholders, not facts about a real repository.
-- Use the canonical enums in \`docs/code-analysis-model.md\`; this template does not authorize inventing missing fields.
+- Use the canonical enums in `docs/code-analysis-model.md`; this template does not authorize inventing missing fields.
 - Store this file and its referenced raw artifacts inside the candidate Change Set.
 - The snapshot source commit must match the Source Manifest for the same Repository.
 - Keep unresolved relations and partial coverage visible.

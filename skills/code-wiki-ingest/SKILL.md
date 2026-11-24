@@ -64,7 +64,7 @@ Generated output, build directories, vendored dependencies, and unrelated test d
 
 ### Optional repository-internal Code Analysis
 
-When the user requests module/class/function detail, diagrams, or the selected Process benefits from implementation mapping, invoke \`skills/code-wiki-code-analysis/SKILL.md\` for the relevant Repository and pinned commit.
+When the user requests module/class/function detail, diagrams, or the selected Process benefits from implementation mapping, invoke `skills/code-wiki-code-analysis/SKILL.md` for the relevant Repository and pinned commit.
 
 - Keep the analysis repository-scoped; do not equate Module with Process.
 - Prefer the optional CodeWiki 2.x provider when already available. Do not install/configure it without authorization.

@@ -12,7 +12,7 @@ The provider is optional. This repository remains a Skill / Prompt workflow; thi
 
 Every run receives:
 
-- stable \`repository_id\`;
+- stable `repository_id`;
 - exact pinned full source commit SHA;
 - repository root and allowed path scope;
 - excluded/generated/vendor/build paths;
@@ -27,7 +27,7 @@ Provider execution and coverage fields are analysis-run metadata, not Claim, Evi
 
 ### Required normalized outputs
 
-Normalize provider-specific data into the schema in \`references/code-analysis-snapshot-template.md\`:
+Normalize provider-specific data into the schema in `references/code-analysis-snapshot-template.md`:
 
 1. **Component inventory** — canonical component ID, provider ID, kind, qualified name, path, signature, source range, and identity quality.
 2. **Module tree** — stable Module IDs, parent-child relations, member component IDs, grouping rationale, and unresolved assignments.
@@ -56,17 +56,17 @@ CodeWiki provides both an MCP / IDE-driven workflow and a CLI workflow. Its upst
 
 The upstream MCP guide documents these analysis artifacts in the session workspace:
 
-- \`component_index.json\`
-- \`leaf_nodes.json\`
-- \`languages.json\`
-- \`summary.json\`
-- optional \`changes.json\`
-- after clustering: \`module_tree.json\`, \`first_module_tree.json\`, \`processing_order.json\`, and \`module_tree_validation.json\`
-- after component reads: \`sources/*.src\`
+- `component_index.json`
+- `leaf_nodes.json`
+- `languages.json`
+- `summary.json`
+- optional `changes.json`
+- after clustering: `module_tree.json`, `first_module_tree.json`, `processing_order.json`, and `module_tree_validation.json`
+- after component reads: `sources/*.src`
 
-The documented workflow uses \`analyze_repo\`, \`read_code_components\`, \`get_prompt\`, \`save_module_tree\`, and \`get_processing_order\`. Use the provider's component index and dependency facts as analysis inputs; do not treat its generated Markdown pages as the canonical destination Wiki.
+The documented workflow uses `analyze_repo`, `read_code_components`, `get_prompt`, `save_module_tree`, and `get_processing_order`. Use the provider's component index and dependency facts as analysis inputs; do not treat its generated Markdown pages as the canonical destination Wiki.
 
-**Important lifecycle rule:** CodeWiki MCP stores large outputs in \`.codewiki/sessions/<session_id>/\`. Its \`close_session\` operation writes metadata and removes the session workspace. Copy or normalize all required artifacts into the candidate Change Set before closing the session. If the workspace has already expired or been removed, rerun analysis; do not cite the vanished path.
+**Important lifecycle rule:** CodeWiki MCP stores large outputs in `.codewiki/sessions/<session_id>/`. Its `close_session` operation writes metadata and removes the session workspace. Copy or normalize all required artifacts into the candidate Change Set before closing the session. If the workspace has already expired or been removed, rerun analysis; do not cite the vanished path.
 
 The MCP mode's module-level change detection is a hint for routing work. The canonical impact decision remains based on this Wiki's Page-Source Map and verified source revisions.
 
@@ -74,10 +74,10 @@ The MCP mode's module-level change detection is a hint for routing work. The can
 
 The upstream incremental-update guide documents:
 
-- \`module_tree.json\`;
-- \`metadata.json\`;
-- \`temp/dependency_graphs/*.json\`;
-- \`temp/artifact_index.json\`;
+- `module_tree.json`;
+- `metadata.json`;
+- `temp/dependency_graphs/*.json`;
+- `temp/artifact_index.json`;
 - generated module and repository Markdown pages.
 
 Capture the graph and metadata artifacts required for the normalized snapshot. Treat generated Markdown as provisional explanatory material that must be rechecked against source and rewritten to this Wiki's schema, language, evidence, and status rules.
