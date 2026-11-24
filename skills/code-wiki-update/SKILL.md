@@ -43,11 +43,11 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 4. Identify changed repositories and paths from Git history/diff where available.
 5. Map changed paths to Evidence IDs, Claims, Process/Profile pages, Module pages, Code Components, Code Relations, Diagram Artifacts, Interface, Workflow, and System pages.
 6. Mark evidence, claims, affected code facts, Module pages, and diagrams sourced from changed locations stale until re-extracted or revalidated.
-7. Re-run the configured Code Analysis provider for affected Modules when available; compare provider version/configuration and pinned commits. Re-read changed source and relevant surrounding context; inspect both sides of changed interfaces when possible.
+7. Re-run the source-first Code Analysis Skill for affected Modules at the new pinned commit. If an external provider was explicitly used in the prior snapshot or is requested for this update, compare its version/configuration and source commit as optional supplementary evidence. Re-read changed source and relevant surrounding context; inspect both sides of changed interfaces when possible.
 8. Revalidate downstream cross-process relationships and workflows if endpoints, contracts, startup configuration, or platform behavior changed.
 9. Compare candidate output with current Wiki and last accepted base. Preserve human changes.
 10. If AI and human edits overlap semantically, stop and report a conflict; do not overwrite either side.
-11. Update only affected Process, Module, Component, and dependent pages. Do not regenerate unrelated pages. If Module boundaries split/merge or provider identity changes make impact uncertain, broaden review and preserve the old mapping as history.
+11. Update only affected Process, Module, Component, and dependent pages. Do not regenerate unrelated pages. If Module boundaries split/merge, analysis scope changes, or an optional provider identity change makes impact uncertain, broaden review and preserve the old mapping as history.
 12. Update Source Manifest and Page-Source Map only for source revisions and pages actually inspected, including code_analysis_refs for the exact snapshots and Module / Component / Relation IDs used.
 13. Assess whether prior approvals are invalidated. Any relevant source, diff, manifest mapping, or scope change makes the approval stale.
 14. Continue through the shared finish.

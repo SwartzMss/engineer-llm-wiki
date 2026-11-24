@@ -19,7 +19,7 @@ pages:
           - src/main.cpp
         evidence_ids:
           - <evidence-id>
-    code_analysis_refs: # optional; required for Module / code-detail pages derived from provider snapshots
+    code_analysis_refs: # required for Module / code-detail pages derived from any Code Analysis Snapshot (source-first by default)
       - repository_id: <repository-id>
         source_commit: <full-40-character-commit-sha>
         analysis_snapshot_ref: wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/snapshot.yaml

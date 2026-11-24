@@ -62,7 +62,7 @@ Use the closest applicable kind and preserve the provider's original kind separa
 - `type_alias`
 - `interface`
 - `macro`
-- `build_target` (only when a provider actually supplies it)
+- `build_target` (only when build-system metadata or an explicitly used external provider supplies it)
 
 Do not invent a component kind to force an unsupported source construct into the model. Unknown provider kinds remain explicit and are reported for adapter review.
 
@@ -88,7 +88,7 @@ A Code Relation record must include:
 - `relation_id`, `from_id`, `relation_type`, and `to_id` (or an explicit external/unresolved target);
 - `repository_id` and full `source_commit`;
 - source locator(s), including the call-site line for `calls` where available;
-- analysis method and snapshot reference;
+- analysis snapshot reference (the analysis method is recorded at snapshot level);
 - optional provider ID/version and provider artifact path plus exact record locator / JSON pointer when an external analyzer supplied the relation;
 - configuration/profile scope when it affects the result;
 - `resolution_status`: `resolved`, `unresolved`, `ambiguous`, `external`, or `unsupported`;

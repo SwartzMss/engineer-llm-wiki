@@ -81,18 +81,18 @@ If a required input is missing, report the affected checks as FAIL or NOT RUN/PA
 When Code Analysis artifacts are in scope:
 
 - Every snapshot references an existing Repository ID and the exact full source commit in the Source Manifest.
-- Provider ID/version, mode, configuration digest, included/excluded paths, coverage, and diagnostics are recorded.
+- Every snapshot records its analysis method, source commit, included/excluded paths, declared task scope, coverage, diagnostics, and limitations. Provider ID/version/mode/configuration/artifact provenance is required only when an external provider was actually used.
 - Every Module belongs to one Repository in schema v1; Module IDs are stable and parent/child references resolve.
 - Every Code Component ID is unique within its Repository and has a valid kind, path, symbol/signature where available, and source revision.
-- Every Code Relation has valid endpoints, a declared relation type, source locator(s) where available, provider artifact locator where derived from a graph, resolution status, and provider/snapshot provenance.
+- Every Code Relation has valid endpoints, a declared relation type, source locator(s), resolution status, evidence references, and an analysis-snapshot reference. Provider artifact locators are required only for relations derived from external-provider artifacts.
 - A `calls` relation has call-site and target-resolution evidence; generic provider `depends_on` edges are not relabeled as calls.
 - Unresolved, ambiguous, external, and unsupported edges remain explicit; they are not counted as resolved calls.
 - Process-to-Module mappings have evidence and explicit mapping status; Module names or directory names alone do not confirm a mapping.
 - Page-Source Map code_analysis_refs resolve to the snapshot and only list IDs actually used by that page.
 - Diagram edges map to Code Relations / Evidence. CFG, Sequence, State, and Data Flow diagrams use evidence capable of supporting those semantics.
 - Mermaid syntax PASS is not treated as semantic validation. Human-edited diagrams are preserved.
-- Temporary provider workspace paths are not used as durable references after session cleanup; CodeWiki MCP output_dir and its dependency-graph/artifact-index paths are recorded separately from the session workspace.
-- Missing provider capability is reported NOT_RUN/PARTIAL; no synthetic component inventory or graph is accepted as complete.
+- The default source-first workflow does not reference temporary provider workspaces. If an external provider is explicitly used, required artifacts are persisted with checksums and durable record locators before its workspace expires.
+- Provider absence is not a missing capability and must not make source-first analysis NOT_RUN/PARTIAL. A selected Component inventory is explicitly relevance-scoped, not synthetic or exhaustive.
 
 ### 6. Links and consistency
 
