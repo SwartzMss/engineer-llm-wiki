@@ -62,15 +62,17 @@ An evidence-to-claim link MUST also state its role: `supports`, `contradicts`, o
 
 ### Optional static-analysis provenance
 
-When an Evidence record is based on a Code Analysis provider, retain the ordinary source fields above and add:
+When an Evidence record is based on Tree-sitter or another static analyzer, retain the ordinary source fields above and add:
 
-- `analysis_snapshot_ref`: candidate-relative path to the normalized snapshot;
-- `provider_id` and exact `provider_version`;
+- `analysis_snapshot_ref`: candidate-relative path to the normalized Code Analysis Snapshot;
+- `analysis_method`: `tree_sitter_assisted` or the applicable analyzer-assisted method;
+- `parser_id`, exact `parser_version`, `grammar_id`, `grammar_version`, and `extractor_version` when parser-derived;
 - `configuration_id` / `configuration_digest`, when build or profile configuration affects the observation;
-- `provider_artifact_ref`: candidate-relative raw artifact path plus the exact record key / JSON pointer;
+- `analysis_artifact_ref`: candidate-relative normalized artifact path plus the exact JSONL line / record ID / JSON pointer;
+- optional `provider_id`, exact `provider_version`, and `provider_artifact_ref` only when an external provider supplied the observation;
 - the original repository-relative source path and symbol/line locator supporting the extracted fact.
 
-The Evidence `path` and `locator` continue to identify the original source repository and source location. `provider_artifact_ref` separately identifies the derived provider record; do not put a temporary workspace path in the source `path` field. When a provider exposes only a generic dependency edge, the evidence supports only that provider-reported dependency. A `calls` relation requires call-site and target-resolution evidence. Static analysis does not by itself establish business intent, runtime reachability, platform support, or execution order. Generated diagrams are not source Evidence; their edges must point to Code Relations and underlying Evidence.
+The Evidence `path` and `locator` continue to identify the original source repository and source location. `analysis_artifact_ref` separately identifies the derived parser/analyzer record; do not put a candidate-Wiki path in the source `path` field. A Tree-sitter call-expression record proves only that a syntactic call expression was observed; it does not resolve the callee. A `calls` relation is verified only after call-site and target-resolution evidence is available. Static analysis does not by itself establish business intent, runtime reachability, platform support, or execution order. Generated diagrams are not source Evidence; their edges must point to Code Relations and underlying Evidence.
 
 ## 5. Claim-to-evidence rules
 
@@ -83,7 +85,7 @@ The Evidence `path` and `locator` continue to identify the original source repos
 - A common claim must be supported across every profile declared applicable to that claim.
 - Negative claims require a bounded search scope and method. Prefer "No handler was found in the inspected paths at commit X" over a system-wide assertion.
 - Inferred claims must expose the reasoning chain and assumptions.
-- Static-analysis evidence must identify its provider/version, pinned source commit, analyzed scope, and known resolution limitations. Do not treat unresolved or heuristic matches as verified edges.
+- Static-analysis evidence must identify its parser/analyzer and exact version, grammar/extractor version when applicable, pinned source commit, analyzed scope, artifact locator, and known resolution limitations. Do not treat unresolved or heuristic matches as verified edges.
 - A Mermaid diagram passing syntax validation is not semantic evidence; every material edge must map to source-backed Code Relations / Evidence.
 - Unknown claims must identify the missing evidence or unresolved question.
 - Do not copy secrets, tokens, private keys, personal data, or sensitive payloads into evidence excerpts. Preserve the locator and mark the evidence redacted where necessary.

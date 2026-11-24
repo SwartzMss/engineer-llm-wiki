@@ -3,9 +3,10 @@
 ## Run Metadata
 
 - Analysis ID:
-- Analysis method: skill_source_inspection / external_provider_assisted
+- Analysis method: skill_source_inspection / tree_sitter_assisted / external_provider_assisted
 - Repository ID:
 - Pinned source commit:
+- Tree-sitter runtime / C grammar / C++ grammar / extractor versions: not run unless available and selected
 - External provider / exact version / invocation mode: not used unless explicitly selected
 - Included and excluded paths:
 - Profile / build-configuration scope:
@@ -17,6 +18,7 @@
 - Execution status: NOT_RUN / RUNNING / COMPLETED / PARTIAL / FAILED
 - Coverage status: not_started / partial / complete (declared scope only)
 - Files discovered / inspected / skipped:
+- Tree-sitter parser files inspected / skipped / syntax errors (when run):
 - Components documented (selected, non-exhaustive):
 - Relations documented:
 - Unresolved / ambiguous relations:
@@ -50,6 +52,7 @@
 ## Persisted Artifacts
 
 - Normalized snapshot:
+- Optional Tree-sitter normalized artifacts and checksums:
 - Optional external-provider artifacts:
 - Module pages proposed:
 - Component index:

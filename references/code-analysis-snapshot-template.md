@@ -1,17 +1,38 @@
 # Code Analysis Snapshot Template
 
-This is an immutable record of one bounded code-knowledge analysis pass. The default method is direct Skill-driven source inspection; an external provider is optional and must never be assumed.
+This is an immutable record of one bounded code-knowledge analysis pass. The Skill performs semantic analysis; optional Tree-sitter syntax extraction may provide a structured C/C++ inventory. External providers remain separate opt-in extensions.
 
 ~~~yaml
 schema_version: 1
 analysis_id: <stable-analysis-id>
-analysis_method: skill_source_inspection # skill_source_inspection | external_provider_assisted
+analysis_method: skill_source_inspection # skill_source_inspection | tree_sitter_assisted | external_provider_assisted
 repository_id: <repository-id>
 source_commit: <full-40-character-commit-sha>
 created_at: <timestamp>
 
 # Omit or set null when no external provider was actually used.
 provider: null
+# Optional first-party Tree-sitter syntax extraction; omit when not run.
+parser: null
+# parser:
+#   id: tree-sitter
+#   runtime_version: <exact-version>
+#   extractor_version: <exact-version>
+#   grammars:
+#     c: <exact-grammar-version>
+#     cpp: <exact-grammar-version>
+#   execution_status: COMPLETED # NOT_RUN | COMPLETED | PARTIAL | FAILED
+#   compile_configuration_applied: false
+#   semantic_resolution: false
+#   artifacts:
+#     manifest: tree-sitter/manifest.json
+#     components: tree-sitter/components.jsonl
+#     relations: tree-sitter/relations.jsonl
+#     evidence: tree-sitter/evidence.jsonl
+#     diagnostics: tree-sitter/diagnostics.json
+#   artifact_checksums:
+#     components.jsonl: <sha256>
+#     relations.jsonl: <sha256>
 # Optional provider example:
 # provider:
 #   id: <provider-id>
@@ -44,6 +65,10 @@ coverage:
   components_documented: <integer-or-null>
   relations_documented: <integer-or-null>
   unresolved_relations: <integer-or-null>
+  parser_files_discovered: <integer-or-null>
+  parser_files_inspected: <integer-or-null>
+  parser_files_skipped: <integer-or-null>
+  parser_error_count: <integer-or-null>
   unassigned_component_ids:
     - <component-id>
   inventory_policy: selected_relevant_components_not_exhaustive
@@ -73,6 +98,7 @@ components:
     module_id: <module-id-or-null>
     evidence_ids:
       - <evidence-id>
+    parser_artifact_locator: <components.jsonl-record-or-null>
 
 relations:
   - relation_id: <stable-relation-id>
@@ -83,7 +109,9 @@ relations:
       - path: <repository-relative-path>
         locator_type: line_range # line_range | symbol | config_key | artifact
         locator: <exact-source-locator>
-    # Optional; only populated for provider-assisted analysis.
+    # Optional; populated when extracted from Tree-sitter normalized artifacts.
+    parser_artifact_locator: null
+    # Optional; only populated for external-provider analysis.
     provider_artifact_locator: null
     resolution_status: resolved # resolved | unresolved | ambiguous | external | unsupported
     verification_status: candidate # verified | inferred | unknown | stale | contradicted
@@ -113,7 +141,9 @@ diagrams:
 - Placeholder values are not facts about a real repository.
 - coverage_status: complete means the declared bounded tasks met their acceptance criteria; it never means every symbol or every possible relation in the entire repository was discovered.
 - The Component inventory is relevance-scoped, not an exhaustive compiler symbol table.
-- The default analysis_method is skill_source_inspection; do not create fake provider IDs, versions, modes, configuration digests, or raw artifact paths.
+- The default analysis_method is skill_source_inspection. Use tree_sitter_assisted only when the parser actually ran and its normalized artifacts are persisted.
+- Tree-sitter parser metadata and artifact checksums are required when parser is present; provider metadata is required only when an external provider actually ran.
+- Tree-sitter syntax call sites remain unresolved until source-context target resolution is independently established.
 - Every Module, Component, Relation, and Diagram must be traceable to the exact pinned source commit and evidence records.
 - Preserve unresolved relations, unassigned components, exclusions, and limitations.
 - Store this snapshot inside the candidate Change Set and bind it to the existing snapshot/approval workflow.

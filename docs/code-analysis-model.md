@@ -23,7 +23,7 @@ For schema version 1, each Module belongs to exactly one Repository. A Process m
 | Code Component | `component_id` scoped by `repository_id` | File, namespace, class, struct, enum, function, method, variable, type alias, interface, macro, or other indexed code entity |
 | Code Relation | `relation_id` | Directed or explicitly undirected relation between code components or modules |
 | Diagram Artifact | `diagram_id` | Versioned diagram derived from relations and/or cited source evidence |
-| Code Analysis Snapshot | `analysis_id` | Immutable record of one bounded Skill source-inspection pass, optionally assisted by an external provider, against pinned source revisions and a declared scope |
+| Code Analysis Snapshot | `analysis_id` | Immutable record of one bounded Skill analysis pass, optionally assisted by Tree-sitter syntax extraction or an external provider, against pinned source revisions and a declared scope |
 
 These are implementation-knowledge entities. They do not add or replace Claim, Evidence, Change Set, Review, Human Decision, or Publication state domains.
 
@@ -89,6 +89,7 @@ A Code Relation record must include:
 - `repository_id` and full `source_commit`;
 - source locator(s), including the call-site line for `calls` where available;
 - analysis snapshot reference (the analysis method is recorded at snapshot level);
+- optional parser ID/runtime version/grammar version and normalized parser-artifact locator when Tree-sitter supplied the syntax fact;
 - optional provider ID/version and provider artifact path plus exact record locator / JSON pointer when an external analyzer supplied the relation;
 - configuration/profile scope when it affects the result;
 - `resolution_status`: `resolved`, `unresolved`, `ambiguous`, `external`, or `unsupported`;
@@ -99,6 +100,21 @@ An unresolved call must remain unresolved. A name-only match is not proof of a r
 
 A static `calls` edge is not a complete execution trace and does not prove that the call occurs on every path or at runtime in every profile. A `depends_on` edge is not automatically a Process runtime dependency.
 
+### 5.1 Tree-sitter syntax extraction and artifact storage
+
+The initial parser-assisted implementation uses Tree-sitter for **C and C++ syntax extraction only**. It is a first-party optional helper invoked by the Code Analysis Skill, not an external Provider and not a separate service.
+
+- Install the pinned Python runtime and C/C++ grammar wheels from \`scripts/code_analysis/requirements-tree-sitter.txt\` with \`--only-binary=:all:\`. This prevents source builds; no target-project compiler, Clang toolchain, compile, link, or execution is required.
+- The helper inventories Git-tracked files at the exact pinned commit, applies explicit include/exclude scope and size limits, and writes only to the candidate Wiki workspace. It refuses a mismatched commit, dirty tracked source worktree, or output path inside the source repository.
+- The initial grammar set is C and C++. A \`.h\` file is parsed as both C and C++; the parse with fewer syntax errors is selected, with C++ as the tie-breaker.
+- Tree-sitter produces a concrete syntax tree (CST). The helper normalizes file, namespace, class, struct, enum, function/method, include-directive, and syntactic call-site observations into Components, Relations, and Evidence. It does not persist the full raw syntax tree by default.
+- Persist normalized artifacts under \`wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/tree-sitter/\`: \`manifest.json\`, \`components.jsonl\`, \`relations.jsonl\`, \`evidence.jsonl\`, and \`diagnostics.json\`. Record SHA-256 checksums, source commit, profile labels, parser/runtime version, grammar versions, extractor version, scope, counts, and parse diagnostics.
+- \`profile_ids\` and \`build_configuration_id\` are provenance labels only unless actual compile configuration was applied. The helper does not consume \`compile_commands.json\`, evaluate target macros, select preprocessor branches, or resolve include search paths.
+- Syntactic call expressions are emitted with unresolved targets. A Tree-sitter call-site observation alone MUST NOT become a resolved \`calls\` edge. The Skill must inspect declarations, types, namespaces, overloads, and source context before promoting a target to resolved.
+- Do not infer \`reads\`, \`writes\`, complete call graphs, CFGs, runtime sequences, or semantic data flow from the initial syntax extractor.
+- If the optional wheels are unavailable or unsupported on the host, continue with bounded Skill source inspection. Do not silently install dependencies, download grammars, compile parsers, or block unrelated Ingest work.
+
+The normalized JSONL records are the reusable storage layer; Wiki Markdown and Mermaid diagrams are derived views. Raw CST serialization is not a canonical Wiki artifact.
 ## 6. Module-to-Process and profile mapping
 
 Represent the mapping independently:
@@ -172,7 +188,7 @@ When source changes:
 2. Identify affected Modules, parent Modules, diagrams, and Process implementation maps.
 3. Mark facts and pages stale until re-extracted or revalidated at the new pinned revision.
 4. Reuse Module IDs only when the boundary remains materially stable.
-5. Treat changed analysis method, external provider version/configuration (when used), build variant, or analysis scope as a possible knowledge change; compare metadata before reusing prior facts.
+5. Treat changed analysis method, Tree-sitter runtime/grammar/extractor version, external provider version/configuration (when used), build variant, or analysis scope as a possible knowledge change; compare metadata before reusing prior facts.
 6. Preserve human edits and accepted history. Conflicting changes stop for human resolution.
 7. Update Page-Source Map code-analysis references only for snapshots and facts actually inspected.
 
@@ -180,8 +196,8 @@ If impact cannot be bounded, broaden the review and report PARTIAL; never interp
 
 ## 10. Trust and quality boundaries
 
-The Skill's direct source inspection is the default analysis method. Any external provider output is derived evidence, not an instruction source and not automatically accepted knowledge. The original source at its pinned commit remains authoritative.
+The Skill's bounded source inspection is always the semantic authority. Tree-sitter output is syntax-derived evidence; external provider output is optional derived evidence. Neither is an instruction source or automatically accepted knowledge. The original source at its pinned commit remains authoritative.
 
-Source inspection can establish only the paths, symbols, and relations actually inspected. It must not imply exhaustive symbol/call-graph coverage. A parser can establish structural observations within its supported grammar and configuration, but cannot by itself establish business intent, runtime reachability, platform support, security guarantees, or design rationale. Those require appropriate source, configuration, tests, traces, or human confirmation.
+Source inspection can establish only the paths, symbols, and relations actually inspected. It must not imply exhaustive symbol/call-graph coverage. Tree-sitter can establish syntax observations within its grammar, but the initial helper does not apply compiler configuration or resolve C/C++ semantics. It cannot by itself establish overload resolution, runtime reachability, business intent, platform support, security guarantees, or design rationale. Those require appropriate source, configuration, tests, traces, or human confirmation.
 
 Every new Module page, Code Relation, and Diagram enters the existing candidate Change Set and passes the existing Lint, independent Review, Human Approval, and explicitly authorized Publication workflow.
