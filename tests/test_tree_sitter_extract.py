@@ -90,6 +90,9 @@ class ExtractorIntegrationTests(unittest.TestCase):
         self.assertTrue(any(item["relation_type"] == "includes" for item in relations))
         self.assertTrue(all(item["evidence_type"] == "static_analysis" for item in evidence))
         self.assertTrue(all(item["commit"] == self.commit for item in evidence))
+        self.assertTrue(all(item.get("parser_artifact_locator") for item in components))
+        self.assertTrue(all(item.get("parser_artifact_locator") for item in relations))
+        self.assertTrue(all(item.get("analysis_artifact_ref") for item in evidence))
         self.assertTrue((self.output / "manifest.json").is_file())
         self.assertTrue((self.output / "diagnostics.json").is_file())
 
