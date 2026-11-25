@@ -42,6 +42,9 @@ def git(root: Path, *args: str) -> str:
 def verify_checkout(root: Path, expected: str) -> list[str]:
     if len(expected) != 40 or any(c not in "0123456789abcdefABCDEF" for c in expected):
         raise RuntimeError("--source-commit must be a full 40-character SHA")
+    top_level = Path(git(root, "rev-parse", "--show-toplevel").strip()).resolve()
+    if top_level != root:
+        raise RuntimeError("--repo-root must be the Git worktree top-level, not a nested directory")
     actual = git(root, "rev-parse", "HEAD").strip().lower()
     if actual != expected.lower():
         raise RuntimeError(f"source commit mismatch: expected {expected}, found {actual}")
@@ -389,6 +392,8 @@ def main(argv=None):
     p.add_argument("--max-total-bytes", type=int, default=512 * 1024 * 1024)
     p.add_argument("--max-files", type=int, default=50000)
     args = p.parse_args(argv)
+    if not args.repository_id.strip():
+        p.error("--repository-id must be non-empty")
     if min(args.max_file_bytes, args.max_total_bytes, args.max_files) <= 0:
         p.error("parser limits must be positive")
     try:

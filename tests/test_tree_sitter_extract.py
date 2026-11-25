@@ -113,6 +113,10 @@ class ExtractorIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "outside the read-only source repository"):
             extractor.run(self.args(output_dir=self.root / "analysis-output"))
 
+    def test_rejects_nested_directory_as_repository_root(self):
+        with self.assertRaisesRegex(RuntimeError, "Git worktree top-level"):
+            extractor.run(self.args(repo_root=self.root / "src", output_dir=Path(self.temp.name) / "candidate"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
