@@ -1,8 +1,11 @@
 # Risk-Based Human Escalation and Batch Review
 
 ## 1. Purpose
+
 Human-in-the-loop is a decision and governance boundary, not a requirement for a person to validate every generated symbol, relation, claim, or page.
-The workflow MUST automate repeatable checks, use an independent LLM Review for semantic challenge, and involve a human only for material engineering decisions, unresolved high-impact risks, and the final Change Set decision.
+
+The workflow MUST use available deterministic checks to automate repeatable validation where possible, use an independent LLM Review for semantic challenge, and involve a human only for material engineering decisions, unresolved high-impact risks, and the final Change Set decision.
+
 This policy does not weaken source evidence, mandatory checks, snapshot binding, independent Review, human approval, or explicit publication authorization. It introduces no new canonical workflow states.
 
 ## 2. Three assurance layers
@@ -14,6 +17,7 @@ This policy does not weaken source evidence, mandatory checks, snapshot binding,
 | Engineering decision and governance | Authorized human | Resolve domain decisions that cannot be established from available evidence; approve/reject the exact Change Set; authorize publication separately | One batch-level decision per immutable Change Set, plus any explicitly listed domain decisions |
 
 A deterministic check that was required but could not run remains NOT RUN and blocks the relevant gate. Human approval cannot waive missing mandatory checks or turn an unverified fact into a verified one.
+
 The Generation Agent MUST correct fixable findings itself and rerun the required gates. A finding is not automatically a human question merely because it is classified as MAJOR or BLOCKER. Blocking findings must be corrected or the candidate rejected; a human cannot waive fabricated evidence or a mandatory check that did not run.
 
 ## 3. Human escalation criteria
@@ -37,7 +41,7 @@ Do not escalate a question solely because the model is uncertain. First inspect 
 The following MUST remain in the automated or AI-reviewed workflow unless they trigger a material decision above:
 
 - Parser-extracted files, namespaces, classes, declarations, definitions, and source locators whose provenance and integrity checks pass.
-- Every ordinary Component, Function, or Relation one by one.
+- Routine Components, Functions, and Relations do not require separate human confirmation.
 - Routine Module groupings whose uncertain boundary does not change Process ownership, interface, lifecycle, or another material architecture decision.
 - Unresolved syntactic call sites, overloads, virtual dispatch, callbacks, function pointers, macro branches, or include targets. Preserve them as unresolved/unknown with exact scope and evidence; do not guess.
 - Uninspected Platform Profiles. Keep them Unknown and do not generalize findings to them.
@@ -46,6 +50,7 @@ The following MUST remain in the automated or AI-reviewed workflow unless they t
 - Findings that the Generation Agent can correct using available evidence and tools.
 
 An unknown, candidate, ambiguous, or unresolved value is not by itself a request for human input and is not automatically a gate failure. It becomes blocking only when it prevents a declared acceptance criterion, makes a material claim misleading, or leaves a required high-impact decision unresolved.
+
 Do not promote unknown content to verified merely to reduce the number of escalations.
 
 ## 5. Escalation workflow
@@ -74,14 +79,19 @@ The Human Review Summary MUST lead with:
 6. Links/references to detailed Claim-Evidence and source records for drill-down.
 
 The human reviewer MUST have access to the exact diff and supporting records. The reviewer should focus detailed evidence inspection on escalated/high-impact items and use the gate reports for routine checks; the reviewer is not expected to manually re-parse every Component or reopen every mechanically validated locator.
+
 If a Change Set combines unrelated scopes that require different engineering authorities or independent approval decisions, split it before freezing where practical. Do not turn a single Change Set into per-page approvals.
+
 One human approve, request_changes, or reject decision applies to the bound Change Set snapshot and its declared scope. Approval remains bound to the exact diff, base/candidate revision, Source Manifest, relevant source revisions, and report IDs.
 
 ## 7. Approval and publication remain mandatory
 
 A Change Set may be presented for human approval only when all required deterministic checks pass and independent Review returns a valid PASS. No unresolved BLOCKER or MAJOR finding may remain.
+
 A human may accept explicitly disclosed non-blocking Unknowns and bounded limitations when they do not violate the Change Set's acceptance criteria. The decision record must identify material accepted limitations; it must not relabel them as verified.
+
 Human approval and publication authorization are separate:
+
 - approve accepts the exact reviewed Change Set.
 - Explicit publication authorization permits the approved snapshot to be published.
 - No Skill, Generation Agent, or Review Subagent may self-approve, merge, or publish.
