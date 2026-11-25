@@ -59,7 +59,7 @@ If the checkout does not match the pinned commit, stop analysis for that Reposit
 
 ### 1A. Optional Tree-sitter syntax extraction
 
-For C/C++ repositories, prefer the bundled syntax extractor when its optional wheels are available:
+For C/C++ repositories, prefer the bundled syntax extractor when its optional wheels are available. Run the command from the Code LLM Wiki package root so the helper path resolves; --repo-root points to the target source repository:
 
 ```sh
 python scripts/code_analysis/tree_sitter_extract.py \

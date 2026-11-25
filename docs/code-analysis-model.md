@@ -89,7 +89,7 @@ A Code Relation record must include:
 - `repository_id` and full `source_commit`;
 - source locator(s), including the call-site line for `calls` where available;
 - analysis snapshot reference (the analysis method is recorded at snapshot level);
-- optional parser ID/runtime version/grammar version and normalized parser-artifact locator when Tree-sitter supplied the syntax fact;
+- optional parser ID/runtime version/grammar version and parser_artifact_locator (candidate-relative JSONL record) when Tree-sitter supplied the syntax fact;
 - optional provider ID/version and provider artifact path plus exact record locator / JSON pointer when an external analyzer supplied the relation;
 - configuration/profile scope when it affects the result;
 - `resolution_status`: `resolved`, `unresolved`, `ambiguous`, `external`, or `unsupported`;
@@ -112,6 +112,7 @@ Snapshot `analysis_method` values are:
 
 Runtime and extraction contract:
 
+- Run on a development host with Python 3.10+; this helper is not intended to run on the QNX target.
 - Install the pinned Python runtime and C/C++ grammar wheels from `scripts/code_analysis/requirements-tree-sitter.txt` with `--only-binary=:all:`. This prevents source builds; no target-project compiler, Clang toolchain, compile, link, or execution is required.
 - The helper inventories Git-tracked files at the exact pinned commit, applies explicit include/exclude scope and size limits, and writes only to the candidate Wiki workspace. It refuses a mismatched commit, dirty tracked source worktree, or output path inside the source repository.
 - The initial grammar set is C and C++. A `.h` file is parsed as both C and C++; the parse with fewer syntax errors is selected, with C++ as the tie-breaker.
@@ -123,6 +124,7 @@ Runtime and extraction contract:
 - If the optional wheels are unavailable or unsupported on the host, continue with bounded Skill source inspection. Do not silently install dependencies, download grammars, compile parsers, or block unrelated Ingest work.
 
 The normalized JSONL records are the reusable storage layer; Wiki Markdown and Mermaid diagrams are derived views. Raw CST serialization is not a canonical Wiki artifact.
+
 ## 6. Module-to-Process and profile mapping
 
 Represent the mapping independently:

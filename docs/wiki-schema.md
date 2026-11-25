@@ -51,7 +51,7 @@ A repository can implement several processes with different profile support. A p
 
 ### Process-to-Module mapping
 
-Each mapping records \`process_id\`, \`repository_id\`, \`module_id\`, mapping status (\`confirmed\` / \`candidate\` / \`unknown\` / \`rejected\`), \`evidence_refs\`, applicable \`profile_ids\`, responsibility note, and constraints.
+Each mapping records `process_id`, `repository_id`, `module_id`, mapping status (`confirmed` / `candidate` / `unknown` / `rejected`), `evidence_refs`, applicable `profile_ids`, responsibility note, and constraints.
 
 A Process may map to Modules in multiple repositories; a Module remains scoped to exactly one Repository in schema v1. Do not infer this mapping from a module name, directory, generated cluster, or build target alone. The canonical Code Relation and Module rules are in docs/code-analysis-model.md.
 
