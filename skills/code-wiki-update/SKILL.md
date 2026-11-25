@@ -13,6 +13,8 @@ Refresh affected knowledge or retain a requested query finding as a candidate ch
 
 Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md and references/update-report-template.md.
 
+Follow docs/code-analysis-model.md and docs/code-analysis-provider.md for Module, Component, Relation, Diagram, and provider snapshot changes.
+
 Follow docs/wiki-maintenance.md for navigation, logging, and query capture. Use references/query-capture-template.md for requested answer writeback.
 
 ## Modes
@@ -39,14 +41,14 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 2. Inspect current superproject commit and every relevant submodule pin.
 3. Compare old/new full commit SHAs. Do not rely on branch names alone.
 4. Identify changed repositories and paths from Git history/diff where available.
-5. Map changed paths to Evidence IDs, Claims, Process/Profile pages, Interface, Workflow, and System pages.
-6. Mark evidence and claims sourced from changed locations stale until revalidated.
-7. Re-read changed source and relevant surrounding context; inspect both sides of changed interfaces when possible.
+5. Map changed paths to Evidence IDs, Claims, Process/Profile pages, Module pages, Code Components, Code Relations, Diagram Artifacts, Interface, Workflow, and System pages.
+6. Mark evidence, claims, affected code facts, Module pages, and diagrams sourced from changed locations stale until re-extracted or revalidated.
+7. Re-run the Code Analysis Skill for affected Modules at the new pinned commit. For every affected C/C++ scope, rerun the mandatory Tree-sitter preflight and helper for changed/in-scope paths, then compare runtime, grammar, extractor, scope, and configuration metadata. Reuse unaffected parser records only when their source files and parser provenance are unchanged and the new snapshot explicitly carries them forward. If the preflight fails, block Code Analysis for the affected Repository; do not fall back to source-only inspection. If an external provider was used, compare its version/configuration as separate provenance. Re-read changed source and relevant surrounding context; inspect both sides of changed interfaces when possible.
 8. Revalidate downstream cross-process relationships and workflows if endpoints, contracts, startup configuration, or platform behavior changed.
 9. Compare candidate output with current Wiki and last accepted base. Preserve human changes.
 10. If AI and human edits overlap semantically, stop and report a conflict; do not overwrite either side.
-11. Update only affected pages. Do not regenerate unrelated pages.
-12. Update Source Manifest and Page-Source Map only for source revisions and pages actually inspected.
+11. Update only affected Process, Module, Component, and dependent pages. Do not regenerate unrelated pages. If Module boundaries split/merge, analysis scope or parser/grammar/extractor version changes, or optional provider identity changes make impact uncertain, broaden review and preserve the old mapping as history.
+12. Update Source Manifest and Page-Source Map only for source revisions and pages actually inspected, including code_analysis_refs for the exact snapshots and Module / Component / Relation IDs used.
 13. Assess whether prior approvals are invalidated. Any relevant source, diff, manifest mapping, or scope change makes the approval stale.
 14. Continue through the shared finish.
 

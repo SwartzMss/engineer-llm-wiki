@@ -24,13 +24,18 @@ evidence:
     commit: <full-40-character-commit-sha>
     path: <repository-relative-path>
     locator_type: line_range # line_range | symbol | config_key | document_heading | artifact
-    locator: "<exact locator>"
-    evidence_type: implementation # implementation | declaration | configuration | build_graph | documentation | test | history
+    locator: "<exact source locator>"
+    evidence_type: implementation # implementation | declaration | configuration | build_graph | static_analysis | documentation | test | history
     profile_ids: [qnx]
     status: unverified # valid | unverified | stale | inaccessible | conflicting | redacted
     checked_at: null
     excerpt: null # optional; redact secrets and sensitive values
     redaction_reason: null
+    analysis_snapshot_ref: null # optional; candidate-relative path to immutable Code Analysis Snapshot
+    provider_id: null # optional; for static_analysis evidence
+    provider_version: null
+    configuration_digest: null
+    provider_artifact_ref: null # optional; raw artifact path plus record locator/JSON pointer
 ```
 
 ## Review questions

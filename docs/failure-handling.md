@@ -87,3 +87,24 @@ Use one overall run outcome, stored separately from Change Set status:
 - `FAIL`: a required deterministic check found a violation that has not been corrected.
 
 `BLOCKED` is not a Change Set status, Review execution status, or LLM review decision. A PARTIAL or BLOCKED run cannot create accepted Wiki knowledge. A failed optional CMake DOT attempt alone does not make an otherwise complete ingestion fail.
+
+## 7. Code Analysis parser gates and optional provider failures
+
+- **Tree-sitter wheels unavailable for a C/C++ scope:** set that Repository's Code Analysis outcome to `BLOCKED`, stop before source inspection, and show `python -m pip install --only-binary=:all: -r scripts/code_analysis/requirements-tree-sitter.txt`. Do not install implicitly or fall back to source-only analysis. A scope with no C/C++ source does not require these wheels.
+- **Tree-sitter package versions mismatch the pinned requirements or either grammar fails initialization:** block C/C++ Code Analysis and show the same reinstall command; do not continue with incompatible parser output.
+- **Tree-sitter parse errors or file limits reached after successful preflight:** preserve per-file diagnostics and mark parser coverage partial; bounded source inspection may investigate affected files, but do not claim complete parser coverage.
+- **Tree-sitter source commit mismatch, dirty tracked worktree, or output path inside source checkout:** reject the parser run and do not use its artifacts.
+- **Tree-sitter artifact checksum/provenance mismatch:** reject the affected parser artifacts; independently verified source findings may continue.
+- **Tree-sitter artifact write interrupted:** the helper stages all files in a temporary sibling directory and atomically renames the completed snapshot into place; on failure it removes the staging directory and leaves no partial snapshot. Retry only after verifying the target path is absent or empty.
+- **Tree-sitter call expression without semantic target resolution:** retain an unresolved call relation; never resolve by name matching alone.
+- **External provider not installed, not configured, or not selected:** normal. Run the Skill's bounded source-inspection workflow; do not mark Code Analysis NOT_RUN or partial solely because no provider exists.
+- **Repository / commit mismatch:** block Code Analysis for the affected Repository until the checkout matches the Source Manifest.
+- **Required source, configuration, or test is inaccessible:** mark only the affected finding/task unknown or partial; continue independent bounded tasks.
+- **Module boundary or symbol identity is ambiguous:** preserve candidate/ambiguous status and the competing evidence; do not force a grouping or merge identities.
+- **Call target cannot be resolved:** preserve the call-site as unresolved; do not infer a callee from a matching name or comment.
+- **Unsupported language construct, macro, conditional compilation, generated code, virtual dispatch, callback, or function pointer:** record the limitation and keep unverified edges unknown/unresolved.
+- **Source locator cannot be reopened at the pinned commit:** do not promote the related fact to verified.
+- **Optional provider invocation fails or its schema/provenance is invalid:** reject only the affected provider artifact and continue with source inspection where possible.
+- **Optional provider workspace expires:** rerun only if its artifacts are genuinely needed; never cite a vanished temporary path.
+- **Configuration / Profile not inspected:** do not generalize findings to QNX, Android, and Linux-TBOX; keep uninspected variants Unknown.
+- **Diagram evidence insufficient:** omit the diagram or mark it candidate with explicit gaps. Static calls do not prove runtime sequence.

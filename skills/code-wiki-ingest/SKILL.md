@@ -12,6 +12,8 @@ Build accurate Process-level knowledge from pinned source revisions without load
 ## Normative references
 
 Follow:
+- docs/code-analysis-model.md
+- docs/code-analysis-provider.md
 - docs/context-management.md
 - docs/skill-contracts.md
 - docs/independent-review-execution.md
@@ -24,6 +26,9 @@ Follow:
 - docs/wiki-maintenance.md
 
 Use:
+- references/module-template.md
+- references/code-analysis-snapshot-template.md
+- references/code-analysis-report-template.md
 - references/process-template.md
 - references/claim-template.md
 - references/analysis-task-template.md
@@ -57,10 +62,22 @@ If the source commit does not match the manifest, stop ingestion for that reposi
 
 Generated output, build directories, vendored dependencies, and unrelated test data are excluded by default. Include them only when a specific task requires them. Tests may be necessary evidence and must be selected when they demonstrate behavior.
 
+### Repository-internal Code Analysis
+
+When the user requests module/class/function detail, diagrams, or the selected Process benefits from implementation mapping, invoke `skills/code-wiki-code-analysis/SKILL.md` for the relevant Repository and pinned commit.
+
+- The Skill performs semantic analysis through bounded source discovery, Module decomposition, targeted source reads, relation verification, and diagram generation.
+- For any C/C++ source in the declared scope, the bundled Tree-sitter helper and pinned Runtime/C/C++ Grammar wheels are mandatory. Its preflight must pass before bounded source inspection; missing/incompatible wheels block that Repository's Code Analysis and must be reported to the user. It is not an MCP service or external Provider.
+- Persist normalized parser artifacts and checksums in the candidate Change Set. Do not install/build dependencies implicitly and do not fall back to Skill-only source inspection. A scope containing no C/C++ source may use Skill source inspection.
+- Use the Module Tree and selected Code Relations to guide bounded Analysis Tasks; do not bulk-read all component source into one context.
+- Map Modules to Process IDs only with evidence. Preserve candidate/unknown mappings.
+- Record the exact inspected paths/ranges and unresolved scope. Coverage complete means the declared tasks met their acceptance criteria, not that every repository symbol or call edge was indexed.
+- Use the Module template for high-value internal modules. Do not create a page for every function.
+
 ### 2. Build an Analysis Plan before deep reading
 
 1. Identify the Process or bounded Process scope selected for ingestion. Analyze multiple Processes separately even when they share one repository.
-2. Break the work into Analysis Tasks by engineering concern, not by file. Typical concerns include process boundary/entry, startup/shutdown, suspend/resume, IPC/interface, data flow, concurrency/resource ownership, security/permissions, deployment, and profile differences.
+2. Break the work into Analysis Tasks by engineering concern, not by file. Typical concerns include process boundary/entry, startup/shutdown, suspend/resume, IPC/interface, data flow, concurrency/resource ownership, security/permissions, deployment, profile differences, Module architecture, key Class/Function behavior, and selected call/data-flow paths. Include code-level tasks only when they serve the selected Process scope.
 3. Create only tasks relevant to the actual Process. Do not force every category or create one task per source file.
 4. Each task must state its objective, Process/Profile/repository scope, pinned revisions, candidate input paths/symbols/configuration, dependencies, exclusions, and acceptance criteria.
 5. Keep profile-specific behavior separate where implementations may differ. A common claim requires evidence across every applicable profile.
@@ -132,7 +149,7 @@ If the Checkpoint is missing or inconsistent, reconstruct task state from durabl
 3. If substantial new source analysis is required, create a focused follow-up Analysis Task and checkpoint it.
 4. Analyze responsibility, boundaries, lifecycle, interfaces, runtime dependencies, data flow, security, deployment, resource constraints, and failure behavior only to the extent supported by the task coverage.
 5. Inspect QNX, Android, and Linux-TBOX separately, but only for profiles present or explicitly in scope. Record Process-to-Profile support status and evidence.
-6. Treat CMake Graphviz DOT only as optional build-target dependency evidence. It does not prove runtime dependencies, IPC, startup order, or call flow. AST/Tree-sitter/Clang extraction remains deferred.
+6. Treat CMake Graphviz DOT only as optional build-target dependency evidence. It does not prove runtime dependencies, IPC, startup order, or call flow. Code-level Module/Component/Relation analysis is performed by the Code Analysis Skill; mandatory Tree-sitter preflight/extraction supplies C/C++ syntax facts without building the target project. Clang AST and external CodeWiki adapters remain deferred.
 7. Split material statements into atomic Claims. Map each Claim to exact Evidence records with repository, full commit, path, locator, evidence type, profile scope, and supports/contradicts/qualifies relation.
 8. Mark claims verified, inferred, unknown, stale, or contradicted. Inferred claims require explicit reasoning; unknown claims require a gap description.
 9. Inspect both sides of interfaces when possible. A one-sided interface remains candidate/unknown.

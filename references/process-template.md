@@ -33,6 +33,13 @@ Use this template as a structure, not as a requirement to invent content. Omit s
 - Configuration and feature guards:
 - Claim IDs and evidence:
 
+### 2.1 Implementation Map
+
+| Repository ID | Module ID / page | Responsibility | Process mapping status | Profile / build scope | Evidence refs |
+|---|---|---|---|---|---|
+
+Link to repository-scoped Module pages rather than duplicating all code details here. A Process may span Modules in multiple repositories; a Module may map to multiple Processes only when evidence supports the relationship.
+
 ## 3. Lifecycle
 
 For each applicable profile:

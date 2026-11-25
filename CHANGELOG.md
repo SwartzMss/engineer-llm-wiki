@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add repository-scoped Module / Code Component / Code Relation / Diagram knowledge beneath the existing Process-centric model, without changing Process as the primary system-knowledge entity.
+- Add a Skill-first Code Analysis workflow with mandatory Tree-sitter C/C++ syntax extraction using pinned prebuilt wheels whenever C/C++ source is in scope; no target-project compile, Clang AST, or MCP service.
+- Persist normalized Component/Relation/Evidence JSONL artifacts, parser provenance, checksums, and diagnostics in candidate snapshots; require a successful parser preflight for C/C++ and reserve Skill-only inspection for non-C/C++ scopes.
+- Harden the Tree-sitter extractor's snapshot/artifact references, declaration-versus-definition semantics, unresolved include handling, same-line call-site identity, and atomic output; add Linux/Windows CI coverage.
+- Make the pinned Tree-sitter Runtime and C/C++ Grammars a fail-fast prerequisite for C/C++ Code Analysis; validate exact package versions and block rather than silently falling back when dependencies are unavailable.
+- Add parser-aware Snapshot/Report templates and Update/Lint rules; keep CodeWiki CLI/MCP and external analyzers as separate future opt-in extensions.
 - Define versioned snapshot-binding bundles, portable registry references, integrity/reconstruction checks, and cross-session recovery/archival; bind Change Set, Review, and Human Decision to the same record digest.
 - Define publication plans and durable progress/authorization records with write-ahead commit identities, checked target updates, idempotent retry, and receipt-gated visibility for new publications.
 - Apply explicit candidate-only/no-Review boundaries before gate steps in Ingest, Integrate, and Update, including direct and nested invocation.

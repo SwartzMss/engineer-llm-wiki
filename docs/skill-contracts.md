@@ -22,6 +22,7 @@ The detailed shared rules live in docs/wiki-schema.md, docs/claim-evidence-model
 
 | Skill | Required inputs | Primary outputs | Mutation boundary | Stop / blocked conditions |
 |---|---|---|---|---|
+| code-analysis | Pinned Repository, bounded source scope, Process/Profile context, authorized Wiki candidate; pinned Tree-sitter wheels required for C/C++ scope | Code Analysis Snapshot, normalized Tree-sitter artifacts for C/C++ scope, candidate Module Tree, selected Components, verified/unresolved Code Relations, evidence-backed diagrams and report | Candidate Change Set metadata/pages only; never writes accepted pages directly | Commit mismatch, inaccessible required source, unavailable/incompatible Tree-sitter for C/C++ scope, corrupt parser artifacts, unresolved conflicts, or invalid evidence locators block/limit the affected scope; external provider absence alone is not a failure |
 | init | Source superproject, Wiki destination, Git/submodule state | Source Manifest, repository inventory, candidate mappings, Wiki skeleton, destination AGENTS.md, index/log, init report | Creates inventory and maintenance artifacts in authorized Wiki only; preserves existing instructions | Missing source access, unsafe Git state, unresolved source snapshot; unresolved mappings stay candidate/unknown |
 | ingest | Manifest, repository ID, pinned commit, process/profile scope, applicable instructions, prior plan/checkpoint/context pack when resuming | Repository Map, bounded Analysis Plan/Task Reports, Checkpoint, Session Handoff Note, next Context Pack, Process pages, claims/evidence, page-source map entries, ingestion report | Candidate Wiki pages and Change Set-scoped workflow artifacts only | Commit mismatch, missing required scope, inaccessible repository, context/task cannot be safely recovered, stale/missing handoff artifacts, unresolved conflict, sensitive data exposure |
 | integrate | Process pages with explicit review/content status, manifest, profile mappings, interface evidence | System pages, relationship records, interface/workflow pages, integration report | Candidate System-level Wiki pages only | Missing prerequisites or unresolved critical relationship evidence; produce gap report instead |
@@ -46,7 +47,7 @@ Do not infer a Process solely from a repository or directory name. Do not create
 
 Inputs: one selected repository or a bounded repository set, exact pinned commit, applicable Process IDs, profile scope, repository instructions.
 
-Outputs: atomic claims with Claim-Evidence links, Process pages, relevant Interface/Workflow candidates, Page-Source Map entries, unresolved questions, and an ingestion report.
+Outputs: atomic claims with Claim-Evidence links, Process pages, relevant Interface/Workflow candidates, optional Module pages and Process-to-Module mappings, Code Analysis Snapshot references, Page-Source Map entries, unresolved questions, and an ingestion report.
 
 Analyze each process separately even when several live in one repository. Do not claim coverage for uninspected profiles.
 
@@ -145,3 +146,16 @@ The Ingest Skill MUST support sequential Session Handoff and Resume without requ
 - If the host cannot create a fresh conversation, the Skill MUST provide a resume instruction and stop; the user starts a new conversation. It MUST NOT claim that the current context was reset.
 - Session metadata, Task execution status, and coverage status are workflow metadata. They MUST NOT be conflated with Claim, Evidence, Change Set, Review, Human Decision, or Publication states.
 - This manual fresh-session mechanism applies to sequential Ingest only. It MUST NOT be used as a manual-session or same-context fallback for the independent Review gate.
+
+## 7. Source-first Code Analysis contract
+
+The code-analysis Skill follows docs/code-analysis-model.md and docs/code-analysis-provider.md.
+
+- It runs when code-level detail is requested or materially improves the selected Ingest scope; it does not replace Process discovery or bounded Analysis Tasks.
+- It analyzes each Repository at its own pinned commit using the host's normal file/Git capabilities. The bundled Tree-sitter helper is mandatory for C/C++ source scope and extracts syntax facts from pinned prebuilt wheels; it does not compile the target project. No Clang AST, MCP server, external provider, or separate service is required.
+- It records the declared source scope, inspected paths/ranges, selected Component inventory, Module grouping rationale, evidence-backed relations, diagrams, coverage, diagnostics, and unresolved items.
+- Coverage is scoped to declared Analysis Tasks; it must never imply exhaustive repository-wide symbol or call-graph coverage.
+- Tree-sitter is a required first-party syntax precondition for C/C++ Code Analysis, not an external Provider. Its normalized artifacts, parser/grammar/extractor versions, checksums, source commit, and limitations are persisted. If its wheels are unavailable or incompatible, C/C++ Code Analysis is blocked; Skill source-only fallback is not permitted. Scopes without C/C++ source may use Skill source inspection.
+- An external provider is a separate future opt-in enhancement only. If one is explicitly used, its provenance and raw artifact locators are recorded and its findings are reconciled against source.
+- It returns candidate Module / Component / Relation facts. Ingest remains responsible for semantic Process mapping, Claim wording, final Wiki pages, Page-Source Map, and the existing gates.
+- Source findings, provider facts, and diagrams remain candidate material. They do not bypass Claim/Evidence, Lint, independent Review, Human Approval, or explicit Publication.

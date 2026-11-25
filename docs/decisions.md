@@ -22,9 +22,9 @@ Process-to-Profile applicability is separate from Repository inventory because p
 
 ## ADR-004: Defer AST
 
-**Status:** Accepted for v0.1.0
+**Status:** Superseded by ADR-018
 
-Do not introduce Tree-sitter, Clang AST, or other AST extraction in phase one. Reconsider only when concrete Wiki quality or engineering queries cannot be answered reliably from source/document inspection.
+Original v0.1.0 decision: do not introduce Tree-sitter, Clang AST, or other AST extraction in the first Skill/Prompt-only iteration. ADR-018 introduced the first-party Tree-sitter syntax extractor; ADR-019 makes its preflight mandatory for C/C++ Code Analysis. Clang AST and compiler-backed semantic analysis remain deferred.
 
 ## ADR-005: Include optional CMake Graphviz DOT
 
@@ -98,3 +98,27 @@ Large Ingest runs may outlive a single model context. The workflow therefore sup
 **Status:** Accepted
 
 Adapt the configurable LLM Wiki pattern with a destination-root AGENTS.md, a synchronized content index, contextual page links, an append-only operation log, and explicit query-to-Update capture. Keep Process/System entities and source-evidence gates. Source repositories at pinned commits serve as raw sources. Query remains read-only by default; opt-in logging permits log-only writes, and requested answer retention creates a reviewed candidate even when source commits are unchanged. Preserve existing human instructions and history. Operational events never establish knowledge validity and must not mutate frozen review/approval snapshots. See docs/wiki-maintenance.md.
+
+## ADR-017: Repository-scoped Module and Code Knowledge Layer
+
+**Status:** Accepted for the next Code LLM Wiki iteration
+
+Keep Process as the primary system/behavior knowledge entity and add a separate Repository-scoped Module / Code Component / Code Relation layer for implementation details. The implementation is Skill-orchestrated: bounded source discovery, candidate Module decomposition, selective symbol inventory, source-verified relations, and evidence-backed diagrams. C/C++ Code Analysis requires the bundled Tree-sitter syntax extractor and pinned prebuilt wheels; it does not require Clang AST, target compilation, MCP, or an external Provider. High-value Module pages are generated within the existing Wiki, while ordinary symbols remain in structured indexes. External analyzers remain separate opt-in enhancements and cannot replace source verification. See docs/code-analysis-model.md, docs/code-analysis-provider.md, and skills/code-wiki-code-analysis/SKILL.md.
+
+
+## ADR-018: Adopt first-party Tree-sitter syntax extraction (initially optional)
+
+**Status:** Accepted; optionality superseded by ADR-019
+
+Keep the Code Analysis Skill as the orchestrator and semantic authority, and add an optional first-party Tree-sitter helper for C/C++ syntax extraction. Use pinned Python bindings and prebuilt C/C++ grammar wheels with binary-only installation; do not compile the target project, introduce Clang AST, add MCP, or create a parser service. Persist normalized Component, Relation, Evidence, diagnostics, parser/grammar/extractor versions, checksums, scope, and source commit in the candidate Change Set; do not persist raw CST by default. Syntactic call sites remain unresolved until the Skill verifies their targets from source context. At the time of this initial decision, if compatible wheels were unavailable, the workflow fell back to bounded Skill source inspection. ADR-019 supersedes that fallback policy and makes the parser mandatory for C/C++ scope. This superseded ADR-004 only for introducing Tree-sitter syntax extraction.
+
+## ADR-019: Require Tree-sitter preflight for C/C++ Code Analysis
+
+**Status:** Accepted
+
+**Context:** The initial ADR-018 allowed C/C++ Code Analysis to continue with Skill-only source inspection when Tree-sitter wheels were unavailable. This made the structural inventory dependent on host setup and allowed two nominally identical Code Analysis runs to produce materially different levels of code structure without a clear gate.
+
+**Decision:** Whenever the declared Code Analysis scope contains C/C++ source, the pinned Tree-sitter Runtime, C Grammar, and C++ Grammar are mandatory preconditions. The helper must verify exact package versions and initialize both grammars before file discovery. Missing, incompatible, or uninitializable dependencies block the affected Repository's Code Analysis and produce a user-visible installation instruction. The workflow must not silently install dependencies or fall back to Skill-only source inspection. Scopes containing no C/C++ source may continue with Skill source inspection. Installation remains user-authorized and uses prebuilt wheels only.
+
+**Consequences:** C/C++ Code Analysis has a consistent structural baseline. The Skill remains the semantic authority and must verify relations against source. No Clang AST, target-project build, MCP server, or external parser service is introduced. ADR-019 supersedes ADR-018 only regarding optionality and fallback behavior; the extraction format and other constraints remain in force.
+
