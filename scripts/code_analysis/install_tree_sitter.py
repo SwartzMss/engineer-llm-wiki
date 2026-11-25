@@ -139,10 +139,10 @@ def verify_wheelhouse(wheelhouse: Path, target: dict[str, str]) -> dict:
         wheel_path = wheelhouse / filename
         if not wheel_path.is_file():
             raise RuntimeError(f"Missing vendored wheel: {filename}")
-        if wheel_path.stat().st_size != item.get("size_bytes"):
-            raise RuntimeError(f"Wheel size mismatch: {filename}")
         if sha256_file(wheel_path) != item.get("sha256"):
             raise RuntimeError(f"Wheel SHA256 mismatch: {filename}")
+        if wheel_path.stat().st_size != item.get("size_bytes"):
+            raise RuntimeError(f"Wheel size mismatch: {filename}")
         if item.get("os") != wheel_os(platform_tag):
             raise RuntimeError(f"Wheel OS metadata does not match its platform tag: {filename}")
         entries[filename] = item
