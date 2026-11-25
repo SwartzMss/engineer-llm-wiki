@@ -24,6 +24,7 @@ Follow:
 - docs/skill-contracts.md
 - docs/state-machine.md
 - docs/failure-handling.md
+- docs/human-escalation-policy.md
 - docs/language-policy.md
 
 Use:
@@ -99,6 +100,19 @@ Build a candidate Module Tree directly from repository evidence.
 7. Do not equate a Module with a Process, executable, service, deployment unit, or runtime boundary.
 
 A Module Tree is complete only for the declared analysis scope and only when its coverage and unresolved assignments are reported. It is not a claim that every source symbol in the repository has been indexed.
+
+### 2A. Uncertainty handling and human escalation
+
+Follow docs/human-escalation-policy.md.
+
+- Do not ask the user to confirm each proposed Module, Component, symbol identity, or relation.
+- Continue independent bounded tasks when one Module boundary or mapping is ambiguous; isolate the affected scope and preserve candidate/ambiguous/unknown status.
+- Use source evidence and independent Review to validate routine Module groupings. Do not require a human to approve ordinary directory, class, or function groupings individually.
+- Escalate a Module boundary only when it materially changes Process ownership, an external interface, lifecycle responsibility, runtime/security boundary, or another declared acceptance criterion.
+- Keep unresolved call targets, virtual dispatch, callbacks, function pointers, macros, and unsupported profile variants explicitly unresolved/unknown. These are not automatic human questions.
+- Do not infer Process or Platform Profile mappings. If a mapping is required but cannot be established, include it in one consolidated decision list; otherwise retain Unknown and continue.
+- Group genuine domain questions in the final report with impact, competing evidence, exact source locators, and a safe fallback. Avoid interrupting the user for non-blocking uncertainties.
+- A localized unresolved item limits only its affected claim/task/profile. Do not mark an otherwise independent repository analysis blocked unless a required acceptance criterion depends on that item.
 
 ### 3. Build a selective Component inventory
 

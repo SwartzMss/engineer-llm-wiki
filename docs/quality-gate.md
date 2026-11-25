@@ -75,25 +75,31 @@ If independent context cannot be established, report Review execution status `NO
 
 BLOCKER or MAJOR findings prohibit PASS. A waiver cannot override fabricated evidence, BLOCKER, or a mandatory check that did not run.
 
-## 8. Human approval
+## 8. Risk-based escalation and batch review
+
+Follow docs/human-escalation-policy.md.
+
+- Human-in-the-loop is for material engineering decisions and governance, not manual validation of every generated record.
+- Deterministic checks validate repeatable facts; the Generation Skill resolves fixable findings; the independent Subagent challenges material semantic claims.
+- Do not request per-page, per-Claim, per-Component, per-Function, or per-Relation confirmation.
+- A valid Unknown / unresolved item is not automatically blocking. Escalate only when it affects a declared acceptance criterion or a material ownership, platform, lifecycle, interface, security, concurrency, or historical decision.
+- Consolidate genuine questions in one Human Review Summary. Human approval is one decision for the exact immutable Change Set, not a series of item-level approvals.
+- The human reviewer has access to the full diff and evidence package, but should focus detailed inspection on escalated/high-impact items and rely on passed gates for routine mechanical checks.
+- No unresolved BLOCKER/MAJOR finding may remain at human approval. Non-blocking Unknowns may be accepted only as explicitly disclosed limitations; they are never relabeled verified.
+
+## 9. Human approval
 
 Human decisions are approve / request_changes / reject. Prepare the review package with references/human-review-summary-template.md before presenting it to the human reviewer.
 
-The human reviewer must inspect:
-- exact Wiki Diff and changed pages;
-- Source Manifest and relevant source commits;
-- Claim-Evidence mapping;
-- Lint and independent Review reports;
-- unresolved/unknown claims and impact pages;
-- prior requests, findings, and waivers.
+The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, both gate reports, the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every parser record, Component, or routine relation that passed deterministic checks and independent Review.
 
 Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and report IDs. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
 
-## 9. Publication
+## 10. Publication
 
 Only the human may authorize publication/merge. The publication record links the resulting Wiki commit to the approval decision. Do not push, merge, or publish without explicit authorization. If a published change is wrong, create a corrective change or revert commit; do not rewrite published history.
 
-## 10. Required reports
+## 11. Required reports
 
 Each run stores the appropriate Init, Ingestion, Integration, or Update report, plus Lint report, independent Review report, and human decision record when those gates apply. Reports include exact source revisions, scope, checks not run, limitations, findings, and recovery actions.
 

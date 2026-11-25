@@ -21,17 +21,33 @@ Before human review, present one immutable candidate package using references/hu
 - changed page list and page IDs;
 - Source Manifest version/digest;
 - relevant source repository IDs and full commit SHAs;
-- Claim-Evidence mapping for all material changed claims;
-- Lint report and checks not executable;
-- independent LLM Review report;
-- unresolved questions, unknowns, stale evidence, and contradictions;
+- Claim-Evidence mapping and Page-Source Map entries for all material changed claims, available for drill-down;
+- Lint report, blocking findings, and checks not executable;
+- independent LLM Review report and finding dispositions;
+- one consolidated list of genuine human decisions, with impact, evidence, and safe fallback;
+- non-blocking Unknowns, unresolved relations, stale evidence, contradictions, and explicitly excluded scope;
 - impact analysis for dependent pages;
-- prior human decisions and change-request dispositions, if any.
+- prior human decisions and change-request dispositions, if any;
 - administrative changes (entry instructions, index, and pre-freeze log events), query-capture origin when applicable, and intended publication metadata transitions. Index summaries must not promote candidate content before publication.
 
-Do not ask a human to approve a summary without access to the actual diff and supporting evidence.
+The exact diff and supporting evidence must be accessible. The summary is a navigation and decision aid, not a substitute for the bound candidate.
 
-## 3. Human decisions
+## 3. Batch-level review; no item-by-item confirmation
+
+Human approval applies once to the exact immutable Change Set. Do not request separate approval for every page, Claim, Module, Component, Function, or Relation.
+
+The reviewer should:
+- review the exact diff and changed-page scope at Change Set level;
+- focus detailed source/evidence inspection on escalated or high-impact decisions, material contradictions, and prior unresolved findings;
+- use Lint and independent Review results for routine mechanical and semantic checks;
+- review the consolidated Unknowns and limitations, deciding whether any violates the stated acceptance criteria;
+- make one approve, request_changes, or reject decision for the bound Change Set.
+
+Routine parser facts and source locators that pass deterministic validation do not need manual reconfirmation. A non-blocking Unknown can remain Unknown; the human is not required to invent or resolve an answer. If a required decision is not supplied, preserve the affected item as candidate/unknown and limit only the dependent scope. Do not repeatedly ask for the same non-blocking confirmation.
+
+Follow docs/human-escalation-policy.md for escalation triggers and non-escalation cases.
+
+## 4. Human decisions
 
 ### Approve
 
@@ -51,7 +67,7 @@ Use when the candidate is unsuitable, the underlying analysis is unreliable, or 
 
 A rejected candidate is immutable audit history. Do not silently reopen or rewrite it. A materially new attempt gets a new change ID and links to the rejected predecessor.
 
-## 4. Approval binding
+## 5. Approval binding
 
 The canonical format, durable registry, references, cross-session validation, and archival rules are in docs/snapshot-binding.md and references/snapshot-binding-template.md. They apply to both commit-backed and patch-backed candidates. Resolve and verify the exact binding before accepting Review, human approval, or publication; missing/damaged bindings block those gates.
 
@@ -86,7 +102,7 @@ The same external-record rule applies to commit-backed candidates: candidate con
 
 Any candidate content change requires a new binding and revalidation. Reports must identify which binding they reviewed; a subsequent audit commit does not silently become the reviewed candidate.
 
-## 5. Approval invalidation
+## 6. Approval invalidation
 
 Set change status to `approval_stale` if:
 
@@ -101,7 +117,7 @@ If only unrelated repositories change, preserve approval only after recording a 
 
 An approval is never transferred to a new commit merely because the text appears similar.
 
-## 6. AI edits and human edits
+## 7. AI edits and human edits
 
 - AI-generated changes MUST be prepared as a proposed diff on a separate Wiki branch/worktree.
 - Never overwrite uncommitted human changes.
@@ -112,7 +128,7 @@ An approval is never transferred to a new commit merely because the text appears
 - Preserve human wording and decisions unless the human explicitly authorizes replacement.
 - Record the origin of substantive human edits in the page-source map or decision history when it affects future update behavior.
 
-## 7. Publication and rollback
+## 8. Publication and rollback
 
 Execute and resume publication under docs/publication-recovery.md using the immutable plan and durable external progress record. Record the target, approval/authorization, prepared and observed commits before/after side effects. A retry verifies actual Git state and completes only missing steps; it never repeats incorporation or creates a duplicate publication event. New published changes carry `publication_record_ref`; Query withholds their new knowledge until the receipt is complete and verified.
 
@@ -127,6 +143,6 @@ Approval and publication are separate events.
 - If a published change is later found incorrect, create a corrective change or revert commit. Do not rewrite published Git history.
 - Mark the previous published change as superseded only after the replacement/revert is accepted.
 
-## 8. Audit retention
+## 9. Audit retention
 
 Keep rejected candidates, review reports, request-change decisions, approvals, waivers, and publication records. Do not delete failed history to make the current Wiki appear clean. Apply the repository's Private visibility and secret-redaction rules to all audit artifacts.

@@ -1,59 +1,84 @@
 # Human Review Summary
 
-## Candidate identity
+## 1. Decision overview
 
 - Change ID:
-- Snapshot binding reference/digest and last verification:
 - Purpose:
+- Scope (repositories / processes / profiles):
 - Base Wiki commit:
-- Candidate Wiki commit / diff digest:
+- Candidate Wiki commit / exact diff digest:
+- Snapshot binding reference and verified digest:
 - Source Manifest version/digest:
 - Candidate Change Set status:
 - Review package timestamp:
+- Lint result / report ID:
+- Independent Review result / report ID:
+- Overall gate status: READY FOR HUMAN DECISION / NOT READY
+- Blocking findings remaining:
+- Human decisions required: <count; 0 when none>
 
-## Change scope
+Do not preselect a human decision. READY FOR HUMAN DECISION requires all mandatory checks to have run and passed, a valid independent Review PASS, and no unresolved BLOCKER/MAJOR findings.
 
-| Page ID | Path | Change summary | Affected Claims | Dependent pages |
-|---|---|---|---|---|
+## 2. What was checked automatically
 
-## Source snapshot
-
-| Repository ID | Full commit SHA | Relevant paths | Profile scope |
+| Area | Result | Scope / count | Report or evidence |
 |---|---|---|---|
+| Source commit / worktree / manifest | | | |
+| Parser and normalized artifacts (when applicable) | | | |
+| Schema / IDs / references / checksums | | | |
+| Source locators / links / Page-Source Map | | | |
+| Other deterministic Lint checks | | | |
 
-## Claim and evidence summary
+List checks that were NOT RUN and why. A required NOT RUN check means NOT READY; it cannot be waived by the human reviewer.
 
-- Verified Claims:
-- Inferred Claims:
-- Unknown Claims:
-- Stale / contradicted Claims:
-- Evidence conflicts or redactions:
-- Unresolved process/profile mappings:
+## 3. Independent semantic review
 
-## Quality gate results
-
-### Lint
-
-- Result: PASS / FAIL / PARTIAL
-- Report ID:
-- Blocking findings:
-- Checks NOT RUN and reasons:
-
-### Independent LLM Review
-
-- Result: PASS / REVISE / REJECT / NOT RUN
-- Report ID:
-- Reviewer context/model (when available):
+- Pages / Claims / relationships reviewed:
+- Profiles and repositories covered:
+- Review decision:
 - BLOCKER / MAJOR findings:
+- Fixable findings already remediated:
 - Remaining MINOR / INFO findings:
 - Reviewer limitations:
 
-## Risk and open questions
+The independent reviewer must classify fixable findings separately from genuine human decisions. Do not reproduce every passing Claim or Component in this summary.
 
-| Item | Impact | Required decision / follow-up |
-|---|---|---|
+## 4. Change scope
 
-## Human decision
+| Page ID | Path | Change summary | Affected Claims | Dependent pages | Risk / impact |
+|---|---|---|---|---|---|
+
+## 5. Human decisions required
+
+Only include decisions that meet docs/human-escalation-policy.md. Leave this table empty when no additional domain decision is required.
+
+| Decision ID | Decision needed | Why source/review cannot resolve it | Impact if unresolved | Evidence / competing interpretations | Safe fallback |
+|---|---|---|---|---|---|
+
+Do not include routine parser facts, every Module/Component, fixable findings, or non-blocking Unknowns as confirmation requests.
+
+## 6. Non-blocking Unknowns and accepted limitations
+
+| Item / scope | Current status | Why it is non-blocking | Effect on claims/pages | Revalidation trigger |
+|---|---|---|---|---|
+
+Examples include unresolved call targets, uninspected profile variants, unsupported language constructs, relevance-scoped inventory exclusions, or optional diagrams. Keep these items explicitly Unknown / unresolved; do not imply they were verified.
+
+## 7. Source snapshot and evidence drill-down
+
+| Repository ID | Full commit SHA | Relevant paths | Profile scope | Evidence references |
+|---|---|---|---|---|
+
+- Full Claim-Evidence mapping:
+- Page-Source Map entries:
+- Snapshot binding reconstruction and integrity result:
+- Detailed Lint report:
+- Detailed independent Review report:
+- Prior requests, findings, waivers, and dispositions:
+
+The complete diff and source/evidence records must be available to the reviewer. The human reviewer is not expected to manually re-parse every Component or re-open every mechanically validated locator.
+
+## 8. Human decision
 
 - Decision: approve / request_changes / reject
 - Reviewer:
@@ -61,13 +86,16 @@
 - Human Decision ID:
 - Rationale:
 - Requested changes / waivers:
+- Explicitly accepted non-blocking limitations:
 
-## Publication
+One decision applies to the exact bound Change Set. Approval cannot waive a missing mandatory check, fabricated evidence, or unresolved BLOCKER/MAJOR finding.
+
+## 9. Publication
 
 - Reviewed publication plan reference/digest and target repository/branch:
-- Publication progress reference and observed completion (if started):
 - Explicit publication authorization: yes / no
+- Publication progress reference and observed completion (if started):
 - Published commit:
 - Publication timestamp:
 
-Do not preselect or infer a human decision. This summary prepares the review package; only the authorized human may decide.
+Approval and publication authorization are separate actions. No publication occurs without explicit authorization for the reviewed plan and target.

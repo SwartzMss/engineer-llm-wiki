@@ -11,7 +11,7 @@ Perform a rule-driven structural and provenance audit. This Skill does not requi
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/failure-handling.md, and docs/language-policy.md. Use references/lint-report-template.md.
+Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, and docs/language-policy.md. Use references/lint-report-template.md.
 
 Follow docs/code-analysis-model.md and docs/code-analysis-provider.md when the candidate contains Module pages, Code Analysis snapshots, relations, or diagrams.
 
@@ -123,11 +123,25 @@ When Code Analysis artifacts are in scope:
 - Read-only queries have no required log event when query logging is disabled. Deferred gate events outside the frozen snapshot are explicitly reported; do not require editing the candidate to log its own Lint result.
 - Query capture has an authorized scope, duplication check, original evidence, candidate status, and ordinary gate bindings. Unchanged source commits do not exempt new claims from review.
 
+### 9. Human-escalation triage
+
+Follow docs/human-escalation-policy.md when preparing findings and the Human Review Summary.
+
+- Separate deterministic violations from semantic uncertainties and genuine engineering decisions.
+- A validly recorded unknown, candidate, ambiguous, or unresolved item is not itself a Lint failure. Check whether the uncertainty is honestly scoped and whether it violates a declared acceptance criterion.
+- Do not ask a human to reconfirm parser facts, source locators, IDs, checksums, or references that passed available deterministic checks.
+- Group repeated failures by root cause and identify the affected pages/Claims instead of producing duplicate confirmation requests.
+- Report fixable findings for the Generation Agent to remediate; do not route them to the human reviewer.
+- Mark a human decision as required only when the escalation policy's material decision criteria apply. State the decision, impact, evidence, and safe fallback.
+- A required check that is unavailable remains NOT RUN and blocks the gate. It cannot be converted into a human waiver.
+- Preserve all non-blocking Unknowns and limitations in the report; do not silently promote them to verified.
+
 ## Result semantics
 
 - PASS: all required checks ran and passed.
 - FAIL: a required deterministic check found an unresolved violation.
 - PARTIAL: one or more checks could not execute or source coverage is incomplete.
+- A correctly represented, non-blocking Unknown or unresolved relation does not by itself make Lint PARTIAL or FAIL; judge it against the declared scope and acceptance criteria.
 - NOT RUN: an individual check was unavailable; this must be explained and blocks the gate when the check is required.
 
 A required NOT RUN check cannot be treated as PASS. A PARTIAL Lint result cannot advance to independent Review or human approval.

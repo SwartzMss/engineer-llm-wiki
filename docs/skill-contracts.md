@@ -16,7 +16,7 @@ Every independently invokable Skill MUST follow this contract:
 10. Retain prior accepted content and human edits; stop on unresolved conflicts.
 11. Follow docs/wiki-maintenance.md for Wiki-local instructions, navigation, append-only operation events, and query capture. Read-only skills return events to the orchestrator; logging must not mutate a frozen candidate.
 
-The detailed shared rules live in docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, and docs/failure-handling.md. Use references/repository-template.md for repository inventory pages; references/init-report-template.md, references/ingestion-report-template.md, references/integration-report-template.md, references/update-report-template.md, references/lint-report-template.md, references/review-report-template.md, and references/human-review-summary-template.md for reports.
+The detailed shared rules live in docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, docs/human-escalation-policy.md, and docs/failure-handling.md. Human escalation is decision-focused: do not request per-page, per-Claim, per-Component, or per-Relation confirmation when evidence, deterministic checks, and independent Review can handle the work. Use references/repository-template.md for repository inventory pages; references/init-report-template.md, references/ingestion-report-template.md, references/integration-report-template.md, references/update-report-template.md, references/lint-report-template.md, references/review-report-template.md, and references/human-review-summary-template.md for reports.
 
 ## 2. Skill contract matrix
 

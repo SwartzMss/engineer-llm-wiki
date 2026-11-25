@@ -40,10 +40,19 @@ Follow docs/snapshot-binding.md before reusing any candidate. Repeat the resolve
 
 ## Findings
 
-| Finding ID | Severity | Page / Claim | Exact statement | Evidence inspected | Problem | Required correction |
-|---|---|---|---|---|---|---|
+| Finding ID | Severity | Page / Claim | Exact statement | Evidence inspected | Problem | Required correction | Remediation owner | Human decision required? |
+|---|---|---|---|---|---|---|---|---|
 
-Severity: BLOCKER / MAJOR / MINOR / INFO.
+Severity: BLOCKER / MAJOR / MINOR / INFO. Remediation owner: Generation Agent / Human / None.
+
+## Human-escalation triage
+
+- Generation remediation items (fixable by the Generation Agent):
+- Human decisions required (only irreducible material decisions; state impact, evidence, and safe fallback):
+- Non-blocking Unknowns / limitations (remain explicitly unresolved; no user confirmation required):
+- Items deliberately not escalated and why:
+
+A BLOCKER or MAJOR finding prohibits PASS until corrected. Its severity alone does not mean the user must resolve it; route fixable findings to Generation remediation. A required check that did not run remains blocking and cannot be waived.
 
 ## Coverage assessment
 
@@ -58,7 +67,7 @@ Severity: BLOCKER / MAJOR / MINOR / INFO.
 
 ## Unsupported / unknown claims
 
-List each claim that cannot be verified, with the source inspection needed to resolve it.
+List each claim that cannot be verified, with the source inspection needed to resolve it. Separate material decisions requiring a human from non-blocking Unknowns that can remain explicit. Do not ask the user to confirm every unresolved call site or symbol.
 
 ## Review decision
 
