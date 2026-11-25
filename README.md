@@ -52,7 +52,7 @@ Init
 - `examples/`：合成示例材料。
 - `scripts/code_analysis/tree_sitter_extract.py`：可选 Tree-sitter C/C++ 结构提取器，由 Code Analysis Skill 调用；不编译目标工程。
 - `scripts/code_analysis/requirements-tree-sitter.txt`：固定的预编译 Python wheel 依赖。
-- `tests/test_tree_sitter_extract.py`：Tree-sitter 提取器测试（未安装可选 wheel 时跳过集成测试）。
+- `tests/test_tree_sitter_extract.py`：Tree-sitter 提取器测试；GitHub Actions 在 Linux / Windows 与 Python 3.10 / 3.12 矩阵中安装预编译 wheel 并执行真实解析集成测试，本地未安装可选 wheel 时才跳过对应集成测试。
 - `tests/recovery_fixture.py`：生成和检查恢复演练的数据，不执行 Wiki 工作流；见 [合成恢复验证](examples/recovery-validation.md)。
 
 ## 核心约束

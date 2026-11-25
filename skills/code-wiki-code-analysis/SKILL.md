@@ -67,16 +67,20 @@ python scripts/code_analysis/tree_sitter_extract.py \
   --repository-id <repository-id> \
   --source-commit <full-40-character-sha> \
   --output-dir <wiki-candidate>/wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/tree-sitter \
+  --snapshot-ref wiki/_meta/changes/<change-id>/code-analysis/<repository-id>/snapshot.yaml \
   --profile <qnx|android|linux-tbox> \
   --include src --include include
 ```
 
 - Run on a development host with Python 3.10+; this is not intended to run on the QNX target.
 - Install only with explicit authorization, using prebuilt wheels: `python -m pip install --only-binary=:all: -r scripts/code_analysis/requirements-tree-sitter.txt`. If a compatible wheel is unavailable, do not fall back to a source build; use Skill source inspection.
+- Pass `--snapshot-ref` as the candidate-relative path to the immutable `snapshot.yaml`; normalized records point to this snapshot rather than the parser manifest. Parser artifact locators and Evidence artifact references use candidate-relative `tree-sitter/*.jsonl#L<n>` paths.
 - The helper reads Git-tracked C/C++ files at the pinned, clean commit, applies include/exclude and size limits, and writes only to the candidate Wiki workspace. It does not modify the source repository.
 - The first version extracts files, namespaces, classes, structs, enums, function/method declarations and definitions, include directives, and syntactic call sites. It emits normalized `components.jsonl`, `relations.jsonl`, `evidence.jsonl`, `diagnostics.json`, and `manifest.json`.
 - Do not load the complete JSONL files into the model context. Use them as a searchable index and read only records relevant to the active Module/Analysis Task.
 - The parser does not run a compiler, apply `compile_commands.json`, evaluate preprocessor branches/macros, resolve include paths, or resolve C++ overloads/types/virtual dispatch. Profile/build labels are provenance only unless configuration was actually applied.
+- Function declarations produce `declares` relations; definitions produce `defines` relations. Repeated call sites on one line retain distinct byte-span locators and IDs.
+- Include targets remain `unresolved` until include search paths or equivalent build configuration allow the target file to be identified; do not label an unattempted lookup as external.
 - All parser-emitted `calls` records have unresolved targets. The Skill may resolve a target only after inspecting the call site and relevant declarations/type/source context; retain unresolved status otherwise.
 - Persist parser/runtime, grammar, and extractor versions, source commit, scope, checksums, counts, and diagnostics in the Analysis Snapshot. Use `analysis_method: tree_sitter_assisted` only when the helper ran and artifacts were persisted. Keep `provider: null`.
 - If Tree-sitter is unavailable or the selected language is unsupported, use `analysis_method: skill_source_inspection` and continue. Parser absence alone is not a failed Code Analysis run.

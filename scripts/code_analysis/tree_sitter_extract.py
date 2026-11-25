@@ -10,12 +10,15 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
-from pathlib import Path, PurePosixPath
+import os
+from pathlib import Path, PurePosixPath, PureWindowsPath
+import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 EXTENSIONS = {".c": "c", ".h": "auto", ".cc": "cpp", ".cpp": "cpp", ".cxx": "cpp",
              ".c++": "cpp", ".hh": "cpp", ".hpp": "cpp", ".hxx": "cpp", ".ipp": "cpp", ".tpp": "cpp", ".inl": "cpp"}
 EXCLUDED = {".git", ".venv", "venv", "build", "builds", "out", "dist", "target", "vendor",
@@ -75,6 +78,30 @@ def text(node, source: bytes) -> str:
 
 def line_range(node) -> str:
     return f"{node.start_point.row + 1}-{node.end_point.row + 1}"
+
+
+def source_span(node) -> dict:
+    """Return an exact Tree-sitter source span (byte offsets and 1-based lines)."""
+    return {
+        "start_byte": node.start_byte,
+        "end_byte": node.end_byte,
+        "start_line": node.start_point.row + 1,
+        "start_column_byte": node.start_point.column,
+        "end_line": node.end_point.row + 1,
+        "end_column_byte": node.end_point.column,
+    }
+
+
+def function_identity_signature(node, source: bytes) -> str:
+    """Normalize a declarator so an in-file declaration and definition share identity."""
+    raw = " ".join(text(node, source).split())
+    name = name_of(node, source).split("::")[-1]
+    position = raw.rfind(name) if name else -1
+    return raw[position:].strip() if position >= 0 else raw
+
+
+def identity_quality(qualified_name: str) -> str:
+    return "weak" if any("(anonymous@" in part for part in qualified_name.split("::")) else "strong"
 
 
 def name_of(node, source: bytes) -> str:
@@ -163,62 +190,80 @@ def select_paths(root: Path, tracked: list[str], includes: list[str], excludes: 
 
 
 class Extractor:
-    def __init__(self, repo_id, commit, profiles, build_id, analysis_id, created_at, versions):
+    def __init__(self, repo_id, commit, profiles, build_id, analysis_id, created_at, versions, snapshot_ref):
         self.repo_id, self.commit = repo_id, commit
         self.profiles, self.build_id = sorted(set(profiles)), build_id
         self.analysis_id, self.created_at, self.versions = analysis_id, created_at, versions
+        self.snapshot_ref = snapshot_ref
         self.components, self.relations, self.evidence = {}, {}, {}
 
     def ident(self, kind, canonical):
         return f"{self.repo_id}:{kind}:{digest(canonical)[:20]}"
 
-    def add_evidence(self, path, locator, canonical, lang, artifact):
-        eid = self.ident("evidence", f"{self.commit}|{path}|{locator}|{canonical}")
-        self.evidence[eid] = {"evidence_id": eid, "repository_id": self.repo_id, "commit": self.commit,
+    def add_evidence(self, path, locator, canonical, lang, artifact, source_node=None):
+        span = source_span(source_node) if source_node is not None else None
+        span_key = f"{span['start_byte']}:{span['end_byte']}" if span else ""
+        eid = self.ident("evidence", f"{self.commit}|{path}|{locator}|{canonical}|{span_key}")
+        record = {"evidence_id": eid, "repository_id": self.repo_id, "commit": self.commit,
             "path": path, "locator_type": "line_range", "locator": locator, "evidence_type": "static_analysis",
             "profile_ids": self.profiles, "status": "valid", "checked_at": self.created_at,
-            "analysis_snapshot_ref": "manifest.json", "analysis_method": "tree_sitter_assisted",
+            "analysis_snapshot_ref": self.snapshot_ref, "analysis_method": "tree_sitter_assisted",
             "parser_id": "tree-sitter", "parser_version": self.versions["runtime"],
             "grammar_id": f"tree-sitter-{lang}", "grammar_version": self.versions[lang],
             "extractor_version": VERSION, "build_configuration_id": self.build_id, "analysis_artifact_ref": artifact}
+        if span is not None:
+            record["source_span"] = span
+        self.evidence[eid] = record
         return eid
 
-    def relation(self, typ, source_id, target_id, path, locator, canonical, status, lang, notes=None):
-        rid = self.ident("relation", f"{self.commit}|{canonical}|{locator}")
-        eid = self.add_evidence(path, locator, canonical, lang, None)
+    def relation(self, typ, source_id, target_id, path, locator, canonical, status, lang, notes=None, source_node=None):
+        span = source_span(source_node) if source_node is not None else None
+        site_key = f"{span['start_byte']}:{span['end_byte']}" if span else locator
+        rid = self.ident("relation", f"{self.commit}|{path}|{canonical}|{site_key}")
+        eid = self.add_evidence(path, locator, canonical, lang, None, source_node)
+        source_locator = {"path": path, "locator_type": "line_range", "locator": locator}
+        if span is not None:
+            source_locator.update(span)
         self.relations[rid] = {"relation_id": rid, "repository_id": self.repo_id, "source_commit": self.commit,
             "from_id": source_id, "relation_type": typ, "to_id": target_id,
-            "source_locators": [{"path": path, "locator_type": "line_range", "locator": locator}],
-            "resolution_status": status, "verification_status": "unknown" if status == "unresolved" else "verified",
+            "source_locators": [source_locator],
+            "resolution_status": status,
+            "verification_status": "verified" if status in ("resolved", "external") else "unknown",
             "profile_ids": self.profiles, "build_configuration_id": self.build_id,
-            "analysis_snapshot_ref": "manifest.json", "evidence_ids": [eid], "limitations": [], "notes": notes or {}}
+            "analysis_snapshot_ref": self.snapshot_ref, "evidence_ids": [eid], "limitations": [], "notes": notes or {}}
 
-    def component(self, path, node, kind, name, scopes, parent_id, lang, signature=None):
+    def component(self, path, node, kind, name, scopes, parent_id, lang, signature=None,
+                  relation_type="defines", identity_signature=None):
         qname = qualify(name, scopes)
         if not qname:
             return parent_id
         locator = line_range(node)
-        canonical = "|".join((kind, path, qname, " ".join((signature or "").split())))
+        canonical_signature = identity_signature if identity_signature is not None else signature
+        canonical = "|".join((kind, path, qname, " ".join((canonical_signature or "").split())))
         cid = self.ident("component", canonical)
-        eid = self.add_evidence(path, locator, canonical, lang, None)
+        eid = self.add_evidence(path, locator, canonical, lang, None, node)
         record = {"component_id": cid, "repository_id": self.repo_id, "source_commit": self.commit,
             "kind": kind, "qualified_name": qname, "signature": " ".join(signature.split()) if signature else None,
             "path": path, "start_line": node.start_point.row + 1, "end_line": node.end_point.row + 1,
-            "identity_quality": "strong" if not qname.startswith("(anonymous@") else "weak",
+            "identity_quality": identity_quality(qname),
             "parent_component_id": parent_id, "profile_ids": self.profiles,
             "build_configuration_id": self.build_id, "language": lang,
-            "analysis_snapshot_ref": "manifest.json", "evidence_ids": [eid]}
+            "analysis_snapshot_ref": self.snapshot_ref, "evidence_ids": [eid]}
         if cid in self.components:
             old = self.components[cid]
             old["start_line"] = min(old["start_line"], record["start_line"])
             old["end_line"] = max(old["end_line"], record["end_line"])
             old["evidence_ids"] = sorted(set(old["evidence_ids"] + [eid]))
+            if relation_type == "defines" and record["signature"]:
+                old["signature"] = record["signature"]
         else:
             self.components[cid] = record
         file_id = self.ident("file", path)
         if parent_id != file_id:
-            self.relation("contains", parent_id, cid, path, locator, canonical + "|contains", "resolved", lang)
-        self.relation("defines", file_id, cid, path, locator, canonical + "|defines", "resolved", lang)
+            self.relation("contains", parent_id, cid, path, locator, canonical + "|contains", "resolved", lang,
+                          source_node=node)
+        self.relation(relation_type, file_id, cid, path, locator, canonical + "|" + relation_type, "resolved", lang,
+                      source_node=node)
         return cid
 
     def walk(self, node, source, path, lang, scopes, parent_id, caller_id):
@@ -236,7 +281,8 @@ class Extractor:
                 kind = "method" if parent_kind in ("class", "struct") or "::" in name else "function"
                 body = node.child_by_field_name("body")
                 signature = source[node.start_byte:(body.start_byte if body else node.end_byte)].decode("utf-8", errors="replace").strip().rstrip(";")
-                next_caller = self.component(path, node, kind, name, scopes, parent_id, lang, signature)
+                next_caller = self.component(path, node, kind, name, scopes, parent_id, lang, signature,
+                    relation_type="defines", identity_signature=function_identity_signature(decl, source))
                 next_parent = next_caller
         elif node.type in ("declaration", "field_declaration") and caller_id is None:
             for child in node.named_children:
@@ -245,24 +291,28 @@ class Extractor:
                     if name:
                         parent_kind = self.components.get(parent_id, {}).get("kind")
                         kind = "method" if parent_kind in ("class", "struct") or "::" in name else "function"
-                        self.component(path, node, kind, name, scopes, parent_id, lang, text(node, source).rstrip(";"))
+                        self.component(path, node, kind, name, scopes, parent_id, lang,
+                            text(node, source).rstrip(";"), relation_type="declares",
+                            identity_signature=function_identity_signature(child, source))
         elif node.type in ("alias_declaration", "type_definition"):
             name = name_of(node.child_by_field_name("name") or node.child_by_field_name("declarator"), source)
             if name:
                 self.component(path, node, "type_alias", name, scopes, parent_id, lang, text(node, source))
         elif node.type == "preproc_include":
             spelling = text(node.child_by_field_name("path"), source).strip() or text(node, source).strip()
-            target = "external:include:" + digest(spelling)[:16]
+            target = "unresolved:include:" + digest(spelling)[:16]
             self.relation("includes", self.ident("file", path), target, path, line_range(node),
-                          "include|" + spelling, "external", lang,
-                          {"include_spelling": spelling, "target_resolution": "not_attempted_without_build_include_paths"})
+                          "include|" + spelling, "unresolved", lang,
+                          {"include_spelling": spelling,
+                           "target_resolution": "unresolved_without_build_include_paths"}, source_node=node)
         elif node.type == "call_expression":
             callee = " ".join(text(node.child_by_field_name("function"), source).split()) or "<unknown>"
             caller = caller_id or self.ident("file", path)
             target = "unresolved:call:" + digest(callee)[:16]
             self.relation("calls", caller, target, path, line_range(node), f"call|{caller}|{callee}",
                           "unresolved", lang, {"callee_expression": callee,
-                          "resolution_note": "Syntax only; semantic target resolution is not performed."})
+                          "resolution_note": "Syntax only; semantic target resolution is not performed."},
+                          source_node=node)
         for child in node.named_children:
             self.walk(child, source, path, lang, next_scopes, next_parent, next_caller)
 
@@ -275,7 +325,7 @@ class Extractor:
             "source_commit": self.commit, "kind": "file", "qualified_name": path, "signature": None,
             "path": path, "start_line": 1, "end_line": lines, "identity_quality": "strong",
             "parent_component_id": None, "profile_ids": self.profiles, "build_configuration_id": self.build_id,
-            "language": lang, "analysis_snapshot_ref": "manifest.json", "evidence_ids": [eid]}
+            "language": lang, "analysis_snapshot_ref": self.snapshot_ref, "evidence_ids": [eid]}
         self.walk(tree.root_node, source, path, lang, [], file_id, None)
         return {"path": path, "language_hint": hint, "language_selected": lang, "bytes": len(source),
                 "lines": lines, "parse_error_count": error_count, "parse_error_samples": samples}
@@ -299,8 +349,16 @@ def run(args):
     out = args.output_dir.resolve()
     if out == root or root in out.parents:
         raise RuntimeError("output directory must be outside the read-only source repository")
-    if out.exists() and any(out.iterdir()):
-        raise RuntimeError(f"output directory is not empty; analysis snapshots are immutable: {out}")
+    if out.exists():
+        if not out.is_dir():
+            raise RuntimeError(f"output path exists and is not a directory: {out}")
+        if any(out.iterdir()):
+            raise RuntimeError(f"output directory is not empty; analysis snapshots are immutable: {out}")
+    snapshot_ref_raw = str(args.snapshot_ref).replace("\\", "/").strip()
+    snapshot_ref = PurePosixPath(snapshot_ref_raw)
+    if (not snapshot_ref_raw or snapshot_ref.is_absolute() or PureWindowsPath(snapshot_ref_raw).is_absolute()
+            or ".." in snapshot_ref.parts or snapshot_ref.name not in ("snapshot.yaml", "snapshot.yml")):
+        raise RuntimeError("--snapshot-ref must be a candidate-relative snapshot.yaml path without '..'")
     parsers, versions = load_parsers()
     selected, excluded = select_paths(root, tracked, args.include, args.exclude)
     scope = {"included_paths": args.include or ["all tracked C/C++ files outside default exclusions"],
@@ -312,7 +370,7 @@ def run(args):
         [args.repository_id, args.source_commit.lower(), scope, sorted(set(args.profile)), args.build_configuration_id,
          limits, versions, VERSION], sort_keys=True))[:16]
     ex = Extractor(args.repository_id, args.source_commit.lower(), args.profile, args.build_configuration_id,
-                   analysis_id, created, versions)
+                   analysis_id, created, versions, str(snapshot_ref))
     inspected, skipped, diagnostics = [], [], []
     total = 0
     for path in selected:
@@ -327,24 +385,24 @@ def run(args):
         if result["parse_error_count"]:
             diagnostics.append({"path": path, "parse_error_count": result["parse_error_count"],
                                 "samples": result["parse_error_samples"]})
-    # Detect edits made while parsing so one snapshot cannot mix source revisions.
     if verify_checkout(root, args.source_commit) != tracked:
         raise RuntimeError("tracked source inventory changed during extraction; discard this run and retry")
     components = sorted(ex.components.values(), key=lambda x: (x["path"], x["start_line"], x["kind"], x["qualified_name"]))
-    relations = sorted(ex.relations.values(), key=lambda x: (x["source_locators"][0]["path"], x["source_locators"][0]["locator"], x["relation_type"], x["from_id"], x["to_id"]))
+    relations = sorted(ex.relations.values(), key=lambda x: (x["source_locators"][0]["path"], x["source_locators"][0]["locator"],
+                        x["source_locators"][0].get("start_byte", -1), x["relation_type"], x["from_id"], x["to_id"]))
+    artifact_dir = snapshot_ref.parent / "tree-sitter"
     for i, item in enumerate(components, 1):
-        item["parser_artifact_locator"] = f"components.jsonl#L{i}"
+        locator = f"{artifact_dir / 'components.jsonl'}#L{i}"
+        item["parser_artifact_locator"] = locator
         for eid in item["evidence_ids"]:
-            ex.evidence[eid]["analysis_artifact_ref"] = f"components.jsonl#L{i}"
+            ex.evidence[eid]["analysis_artifact_ref"] = locator
     for i, item in enumerate(relations, 1):
-        item["parser_artifact_locator"] = f"relations.jsonl#L{i}"
+        locator = f"{artifact_dir / 'relations.jsonl'}#L{i}"
+        item["parser_artifact_locator"] = locator
         for eid in item["evidence_ids"]:
-            ex.evidence[eid]["analysis_artifact_ref"] = f"relations.jsonl#L{i}"
-    evidence = sorted(ex.evidence.values(), key=lambda x: (x["path"], x["locator"], x["evidence_id"]))
-    out.mkdir(parents=True, exist_ok=True)
-    artifacts = {}
-    for name, records in (("components.jsonl", components), ("relations.jsonl", relations), ("evidence.jsonl", evidence)):
-        artifacts[name] = {"sha256": write_jsonl(out / name, records), "records": len(records)}
+            ex.evidence[eid]["analysis_artifact_ref"] = locator
+    evidence = sorted(ex.evidence.values(), key=lambda x: (x["path"], x["locator"],
+                       x.get("source_span", {}).get("start_byte", -1), x["evidence_id"]))
     errors = sum(x["parse_error_count"] for x in inspected)
     partial = not inspected or bool(skipped) or bool(errors)
     diagnostic_doc = {"schema_version": 1, "files": inspected, "files_excluded": len(excluded),
@@ -354,11 +412,10 @@ def run(args):
           "Preprocessor branches, target macros, include search paths, and platform build variants are not resolved.",
           "Call expressions remain unresolved; C++ overloads, types, virtual dispatch, callbacks, and function pointers are not semantically resolved.",
           "No CFG, runtime sequence, data-flow graph, or complete call graph is inferred."]}
-    diagnostic_bytes = (json.dumps(diagnostic_doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
-    (out / "diagnostics.json").write_bytes(diagnostic_bytes)
-    artifacts["diagnostics.json"] = {"sha256": hashlib.sha256(diagnostic_bytes).hexdigest(), "records": 1}
-    manifest = {"schema_version": 1, "analysis_id": analysis_id, "analysis_method": "tree_sitter_assisted",
-        "repository_id": args.repository_id, "source_commit": args.source_commit.lower(), "created_at": created,
+    diagnostic_bytes = (json.dumps(diagnostic_doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    manifest = {"schema_version": 1, "analysis_id": analysis_id, "analysis_snapshot_ref": str(snapshot_ref),
+        "analysis_method": "tree_sitter_assisted", "repository_id": args.repository_id,
+        "source_commit": args.source_commit.lower(), "created_at": created,
         "execution_status": "COMPLETED", "coverage_status": "partial" if partial else "complete", "scope": scope,
         "profile_ids": sorted(set(args.profile)), "build_configuration_id": args.build_configuration_id,
         "compile_commands_digest": None, "limits": limits, "parser": {"id": "tree-sitter", "runtime_version": versions["runtime"],
@@ -371,10 +428,25 @@ def run(args):
           "components_extracted": len(components), "relations_extracted": len(relations),
           "evidence_records": len(evidence), "parse_error_count": errors,
           "inventory_policy": "syntax-extracted, non-exhaustive, semantically unresolved"},
-        "artifacts": artifacts, "limitations": diagnostic_doc["limitations"]}
-    (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        "artifacts": {}, "limitations": diagnostic_doc["limitations"]}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.tmp-", dir=out.parent))
+    try:
+        artifacts = {}
+        for name, records in (("components.jsonl", components), ("relations.jsonl", relations), ("evidence.jsonl", evidence)):
+            artifacts[name] = {"sha256": write_jsonl(staging / name, records), "records": len(records)}
+        (staging / "diagnostics.json").write_bytes(diagnostic_bytes)
+        artifacts["diagnostics.json"] = {"sha256": hashlib.sha256(diagnostic_bytes).hexdigest(), "records": 1}
+        manifest["artifacts"] = artifacts
+        (staging / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        if out.exists():
+            out.rmdir()
+        os.replace(staging, out)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
     return manifest
-
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
@@ -382,6 +454,8 @@ def main(argv=None):
     p.add_argument("--repository-id", required=True)
     p.add_argument("--source-commit", required=True)
     p.add_argument("--output-dir", type=Path, required=True)
+    p.add_argument("--snapshot-ref", required=True,
+                   help="candidate-relative path to the immutable Code Analysis Snapshot YAML")
     p.add_argument("--analysis-id")
     p.add_argument("--created-at")
     p.add_argument("--profile", action="append", default=[])

@@ -94,6 +94,7 @@ Use one overall run outcome, stored separately from Change Set status:
 - **Tree-sitter parse errors or file limits reached:** preserve per-file diagnostics and mark parser coverage partial; continue independent source inspection and do not claim complete parser coverage.
 - **Tree-sitter source commit mismatch, dirty tracked worktree, or output path inside source checkout:** reject the parser run and do not use its artifacts.
 - **Tree-sitter artifact checksum/provenance mismatch:** reject the affected parser artifacts; independently verified source findings may continue.
+- **Tree-sitter artifact write interrupted:** the helper stages all files in a temporary sibling directory and atomically renames the completed snapshot into place; on failure it removes the staging directory and leaves no partial snapshot. Retry only after verifying the target path is absent or empty.
 - **Tree-sitter call expression without semantic target resolution:** retain an unresolved call relation; never resolve by name matching alone.
 - **External provider not installed, not configured, or not selected:** normal. Run the Skill's bounded source-inspection workflow; do not mark Code Analysis NOT_RUN or partial solely because no provider exists.
 - **Repository / commit mismatch:** block Code Analysis for the affected Repository until the checkout matches the Source Manifest.

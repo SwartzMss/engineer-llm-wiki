@@ -10,12 +10,14 @@ import tempfile
 import unittest
 from argparse import Namespace
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "code_analysis"))
 import tree_sitter_extract as extractor  # noqa: E402
 
 HAS_TREE_SITTER = all(importlib.util.find_spec(name) for name in ("tree_sitter", "tree_sitter_c", "tree_sitter_cpp"))
+SNAPSHOT_REF = "wiki/_meta/changes/change-1/code-analysis/synthetic-repo/snapshot.yaml"
 
 
 class PureHelperTests(unittest.TestCase):
@@ -33,6 +35,10 @@ class PureHelperTests(unittest.TestCase):
                          "vehicle::PowerManager::Suspend")
         self.assertEqual(extractor.qualify("::global_fn", ["vehicle"]), "global_fn")
 
+    def test_nested_anonymous_scope_is_weak_identity(self):
+        self.assertEqual(extractor.identity_quality("vehicle::(anonymous@20)::Manager"), "weak")
+        self.assertEqual(extractor.identity_quality("vehicle::PowerManager"), "strong")
+
     @unittest.skipIf(HAS_TREE_SITTER, "Tree-sitter wheels are installed")
     def test_missing_parser_explains_binary_only_install(self):
         with self.assertRaisesRegex(RuntimeError, "only-binary=:all:"):
@@ -45,7 +51,8 @@ class ExtractorIntegrationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "source"
         self.root.mkdir()
-        self.output = Path(self.temp.name) / "candidate" / "tree-sitter"
+        self.candidate = Path(self.temp.name) / "candidate"
+        self.output = self.candidate / "wiki" / "_meta" / "changes" / "change-1" / "code-analysis" / "synthetic-repo" / "tree-sitter"
         (self.root / "src").mkdir()
         (self.root / "include").mkdir()
         (self.root / "include" / "device.h").write_text(
@@ -55,7 +62,11 @@ class ExtractorIntegrationTests(unittest.TestCase):
         (self.root / "src" / "power.cpp").write_text(
             '#include "device.h"\n'
             "namespace vehicle {\n"
-            "class PowerManager { public: int Suspend() { DeviceManager dm; dm.PrepareSuspend(); return 0; } };\n"
+            "void DeviceManager::PrepareSuspend() {}\n"
+            "void local();\n"
+            "void local() {}\n"
+            "class PowerManager { public: int Suspend() { DeviceManager dm; dm.PrepareSuspend(); dm.PrepareSuspend(); return 0; } };\n"
+            "namespace { class Hidden {}; }\n"
             "}\n",
             encoding="utf-8",
         )
@@ -69,40 +80,75 @@ class ExtractorIntegrationTests(unittest.TestCase):
     def args(self, **overrides):
         values = dict(
             repo_root=self.root, repository_id="synthetic-repo", source_commit=self.commit,
-            output_dir=self.output, analysis_id=None, created_at="2026-11-25T00:00:00Z",
-            profile=["qnx"], build_configuration_id="qnx-debug", include=["src", "include"], exclude=[],
+            output_dir=self.output, snapshot_ref=SNAPSHOT_REF, analysis_id=None,
+            created_at="2026-11-25T00:00:00Z", profile=["qnx"],
+            build_configuration_id="qnx-debug", include=["src", "include"], exclude=[],
             max_file_bytes=4 * 1024 * 1024, max_total_bytes=16 * 1024 * 1024, max_files=100,
         )
         values.update(overrides)
         return Namespace(**values)
 
     @unittest.skipUnless(HAS_TREE_SITTER, "optional Tree-sitter wheels are not installed")
-    def test_extracts_components_unresolved_calls_and_provenance(self):
+    def test_extracts_snapshot_provenance_declarations_and_unique_call_sites(self):
         metadata = extractor.run(self.args())
         self.assertEqual(metadata["analysis_method"], "tree_sitter_assisted")
         self.assertEqual(metadata["source_commit"], self.commit)
+        self.assertEqual(metadata["analysis_snapshot_ref"], SNAPSHOT_REF)
         self.assertFalse(metadata["parser"]["compile_configuration_applied"])
-        components = [json.loads(line) for line in (self.output / "components.jsonl").read_text().splitlines()]
-        relations = [json.loads(line) for line in (self.output / "relations.jsonl").read_text().splitlines()]
-        evidence = [json.loads(line) for line in (self.output / "evidence.jsonl").read_text().splitlines()]
+
+        components = [json.loads(line) for line in (self.output / "components.jsonl").read_text(encoding="utf-8").splitlines()]
+        relations = [json.loads(line) for line in (self.output / "relations.jsonl").read_text(encoding="utf-8").splitlines()]
+        evidence = [json.loads(line) for line in (self.output / "evidence.jsonl").read_text(encoding="utf-8").splitlines()]
+
         names = {item["qualified_name"] for item in components}
         self.assertIn("vehicle::PowerManager", names)
         self.assertIn("vehicle::PowerManager::Suspend", names)
+
+        local_components = [item for item in components if item["qualified_name"] == "vehicle::local"]
+        self.assertEqual(len(local_components), 1)
+        local_id = local_components[0]["component_id"]
+        local_relations = [item for item in relations if item["to_id"] == local_id and item["relation_type"] in ("declares", "defines")]
+        self.assertEqual({item["relation_type"] for item in local_relations}, {"declares", "defines"})
+
         calls = [item for item in relations if item["relation_type"] == "calls"]
-        self.assertTrue(calls)
+        self.assertGreaterEqual(len(calls), 2)
         self.assertTrue(all(item["resolution_status"] == "unresolved" for item in calls))
         self.assertTrue(all(item["verification_status"] == "unknown" for item in calls))
-        self.assertTrue(any(item["relation_type"] == "includes" for item in relations))
+        same_line_calls = [item for item in calls if item["source_locators"][0]["locator"] == "6-6"]
+        self.assertEqual(len(same_line_calls), 2)
+        self.assertEqual(len({item["relation_id"] for item in same_line_calls}), 2)
+        self.assertEqual(len({item["source_locators"][0]["start_byte"] for item in same_line_calls}), 2)
+
+        includes = [item for item in relations if item["relation_type"] == "includes"]
+        self.assertTrue(includes)
+        self.assertTrue(all(item["resolution_status"] == "unresolved" for item in includes))
+        self.assertTrue(all(item["to_id"].startswith("unresolved:include:") for item in includes))
+
+        hidden = [item for item in components if item["qualified_name"].endswith("Hidden")]
+        self.assertEqual(len(hidden), 1)
+        self.assertEqual(hidden[0]["identity_quality"], "weak")
+
+        self.assertTrue(all(item["analysis_snapshot_ref"] == SNAPSHOT_REF for item in components))
+        self.assertTrue(all(item["analysis_snapshot_ref"] == SNAPSHOT_REF for item in relations))
+        self.assertTrue(all(item["analysis_snapshot_ref"] == SNAPSHOT_REF for item in evidence))
         self.assertTrue(all(item["evidence_type"] == "static_analysis" for item in evidence))
         self.assertTrue(all(item["commit"] == self.commit for item in evidence))
-        self.assertTrue(all(item.get("parser_artifact_locator") for item in components))
-        self.assertTrue(all(item.get("parser_artifact_locator") for item in relations))
-        self.assertTrue(all(item.get("analysis_artifact_ref") for item in evidence))
-        self.assertTrue(all(item.get("parser_artifact_locator") for item in components))
-        self.assertTrue(all(item.get("parser_artifact_locator") for item in relations))
-        self.assertTrue(all(item.get("analysis_artifact_ref") for item in evidence))
+        self.assertTrue(all(item["parser_artifact_locator"].startswith(
+            "wiki/_meta/changes/change-1/code-analysis/synthetic-repo/tree-sitter/") for item in components))
+        self.assertTrue(all(item["parser_artifact_locator"].startswith(
+            "wiki/_meta/changes/change-1/code-analysis/synthetic-repo/tree-sitter/") for item in relations))
+        self.assertTrue(all(item["analysis_artifact_ref"].startswith(
+            "wiki/_meta/changes/change-1/code-analysis/synthetic-repo/tree-sitter/") for item in evidence))
+        self.assertTrue(all("#L" in item["analysis_artifact_ref"] for item in evidence))
+        self.assertTrue(any(item.get("source_span") for item in evidence))
         self.assertTrue((self.output / "manifest.json").is_file())
         self.assertTrue((self.output / "diagnostics.json").is_file())
+
+    def test_rejects_non_candidate_snapshot_ref(self):
+        for invalid in ("../snapshot.yaml", "C:\\temp\\snapshot.yaml", "/tmp/snapshot.yaml"):
+            with self.subTest(snapshot_ref=invalid):
+                with self.assertRaisesRegex(RuntimeError, "--snapshot-ref"):
+                    extractor.run(self.args(snapshot_ref=invalid))
 
     def test_rejects_dirty_tracked_worktree(self):
         (self.root / "src" / "power.cpp").write_text("// modified\n", encoding="utf-8")
@@ -116,6 +162,24 @@ class ExtractorIntegrationTests(unittest.TestCase):
     def test_rejects_nested_directory_as_repository_root(self):
         with self.assertRaisesRegex(RuntimeError, "Git worktree top-level"):
             extractor.run(self.args(repo_root=self.root / "src", output_dir=Path(self.temp.name) / "candidate"))
+
+    @unittest.skipUnless(HAS_TREE_SITTER, "optional Tree-sitter wheels are not installed")
+    def test_failed_write_does_not_leave_partial_snapshot(self):
+        original = extractor.write_jsonl
+        calls = {"count": 0}
+
+        def fail_second_write(path, records):
+            calls["count"] += 1
+            if calls["count"] == 2:
+                raise OSError("synthetic disk failure")
+            return original(path, records)
+
+        with patch.object(extractor, "write_jsonl", side_effect=fail_second_write):
+            with self.assertRaisesRegex(OSError, "synthetic disk failure"):
+                extractor.run(self.args())
+
+        self.assertFalse(self.output.exists())
+        self.assertEqual(list(self.output.parent.glob(".tree-sitter.tmp-*")), [])
 
 
 if __name__ == "__main__":

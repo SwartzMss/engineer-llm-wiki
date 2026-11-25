@@ -69,10 +69,11 @@ When an Evidence record is based on Tree-sitter or another static analyzer, reta
 - `parser_id`, exact `parser_version`, `grammar_id`, `grammar_version`, and `extractor_version` when parser-derived;
 - `configuration_id` / `configuration_digest`, when build or profile configuration affects the observation;
 - `analysis_artifact_ref`: candidate-relative normalized artifact path plus the exact JSONL line / record ID / JSON pointer;
+- optional `source_span`: exact parser source span with byte offsets, 1-based line numbers, and zero-based byte columns; retain it when line ranges alone cannot distinguish multiple observations on one line;
 - optional `provider_id`, exact `provider_version`, and `provider_artifact_ref` only when an external provider supplied the observation;
 - the original repository-relative source path and symbol/line locator supporting the extracted fact.
 
-The Evidence `path` and `locator` continue to identify the original source repository and source location. `analysis_artifact_ref` separately identifies the derived parser/analyzer record; do not put a candidate-Wiki path in the source `path` field. A Tree-sitter call-expression record proves only that a syntactic call expression was observed; it does not resolve the callee. A `calls` relation is verified only after call-site and target-resolution evidence is available. Static analysis does not by itself establish business intent, runtime reachability, platform support, or execution order. Generated diagrams are not source Evidence; their edges must point to Code Relations and underlying Evidence.
+The Evidence `path` and `locator` continue to identify the original source repository and source location. `source_span` disambiguates exact parser observations within that source locator; Tree-sitter columns are byte-based and zero-based. `analysis_artifact_ref` separately identifies the derived parser/analyzer record; do not put a candidate-Wiki path in the source `path` field. A Tree-sitter call-expression record proves only that a syntactic call expression was observed; it does not resolve the callee. A `calls` relation is verified only after call-site and target-resolution evidence is available. Static analysis does not by itself establish business intent, runtime reachability, platform support, or execution order. Generated diagrams are not source Evidence; their edges must point to Code Relations and underlying Evidence.
 
 ## 5. Claim-to-evidence rules
 
