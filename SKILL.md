@@ -21,6 +21,7 @@ This repository provides a portable set of Skills and Prompts for building and m
 10. No generated page is accepted without Lint, automatically delegated independent LLM Review through a host-native Subagent, and human approval.
 11. Approval binds to an exact Wiki diff/revision and relevant Source Manifest/source revisions; material changes invalidate it.
 12. Human edits and accepted history must be preserved. Conflicts stop automatic application.
+13. Every declared Process has an explicit `wiki_coverage` disposition in Source Manifest schema v2. Task `coverage_status` is not Process delivery status; LINT-015 checks Manifest-to-page/disposition completeness.
 
 ## Normative documents
 
@@ -34,6 +35,7 @@ All Skills MUST follow:
 - docs/independent-review-execution.md
 - docs/human-review.md
 - docs/human-escalation-policy.md
+- docs/process-coverage.md
 - docs/language-policy.md
 - docs/wiki-maintenance.md
 
@@ -60,7 +62,7 @@ Keep Skill instructions and reusable prompt templates in this repository in Engl
 
 ## Required quality workflow
 
-Init → Ingest per repository/process → Integrate → Lint → Automatic Independent Review Subagent → Human Review → Explicitly Authorized Publication.
+Init → Manifest-driven Process Inventory / Ingest → Integrate → Process Coverage Completeness (LINT-015) + Lint → Automatic Independent Review Subagent → Human Review → Explicitly Authorized Publication.
 
 Honor an explicitly requested stage boundary, such as Init-only or candidate-only. Complete that scope and report later gates as not run because they were not requested; do not misreport missing host capability or automatically advance beyond the requested boundary. Candidate-only output remains unpublished. Without such a boundary, execute the applicable workflow and its automatic gates as specified below.
 

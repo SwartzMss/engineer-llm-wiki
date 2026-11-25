@@ -11,7 +11,7 @@ Build the system-level view across independent processes and repositories withou
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Use references/system-template.md, references/interface-template.md, references/workflow-template.md, and references/integration-report-template.md.
+Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Use references/system-template.md, references/interface-template.md, references/workflow-template.md, references/process-coverage-report-template.md, and references/integration-report-template.md.
 
 Follow docs/wiki-maintenance.md for navigation, cross-links, and operation logging.
 
@@ -22,7 +22,8 @@ Apply the execution boundary in docs/skill-contracts.md before later checks, inc
 - Source Manifest pins the relevant repositories.
 - Ingestion Plans and Task Reports are available for the selected Process scope, or their absence is explicitly reported as a coverage gap. Legacy Process pages without task artifacts may still be used as candidate inputs, but their ingestion coverage MUST remain unverified/partial.
 - Repository-to-Process and Process-to-Profile mappings have explicit status.
-- Process pages exist for the in-scope processes.
+- Every in-scope Process has either a canonical Process page or an explicitly approved Process Omission Decision; pending/deferred entries remain coverage gaps. The Change Set declares `process_coverage_scope` matching the integration scope.
+- The Process Coverage Report is available or can be generated from the Manifest, Process pages, Process Omission Decisions, Page-Source Map, Analysis Plan, and `process_inventory` discovery record.
 - Each input page has a content/review status and Claim-Evidence mapping.
 - Required source revisions and relevant interface evidence are accessible.
 
@@ -32,7 +33,7 @@ Candidate Process pages may be used to draft candidate System pages only if thei
 
 ## Procedure
 
-1. Read the System inventory, Source Manifest, Page-Source Map, relevant Process pages, and the Ingestion Plans/Task Reports for the selected scope.
+1. Read the System inventory, schema-version-2 Source Manifest, its `process_coverage_scope`, Page-Source Map, relevant Process pages, and the Ingestion Plans/Task Reports for the selected scope. Enumerate Manifest Processes before reading existing pages; do not derive the inventory from pages.
 2. Resolve each Process ID to its implementing repositories and pinned commits; confirm that Task Reports refer to the same revisions.
 3. Verify Repository-to-Process and Process-to-Profile mappings; do not infer profile support from repository inventory.
 4. Build the initial integration view from Process pages, atomic Claims, Evidence records, and completed Task Reports. Preserve candidate, partial, stale, and unknown states.
@@ -46,7 +47,8 @@ Candidate Process pages may be used to draft candidate System pages only if thei
 12. Compare QNX, Android, and Linux-TBOX only where both sides of the comparison have been inspected.
 13. Identify contradictions between Process pages, Task Reports, source configuration, interface definitions, and System-level claims.
 14. Update System pages, relationship records, Interface/Workflow pages, and Page-Source Map dependencies. Add contextual links among these pages and their Process pages, synchronize wiki/index.md, and persist the integration report and observed integrate event before freezing the candidate. Defer later gate events outside the frozen snapshot under docs/wiki-maintenance.md.
-15. Check the requested execution boundary first. Run Lint only if in scope; after PASS, verify the immutable binding under docs/snapshot-binding.md and automatically delegate skills/code-wiki-review/SKILL.md through references/review-agent-task-template.md only if Review is in scope. Wait for a completed, snapshot-bound report. When requested Review cannot be delegated/isolated, set execution NOT_RUN, decision null, Change Status pending_llm_review, and run outcome BLOCKED; never misclassify a user-selected stop this way. Keep results as a proposed diff until human approval and authorized publication.
+15. Generate/update the Process Coverage Report for the declared scope. Verify that every in-scope Manifest Process has a documented page or an explicitly approved omission; pending/deferred entries remain gaps. A selected-processes run must disclose the manifest-wide result.
+16. Check the requested execution boundary first. Run Lint only if in scope; after PASS, verify the immutable binding under docs/snapshot-binding.md and automatically delegate skills/code-wiki-review/SKILL.md through references/review-agent-task-template.md only if Review is in scope. Wait for a completed, snapshot-bound report. When requested Review cannot be delegated/isolated, set execution NOT_RUN, decision null, Change Status pending_llm_review, and run outcome BLOCKED; never misclassify a user-selected stop this way. Keep results as a proposed diff until human approval and authorized publication.
 
 ## Outputs
 
@@ -56,6 +58,7 @@ Candidate Process pages may be used to draft candidate System pages only if thei
 - Profile-specific startup/lifecycle workflows.
 - Cross-profile differences and explicit unknowns.
 - Integration conflicts and open questions.
+- Process Coverage Report for the declared scope.
 - Integration report and proposed diff.
 - Synchronized navigation and an integrate event or explicit deferred-event location.
 - Reports for gates actually requested and run. For a user-selected stop, list omitted gates as NOT RUN due to scope without fabricating reports. If requested Review delegation is blocked after Lint PASS, record execution NOT_RUN, decision null, Change Status pending_llm_review, and Run outcome BLOCKED.

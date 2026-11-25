@@ -1,4 +1,4 @@
-# Workflow Skill Contracts
+The detailed shared rules live in docs/wiki-schema.md, docs/process-coverage.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, docs/human-escalation-policy.md, and docs/failure-handling.md. Human escalation is decision-focused: do not request per-page, per-Claim, per-Component, or per-Relation confirmation when evidence, deterministic checks, and independent Review can handle the work. Use references/repository-template.md for repository inventory pages; references/init-report-template.md, references/ingestion-report-template.md, references/integration-report-template.md, references/update-report-template.md, references/lint-report-template.md, references/analysis-plan-template.md, references/process-coverage-report-template.md, references/process-omission-decision-template.md, references/review-report-template.md, and references/human-review-summary-template.md for reports.
 
 ## 1. Shared contract
 
@@ -16,19 +16,19 @@ Every independently invokable Skill MUST follow this contract:
 10. Retain prior accepted content and human edits; stop on unresolved conflicts.
 11. Follow docs/wiki-maintenance.md for Wiki-local instructions, navigation, append-only operation events, and query capture. Read-only skills return events to the orchestrator; logging must not mutate a frozen candidate.
 
-The detailed shared rules live in docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, docs/human-escalation-policy.md, and docs/failure-handling.md. Human escalation is decision-focused: do not request per-page, per-Claim, per-Component, or per-Relation confirmation when evidence, deterministic checks, and independent Review can handle the work. Use references/repository-template.md for repository inventory pages; references/init-report-template.md, references/ingestion-report-template.md, references/integration-report-template.md, references/update-report-template.md, references/lint-report-template.md, references/review-report-template.md, and references/human-review-summary-template.md for reports.
+The detailed shared rules live in docs/wiki-schema.md, docs/process-coverage.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, and docs/failure-handling.md. Use references/repository-template.md for repository inventory pages; references/init-report-template.md, references/ingestion-report-template.md, references/integration-report-template.md, references/update-report-template.md, references/lint-report-template.md, references/analysis-plan-template.md, references/process-coverage-report-template.md, references/process-omission-decision-template.md, references/review-report-template.md, and references/human-review-summary-template.md for reports.
 
 ## 2. Skill contract matrix
 
 | Skill | Required inputs | Primary outputs | Mutation boundary | Stop / blocked conditions |
 |---|---|---|---|---|
 | code-analysis | Pinned Repository, bounded source scope, Process/Profile context, authorized Wiki candidate; pinned Tree-sitter wheels required for C/C++ scope | Code Analysis Snapshot, normalized Tree-sitter artifacts for C/C++ scope, candidate Module Tree, selected Components, verified/unresolved Code Relations, evidence-backed diagrams and report | Candidate Change Set metadata/pages only; never writes accepted pages directly | Commit mismatch, inaccessible required source, unavailable/incompatible Tree-sitter for C/C++ scope, corrupt parser artifacts, unresolved conflicts, or invalid evidence locators block/limit the affected scope; external provider absence alone is not a failure |
-| init | Source superproject, Wiki destination, Git/submodule state | Source Manifest, repository inventory, candidate mappings, Wiki skeleton, destination AGENTS.md, index/log, init report | Creates inventory and maintenance artifacts in authorized Wiki only; preserves existing instructions | Missing source access, unsafe Git state, unresolved source snapshot; unresolved mappings stay candidate/unknown |
-| ingest | Manifest, repository ID, pinned commit, process/profile scope, applicable instructions, prior plan/checkpoint/context pack when resuming | Repository Map, bounded Analysis Plan/Task Reports, Checkpoint, Session Handoff Note, next Context Pack, Process pages, claims/evidence, page-source map entries, ingestion report | Candidate Wiki pages and Change Set-scoped workflow artifacts only | Commit mismatch, missing required scope, inaccessible repository, context/task cannot be safely recovered, stale/missing handoff artifacts, unresolved conflict, sensitive data exposure |
-| integrate | Process pages with explicit review/content status, manifest, profile mappings, interface evidence | System pages, relationship records, interface/workflow pages, integration report | Candidate System-level Wiki pages only | Missing prerequisites or unresolved critical relationship evidence; produce gap report instead |
+| init | Source superproject, Wiki destination, Git/submodule state | Schema-version-2 Source Manifest with pending Wiki coverage for every Process, repository inventory, candidate mappings, Wiki skeleton, destination AGENTS.md, index/log, init report | Creates inventory and maintenance artifacts in authorized Wiki only; preserves existing instructions | Missing source access, unsafe Git state, unresolved source snapshot; unresolved mappings stay candidate/unknown; incomplete discovery cannot be reported as complete |
+| ingest | Schema-version-2 Manifest, repository ID, pinned commit, explicit Process coverage scope, process/profile scope, applicable instructions, prior plan/checkpoint/context pack when resuming | Repository Map, Process inventory reconciliation, Analysis Plan/Task Reports, Checkpoint, Session Handoff Note, next Context Pack, Process pages/dispositions, claims/evidence, Page-Source Map entries, Process Coverage Report, ingestion report | Candidate Wiki pages and Change Set-scoped workflow artifacts only | Commit mismatch, missing/ambiguous Process coverage scope, pending/deferred in-scope Process, inaccessible repository, context/task cannot be safely recovered, stale/missing handoff artifacts, unresolved conflict, sensitive data exposure |
+| integrate | Schema-version-2 Manifest, explicit Process coverage scope, Process pages with review/content status, profile mappings, interface evidence | Process inventory reconciliation / Process Coverage Report, System pages, relationship records, interface/workflow pages, integration report | Candidate System-level Wiki pages and Change Set-scoped workflow artifacts only | Missing/ambiguous Process scope, pending/deferred in-scope Process, incomplete source inventory, or unresolved critical relationship evidence; produce gap report instead |
 | query | User question, accepted Wiki snapshot/index, relevant page/source references | Answer with citations and gaps; route requested capture to Update | Read-only by default; explicitly enabled log-only writes do not authorize knowledge edits | No accepted evidence; report unknown rather than fabricate |
-| update | Previous manifest/map, source revisions, Git diff/history or requested query finding | Impact/capture record, proposed page/index diff, update report, operation event | Candidate changes only; preserve human edits | Cannot establish revisions, conflict with human edits, or impact scope unknown |
-| lint | Candidate Wiki tree, schema, manifest, map, source access where available | PASS/FAIL/PARTIAL Lint report | Read-only | Required files/check capability unavailable; report NOT RUN and block gate |
+| update | Schema-version-2 Manifest / Page-Source Map, Process coverage scope when Process pages are touched, source revisions, Git diff/history or requested query finding | Impact/capture record, Process Coverage Report when applicable, proposed page/index diff, update report, operation event | Candidate changes only; preserve human edits | Cannot establish revisions, Process coverage scope, conflict with human edits, or impact scope unknown |
+| lint | Candidate Wiki tree, schema, Manifest, Change Set Process coverage scope, Process Coverage Report, map, source access where available | PASS/FAIL/PARTIAL Lint report including LINT-015 reverse Process completeness | Read-only | Missing Process disposition/scope, pending or deferred in-scope Process, page/map mismatch, incomplete source inventory, or required check capability unavailable |
 | review | Exact candidate snapshot, source revisions/excerpts, claim map, review criteria, fresh host-native Subagent invocation | Independent execution status plus PASS/REVISE/REJECT decision only for a valid completed report | Read-only | Host lacks Subagent delegation or invocation fails: execution NOT_RUN; invalid returned report: INVALID; decision null; Change Status remains pending_llm_review; Run outcome BLOCKED |
 
 ## 3. Detailed input/output requirements
@@ -37,7 +37,7 @@ The detailed shared rules live in docs/wiki-schema.md, docs/claim-evidence-model
 
 Inputs: source superproject path, destination Wiki worktree, known system metadata, optional confirmed mappings.
 
-Outputs: pinned source inventory, submodule state, AGENTS.md inventory, repository inventory pages where useful, repository/process candidate map, Process/Profile support map, skipped/inaccessible inventory, open questions.
+Outputs: pinned source inventory, submodule state, AGENTS.md inventory, repository inventory pages where useful, repository/process candidate map, Process/Profile support map, schema-version-2 Manifest with process_inventory discovery status and `wiki_coverage.status: pending` for every declared Process, skipped/inaccessible inventory, open questions.
 
 Also create the destination-root AGENTS.md, content index, and append-only log with an observed init event; source AGENTS.md inventory does not replace this destination entry point.
 
@@ -47,15 +47,15 @@ Do not infer a Process solely from a repository or directory name. Do not create
 
 Inputs: one selected repository or a bounded repository set, exact pinned commit, applicable Process IDs, profile scope, repository instructions.
 
-Outputs: atomic claims with Claim-Evidence links, Process pages, relevant Interface/Workflow candidates, optional Module pages and Process-to-Module mappings, Code Analysis Snapshot references, Page-Source Map entries, unresolved questions, and an ingestion report.
+Outputs: explicit Process inventory reconciliation and Analysis Plan, atomic claims with Claim-Evidence links, a canonical Process page, approved omission, or tracked deferred gap for each in-scope Process, relevant Interface/Workflow candidates, optional Module pages and Process-to-Module mappings, Code Analysis Snapshot references, Page-Source Map entries, Process Coverage Report, unresolved questions, and an ingestion report.
 
 Analyze each process separately even when several live in one repository. Do not claim coverage for uninspected profiles.
 
 ### integrate
 
-Inputs: manifest and reviewed Process knowledge for the selected scope.
+Inputs: schema-version-2 Manifest, Change Set `process_coverage_scope`, Process Coverage Report, and reviewed Process knowledge for the selected scope.
 
-Outputs: System overview, process map, relationship records, interface catalog, profile-specific lifecycle workflows, contradictions, and integration report.
+Outputs: Process inventory reconciliation / Process Coverage Report, System overview, process map, relationship records, interface catalog, profile-specific lifecycle workflows, contradictions, and integration report.
 
 Verify both sides of interfaces where possible. If only one side is available, preserve a candidate/unknown relationship and report the gap.
 
@@ -69,9 +69,9 @@ Default to pages with content_status accepted and owning Change Set status publi
 
 ### update
 
-Inputs: prior Source Manifest and Page-Source Map, current superproject/submodule revisions, Git history/diff or explicitly requested query findings, accepted Wiki base.
+Inputs: schema-version-2 Source Manifest and Page-Source Map, current superproject/submodule revisions, Git history/diff or explicitly requested query findings, accepted Wiki base, and explicit Process coverage scope when Process pages/inventory are affected.
 
-Outputs: old/new revision summary, changed path inventory, affected claims/pages, stale evidence, conflict report, proposed diff, and update report.
+Outputs: old/new revision summary, changed path inventory, affected claims/pages, stale evidence, conflict report, Process Coverage Report when Process pages/inventory are affected, proposed diff, and update report.
 
 Synchronize index/cross-links and record an operation event. Query capture additionally records the requested question/findings, duplication check, and original evidence; unchanged source commits do not exempt a knowledge diff from the gates.
 
@@ -79,9 +79,9 @@ Do not overwrite human edits. If impact cannot be bounded, mark the run PARTIAL/
 
 ### lint
 
-Inputs: candidate Wiki tree, manifest, schema, page-source map, available source repositories.
+Inputs: candidate Wiki tree, schema-version-2 Manifest, Change Set Process coverage scope, Process Coverage Report, Page-Source Map, available source repositories.
 
-Outputs: PASS/FAIL/PARTIAL, checks passed/failed/NOT RUN, findings with exact path/locator, and remediation.
+Outputs: PASS/FAIL/PARTIAL, checks passed/failed/PARTIAL/NOT RUN, including LINT-015 Manifest-to-Process completeness, selected-scope and manifest-wide coverage summaries, findings with exact path/locator, and remediation.
 
 Lint is a deterministic/rule-driven prompt procedure, not a compiled linter in v0.1.0. Never claim a check ran when the host lacked the required capability.
 

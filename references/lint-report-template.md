@@ -10,6 +10,9 @@
 - Binding verification result and reconstructed tree:
 - Wiki base/candidate commit:
 - Source Manifest version/digest:
+- Process coverage scope (mode / selected IDs):
+- Selected-scope Process Coverage result:
+- Manifest-wide Process Coverage result:
 - Scope:
 - Overall result: PASS / FAIL / PARTIAL
 
@@ -17,22 +20,23 @@
 
 | Check ID | Check | Result | Scope | Evidence / exact location | Finding |
 |---|---|---|---|---|---|
-| LINT-001 | Required files and schema | PASS / FAIL / NOT RUN | | | |
-| LINT-002 | Stable IDs and metadata | PASS / FAIL / NOT RUN | | | |
-| LINT-003 | Manifest and pinned commits | PASS / FAIL / NOT RUN | | | |
-| LINT-004 | Claim-Evidence mapping | PASS / FAIL / NOT RUN | | | |
-| LINT-005 | Locator resolution | PASS / FAIL / NOT RUN | | | |
-| LINT-006 | Page-source map consistency | PASS / FAIL / NOT RUN | | | |
-| LINT-007 | Internal links and references | PASS / FAIL / NOT RUN | | | |
-| LINT-008 | Profile and relationship scope | PASS / FAIL / NOT RUN | | | |
-| LINT-009 | Stale / conflicting claims | PASS / FAIL / NOT RUN | | | |
-| LINT-010 | Secret / sensitive-data scan | PASS / FAIL / NOT RUN | | | |
-| LINT-011 | Wiki-local entry paths, policy, and package provenance | PASS / FAIL / NOT RUN | | | |
-| LINT-012 | Index coverage, summaries, page/change visibility, cross-links | PASS / FAIL / NOT RUN | | | |
-| LINT-013 | Append-only log, unique events, observed outcomes, snapshot isolation | PASS / FAIL / NOT RUN | | | |
-| LINT-014 | Query-capture scope, deduplication, original evidence, and candidate gates | PASS / FAIL / NOT RUN | | | |
+| LINT-001 | Required files and schema | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-002 | Stable IDs and metadata | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-003 | Manifest and pinned commits | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-004 | Claim-Evidence mapping | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-005 | Locator resolution | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-006 | Page-source map consistency | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-007 | Internal links and references | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-008 | Profile and relationship scope | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-009 | Stale / conflicting claims | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-010 | Secret / sensitive-data scan | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-011 | Wiki-local entry paths, policy, and package provenance | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-012 | Index coverage, summaries, page/change visibility, cross-links | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-013 | Append-only log, unique events, observed outcomes, snapshot isolation | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-014 | Query-capture scope, deduplication, original evidence, and candidate gates | PASS / FAIL / PARTIAL / NOT RUN | | | |
+| LINT-015 | Process inventory completeness (Manifest → Process page / explicit disposition) | PASS / FAIL / PARTIAL / NOT RUN | | | |
 
-For LINT-014, PASS may mean verified not applicable when this is not a query-capture change; record that scope decision. Do not invent a capture record. For LINT-013, absence of a disabled query log or a disclosed deferred post-freeze event is not a missing required event. Lint returns its own event to the orchestrator without changing this snapshot.
+For LINT-014, PASS may mean verified not applicable when this is not a query-capture change; record that scope decision. For LINT-015, report both selected-scope and manifest-wide results; a selected-scope PASS must not be described as manifest-wide completeness. Do not invent a capture record. For LINT-013, absence of a disabled query log or a disclosed deferred post-freeze event is not a missing required event. Lint returns its own event to the orchestrator without changing this snapshot.
 
 ## Findings
 

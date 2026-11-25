@@ -15,6 +15,16 @@
 | Repository ID | Path | Expected commit | Checked-out commit | Checkout status | AGENTS.md status |
 |---|---|---|---|---|---|
 
+## Process inventory discovery
+
+- Discovery status: complete / partial / blocked
+- Inspected repository IDs (include superproject):
+- Uninspected repository IDs:
+- Discovery limitations:
+- Manifest-wide Process inventory may be treated as complete: yes / no
+
+A complete discovery status requires inspection of the superproject and every repository declared in the Source Manifest at the pinned revisions. Otherwise the Manifest must retain partial/blocked status and list exact gaps.
+
 ## Repository-to-Process mapping
 
 | Repository ID | Process ID | Mapping status | Evidence refs | Notes |

@@ -14,9 +14,9 @@
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
 - **代码分析**：Skill 负责模块理解和 Wiki 生成；凡分析范围包含 C/C++，必须先加载仓库自带的 Tree-sitter 离线 Wheelhouse（Linux/Windows x86_64，CPython 3.10/3.12），再提取结构化语法事实并将 Component / Relation / Evidence 持久化为 JSONL。安装使用 `--no-index`，不访问 PyPI；不需要编译目标工程或引入 Clang AST。纯非 C/C++ 范围可使用 Skill 源码分析。
-- **Ingest**：Repository Discovery → bounded Analysis Tasks（按需包含 Skill-first Code Analysis）→ Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
+- **Ingest**：Repository Discovery → Manifest-driven Process Inventory → bounded Analysis Tasks → Task Reports / Checkpoint → Process Integration。每个声明的 Process 都必须有页面、经人工批准的明确排除，或可追踪的延期记录；任务完成不等于 Process 覆盖完成。
 - **上下文管理**：任务范围、逻辑单元级持久化、Sequential Session Handoff/Resume 与最小 Context Pack 均由 Skill/Prompt 规范；不依赖 Subagent 或独立运行时。
-- **质量门禁**：结构与来源 Lint → 自动委派独立 Review Subagent → 风险分级的批量 Human Review → 显式授权发布；人工只处理关键决策，不逐条确认代码实体。
+- **质量门禁**：Process Coverage Completeness（LINT-015）+ Referential Integrity → 自动委派独立 Review Subagent → 风险分级的批量 Human Review → 显式授权发布；人工只处理关键决策，不逐条确认代码实体。
 - **状态管理**：Claim、Evidence、Change Set、Review、Human Decision 和 Publication 状态分开管理。
 - **输出语言**：Skill 指令以英文维护；Wiki 和报告默认简体中文。
 - **知识维护**：目标 Wiki 自带 `AGENTS.md` 维护入口、持续同步的 `index.md` 和追加式 `log.md`；普通查询默认只读，用户要求保存的问答成果进入候选更新与评审。
@@ -127,13 +127,17 @@ wiki/
 - [Automatic Independent Review Execution](docs/independent-review-execution.md)
 - [Human Review and Publication](docs/human-review.md)
 - [Risk-Based Human Escalation and Batch Review](docs/human-escalation-policy.md)
+- [Process Inventory and Wiki Coverage Completeness](docs/process-coverage.md)
 - [Language Policy](docs/language-policy.md)
 - [Architecture Decisions](docs/decisions.md)
 
 ## Report and template index
 
 - Claim / Evidence: `references/claim-template.md`
+- Analysis Plan: `references/analysis-plan-template.md`
 - Analysis Task: `references/analysis-task-template.md`
+- Process Coverage Report: `references/process-coverage-report-template.md`
+- Process Omission Decision: `references/process-omission-decision-template.md`
 - Ingestion Checkpoint: `references/checkpoint-template.md`
 - Session Handoff: `references/session-handoff-template.md`
 - Session Context Pack: `references/context-pack-template.md`
