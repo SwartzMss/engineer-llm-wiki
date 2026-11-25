@@ -81,8 +81,8 @@ If a required input is missing, report the affected checks as FAIL or NOT RUN/PA
 When Code Analysis artifacts are in scope:
 
 - Every snapshot references an existing Repository ID and the exact full source commit in the Source Manifest.
-- Every snapshot records its analysis method, source commit, included/excluded paths, declared task scope, coverage, diagnostics, and limitations. Tree-Sitter runtime/grammar/extractor versions, artifact paths, and checksums are required when parser metadata is present. Provider ID/version/mode/configuration/artifact provenance is required only when an external provider was actually used.
-- When parser metadata is present, all normalized artifact files exist, their SHA-256 checksums match the manifest, and each record is bound to the snapshot's exact source commit and repository.
+- Every snapshot records its analysis method, source commit, included/excluded paths, declared task scope, coverage, diagnostics, and limitations. Any declared scope containing C/C++ source MUST include Tree-Sitter Runtime/C/C++ Grammar/extractor versions, parser metadata, artifact paths, and checksums; a missing parser block is a Lint failure / blocked Code Analysis, not an acceptable fallback. Provider ID/version/mode/configuration/artifact provenance is required only when an external provider was actually used.
+- All normalized parser artifact files referenced by a C/C++ snapshot exist, their SHA-256 checksums match the manifest, and each record is bound to the snapshot's exact source commit and repository.
 - Parser coverage, syntax errors, skipped files, unsupported languages, profile labels, and the fact that compiler configuration was not applied are explicit.
 - Tree-sitter parser artifacts are not treated as compiler-semantic facts; no call target is resolved solely from a syntactic identifier.
 - Every Module belongs to one Repository in schema v1; Module IDs are stable and parent/child references resolve.

@@ -133,8 +133,8 @@ Every relationship needs evidence, status, and profile scope when platform-depen
 Code Analysis adds implementation detail below Process pages without changing the Process-centric system model.
 
 - Run analysis independently for each Repository at its pinned full commit.
-- The code-wiki-code-analysis Skill remains the orchestrator and semantic authority. For C/C++, it may invoke the bundled Tree-sitter helper to extract source-located syntax facts using prebuilt wheels; no target-project compile, Clang toolchain, MCP server, or external provider is required.
-- The helper persists normalized Component/Relation/Evidence JSONL artifacts and diagnostics in the candidate Change Set. Raw CST is not persisted by default. Parser absence falls back to bounded Skill source inspection.
+- The code-wiki-code-analysis Skill remains the orchestrator and semantic authority. For any C/C++ source in scope, it must invoke the bundled Tree-sitter helper and pass the pinned Runtime/C/C++ Grammar preflight before source analysis; no target-project compile, Clang toolchain, MCP server, or external provider is required.
+- The helper persists normalized Component/Relation/Evidence JSONL artifacts and diagnostics in the candidate Change Set. Raw CST is not persisted by default. Missing, incompatible, or uninitializable parser dependencies block C/C++ Code Analysis and require a user-visible installation instruction; no source-only fallback is allowed.
 - CodeWiki or another external analyzer remains a separate future opt-in extension; its output must be reconciled against source.
 - Organize Module pages under `wiki/repositories/<repository-id>/modules/<module-id>/`.
 - Link Process pages to relevant Modules through an evidence-backed Process-to-Module mapping.
@@ -160,4 +160,4 @@ Generated claims remain provisional until Lint, independent Review, human approv
 
 ## 12. Explicitly deferred
 
-Phase one includes an optional Tree-sitter C/C++ syntax extractor invoked by the Code Analysis Skill. It does not include Clang AST, a target-project build, a mandatory parser dependency, CodeWiki installation, a custom graph runtime, LangChain/LangGraph, MCP server, vector database, custom indexing service, or automatic source-code changes. Optional external Code Analysis provider outputs are governed by docs/code-analysis-provider.md and do not change the Skill-first implementation form.
+Phase one includes a mandatory Tree-sitter C/C++ syntax extractor and pinned prebuilt Runtime/Grammar dependencies for C/C++ Code Analysis. It does not include Clang AST, a target-project build, CodeWiki installation, a custom graph runtime, LangChain/LangGraph, MCP server, vector database, custom indexing service, or automatic source-code changes. Optional external Code Analysis provider outputs are governed by docs/code-analysis-provider.md and do not change the Skill-orchestrated implementation form.

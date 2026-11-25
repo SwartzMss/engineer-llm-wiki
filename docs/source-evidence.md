@@ -83,7 +83,7 @@ When sensitive material is encountered:
 
 CMake DOT is evidence of CMake target/build dependencies for the recorded configure context. Record source commit, CMake version if known, generator, toolchain file and relevant options (without secrets), configure success/failure, and DOT artifact path.
 
-Do not treat DOT edges as runtime dependencies or IPC. Optional Tree-sitter syntax artifacts are candidate static-analysis evidence: bind them to parser/grammar/extractor versions and exact source locators, and never treat syntax-only call expressions as resolved calls.
+Do not treat DOT edges as runtime dependencies or IPC. Tree-sitter syntax artifacts are required candidate static-analysis evidence for C/C++ Code Analysis: bind them to parser/grammar/extractor versions and exact source locators, and never treat syntax-only call expressions as resolved calls.
 
 ## 8. Source revision changes
 

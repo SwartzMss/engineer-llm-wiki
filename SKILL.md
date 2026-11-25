@@ -17,7 +17,7 @@ This repository provides a portable set of Skills and Prompts for building and m
 6. Important claims are atomic and mapped to source evidence at exact pinned commits.
 7. Claim status, Evidence status, Change status, Review decision, Human decision, and Publication status are separate domains.
 8. Build dependency, runtime dependency, IPC relationship, and startup ordering must never be conflated.
-9. Code Analysis is Skill-first: the Skill performs bounded discovery, Module decomposition, semantic source inspection, and Wiki generation. An optional bundled Tree-sitter helper extracts C/C++ syntax facts using prebuilt wheels without compiling the target project; Clang AST, MCP, and external analyzers are not required. CMake DOT remains optional build-dependency evidence only.
+9. Code Analysis is Skill-orchestrated: for any declared scope containing C/C++ source, the bundled Tree-sitter Runtime and C/C++ Grammars must load and pass version checks before analysis. Missing or incompatible dependencies block that Repository's Code Analysis; there is no silent Skill-only fallback. The Skill remains responsible for semantic source inspection and Wiki generation. No target-project compile, Clang AST, MCP, or external analyzer is required. CMake DOT remains optional build-dependency evidence only.
 10. No generated page is accepted without Lint, automatically delegated independent LLM Review through a host-native Subagent, and human approval.
 11. Approval binds to an exact Wiki diff/revision and relevant Source Manifest/source revisions; material changes invalidate it.
 12. Human edits and accepted history must be preserved. Conflicts stop automatic application.
