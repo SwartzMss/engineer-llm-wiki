@@ -33,6 +33,7 @@ All Skills MUST follow:
 - docs/quality-gate.md
 - docs/independent-review-execution.md
 - docs/human-review.md
+- docs/human-escalation-policy.md
 - docs/language-policy.md
 - docs/wiki-maintenance.md
 

@@ -48,6 +48,16 @@ If you are not running in a fresh isolated context, stop and return `NOT RUN`. D
 5. Identify missing or inaccessible source evidence and explicitly mark the affected scope.
 6. Return findings with exact Claim ID, page/path/locator, source commit, evidence, severity, issue, and required correction.
 7. Decide PASS / REVISE / REJECT using the review Skill. A BLOCKER or MAJOR finding prohibits PASS.
+8. Apply docs/human-escalation-policy.md. Distinguish findings the Generation Agent can fix, non-blocking Unknowns that should remain explicit, and genuine engineering decisions that require a human. Do not request per-Component or per-Relation confirmation.
+9. Escalate only when the available source/configuration/test evidence and independent review cannot resolve a material ownership, Process/Profile, lifecycle, interface, security, concurrency, historical, or scope decision. Give the exact decision, impact, competing evidence, and safe fallback.
+10. A fixable BLOCKER/MAJOR is a remediation requirement, not automatically a human decision. It still prevents PASS until corrected. A missing mandatory check remains blocking and cannot be waived by a human.
+
+## Human-escalation triage
+
+Return three separate groups:
+- **Generation remediation:** fixable findings with exact correction; return REVISE as required.
+- **Human decision required:** only irreducible domain decisions meeting the escalation policy.
+- **Non-blocking Unknowns / limitations:** unresolved items that can remain explicit without violating acceptance criteria.
 
 ## Required report metadata
 
@@ -67,6 +77,9 @@ If you are not running in a fresh isolated context, stop and return `NOT RUN`. D
 - Reviewed pages and Claims:
 - Decision: PASS / REVISE / REJECT / NOT RUN
 - Findings:
+- Generation remediation items:
+- Human decisions required (empty when none):
+- Non-blocking Unknowns / accepted limitations:
 - Limitations / checks not completed:
 
 Return the report to the orchestrator. The orchestrator validates snapshot binding and persists the report. Do not write to the candidate workspace.

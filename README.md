@@ -16,7 +16,7 @@
 - **代码分析**：Skill 负责模块理解和 Wiki 生成；凡分析范围包含 C/C++，必须先加载仓库自带的 Tree-sitter 离线 Wheelhouse（Linux/Windows x86_64，CPython 3.10/3.12），再提取结构化语法事实并将 Component / Relation / Evidence 持久化为 JSONL。安装使用 `--no-index`，不访问 PyPI；不需要编译目标工程或引入 Clang AST。纯非 C/C++ 范围可使用 Skill 源码分析。
 - **Ingest**：Repository Discovery → bounded Analysis Tasks（按需包含 Skill-first Code Analysis）→ Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
 - **上下文管理**：任务范围、逻辑单元级持久化、Sequential Session Handoff/Resume 与最小 Context Pack 均由 Skill/Prompt 规范；不依赖 Subagent 或独立运行时。
-- **质量门禁**：Lint → 自动委派独立 Review Subagent → Human Review → 显式授权发布。
+- **质量门禁**：结构与来源 Lint → 自动委派独立 Review Subagent → 风险分级的批量 Human Review → 显式授权发布；人工只处理关键决策，不逐条确认代码实体。
 - **状态管理**：Claim、Evidence、Change Set、Review、Human Decision 和 Publication 状态分开管理。
 - **输出语言**：Skill 指令以英文维护；Wiki 和报告默认简体中文。
 - **知识维护**：目标 Wiki 自带 `AGENTS.md` 维护入口、持续同步的 `index.md` 和追加式 `log.md`；普通查询默认只读，用户要求保存的问答成果进入候选更新与评审。
@@ -80,6 +80,8 @@ python scripts/code_analysis/install_tree_sitter.py
 - 平台共性必须有证据支撑；未知内容标记为 Unknown。
 - 重要 Claim 必须有逐条 Claim-Evidence 映射。
 - 未通过 Lint、独立 Review、人工批准并显式发布的候选内容不得作为正式知识。
+- 人工审核按 Change Set 批量决策；不要求逐个确认 Component、Function 或 Relation，关键歧义集中升级。
+- 非阻塞 Unknown 必须如实保留，不因未知而自动要求人工补答案，也不得伪装为 Verified。
 - 人工审批绑定精确 Diff、Wiki revision 和相关 Source Manifest/source revisions；内容变化使审批失效。
 - 增量更新不得覆盖未经确认的人工修订。
 - 失败、跳过、不可访问和未执行的检查必须显式报告，不能伪装成 PASS。
@@ -124,6 +126,7 @@ wiki/
 - [Strict Quality Gate](docs/quality-gate.md)
 - [Automatic Independent Review Execution](docs/independent-review-execution.md)
 - [Human Review and Publication](docs/human-review.md)
+- [Risk-Based Human Escalation and Batch Review](docs/human-escalation-policy.md)
 - [Language Policy](docs/language-policy.md)
 - [Architecture Decisions](docs/decisions.md)
 
