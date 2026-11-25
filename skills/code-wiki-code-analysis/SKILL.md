@@ -62,7 +62,7 @@ If the checkout does not match the pinned commit, stop analysis for that Reposit
 For C/C++ repositories, prefer the bundled syntax extractor when its optional wheels are available:
 
 ```sh
-python scripts/code_analysis/tree_sitter_extract.py \\
+python scripts/code_analysis/tree_sitter_extract.py \
   --repo-root <source-repository> \
   --repository-id <repository-id> \
   --source-commit <full-40-character-sha> \
