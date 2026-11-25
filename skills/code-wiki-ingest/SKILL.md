@@ -12,6 +12,7 @@ Build accurate Process-level knowledge from pinned source revisions without load
 ## Normative references
 
 Follow:
+- docs/process-coverage.md
 - docs/code-analysis-model.md
 - docs/code-analysis-provider.md
 - docs/context-management.md
@@ -31,7 +32,10 @@ Use:
 - references/code-analysis-report-template.md
 - references/process-template.md
 - references/claim-template.md
+- references/analysis-plan-template.md
 - references/analysis-task-template.md
+- references/process-coverage-report-template.md
+- references/process-omission-decision-template.md
 - references/checkpoint-template.md
 - references/context-pack-template.md
 - references/session-handoff-template.md
@@ -39,7 +43,8 @@ Use:
 
 ## Required inputs
 
-- Source Manifest and selected repository ID(s).
+- Schema-version-2 Source Manifest and selected repository ID(s).
+- Explicit `process_coverage_scope` in the Change Set (full_manifest or selected_processes).
 - Exact pinned full commit SHA for each selected repository.
 - Applicable parent and repository AGENTS.md files.
 - Known or candidate Process ID(s).
@@ -83,7 +88,16 @@ When the user requests module/class/function detail, diagrams, or the selected P
 5. Keep profile-specific behavior separate where implementations may differ. A common claim requires evidence across every applicable profile.
 6. Order dependent tasks. Independent tasks may be delegated only when the host provides genuinely isolated Subagents.
 
-Save the plan under the candidate Change Set using references/analysis-task-template.md and record its path in the Ingestion Report.
+Save the plan under the candidate Change Set using references/analysis-plan-template.md; create each bounded task using references/analysis-task-template.md. Record the plan path in the Ingestion Report.
+
+Before deep reading, reconcile the complete Process inventory from the Source Manifest:
+- For `full_manifest`, every Manifest Process is in scope.
+- For `selected_processes`, the Change Set must list a non-empty set of Process IDs and a reason why the remaining Processes are out of scope. The plan must still list every Manifest Process exactly once.
+- Assign every in-scope Process an explicit planned action: document, request an omission decision, or defer with a follow-up task. Never omit a Process from the plan because no page exists yet.
+- Every Process planned for documentation receives at least one bounded Analysis Task and a canonical primary overview-page path.
+- An omission request is not an approved omission. Only a resolvable Process Omission Decision record created from `references/process-omission-decision-template.md` (or an equivalent prior Human Decision) that explicitly approves omitting that Process permits `wiki_coverage.status: intentionally_omitted`.
+- Deferred work must have a follow-up Analysis Task ID and remains incomplete. Pending/deferred in-scope Processes prevent Process Coverage PASS.
+- The Change Set scope, Analysis Plan scope, and final Process Coverage Report scope must match exactly.
 
 ### 3. Execute bounded Analysis Tasks
 
@@ -100,7 +114,7 @@ For each task:
 9. Create a Task Report using references/analysis-task-template.md. Record verified findings, inferred findings with reasoning, unknowns, contradictions, inspected scope, limitations, and evidence.
 10. After each meaningful logical analysis unit, persist its findings and Evidence locators to the Task Report, then update the Checkpoint's last persisted unit/cursor. Also update after task completion, partial/blocked transitions, and before any context/session handoff. Do not wait until the entire Task is complete to persist all findings.
 
-Use execution_status pending/in_progress/completed/blocked and coverage_status not_started/partial/complete as workflow metadata only. These are not Wiki Claim or Change Set states.
+Use execution_status pending/in_progress/completed/blocked and coverage_status not_started/partial/complete as workflow metadata for one bounded Analysis Task only. A completed task is not proof that its Process has a Wiki page and is not proof of Process inventory completeness. Process delivery is tracked separately by Manifest `wiki_coverage` and the Process Coverage Report.
 
 ### 4. Sequential Session Handoff (no Subagent required)
 
@@ -154,13 +168,15 @@ If the Checkpoint is missing or inconsistent, reconstruct task state from durabl
 8. Mark claims verified, inferred, unknown, stale, or contradicted. Inferred claims require explicit reasoning; unknown claims require a gap description.
 9. Inspect both sides of interfaces when possible. A one-sided interface remains candidate/unknown.
 10. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and all existing candidate/accepted state boundaries.
+11. For each in-scope Process, set Manifest `wiki_coverage.status` to `documented` only after the canonical Process overview page exists, declares `type: process` and the matching `process_id`, and has a matching Page-Source Map entry. Record its exact `page_id` and `page_path`.
+12. Set `intentionally_omitted` only after recording a non-empty reason and a resolvable Process Omission Decision record that explicitly approves omission of that Process. Set `deferred` only with a non-empty reason and a real follow-up Analysis Task ID. Keep unresolved entries `pending`; never convert absence into omission.
 11. Add contextual links between related knowledge pages and synchronize wiki/index.md with candidate pages and actual page/change status. Persist the ingestion report and append the observed ingest event before freezing the candidate; deferred gate events follow docs/wiki-maintenance.md.
 
 ### 8. Quality gates
 
 First apply the execution boundary in docs/skill-contracts.md, even for direct invocation. Candidate-only stops before Lint; no-Review never delegates a reviewer. Preserve the boundary for any nested task and report later gates as NOT RUN due to scope, not missing host capability.
 
-If Lint is in scope, run it. If it passes and Review is also in scope, verify the immutable binding under docs/snapshot-binding.md and automatically delegate a fresh host-native Review Subagent using references/review-agent-task-template.md and skills/code-wiki-review/SKILL.md. Wait for a completed, snapshot-bound report. A full-workflow request still requires this automatic delegation.
+If Lint is in scope, generate the Process Coverage Report using references/process-coverage-report-template.md, then run Lint including mandatory LINT-015 whenever the Process inventory or any Process page is in scope. A selected-processes PASS applies only to the selected IDs; report the manifest-wide result separately. Do not call a selected-scope run globally complete. If it passes and Review is also in scope, verify the immutable binding under docs/snapshot-binding.md and automatically delegate a fresh host-native Review Subagent using references/review-agent-task-template.md and skills/code-wiki-review/SKILL.md. Wait for a completed, snapshot-bound report. A full-workflow request still requires this automatic delegation.
 
 For Review within the requested scope, do not ask the user to open a second conversation or copy a prompt. If Subagent delegation/isolation is unavailable, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED. There is no manual-session or same-context fallback for independent Review.
 
@@ -169,7 +185,9 @@ Keep all generated content as a candidate diff until human approval and explicit
 ## Required outputs
 
 - Repository Map and candidate Repository-to-Process / Process-to-Profile mappings.
-- Analysis Plan and per-task reports.
+- Process inventory reconciliation and Analysis Plan using references/analysis-plan-template.md.
+- Process Coverage Report listing every Manifest Process, its explicit disposition, selected/out-of-scope status, and selected-scope plus manifest-wide result.
+- Per-task reports using references/analysis-task-template.md.
 - Checkpoint with source revisions, task states, logical-unit cursor, and Session metadata.
 - Session Handoff Note and next Context Pack whenever execution is handed to a fresh context.
 - Process overview and boundary, with coverage status.
@@ -190,6 +208,9 @@ Follow docs/failure-handling.md and docs/context-management.md. A failure in one
 
 - Do not equate one repository with one process.
 - Do not equate one task or one inspected file set with complete Process coverage.
+- Do not equate coverage_status=complete with wiki_coverage.status=documented.
+- Do not mark a Process intentionally_omitted without an explicit, resolvable human decision.
+- Do not report Process Coverage PASS when any in-scope Process is pending or deferred, or when its page/Page-Source Map binding is missing.
 - Do not bulk-read an entire repository into one context.
 - Do not invent completion after context truncation, compaction, interruption, or missing reports.
 - Do not infer platform support from names, directories, macros, or build targets.

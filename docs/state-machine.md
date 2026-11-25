@@ -9,6 +9,7 @@ The workflow MUST NOT use one status field to represent both the truth of a clai
 | Claim status | One atomic knowledge claim | How well is this statement supported by current evidence? |
 | Evidence status | One source locator | Can this exact source reference be resolved and trusted at its pinned revision? |
 | Page content status | One Wiki page | Is this page a candidate, accepted, stale, or superseded? |
+| Process Wiki coverage | One declared Process in the Source Manifest | Is its Wiki delivery documented, explicitly omitted, deferred, or pending? |
 | Change status | One proposed Wiki change set | Where is this candidate in the quality and approval workflow? |
 | Review execution status | One independent LLM review attempt | Was the isolated reviewer launched and did it return a valid, snapshot-bound report? |
 | Review decision | One valid, completed LLM review report | What is the independent review outcome? |
@@ -77,6 +78,29 @@ Page content transitions:
 | stale | superseded | A corrected replacement is published |
 
 A rejected candidate never changes an already accepted page. A proposed deletion keeps the current accepted page until the deletion Change Set is approved and published; the old page then becomes superseded or is retained as a historical page.
+
+## 4.1 Process Wiki coverage disposition
+
+Process Wiki coverage is a separate state domain stored in each Source Manifest Process entry as `wiki_coverage.status`. It does not replace Process lifecycle, task coverage, page content status, or Change Set status.
+
+Canonical values:
+- `pending`: the Process is declared but has no resolved Wiki delivery.
+- `documented`: the canonical Process overview page and matching Page-Source Map entry exist.
+- `intentionally_omitted`: a resolvable Process Omission Decision explicitly approves omission.
+- `deferred`: a reason and follow-up Analysis Task are recorded; the Process remains incomplete.
+
+Allowed transitions:
+| From | To | Condition |
+|---|---|---|
+| pending | documented | Primary Process page and Page-Source Map entry are created and verified |
+| pending | intentionally_omitted | Process Omission Decision explicitly approves omission of this Process |
+| pending | deferred | A reason and real follow-up Analysis Task are recorded |
+| deferred | documented | Follow-up work creates and maps the canonical Process page |
+| deferred | intentionally_omitted | A later Process Omission Decision explicitly approves omission |
+| documented | deferred | The primary page is invalidated/removed and a tracked follow-up is created |
+| intentionally_omitted | documented | A later authorized change reverses the omission and creates the primary page |
+
+`pending` and `deferred` never satisfy Process Coverage completeness. `documented` does not mean accepted/published; page `content_status` and Change Set approval remain independent. See docs/process-coverage.md for scope, validation, and legacy migration.
 
 ## 5. Change-set status
 

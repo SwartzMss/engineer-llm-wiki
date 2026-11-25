@@ -17,6 +17,23 @@
 - Analysis Plan path:
 - Checkpoint path:
 
+## Process inventory coverage
+
+- Process Coverage Report path:
+- Scope mode: full_manifest / selected_processes
+- Selected Process IDs:
+- Out-of-scope reason:
+- Declared Process count:
+- In-scope Process count:
+- Documented:
+- Intentionally omitted with valid decision:
+- Deferred:
+- Pending / missing disposition:
+- Selected-scope result: PASS / FAIL / PARTIAL
+- Manifest-wide result: PASS / FAIL / PARTIAL
+
+The Process Coverage Report lists every Manifest Process exactly once. Task completion is not Process delivery completion.
+
 ## Inventory and scope
 
 - Repositories inspected:
@@ -31,7 +48,7 @@
 
 ## Analysis task coverage
 
-| Task ID | Process | Profile | Objective | Execution status | Coverage status | Task Report |
+| Task ID | Process | Profile | Objective | Execution status | Task coverage status | Task Report |
 |---|---|---|---|---|---|---|
 
 - Planned tasks:
@@ -46,7 +63,7 @@ Task execution and coverage statuses are workflow metadata, not Claim or Change 
 
 ## Process findings
 
-| Process ID | Mapping status | Profiles | Task coverage | Evidence | Notes |
+| Process ID | Mapping status | Profiles | Task coverage | Wiki delivery disposition | Evidence | Notes |
 |---|---|---|---|---|---|
 
 ## Generated artifacts

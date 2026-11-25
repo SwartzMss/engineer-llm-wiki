@@ -29,8 +29,12 @@ changed_pages:
 changed_claim_ids:
   - <claim-id>
 source_manifest:
-  version: 1
+  version: 2
   digest: <manifest-digest>
+process_coverage_scope:
+  mode: null # full_manifest | selected_processes; null only when this change does not affect Process inventory/pages
+  process_ids: []
+  out_of_scope_reason: null # required for selected_processes
 relevant_source_revisions:
   - repository_id: <repository-id>
     commit: <full-40-character-commit-sha>
@@ -59,6 +63,8 @@ supersedes_change_id: null
 - Create a new Change Set for each materially new candidate attempt.
 - Include administrative changes in the exact candidate diff and changed_artifact_paths even though those files have no knowledge-page IDs. Capture origin is not a new state or a bypass of gates.
 - Keep rejected Change Sets immutable; a retry gets a new ID and links to the rejected predecessor.
+- For Init / Ingest / Integrate or any change that modifies the Process inventory or Process pages, declare `process_coverage_scope`: use `full_manifest` to cover every Process, or `selected_processes` with a non-empty explicit ID list and an out-of-scope reason. Null is allowed only for changes unrelated to Process inventory/pages.
+- A selected-processes run may pass its selected scope but MUST report the manifest-wide state separately; it must never claim the whole System inventory is complete.
 - Bind human approval to candidate/base revisions, diff digest, changed pages, Source Manifest, relevant source commits, and gate report IDs.
 - Use docs/human-review.md section 4 for complete uncommitted patches and external bindings. Never embed the candidate's own commit SHA/diff digest inside its preimage. Null inline fields require a resolved external binding before approval, not a waiver of exact binding.
 - `BLOCKED` is valid only for `run_outcome`; never write it to `status`, `review_execution_status`, or `review_decision`.

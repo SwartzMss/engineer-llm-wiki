@@ -8,6 +8,7 @@
 - Process ↔ Platform Profile applicability is recorded independently from Repository inventory.
 - Claims are atomic and mapped to exact evidence records.
 - Page-Source Map supports reverse impact analysis for incremental updates.
+- Every declared Process has an explicit Wiki delivery disposition; Process inventory completeness is checked in the reverse direction from Manifest to pages/dispositions.
 - Claim truth status, Evidence status, Page content status, Change approval status, and Publication status are separate domains.
 - Unknown, inferred, stale, and contradicted information remains explicit.
 - Human edits and accepted history are preserved.
@@ -48,6 +49,17 @@ Each mapping records repository_id, process_id, status (confirmed / candidate / 
 Each mapping records process_id, profile_id, support_status (supported_verified / present_unverified / unsupported_verified / unknown), evidence_refs, and constraints.
 
 A repository can implement several processes with different profile support. A process can span repositories. Repository-level profile observations are inventory hints, not proof that every process in the repository supports that profile.
+
+### Process Wiki coverage
+
+Source Manifest schema version 2 requires a root `process_inventory` discovery record and a `wiki_coverage` object on every `processes[]` entry. `process_inventory` records whether the superproject and every declared repository were inspected for Process discovery, with explicit inspected/uninspected IDs and limitations. `wiki_coverage` is a delivery-disposition domain, independent of `lifecycle_status`, Repository-to-Process mapping status, Analysis Task coverage, page `content_status`, and Change Set status. Its canonical fields and transitions are defined in docs/process-coverage.md.
+
+- `pending`: declared, not yet delivered.
+- `documented`: one canonical Process overview page is recorded by `page_id` / `page_path` and has a matching Page-Source Map entry.
+- `intentionally_omitted`: omission is explicitly approved by a resolvable human decision and has a reason.
+- `deferred`: known gap with a reason and follow-up Analysis Task ID; never counts as complete.
+
+A Process page's presence does not prove the Manifest inventory is complete. LINT-015 enumerates Manifest Processes first and validates their page/disposition in reverse, then checks for unregistered Process pages. See docs/process-coverage.md.
 
 ### Process-to-Module mapping
 
@@ -108,7 +120,7 @@ Every substantive page begins with metadata equivalent to the following. Root AG
     profile_ids: [qnx, android]
     content_status: candidate
     change_id: change-2026-001
-    source_manifest_version: 1
+    source_manifest_version: 2
     source_revisions:
       - repository_id: telemetry-repo
         commit: <full-40-character-commit-sha>
@@ -161,6 +173,10 @@ Use the following default layout in the Engineering Wiki repository:
       _meta/
         source-manifest.yaml
         page-source-map.yaml
+        decisions/
+          process-omission/
+            <decision-id>.yaml
+        decisions/process-omission/<decision-id>.yaml
         claims/<claim-id>.yaml
         evidence/<evidence-id>.yaml
         changes/<change-id>/
@@ -171,6 +187,7 @@ Use the following default layout in the Engineering Wiki repository:
             raw/
           init-report.md
           ingestion-report.md
+          process-coverage-report.md
           integration-report.md
           update-report.md
           query-capture.md

@@ -19,7 +19,7 @@ Use one task per bounded engineering question or concern, not one task per file.
 ## Execution
 
 - Execution status: pending / in_progress / completed / blocked
-- Coverage status: not_started / partial / complete
+- Task coverage status: not_started / partial / complete
 - Started / completed:
 - Context handoff / Subagent invocation (if applicable):
 - Tool/output limitations:
@@ -66,5 +66,7 @@ Use exact pinned revisions and resolvable locators. Do not invent line numbers o
 - Next task IDs:
 - Resume instruction:
 - Overall task conclusion:
+
+Task coverage status is workflow metadata for this bounded task only. A completed task is not proof that its Process has a Wiki page and is not proof of Process inventory completeness.
 
 A task report records only the declared scope. It must not claim that the whole Process or Repository is complete unless the plan's required coverage has been satisfied.

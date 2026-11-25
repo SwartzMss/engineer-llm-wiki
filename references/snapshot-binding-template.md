@@ -16,7 +16,7 @@ patch:
   sha256: <sha256-of-exact-binary-patch-bytes>
 source_manifest:
   path: wiki/_meta/source-manifest.yaml
-  version: 1 # actual source manifest schema_version; digest identifies content
+  version: 2 # actual source manifest schema_version; digest identifies content
   sha256: <sha256-of-manifest-bytes-in-candidate>
 source_revisions:
   - repository_id: <source-id>
