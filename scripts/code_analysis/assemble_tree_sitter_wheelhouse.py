@@ -198,7 +198,7 @@ def assemble(input_dir: Path, output_dir: Path, requirements: Path) -> None:
         "- Supported hosts: Linux x86_64 (glibc 2.17+) and Windows x86_64.\n"
         "- Supported interpreters: CPython 3.10 and 3.12.\n"
         "- Do not replace wheels manually. Update the exact pins and rerun the wheelhouse workflow.\n"
-        "- Verify/install offline with \`python scripts/code_analysis/install_tree_sitter.py\`.\n",
+        "- Verify and install offline with the repository installer command.\n",
         encoding="utf-8",
     )
     print(f"Assembled {len(manifest_wheels)} verified wheels in {output_dir}")

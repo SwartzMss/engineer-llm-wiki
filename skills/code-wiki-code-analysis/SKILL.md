@@ -72,7 +72,7 @@ python scripts/code_analysis/tree_sitter_extract.py \
   --include src --include include
 ```
 
-- Run on a development host with Python 3.10+; this is not intended to run on the QNX target.
+- Run on a development host with CPython 3.10 or 3.12; this is not intended to run on the QNX target.
 - If the preflight reports missing or incompatible packages, stop and ask the user to run `python scripts/code_analysis/install_tree_sitter.py` from the Code LLM Wiki package root. The installer verifies the vendored wheelhouse and installs with `--no-index`; it does not access PyPI or compile packages. Installation still requires user authorization. If the host is outside the bundled Linux/Windows x86_64 and CPython 3.10/3.12 matrix, keep Code Analysis blocked and report the unsupported target.
 - Pass `--snapshot-ref` as the candidate-relative path to the immutable `snapshot.yaml`; normalized records point to this snapshot rather than the parser manifest. Parser artifact locators and Evidence artifact references use candidate-relative `tree-sitter/*.jsonl#L<n>` paths.
 - The helper reads Git-tracked C/C++ files at the pinned, clean commit, applies include/exclude and size limits, and writes only to the candidate Wiki workspace. It does not modify the source repository.

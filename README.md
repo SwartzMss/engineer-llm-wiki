@@ -59,6 +59,18 @@ Init
 - `tests/test_tree_sitter_extract.py`：Tree-sitter 提取器与必需依赖门禁测试。
 - `tests/recovery_fixture.py`：生成和检查恢复演练的数据，不执行 Wiki 工作流；见 [合成恢复验证](examples/recovery-validation.md)。
 
+## Tree-sitter 离线安装
+
+首次在开发机使用 C/C++ Code Analysis 时，在 Code LLM Wiki 仓库根目录执行：
+
+```bash
+python scripts/code_analysis/install_tree_sitter.py
+```
+
+安装器会校验仓库内 Wheelhouse 的 SHA256，并使用 `--no-index --find-links` 完全离线安装；不会访问 PyPI。已安装正确版本时不会重复安装。
+
+当前随仓库分发的二进制包覆盖 Linux x86_64（glibc 2.17+）和 Windows x86_64，CPython 3.10 / 3.12。其它平台或 Python 版本需要先扩展 Wheelhouse 与 CI 覆盖，不能自动联网回退。
+
 ## 核心约束
 
 - 不按目录结构机械划分 Process。

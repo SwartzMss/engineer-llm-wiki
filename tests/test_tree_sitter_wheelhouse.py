@@ -58,7 +58,8 @@ def make_wheelhouse(root: Path) -> Path:
         "wheels": sorted(entries, key=lambda item: item["filename"]),
     }
     (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    (root / "SHA256SUMS").write_text("\n".join(sorted(sums)) + "\n", encoding="utf-8")
+    sum_lines = [f"{item['sha256']}  {item['filename']}" for item in sorted(entries, key=lambda item: item["filename"])]
+    (root / "SHA256SUMS").write_text("\n".join(sum_lines) + "\n", encoding="utf-8")
     return root
 
 
