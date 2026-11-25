@@ -9,6 +9,113 @@ permissions:
   contents: read
 
 jobs:
+  vendor-wheelhouse:
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login == github.repository_owner }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Download platform-compatible pinned wheels
+        run: >-
+          python -m pip download --disable-pip-version-check --no-deps
+          --only-binary=:all: --dest wheelhouse
+          -r scripts/code_analysis/requirements-tree-sitter.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tree-sitter-wheelhouse-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 3
+
+  publish-wheelhouse:
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login == github.repository_owner }}
+    needs: vendor-wheelhouse
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tree-sitter-wheelhouse-*
+          path: .wheelhouse-artifacts
+          merge-multiple: false
+      - name: Assemble and verify vendored wheels
+        run: >-
+          python scripts/code_analysis/assemble_tree_sitter_wheelhouse.py
+          --input-dir .wheelhouse-artifacts
+          --output-dir scripts/code_analysis/wheelhouse
+      - name: Verify offline installation and parser tests
+        run: |
+          python scripts/code_analysis/install_tree_sitter.py
+          python -m unittest discover -s tests -p "test_tree_sitter_wheelhouse.py" -v
+          python -m unittest discover -s tests -p "test_tree_sitter_extract.py" -v
+      - name: Commit wheelhouse to the pull request branch
+        env:
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/code_analysis/wheelhouse
+          if git diff --cached --quiet; then
+            echo "Wheelhouse is already current."
+          else
+            git commit -m "build: vendor offline Tree-sitter wheels"
+            git push origin "HEAD:$TARGET_BRANCH"
+          fi
+      - name: Dispatch offline matrix tests on the updated branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          branch = os.environ["TARGET_BRANCH"]
+          token = os.environ["GH_TOKEN"]
+          url = f"https://api.github.com/repos/{repository}/actions/workflows/tree-sitter-tests.yml/dispatches"
+          request = urllib.request.Request(
+              url,
+              data=json.dumps({"ref": branch}).encode("utf-8"),
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {token}",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              if response.status != 204:
+                  raise RuntimeError(f"Unexpected workflow_dispatch response: {response.status}")
+          print(f"Dispatched offline CI for {branch}")
+          PY
+
   test:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -22,8 +129,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install pinned Tree-sitter wheels
-        run: 'python -m pip install --only-binary=:all: -r scripts/code_analysis/requirements-tree-sitter.txt'
+        run: python scripts/code_analysis/install_tree_sitter.py --allow-pypi
       - name: Compile Python sources
         run: python -m compileall -q scripts tests
+      - name: Run wheelhouse tests
+        run: python -m unittest discover -s tests -p "test_tree_sitter_wheelhouse.py" -v
       - name: Run extractor tests
         run: python -m unittest discover -s tests -p "test_tree_sitter_extract.py" -v

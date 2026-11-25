@@ -13,7 +13,7 @@
 - **源码证据**：重要结论拆分为 Claim，并关联 Evidence、repository、full commit 和 locator。
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
-- **代码分析**：Skill 负责模块理解和 Wiki 生成；凡分析范围包含 C/C++，必须先加载 Python 3.10+ 与固定版本的 Tree-sitter Runtime / C / C++ 预编译 wheel，提取结构化语法事实并将 Component / Relation / Evidence 持久化为 JSONL。解析器缺失或版本不匹配时中断并提示安装，不允许静默回退；不需要编译目标工程或引入 Clang AST。纯非 C/C++ 范围可使用 Skill 源码分析。
+- **代码分析**：Skill 负责模块理解和 Wiki 生成；凡分析范围包含 C/C++，必须先加载仓库自带的 Tree-sitter 离线 Wheelhouse（Linux/Windows x86_64，CPython 3.10/3.12），再提取结构化语法事实并将 Component / Relation / Evidence 持久化为 JSONL。安装使用 `--no-index`，不访问 PyPI；不需要编译目标工程或引入 Clang AST。纯非 C/C++ 范围可使用 Skill 源码分析。
 - **Ingest**：Repository Discovery → bounded Analysis Tasks（按需包含 Skill-first Code Analysis）→ Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
 - **上下文管理**：任务范围、逻辑单元级持久化、Sequential Session Handoff/Resume 与最小 Context Pack 均由 Skill/Prompt 规范；不依赖 Subagent 或独立运行时。
 - **质量门禁**：Lint → 自动委派独立 Review Subagent → Human Review → 显式授权发布。
@@ -46,14 +46,30 @@ Init
 ## 仓库结构
 
 - `SKILL.md`：入口 Skill 与工作流路由。
-- `skills/`：8 个独立工作流 Skill（含可选 Code Analysis）。
+- `skills/`：8 个独立工作流 Skill（含按需执行的 Code Analysis）。
 - `docs/`：架构、Schema、Claim/Evidence、状态机、失败处理、质量门禁、人工审批和 Skill 合约。
 - `references/`：知识模板、Manifest、Page-Source Map、各类报告和决策记录模板。
 - `examples/`：合成示例材料。
 - `scripts/code_analysis/tree_sitter_extract.py`：Tree-sitter C/C++ 必需结构提取器，由 Code Analysis Skill 调用；不编译目标工程。
-- `scripts/code_analysis/requirements-tree-sitter.txt`：C/C++ Code Analysis 必需的固定版本预编译 Python wheel 依赖。
-- `tests/test_tree_sitter_extract.py`：Tree-sitter 提取器与必需依赖门禁测试；GitHub Actions 在 Linux / Windows 与 Python 3.10 / 3.12 矩阵中安装固定预编译 wheel 并执行真实解析集成测试。
+- `scripts/code_analysis/requirements-tree-sitter.txt`：C/C++ Code Analysis 固定版本依赖清单。
+- `scripts/code_analysis/wheelhouse/`：由 CI 从 PyPI 固定版本构建并校验 SHA256 的离线 Wheelhouse，随仓库分发。
+- `scripts/code_analysis/install_tree_sitter.py`：校验平台、版本和 SHA256，并通过 `--no-index` 从仓库内安装；默认绝不联网。
+- `scripts/code_analysis/assemble_tree_sitter_wheelhouse.py`：CI 专用 Wheelhouse 组装器，验证 PyPI 发布的 SHA256。
+- `tests/test_tree_sitter_wheelhouse.py`：离线安装、平台识别、Wheelhouse 完整性与篡改检测测试。
+- `tests/test_tree_sitter_extract.py`：Tree-sitter 提取器与必需依赖门禁测试。
 - `tests/recovery_fixture.py`：生成和检查恢复演练的数据，不执行 Wiki 工作流；见 [合成恢复验证](examples/recovery-validation.md)。
+
+## Tree-sitter 离线安装
+
+首次在开发机使用 C/C++ Code Analysis 时，在 Code LLM Wiki 仓库根目录执行：
+
+```bash
+python scripts/code_analysis/install_tree_sitter.py
+```
+
+安装器会校验仓库内 Wheelhouse 的 SHA256，并使用 `--no-index --find-links` 完全离线安装；不会访问 PyPI。已安装正确版本时不会重复安装。
+
+当前随仓库分发的二进制包覆盖 Linux x86_64（glibc 2.17+）和 Windows x86_64，CPython 3.10 / 3.12。其它平台或 Python 版本需要先扩展 Wheelhouse 与 CI 覆盖，不能自动联网回退。
 
 ## 核心约束
 

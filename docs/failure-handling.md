@@ -90,8 +90,8 @@ Use one overall run outcome, stored separately from Change Set status:
 
 ## 7. Code Analysis parser gates and optional provider failures
 
-- **Tree-sitter wheels unavailable for a C/C++ scope:** set that Repository's Code Analysis outcome to `BLOCKED`, stop before source inspection, and show `python -m pip install --only-binary=:all: -r scripts/code_analysis/requirements-tree-sitter.txt`. Do not install implicitly or fall back to source-only analysis. A scope with no C/C++ source does not require these wheels.
-- **Tree-sitter package versions mismatch the pinned requirements or either grammar fails initialization:** block C/C++ Code Analysis and show the same reinstall command; do not continue with incompatible parser output.
+- **Tree-sitter wheels unavailable for a C/C++ scope:** set that Repository's Code Analysis outcome to `BLOCKED`, stop before source inspection, and ask the user to run `python scripts/code_analysis/install_tree_sitter.py` from the Code LLM Wiki package root. The installer verifies the vendored wheelhouse and installs with `--no-index`; it never accesses PyPI. A scope with no C/C++ source does not require these wheels.
+- **Tree-sitter package versions mismatch the pinned requirements, wheelhouse checksum validation fails, or either grammar fails initialization:** block C/C++ Code Analysis and show the same offline reinstall command; do not continue with incompatible parser output.
 - **Tree-sitter parse errors or file limits reached after successful preflight:** preserve per-file diagnostics and mark parser coverage partial; bounded source inspection may investigate affected files, but do not claim complete parser coverage.
 - **Tree-sitter source commit mismatch, dirty tracked worktree, or output path inside source checkout:** reject the parser run and do not use its artifacts.
 - **Tree-sitter artifact checksum/provenance mismatch:** reject the affected parser artifacts; independently verified source findings may continue.

@@ -58,8 +58,7 @@ def verify_checkout(root: Path, expected: str) -> list[str]:
 
 
 def load_parsers():
-    install_command = ("python -m pip install --only-binary=:all: "
-                       "-r scripts/code_analysis/requirements-tree-sitter.txt")
+    install_command = "python scripts/code_analysis/install_tree_sitter.py (uses the vendored offline wheelhouse)"
     try:
         from tree_sitter import Language, Parser
         import tree_sitter_c
@@ -67,15 +66,15 @@ def load_parsers():
     except (ImportError, OSError) as exc:
         raise RuntimeError(
             "Tree-sitter is REQUIRED for C/C++ Code Analysis, but its runtime or C/C++ grammar wheel "
-            "is missing. Install the pinned prebuilt wheels with: " + install_command +
-            ". No automatic installation or Skill-only fallback is permitted."
+            "is missing. Install from the repository wheelhouse with: " + install_command +
+            ". The installer uses --no-index; no PyPI access or Skill-only fallback is permitted."
         ) from exc
     try:
         installed = {name: importlib.metadata.version(name) for name in REQUIRED_PARSER_VERSIONS}
     except importlib.metadata.PackageNotFoundError as exc:
         raise RuntimeError(
             "Tree-sitter modules are importable but package metadata is missing. Reinstall the pinned "
-            "prebuilt wheels with: " + install_command + ". Code Analysis is blocked until preflight passes."
+            "offline wheels with: " + install_command + ". Code Analysis is blocked until preflight passes."
         ) from exc
     mismatches = {name: {"required": expected, "installed": installed.get(name)}
                   for name, expected in REQUIRED_PARSER_VERSIONS.items()
@@ -84,7 +83,7 @@ def load_parsers():
         detail = "; ".join(f"{name}: required {item['required']}, found {item['installed']}"
                            for name, item in sorted(mismatches.items()))
         raise RuntimeError(
-            "Unsupported Tree-sitter package versions (" + detail + "). Reinstall the pinned prebuilt "
+            "Unsupported Tree-sitter package versions (" + detail + "). Reinstall the pinned offline "
             "wheels with: " + install_command + ". Code Analysis is blocked; do not use source-only fallback."
         )
     try:
@@ -92,7 +91,7 @@ def load_parsers():
                    "cpp": Parser(Language(tree_sitter_cpp.language()))}
     except Exception as exc:
         raise RuntimeError(
-            "Tree-sitter Runtime/Grammar initialization failed. Reinstall the pinned prebuilt wheels with: "
+            "Tree-sitter Runtime/Grammar initialization failed. Reinstall the pinned offline wheels with: "
             + install_command + ". Code Analysis is blocked until both grammars initialize successfully."
         ) from exc
     versions = {"runtime": installed["tree-sitter"], "c": installed["tree-sitter-c"],

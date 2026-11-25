@@ -54,8 +54,8 @@ class PureHelperTests(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, "Tree-sitter is REQUIRED") as raised:
                         extractor.load_parsers()
 
-                self.assertIn("only-binary=:all:", str(raised.exception))
-                self.assertIn("No automatic installation or Skill-only fallback", str(raised.exception))
+                self.assertIn("install_tree_sitter.py", str(raised.exception))
+                self.assertIn("--no-index", str(raised.exception))
 
     @unittest.skipUnless(HAS_TREE_SITTER, "pinned Tree-sitter wheels are required for version validation")
     def test_incompatible_parser_versions_block_analysis(self):

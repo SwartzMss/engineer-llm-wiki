@@ -114,9 +114,9 @@ For a C/C++ source scope, the Tree-sitter preflight and normalized artifacts are
 
 Runtime and extraction contract:
 
-- Run on a development host with Python 3.10+; this helper is not intended to run on the QNX target.
+- Run on a development host with CPython 3.10 or 3.12; this helper is not intended to run on the QNX target.
 - Before analyzing any C/C++ source, require the exact pinned Python runtime and C/C++ grammar wheels from `scripts/code_analysis/requirements-tree-sitter.txt`. The helper verifies package versions and initializes both grammars before file discovery. Missing, incompatible, or uninitializable dependencies block the Code Analysis run and require a user-visible installation instruction; never silently install or fall back to source-only analysis.
-- Install the pinned wheels with `--only-binary=:all:` only after explicit user authorization. This prevents source builds; no target-project compiler, Clang toolchain, compile, link, or execution is required.
+- Install the repository-vendored wheels with `python scripts/code_analysis/install_tree_sitter.py` only after explicit user authorization. The installer verifies SHA256 against the committed manifest and uses `--no-index --find-links`; no PyPI access, source build, target-project compiler, Clang toolchain, compile, link, or execution is required. The bundled wheelhouse supports Linux/Windows x86_64 with CPython 3.10 and 3.12 (Linux wheels require glibc 2.17+).
 - The helper inventories Git-tracked files at the exact pinned commit, applies explicit include/exclude scope and size limits, and writes only to the candidate Wiki workspace. It refuses a mismatched commit, dirty tracked source worktree, or output path inside the source repository.
 - The initial grammar set is C and C++. A `.h` file is parsed as both C and C++; the parse with fewer syntax errors is selected, with C++ as the tie-breaker.
 - Tree-sitter produces a concrete syntax tree (CST). The helper normalizes file, namespace, class, struct, enum, function/method, include-directive, and syntactic call-site observations into Components, Relations, and Evidence. It does not persist the full raw syntax tree by default.
