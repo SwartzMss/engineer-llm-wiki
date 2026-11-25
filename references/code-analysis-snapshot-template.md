@@ -1,38 +1,37 @@
 # Code Analysis Snapshot Template
 
-This is an immutable record of one bounded code-knowledge analysis pass. The Skill performs semantic analysis; optional Tree-sitter syntax extraction may provide a structured C/C++ inventory. External providers remain separate opt-in extensions.
+This is an immutable record of one bounded code-knowledge analysis pass. The Skill performs semantic analysis. Tree-sitter syntax extraction is mandatory whenever the declared scope contains C/C++ source; external providers remain separate opt-in extensions.
 
 ~~~yaml
 schema_version: 1
 analysis_id: <stable-analysis-id>
-analysis_method: skill_source_inspection # skill_source_inspection | tree_sitter_assisted | external_provider_assisted
+analysis_method: tree_sitter_assisted # Required for C/C++ scope; skill_source_inspection only when scope contains no C/C++ source; external_provider_assisted when an external analyzer is explicitly used
 repository_id: <repository-id>
 source_commit: <full-40-character-commit-sha>
 created_at: <timestamp>
 
 # Omit or set null when no external provider was actually used.
 provider: null
-# Optional first-party Tree-sitter syntax extraction; omit when not run.
-parser: null
-# parser:
-#   id: tree-sitter
-#   runtime_version: <exact-version>
-#   extractor_version: <exact-version>
-#   grammars:
-#     c: <exact-grammar-version>
-#     cpp: <exact-grammar-version>
-#   execution_status: COMPLETED # NOT_RUN | COMPLETED | PARTIAL | FAILED
-#   compile_configuration_applied: false
-#   semantic_resolution: false
-#   artifacts:
-#     manifest: tree-sitter/manifest.json
-#     components: tree-sitter/components.jsonl
-#     relations: tree-sitter/relations.jsonl
-#     evidence: tree-sitter/evidence.jsonl
-#     diagnostics: tree-sitter/diagnostics.json
-#   artifact_checksums:
-#     components.jsonl: <sha256>
-#     relations.jsonl: <sha256>
+# Required for C/C++ source scope; use null only when the declared scope contains no C/C++ source.
+parser:
+  id: tree-sitter
+  runtime_version: <exact-version>
+  extractor_version: <exact-version>
+  grammars:
+    c: <exact-grammar-version>
+    cpp: <exact-grammar-version>
+  execution_status: COMPLETED # NOT_RUN | COMPLETED | PARTIAL | FAILED
+  compile_configuration_applied: false
+  semantic_resolution: false
+  artifacts:
+    manifest: tree-sitter/manifest.json
+    components: tree-sitter/components.jsonl
+    relations: tree-sitter/relations.jsonl
+    evidence: tree-sitter/evidence.jsonl
+    diagnostics: tree-sitter/diagnostics.json
+  artifact_checksums:
+    components.jsonl: <sha256>
+    relations.jsonl: <sha256>
 # Optional provider example:
 # provider:
 #   id: <provider-id>
@@ -141,8 +140,8 @@ diagrams:
 - Placeholder values are not facts about a real repository.
 - coverage_status: complete means the declared bounded tasks met their acceptance criteria; it never means every symbol or every possible relation in the entire repository was discovered.
 - The Component inventory is relevance-scoped, not an exhaustive compiler symbol table.
-- The default analysis_method is skill_source_inspection. Use tree_sitter_assisted only when the parser actually ran and its normalized artifacts are persisted.
-- Tree-sitter parser metadata and artifact checksums are required when parser is present; provider metadata is required only when an external provider actually ran.
+- For C/C++ source scope, `analysis_method` MUST be `tree_sitter_assisted`, the parser preflight must have succeeded, and normalized artifacts/checksums must be persisted. Do not create a completed snapshot when the parser is unavailable or incompatible.
+- Use `skill_source_inspection` only when the declared scope contains no C/C++ source. An external provider does not waive the mandatory Tree-sitter preflight for C/C++ scope; provider metadata is required only when an external provider actually ran.
 - Tree-sitter syntax call sites remain unresolved until source-context target resolution is independently established.
 - Every Module, Component, Relation, and Diagram must be traceable to the exact pinned source commit and evidence records.
 - Preserve unresolved relations, unassigned components, exclusions, and limitations.

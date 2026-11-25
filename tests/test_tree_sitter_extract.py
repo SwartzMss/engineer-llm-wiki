@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Tests for the optional Tree-sitter C/C++ extractor."""
+"""Tests for the required Tree-sitter C/C++ Code Analysis preflight and extractor."""
 from __future__ import annotations
 
+import builtins
 import importlib.util
 import json
 import subprocess
@@ -39,10 +40,34 @@ class PureHelperTests(unittest.TestCase):
         self.assertEqual(extractor.identity_quality("vehicle::(anonymous@20)::Manager"), "weak")
         self.assertEqual(extractor.identity_quality("vehicle::PowerManager"), "strong")
 
-    @unittest.skipIf(HAS_TREE_SITTER, "Tree-sitter wheels are installed")
-    def test_missing_parser_explains_binary_only_install(self):
-        with self.assertRaisesRegex(RuntimeError, "only-binary=:all:"):
-            extractor.load_parsers()
+    def test_missing_parser_or_grammar_blocks_with_install_instructions(self):
+        original_import = builtins.__import__
+
+        for missing_module in ("tree_sitter", "tree_sitter_c", "tree_sitter_cpp"):
+            with self.subTest(missing_module=missing_module):
+                def import_without_selected_module(name, *args, **kwargs):
+                    if name == missing_module:
+                        raise ImportError(f"simulated missing {missing_module}")
+                    return original_import(name, *args, **kwargs)
+
+                with patch("builtins.__import__", side_effect=import_without_selected_module):
+                    with self.assertRaisesRegex(RuntimeError, "Tree-sitter is REQUIRED") as raised:
+                        extractor.load_parsers()
+
+                self.assertIn("only-binary=:all:", str(raised.exception))
+                self.assertIn("No automatic installation or Skill-only fallback", str(raised.exception))
+
+    @unittest.skipUnless(HAS_TREE_SITTER, "pinned Tree-sitter wheels are required for version validation")
+    def test_incompatible_parser_versions_block_analysis(self):
+        wrong_versions = {
+            "tree-sitter": "0.0.0",
+            "tree-sitter-c": "0.24.2",
+            "tree-sitter-cpp": "0.23.4",
+        }
+        with patch.object(extractor.importlib.metadata, "version",
+                          side_effect=lambda name: wrong_versions[name]):
+            with self.assertRaisesRegex(RuntimeError, "Unsupported Tree-sitter package versions"):
+                extractor.load_parsers()
 
 
 class ExtractorIntegrationTests(unittest.TestCase):
@@ -88,7 +113,7 @@ class ExtractorIntegrationTests(unittest.TestCase):
         values.update(overrides)
         return Namespace(**values)
 
-    @unittest.skipUnless(HAS_TREE_SITTER, "optional Tree-sitter wheels are not installed")
+    @unittest.skipUnless(HAS_TREE_SITTER, "pinned Tree-sitter wheels are required for parser integration tests")
     def test_extracts_snapshot_provenance_declarations_and_unique_call_sites(self):
         metadata = extractor.run(self.args())
         self.assertEqual(metadata["analysis_method"], "tree_sitter_assisted")
@@ -144,6 +169,18 @@ class ExtractorIntegrationTests(unittest.TestCase):
         self.assertTrue((self.output / "manifest.json").is_file())
         self.assertTrue((self.output / "diagnostics.json").is_file())
 
+    def test_run_blocks_before_file_discovery_when_parser_is_unavailable(self):
+        error = RuntimeError(
+            "Tree-sitter is REQUIRED for C/C++ Code Analysis; install the pinned prebuilt wheels."
+        )
+        with patch.object(extractor, "load_parsers", side_effect=error), \
+             patch.object(extractor, "select_paths") as select_paths:
+            with self.assertRaisesRegex(RuntimeError, "Tree-sitter is REQUIRED"):
+                extractor.run(self.args())
+
+        select_paths.assert_not_called()
+        self.assertFalse(self.output.exists())
+
     def test_rejects_non_candidate_snapshot_ref(self):
         for invalid in ("../snapshot.yaml", "C:\\temp\\snapshot.yaml", "/tmp/snapshot.yaml"):
             with self.subTest(snapshot_ref=invalid):
@@ -163,7 +200,7 @@ class ExtractorIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Git worktree top-level"):
             extractor.run(self.args(repo_root=self.root / "src", output_dir=Path(self.temp.name) / "candidate"))
 
-    @unittest.skipUnless(HAS_TREE_SITTER, "optional Tree-sitter wheels are not installed")
+    @unittest.skipUnless(HAS_TREE_SITTER, "pinned Tree-sitter wheels are required for parser integration tests")
     def test_failed_write_does_not_leave_partial_snapshot(self):
         original = extractor.write_jsonl
         calls = {"count": 0}

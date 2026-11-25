@@ -1,11 +1,30 @@
 # Synthetic example only; IDs, paths, line numbers, and commit are illustrative.
 schema_version: 1
 analysis_id: synthetic.power-management.analysis-001
-analysis_method: skill_source_inspection
+analysis_method: tree_sitter_assisted
 repository_id: tbox-platform
 source_commit: "0000000000000000000000000000000000000000"
 created_at: "2026-11-24T00:00:00Z"
 provider: null
+parser:
+  id: tree-sitter
+  runtime_version: "0.26.1"
+  extractor_version: "0.1.1"
+  grammars:
+    c: "0.24.2"
+    cpp: "0.23.4"
+  execution_status: COMPLETED
+  compile_configuration_applied: false
+  semantic_resolution: false
+  artifacts:
+    manifest: tree-sitter/manifest.json
+    components: tree-sitter/components.jsonl
+    relations: tree-sitter/relations.jsonl
+    evidence: tree-sitter/evidence.jsonl
+    diagnostics: tree-sitter/diagnostics.json
+  artifact_checksums:
+    components.jsonl: "<sha256>"
+    relations.jsonl: "<sha256>"
 
 scope:
   included_paths:
@@ -26,6 +45,10 @@ coverage:
   files_discovered: 12
   files_inspected: 10
   files_skipped: 2
+  parser_files_discovered: 10
+  parser_files_inspected: 10
+  parser_files_skipped: 0
+  parser_error_count: 0
   components_documented: 3
   relations_documented: 2
   unresolved_relations: 1
@@ -61,6 +84,7 @@ components:
     module_id: tbox-platform.module.power-management
     evidence_ids:
       - ev.power-manager.definition
+    parser_artifact_locator: "wiki/_meta/changes/change-001/code-analysis/tbox-platform/tree-sitter/components.jsonl#L2"
   - component_id: "tbox-platform:src/power/power_manager.cpp#method:PowerManager::Suspend()"
     kind: method
     qualified_name: "PowerManager::Suspend"
@@ -72,6 +96,7 @@ components:
     module_id: tbox-platform.module.power-management
     evidence_ids:
       - ev.power-manager.suspend.definition
+    parser_artifact_locator: "wiki/_meta/changes/change-001/code-analysis/tbox-platform/tree-sitter/components.jsonl#L3"
   - component_id: "tbox-platform:src/device/device_manager.cpp#method:DeviceManager::PrepareSuspend()"
     kind: method
     qualified_name: "DeviceManager::PrepareSuspend"
@@ -83,6 +108,7 @@ components:
     module_id: tbox-platform.module.power-management
     evidence_ids:
       - ev.device-manager.prepare-suspend.definition
+    parser_artifact_locator: "wiki/_meta/changes/change-001/code-analysis/tbox-platform/tree-sitter/components.jsonl#L4"
 
 relations:
   - relation_id: "rel.power-manager.suspend.prepare-devices"

@@ -13,7 +13,7 @@
 - **源码证据**：重要结论拆分为 Claim，并关联 Evidence、repository、full commit 和 locator。
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
-- **代码分析**：Skill 负责模块理解和 Wiki 生成；C/C++ 可选使用 Python 3.10+ 与 Tree-sitter 预编译 wheel 提取结构化语法事实，并将 Component / Relation / Evidence 持久化为 JSONL；不需要编译目标工程或引入 Clang AST。解析器不可用时回退到 Skill 源码分析。
+- **代码分析**：Skill 负责模块理解和 Wiki 生成；凡分析范围包含 C/C++，必须先加载 Python 3.10+ 与固定版本的 Tree-sitter Runtime / C / C++ 预编译 wheel，提取结构化语法事实并将 Component / Relation / Evidence 持久化为 JSONL。解析器缺失或版本不匹配时中断并提示安装，不允许静默回退；不需要编译目标工程或引入 Clang AST。纯非 C/C++ 范围可使用 Skill 源码分析。
 - **Ingest**：Repository Discovery → bounded Analysis Tasks（按需包含 Skill-first Code Analysis）→ Task Reports / Checkpoint → Process Integration；避免全仓库源码一次性进入模型上下文。
 - **上下文管理**：任务范围、逻辑单元级持久化、Sequential Session Handoff/Resume 与最小 Context Pack 均由 Skill/Prompt 规范；不依赖 Subagent 或独立运行时。
 - **质量门禁**：Lint → 自动委派独立 Review Subagent → Human Review → 显式授权发布。
@@ -40,7 +40,7 @@ Init
 - `query`：从索引定位已发布知识，显式区分推断、未知和过期内容；需要保存答案时转入 `update`。
 - `update`：根据源码变化和 Page-Source Map，或明确要求保存的查询发现，生成候选更新；同步页面链接和索引。
 - `review`：由入口 Skill 自动委派独立 Subagent，在新上下文中复核知识结论、证据和关系；不支持手动新建会话的回退流程。
-- `code-analysis`：可选提取 Repository 内部 Module、Component、调用/依赖关系和分析覆盖率。
+- `code-analysis`：按需执行 Repository 内部 Module、Component、调用/依赖关系和分析覆盖率分析；一旦分析范围包含 C/C++，Tree-sitter 即为必需前置条件。
 - `lint`：检查结构、链接、证据、映射、状态和一致性。
 
 ## 仓库结构
@@ -50,9 +50,9 @@ Init
 - `docs/`：架构、Schema、Claim/Evidence、状态机、失败处理、质量门禁、人工审批和 Skill 合约。
 - `references/`：知识模板、Manifest、Page-Source Map、各类报告和决策记录模板。
 - `examples/`：合成示例材料。
-- `scripts/code_analysis/tree_sitter_extract.py`：可选 Tree-sitter C/C++ 结构提取器，由 Code Analysis Skill 调用；不编译目标工程。
-- `scripts/code_analysis/requirements-tree-sitter.txt`：固定的预编译 Python wheel 依赖。
-- `tests/test_tree_sitter_extract.py`：Tree-sitter 提取器测试；GitHub Actions 在 Linux / Windows 与 Python 3.10 / 3.12 矩阵中安装预编译 wheel 并执行真实解析集成测试，本地未安装可选 wheel 时才跳过对应集成测试。
+- `scripts/code_analysis/tree_sitter_extract.py`：Tree-sitter C/C++ 必需结构提取器，由 Code Analysis Skill 调用；不编译目标工程。
+- `scripts/code_analysis/requirements-tree-sitter.txt`：C/C++ Code Analysis 必需的固定版本预编译 Python wheel 依赖。
+- `tests/test_tree_sitter_extract.py`：Tree-sitter 提取器与必需依赖门禁测试；GitHub Actions 在 Linux / Windows 与 Python 3.10 / 3.12 矩阵中安装固定预编译 wheel 并执行真实解析集成测试。
 - `tests/recovery_fixture.py`：生成和检查恢复演练的数据，不执行 Wiki 工作流；见 [合成恢复验证](examples/recovery-validation.md)。
 
 ## 核心约束
@@ -137,4 +137,4 @@ wiki/
 - Snapshot Binding: `references/snapshot-binding-template.md`
 - Publication Plan / Progress and Authorization: `references/publication-plan-template.md`, `references/publication-progress-template.md`
 
-The current design defines a context-bounded, resumable Skill workflow. Code Analysis is performed by the Skill, with optional Tree-sitter C/C++ syntax extraction through prebuilt wheels; Clang AST and external analyzers remain deferred. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.
+The current design defines a context-bounded, resumable Skill workflow. For C/C++ source, Code Analysis requires Tree-sitter syntax extraction through pinned prebuilt wheels; non-C/C++ scopes may use Skill source inspection. Clang AST and external analyzers remain deferred. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.

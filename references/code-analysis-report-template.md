@@ -4,9 +4,10 @@
 
 - Analysis ID:
 - Analysis method: skill_source_inspection / tree_sitter_assisted / external_provider_assisted
+- C/C++ scope: Tree-sitter preflight and normalized artifacts are mandatory, even when an external provider is also used; a blocked parser run cannot produce a completed report.
 - Repository ID:
 - Pinned source commit:
-- Tree-sitter runtime / C grammar / C++ grammar / extractor versions: not run unless available and selected
+- Tree-sitter runtime / C grammar / C++ grammar / extractor versions (required for C/C++ scope; otherwise N/A):
 - External provider / exact version / invocation mode: not used unless explicitly selected
 - Included and excluded paths:
 - Profile / build-configuration scope:
@@ -18,7 +19,7 @@
 - Execution status: NOT_RUN / RUNNING / COMPLETED / PARTIAL / FAILED
 - Coverage status: not_started / partial / complete (declared scope only)
 - Files discovered / inspected / skipped:
-- Tree-sitter parser files inspected / skipped / syntax errors (when run):
+- Tree-sitter parser files inspected / skipped / syntax errors (required for C/C++ scope):
 - Components documented (selected, non-exhaustive):
 - Relations documented:
 - Unresolved / ambiguous relations:
@@ -52,7 +53,7 @@
 ## Persisted Artifacts
 
 - Normalized snapshot:
-- Optional Tree-sitter normalized artifacts and checksums:
+- Tree-sitter normalized artifacts and checksums (required for C/C++ scope):
 - Optional external-provider artifacts:
 - Module pages proposed:
 - Component index:

@@ -88,10 +88,11 @@ Use one overall run outcome, stored separately from Change Set status:
 
 `BLOCKED` is not a Change Set status, Review execution status, or LLM review decision. A PARTIAL or BLOCKED run cannot create accepted Wiki knowledge. A failed optional CMake DOT attempt alone does not make an otherwise complete ingestion fail.
 
-## 7. Source-first Code Analysis failures and optional provider failures
+## 7. Code Analysis parser gates and optional provider failures
 
-- **Tree-sitter wheels unavailable or unsupported on the host:** normal. Continue bounded Skill source inspection; do not install/build dependencies implicitly and do not mark Code Analysis partial solely because the optional parser is absent.
-- **Tree-sitter parse errors or file limits reached:** preserve per-file diagnostics and mark parser coverage partial; continue independent source inspection and do not claim complete parser coverage.
+- **Tree-sitter wheels unavailable for a C/C++ scope:** set that Repository's Code Analysis outcome to `BLOCKED`, stop before source inspection, and show `python -m pip install --only-binary=:all: -r scripts/code_analysis/requirements-tree-sitter.txt`. Do not install implicitly or fall back to source-only analysis. A scope with no C/C++ source does not require these wheels.
+- **Tree-sitter package versions mismatch the pinned requirements or either grammar fails initialization:** block C/C++ Code Analysis and show the same reinstall command; do not continue with incompatible parser output.
+- **Tree-sitter parse errors or file limits reached after successful preflight:** preserve per-file diagnostics and mark parser coverage partial; bounded source inspection may investigate affected files, but do not claim complete parser coverage.
 - **Tree-sitter source commit mismatch, dirty tracked worktree, or output path inside source checkout:** reject the parser run and do not use its artifacts.
 - **Tree-sitter artifact checksum/provenance mismatch:** reject the affected parser artifacts; independently verified source findings may continue.
 - **Tree-sitter artifact write interrupted:** the helper stages all files in a temporary sibling directory and atomically renames the completed snapshot into place; on failure it removes the staging directory and leaves no partial snapshot. Retry only after verifying the target path is absent or empty.

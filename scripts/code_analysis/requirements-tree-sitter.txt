@@ -1,4 +1,4 @@
-# Optional prebuilt wheels only. No Tree-sitter CLI, compiler, or target-project build.
+# Required for C/C++ Code Analysis. Prebuilt wheels only; no Tree-sitter CLI, compiler, or target-project build.
 # Upgrade these versions only together with parser/grammar compatibility tests.
 tree-sitter==0.26.1
 tree-sitter-c==0.24.2
