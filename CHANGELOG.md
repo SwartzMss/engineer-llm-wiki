@@ -5,6 +5,7 @@
 - Add repository-scoped Module / Code Component / Code Relation / Diagram knowledge beneath the existing Process-centric model, without changing Process as the primary system-knowledge entity.
 - Add a Skill-first Code Analysis workflow with optional Tree-sitter C/C++ syntax extraction using prebuilt wheels; no target-project compile, Clang AST, or MCP service.
 - Persist normalized Component/Relation/Evidence JSONL artifacts, parser provenance, checksums, and diagnostics in candidate snapshots; retain Skill source inspection as fallback.
+- Harden the Tree-sitter extractor's snapshot/artifact references, declaration-versus-definition semantics, unresolved include handling, same-line call-site identity, and atomic output; add Linux/Windows CI coverage.
 - Add parser-aware Snapshot/Report templates and Update/Lint rules; keep CodeWiki CLI/MCP and external analyzers as separate future opt-in extensions.
 - Define versioned snapshot-binding bundles, portable registry references, integrity/reconstruction checks, and cross-session recovery/archival; bind Change Set, Review, and Human Decision to the same record digest.
 - Define publication plans and durable progress/authorization records with write-ahead commit identities, checked target updates, idempotent retry, and receipt-gated visibility for new publications.
