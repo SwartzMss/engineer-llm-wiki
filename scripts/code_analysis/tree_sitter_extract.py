@@ -360,6 +360,7 @@ def run(args):
         "profile_ids": sorted(set(args.profile)), "build_configuration_id": args.build_configuration_id,
         "compile_commands_digest": None, "limits": limits, "parser": {"id": "tree-sitter", "runtime_version": versions["runtime"],
           "extractor_version": VERSION, "grammars": {"c": versions["c"], "cpp": versions["cpp"]},
+          "execution_status": "PARTIAL" if partial else "COMPLETED",
           "header_policy": ".h is parsed as C and C++; choose fewer syntax errors, tie-break to C++",
           "compile_configuration_applied": False, "semantic_resolution": False},
         "coverage": {"files_discovered": len(selected), "files_inspected": len(inspected),
