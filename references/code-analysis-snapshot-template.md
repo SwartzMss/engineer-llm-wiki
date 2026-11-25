@@ -1,46 +1,40 @@
 # Code Analysis Snapshot Template
 
-This is an immutable record of one bounded code-knowledge analysis pass. The Skill performs semantic analysis. Tree-sitter syntax extraction is mandatory whenever the declared scope contains C/C++ source; external providers remain separate opt-in extensions.
+This is an immutable record of one bounded code-knowledge analysis pass. The Skill performs semantic analysis through bounded source inspection. Tree-sitter syntax extraction and external analyzers are optional, task-selected enhancements.
 
 ~~~yaml
 schema_version: 1
 analysis_id: <stable-analysis-id>
-analysis_method: tree_sitter_assisted # Required for C/C++ scope; skill_source_inspection only when scope contains no C/C++ source; external_provider_assisted when an external analyzer is explicitly used
+analysis_method: skill_source_inspection # Default for all languages; tree_sitter_assisted only when the optional helper ran successfully; external_provider_assisted when an external analyzer was used
 repository_id: <repository-id>
 source_commit: <full-40-character-commit-sha>
 created_at: <timestamp>
 
 # Omit or set null when no external provider was actually used.
 provider: null
-# Required for C/C++ source scope; use null only when the declared scope contains no C/C++ source.
-parser:
-  id: tree-sitter
-  runtime_version: <exact-version>
-  extractor_version: <exact-version>
-  grammars:
-    c: <exact-grammar-version>
-    cpp: <exact-grammar-version>
-  execution_status: COMPLETED # NOT_RUN | COMPLETED | PARTIAL | FAILED
-  compile_configuration_applied: false
-  semantic_resolution: false
-  artifacts:
-    manifest: tree-sitter/manifest.json
-    components: tree-sitter/components.jsonl
-    relations: tree-sitter/relations.jsonl
-    evidence: tree-sitter/evidence.jsonl
-    diagnostics: tree-sitter/diagnostics.json
-  artifact_checksums:
-    components.jsonl: <sha256>
-    relations.jsonl: <sha256>
-# Optional provider example:
-# provider:
-#   id: <provider-id>
-#   version: <exact-version-or-commit>
-#   adapter_version: <adapter-version>
-#   invocation_mode: cli | mcp | other
-#   configuration_digest: <sha256-or-null>
-#   raw_artifacts:
-#     - <candidate-relative-path-and-record-locator>
+
+# Optional first-party syntax-index metadata. Omit this block when Tree-sitter was not selected.
+# If selected but unavailable/failed, record execution_status and a safe reason only; do not invent artifact paths.
+# parser:
+#   id: tree-sitter
+#   runtime_version: <exact-version>
+#   extractor_version: <exact-version>
+#   grammars:
+#     c: <exact-grammar-version>
+#     cpp: <exact-grammar-version>
+#   execution_status: COMPLETED # NOT_RUN | COMPLETED | PARTIAL | FAILED
+#   failure_reason: <safe-non-sensitive-reason-when-not-run-or-failed>
+#   compile_configuration_applied: false
+#   semantic_resolution: false
+#   artifacts:
+#     manifest: tree-sitter/manifest.json
+#     components: tree-sitter/components.jsonl
+#     relations: tree-sitter/relations.jsonl
+#     evidence: tree-sitter/evidence.jsonl
+#     diagnostics: tree-sitter/diagnostics.json
+#   artifact_checksums:
+#     components.jsonl: <sha256>
+#     relations.jsonl: <sha256>
 
 scope:
   included_paths:
@@ -140,8 +134,10 @@ diagrams:
 - Placeholder values are not facts about a real repository.
 - coverage_status: complete means the declared bounded tasks met their acceptance criteria; it never means every symbol or every possible relation in the entire repository was discovered.
 - The Component inventory is relevance-scoped, not an exhaustive compiler symbol table.
-- For C/C++ source scope, `analysis_method` MUST be `tree_sitter_assisted`, the parser preflight must have succeeded, and normalized artifacts/checksums must be persisted. Do not create a completed snapshot when the parser is unavailable or incompatible.
-- Use `skill_source_inspection` only when the declared scope contains no C/C++ source. An external provider does not waive the mandatory Tree-sitter preflight for C/C++ scope; provider metadata is required only when an external provider actually ran.
+- Use `skill_source_inspection` whenever Tree-sitter was not successfully used; this is valid for C/C++ as well as other languages.
+- Use `tree_sitter_assisted` only when the optional helper completed successfully and normalized artifacts/checksums were persisted.
+- If a selected parser attempt failed or was not run, record its status/reason when relevant and omit artifact paths/checksums that do not exist. Parser absence alone does not prevent a completed source-inspection snapshot.
+- Provider metadata is required only when an external provider actually ran.
 - Tree-sitter syntax call sites remain unresolved until source-context target resolution is independently established.
 - Every Module, Component, Relation, and Diagram must be traceable to the exact pinned source commit and evidence records.
 - Preserve unresolved relations, unassigned components, exclusions, and limitations.

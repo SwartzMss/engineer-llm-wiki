@@ -65,16 +65,16 @@ def load_parsers():
         import tree_sitter_cpp
     except (ImportError, OSError) as exc:
         raise RuntimeError(
-            "Tree-sitter is REQUIRED for C/C++ Code Analysis, but its runtime or C/C++ grammar wheel "
+            "Tree-sitter extractor was selected, but its runtime or C/C++ grammar wheel "
             "is missing. Install from the repository wheelhouse with: " + install_command +
-            ". The installer uses --no-index; no PyPI access or Skill-only fallback is permitted."
+            ". The installer uses --no-index; no PyPI access is needed. Ordinary source-first Code Analysis may continue without this optional helper."
         ) from exc
     try:
         installed = {name: importlib.metadata.version(name) for name in REQUIRED_PARSER_VERSIONS}
     except importlib.metadata.PackageNotFoundError as exc:
         raise RuntimeError(
             "Tree-sitter modules are importable but package metadata is missing. Reinstall the pinned "
-            "offline wheels with: " + install_command + ". Code Analysis is blocked until preflight passes."
+            "offline wheels with: " + install_command + ". This extractor run cannot proceed until preflight passes."
         ) from exc
     mismatches = {name: {"required": expected, "installed": installed.get(name)}
                   for name, expected in REQUIRED_PARSER_VERSIONS.items()
@@ -84,7 +84,7 @@ def load_parsers():
                            for name, item in sorted(mismatches.items()))
         raise RuntimeError(
             "Unsupported Tree-sitter package versions (" + detail + "). Reinstall the pinned offline "
-            "wheels with: " + install_command + ". Code Analysis is blocked; do not use source-only fallback."
+            "wheels with: " + install_command + ". This extractor run cannot proceed; callers may continue with bounded source inspection."
         )
     try:
         parsers = {"c": Parser(Language(tree_sitter_c.language())),
@@ -92,7 +92,7 @@ def load_parsers():
     except Exception as exc:
         raise RuntimeError(
             "Tree-sitter Runtime/Grammar initialization failed. Reinstall the pinned offline wheels with: "
-            + install_command + ". Code Analysis is blocked until both grammars initialize successfully."
+            + install_command + ". This extractor run cannot proceed until both grammars initialize successfully."
         ) from exc
     versions = {"runtime": installed["tree-sitter"], "c": installed["tree-sitter-c"],
                 "cpp": installed["tree-sitter-cpp"]}

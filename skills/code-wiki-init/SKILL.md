@@ -7,7 +7,7 @@ description: Initialize a Code LLM Wiki from a source superproject containing mu
 
 ## Goal
 
-Create the initial source inventory and Wiki skeleton for a multi-repository software system. Do not write substantive architecture claims before inspecting source repositories.
+Create the initial source inventory and Wiki skeleton for a multi-repository software system. Init is a bootstrap/inventory operation, not the substantive knowledge-generation stage: it does not perform deep implementation analysis or write Process architecture claims. The first substantive source analysis and Process Wiki generation happen in Ingest.
 
 ## Normative references
 
@@ -47,7 +47,7 @@ Optional:
 9. Ask the human only where a materially ambiguous mapping cannot be resolved from source evidence. Preserve unresolved mappings as Unknown until answered.
 10. Register only qnx, android, and linux-tbox. QNX/Android deployment context remains unknown unless confirmed.
 11. Create a schema-version-2 Source Manifest from references/source-manifest-template.md. Pin full commit SHAs for the superproject and every repository. Set process_inventory.discovery_status from actual inspection; list the superproject and every repository as inspected or uninspected, with explicit limitations. Every Process entry, including candidate or not-yet-mapped Processes, MUST include `wiki_coverage.status: pending` with all disposition references null. Do not infer that a Process is intentionally omitted because no page exists during Init.
-12. Create the Wiki skeleton from docs/wiki-schema.md and its index. Index only existing substantive pages, with summaries and explicit page/change status; state when published knowledge is empty. Do not create substantive architecture pages or verified Claims during inventory.
+12. Create the Wiki skeleton from docs/wiki-schema.md and its index. Index only existing substantive pages, with summaries and explicit page/change status; state when published knowledge is empty. Do not create substantive architecture pages or verified Claims during inventory. After Init has produced the Manifest and Wiki skeleton, continue with Ingest for actual source analysis; do not rerun Init before every Ingest task.
 13. Create or propose a managed Code LLM Wiki section in the destination-root AGENTS.md. Preserve existing content and record any conflicts. Include self-contained query rules, actual artifact paths, query_logging disabled by default unless an existing authorized policy says otherwise, and a reproducible full-package locator/revision. Do not substitute the source repository's AGENTS.md for this destination entry point.
 14. Initialize log.md without replacing existing history. Create an initialization report recording scope, successful/failed/skipped repositories, mapping confidence, maintenance artifacts, and open questions; append an observed init event in the authorized workspace. Do not invent earlier events.
 

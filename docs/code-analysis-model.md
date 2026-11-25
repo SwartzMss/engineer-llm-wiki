@@ -23,7 +23,7 @@ For schema version 1, each Module belongs to exactly one Repository. A Process m
 | Code Component | `component_id` scoped by `repository_id` | File, namespace, class, struct, enum, function, method, variable, type alias, interface, macro, or other indexed code entity |
 | Code Relation | `relation_id` | Directed or explicitly undirected relation between code components or modules |
 | Diagram Artifact | `diagram_id` | Versioned diagram derived from relations and/or cited source evidence |
-| Code Analysis Snapshot | `analysis_id` | Immutable record of one bounded Skill analysis pass; C/C++ source scope requires Tree-sitter syntax extraction, while external providers remain opt-in |
+| Code Analysis Snapshot | `analysis_id` | Immutable record of one bounded Skill analysis pass; source inspection is the default and Tree-sitter / external providers are optional enhancements |
 
 These are implementation-knowledge entities. They do not add or replace Claim, Evidence, Change Set, Review, Human Decision, or Publication state domains.
 
@@ -102,20 +102,21 @@ A static `calls` edge is not a complete execution trace and does not prove that 
 
 ### 5.1 Tree-sitter syntax extraction and artifact storage
 
-The initial parser-assisted implementation uses Tree-sitter for **C and C++ syntax extraction only**. It is a first-party mandatory precondition for C/C++ Code Analysis, invoked locally by the Skill; it is not an external Provider or separate service. This requirement does not apply to scopes containing no C/C++ source.
+The optional parser-assisted implementation uses Tree-sitter for **C and C++ syntax extraction only**. It is a first-party local helper, not an external Provider or separate service. Bounded Skill source inspection remains the default for every language, including C/C++; parser use is selected per task, not automatically required by file extension.
 
 Snapshot `analysis_method` values are:
 
-- `skill_source_inspection`: Skill-driven bounded source inspection for a declared scope containing no C/C++ source.
-- `tree_sitter_assisted`: the mandatory bundled Tree-sitter helper ran successfully for a C/C++ scope and its normalized artifacts were persisted.
+- `skill_source_inspection`: default Skill-driven bounded source inspection when Tree-sitter was not successfully used; this applies to C/C++ and non-C/C++ scopes alike.
+- `tree_sitter_assisted`: the optional bundled Tree-sitter helper ran successfully and its normalized artifacts were persisted.
 - `external_provider_assisted`: an explicitly selected external analyzer actually ran. Tree-sitter does not use this value.
 
-For a C/C++ source scope, the Tree-sitter preflight and normalized artifacts are mandatory regardless of whether an external provider is also used; `analysis_method` records the primary analysis method, not a waiver of the parser requirement.
+A C/C++ source scope may use `skill_source_inspection` without any parser dependency. If an optional parser attempt fails, retain `skill_source_inspection` as the analysis method and record the parser attempt as `FAILED` / `NOT_RUN` without inventing artifact references.
 
 Runtime and extraction contract:
 
 - Run on a development host with CPython 3.10 or 3.12; this helper is not intended to run on the QNX target.
-- Before analyzing any C/C++ source, require the exact pinned Python runtime and C/C++ grammar wheels from `scripts/code_analysis/requirements-tree-sitter.txt`. The helper verifies package versions and initializes both grammars before file discovery. Missing, incompatible, or uninitializable dependencies block the Code Analysis run and require a user-visible installation instruction; never silently install or fall back to source-only analysis.
+- Select Tree-sitter only when a specific task benefits from bulk syntax-level discovery, such as a large C/C++ symbol inventory or candidate include/call-site index. Do not run it merely because C/C++ source is present.
+- If selected, use the exact pinned Python runtime and C/C++ grammar wheels from `scripts/code_analysis/requirements-tree-sitter.txt`. The helper verifies package versions and initializes both grammars before file discovery. If packages are missing, incompatible, or uninitializable, continue with bounded Skill source inspection; do not silently install dependencies.
 - Install the repository-vendored wheels with `python scripts/code_analysis/install_tree_sitter.py` only after explicit user authorization. The installer verifies SHA256 against the committed manifest and uses `--no-index --find-links`; no PyPI access, source build, target-project compiler, Clang toolchain, compile, link, or execution is required. The bundled wheelhouse supports Linux/Windows x86_64 with CPython 3.10 and 3.12 (Linux wheels require glibc 2.17+).
 - The helper inventories Git-tracked files at the exact pinned commit, applies explicit include/exclude scope and size limits, and writes only to the candidate Wiki workspace. It refuses a mismatched commit, dirty tracked source worktree, or output path inside the source repository.
 - The initial grammar set is C and C++. A `.h` file is parsed as both C and C++; the parse with fewer syntax errors is selected, with C++ as the tie-breaker.
@@ -127,9 +128,9 @@ Runtime and extraction contract:
 - `profile_ids` and `build_configuration_id` are provenance labels only unless actual compile configuration was applied. The helper does not consume `compile_commands.json`, evaluate target macros, select preprocessor branches, or resolve include search paths.
 - Syntactic call expressions are emitted with unresolved targets. A Tree-sitter call-site observation alone MUST NOT become a resolved `calls` edge. The Skill must inspect declarations, types, namespaces, overloads, and source context before promoting a target to resolved.
 - Do not infer `reads`, `writes`, complete call graphs, CFGs, runtime sequences, or semantic data flow from the initial syntax extractor.
-- If the declared scope contains C/C++ and the pinned wheels are unavailable, unsupported, or fail initialization, mark that Repository's Code Analysis `BLOCKED`, show the installation command, and stop that analysis. Do not silently install dependencies, download grammars, compile parsers, or continue with source-only analysis. A scope containing no C/C++ source may use `skill_source_inspection`; unrelated Ingest work remains independent.
+- If the optional parser is not selected or its wheels are unavailable, unsupported, or fail initialization, continue with `skill_source_inspection`. Record `NOT_RUN` / `FAILED` and the reason only when a parser attempt was made or the enhancement was requested. Do not create artifact references for failed runs. Only a task whose explicit acceptance criteria require parser-derived syntax inventory becomes partial; ordinary Code Analysis remains eligible to complete from source evidence.
 
-The normalized JSONL records are the reusable storage layer; Wiki Markdown and Mermaid diagrams are derived views. Raw CST serialization is not a canonical Wiki artifact.
+When Tree-sitter is used, normalized JSONL records are the reusable syntax-index storage layer; Wiki Markdown and Mermaid diagrams are derived views. Raw CST serialization is not a canonical Wiki artifact.
 
 ## 6. Module-to-Process and profile mapping
 

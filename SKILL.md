@@ -17,7 +17,7 @@ This repository provides a portable set of Skills and Prompts for building and m
 6. Important claims are atomic and mapped to source evidence at exact pinned commits.
 7. Claim status, Evidence status, Change status, Review decision, Human decision, and Publication status are separate domains.
 8. Build dependency, runtime dependency, IPC relationship, and startup ordering must never be conflated.
-9. Code Analysis is Skill-orchestrated: for any declared scope containing C/C++ source, the bundled Tree-sitter Runtime and C/C++ Grammars must load and pass version checks before analysis. Missing or incompatible dependencies block that Repository's Code Analysis; there is no silent Skill-only fallback. The Skill remains responsible for semantic source inspection and Wiki generation. No target-project compile, Clang AST, MCP, or external analyzer is required. CMake DOT remains optional build-dependency evidence only.
+9. Code Analysis is Skill-orchestrated and source-first: bounded Skill source inspection is the default for every language, including C/C++. Tree-sitter is an optional first-party syntax-index helper used only when it materially improves a specific task; its absence or failure never blocks ordinary source analysis. Parser-derived facts retain exact provenance and remain subject to source verification. No target-project compile, Clang AST, MCP, or external analyzer is required. CMake DOT remains optional build-dependency evidence only.
 10. No generated page is accepted without Lint, automatically delegated independent LLM Review through a host-native Subagent, and human approval.
 11. Approval binds to an exact Wiki diff/revision and relevant Source Manifest/source revisions; material changes invalidate it.
 12. Human edits and accepted history must be preserved. Conflicts stop automatic application.
@@ -52,7 +52,7 @@ Keep Skill instructions and reusable prompt templates in this repository in Engl
 ## Route the task
 
 - Initialize a source superproject/Wiki pair: use skills/code-wiki-init/SKILL.md.
-- Build repository-internal Module / Component / Code Relation knowledge when requested or useful: use skills/code-wiki-code-analysis/SKILL.md. It is a source-first Skill sub-workflow of Ingest, not a provider wrapper or replacement for Process analysis.
+- Build repository-internal Module / Component / Code Relation knowledge when requested or useful: use skills/code-wiki-code-analysis/SKILL.md. It is a source-first Skill sub-workflow of Ingest, not a provider wrapper or replacement for Process analysis; Tree-sitter is optional.
 - Analyze one repository or process: use skills/code-wiki-ingest/SKILL.md. Ingest uses bounded Analysis Tasks and durable Checkpoint/Resume; do not load an entire repository into one context.
 - Synthesize multiple processes: use skills/code-wiki-integrate/SKILL.md.
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md; navigate from the index and keep ordinary queries read-only.
@@ -62,7 +62,9 @@ Keep Skill instructions and reusable prompt templates in this repository in Engl
 
 ## Required quality workflow
 
-Init → Manifest-driven Process Inventory / Ingest → Integrate → Process Coverage Completeness (LINT-015) + Lint → Automatic Independent Review Subagent → Human Review → Explicitly Authorized Publication.
+Init → Ingest (actual source analysis and Process knowledge) → [Integrate when cross-Process System synthesis is needed] → Process Coverage Completeness (LINT-015) + Lint → Automatic Independent Review Subagent → Human Review → Explicitly Authorized Publication.
+
+Init is a one-time bootstrap and inventory operation; it does not perform deep source analysis or generate substantive Process knowledge. Ingest is the first substantive knowledge-production operation. Integrate is conditional, not a mandatory step for every repository or Process. Query and Update are ongoing post-initialization maintenance operations.
 
 Honor an explicitly requested stage boundary, such as Init-only or candidate-only. Complete that scope and report later gates as not run because they were not requested; do not misreport missing host capability or automatically advance beyond the requested boundary. Candidate-only output remains unpublished. Without such a boundary, execute the applicable workflow and its automatic gates as specified below.
 

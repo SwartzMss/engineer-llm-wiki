@@ -53,7 +53,7 @@ For each Analysis Task:
 
 Do not impose a universal maximum file count or token count. File size and code complexity vary. If the task repeatedly expands, spans multiple independent concerns, or approaches the host's context limit, split it into smaller tasks.
 
-CMake Graphviz DOT remains optional build-dependency evidence under docs/architecture.md. It does not replace source inspection. AST/Tree-sitter/Clang extraction remains deferred.
+CMake Graphviz DOT remains optional build-dependency evidence under docs/architecture.md. It does not replace source inspection. No AST or syntax extractor is required for context-bounded Ingest; Tree-sitter may be selected as an optional helper when a specific task materially benefits from bulk syntax indexing. Clang AST and compiler-backed semantic extraction remain deferred.
 
 ## 5. Analysis planning and task execution
 
