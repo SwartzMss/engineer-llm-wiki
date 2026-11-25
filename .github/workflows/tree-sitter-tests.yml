@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install pinned Tree-sitter wheels
-        run: python -m pip install --only-binary=:all: -r scripts/code_analysis/requirements-tree-sitter.txt
+        run: 'python -m pip install --only-binary=:all: -r scripts/code_analysis/requirements-tree-sitter.txt'
       - name: Compile Python sources
         run: python -m compileall -q scripts tests
       - name: Run extractor tests
