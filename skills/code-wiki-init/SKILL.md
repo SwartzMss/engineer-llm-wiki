@@ -11,7 +11,7 @@ Create the initial source inventory and Wiki skeleton for a multi-repository sof
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Use references/source-manifest-template.md, references/repository-template.md, references/page-source-map-template.md, and references/init-report-template.md.
+Follow docs/skill-contracts.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Use references/source-manifest-template.md, references/repository-template.md, references/page-source-map-template.md, and references/init-report-template.md.
 
 Follow docs/process-coverage.md for the Process inventory and Wiki delivery disposition. Follow docs/wiki-maintenance.md for the destination entry point, navigation, and log. Use references/wiki-agents-template.md, references/wiki-index-template.md, and references/wiki-log-template.md.
 

@@ -1,240 +1,253 @@
 # Wiki Schema
 
-## 1. Design principles
+## 1. Purpose and design rule
 
-- Process is the primary knowledge entity; System is the cross-process synthesis layer.
-- Repository is a source container, not a synonym for Process.
-- Repository ↔ Process is many-to-many.
-- Process ↔ Platform Profile applicability is recorded independently from Repository inventory.
-- Claims are atomic and mapped to exact evidence records.
-- Page-Source Map supports reverse impact analysis for incremental updates.
-- Every declared Process has an explicit Wiki delivery disposition; Process inventory completeness is checked in the reverse direction from Manifest to pages/dispositions.
-- Claim truth status, Evidence status, Page content status, Change approval status, and Publication status are separate domains.
-- Unknown, inferred, stale, and contradicted information remains explicit.
-- Human edits and accepted history are preserved.
+The Wiki Schema defines the **minimum stable storage contract**. It is not a checklist of everything an AI must extract during Init or Ingest.
 
-## 2. Entities
+Use a question-driven approach:
 
-| Entity | Stable identity | Purpose |
+- Start from the engineering question and the declared Process / Repository / Profile scope.
+- Extract only the facts, attributes, and relationships needed to answer that question.
+- Bind material facts to atomic Claims and source Evidence.
+- Create optional knowledge structures only when the question, evidence, or downstream use justifies them.
+- Leave unavailable information Unknown or unresolved. Do not fill fields to make a template look complete.
+
+A template is an optional writing aid. Empty sections, placeholder fields, and unsupported entity pages must not be generated.
+
+## 2. Three schema layers
+
+### 2.1 Core knowledge layer
+
+These are the stable concepts used across most Wiki work:
+
+| Type | Identity | Minimum purpose |
 |---|---|---|
-| System | system_id | Complete software system assembled from repositories/processes |
-| Repository | repository_id | Git repository and pinned source revision |
-| Process | process_id | Independent process/service and its responsibility boundary |
-| Module | module_id + repository_id | Repository-scoped logical code grouping |
-| Code Component | component_id + repository_id | Source-level file, type, function, or other indexed symbol |
-| Code Relation | relation_id | Typed, evidence-backed relationship between code entities |
-| Diagram Artifact | diagram_id | Derived visualization with source relation/evidence references |
-| Code Analysis Snapshot | analysis_id | Bounded Skill source-analysis pass; optional Tree-sitter / external-provider artifacts are bound to a repository commit and declared scope when used |
-| Interface | interface_id | Contract between processes or with an external system |
-| Workflow | workflow_id | Multi-step or lifecycle behavior |
-| Platform Profile | profile_id | Atomic OS/deployment scope |
-| Architecture Decision | adr_id | Recorded architecture or engineering decision |
-| Claim | claim_id | Atomic factual statement with scope and evidence |
-| Evidence | evidence_id | Exact source locator at a pinned revision |
-| Change Set | change_id | Proposed set of Wiki changes moving through quality gates |
-| Review Report | review_id | Lint or independent LLM review result |
-| Human Decision | human_decision_id | Immutable human approval/change-request/rejection record |
-| Page-Source Map Entry | page_id | Reverse mapping from Wiki page to claims and source revisions |
+| System | `system_id` | Whole-system scope and cross-Process context |
+| Repository | `repository_id` | Source repository and pinned revision |
+| Process | `process_id` | Primary unit of system behavior and responsibility |
+| Claim | `claim_id` | One atomic, scoped, reviewable statement |
+| Evidence | `evidence_id` | Exact source locator at a pinned revision |
 
-## 3. Repository / Process / Profile mapping
+Process remains the primary knowledge unit. Repository and Process are distinct and many-to-many. System is useful when cross-Process synthesis is in scope; do not require a detailed System page during every single-Process Ingest.
 
-Do not represent all applicability using a Repository-level profile list.
+### 2.2 Question-driven knowledge extensions
 
-### Repository-to-Process mapping
+These are valid canonical structures, but **they are not mandatory for every Wiki or every Ingest**:
 
-Each mapping records repository_id, process_id, status (confirmed / candidate / unknown / rejected), evidence_refs, responsibility_note, and confirmed_by/confirmed_at when human-confirmed.
+| Type | Create when |
+|---|---|
+| Module | A repository-internal logical boundary is useful to explain the selected Process or question |
+| Code Component | A specific file, type, function, or symbol must be indexed or referenced |
+| Code Relation | A code-level relationship must be reused, queried, or visualized |
+| Diagram Artifact | A diagram materially improves understanding and every important edge has evidence |
+| Interface | A process-to-process or process-to-external contract is important to the question or reusable knowledge |
+| Workflow | A multi-step lifecycle or execution sequence is in scope and can be evidenced |
+| Platform Profile | A platform/deployment distinction is relevant and supported by source evidence |
+| Architecture Decision | An actual engineering decision and its rationale are known; never infer an ADR from implementation alone |
 
-### Process-to-Profile mapping
+Create an extension only when it adds durable value. A fact can remain a Claim on an existing Process or Module page; it does not need a new entity page merely because it could fit one.
 
-Each mapping records process_id, profile_id, support_status (supported_verified / present_unverified / unsupported_verified / unknown), evidence_refs, and constraints.
+### 2.3 Provenance and workflow records
 
-A repository can implement several processes with different profile support. A process can span repositories. Repository-level profile observations are inventory hints, not proof that every process in the repository supports that profile.
+These records support correctness, incremental updates, and governance. They are not additional engineering-knowledge topics:
 
-### Process Wiki coverage
+- Source Manifest and its Process inventory / `wiki_coverage` dispositions;
+- Page-Source Map;
+- Code Analysis Snapshot and its optional parser/provider provenance;
+- Change Set, Analysis Plan, Analysis Task Report, Checkpoint, and Context Pack;
+- Lint / Review reports and Human Decision records.
 
-Source Manifest schema version 2 requires a root `process_inventory` discovery record and a `wiki_coverage` object on every `processes[]` entry. `process_inventory` records whether the superproject and every declared repository were inspected for Process discovery, with explicit inspected/uninspected IDs and limitations. `wiki_coverage` is a delivery-disposition domain, independent of `lifecycle_status`, Repository-to-Process mapping status, Analysis Task coverage, page `content_status`, and Change Set status. Its canonical fields and transitions are defined in docs/process-coverage.md.
+Keep these records strict where they protect source identity, Process coverage, evidence traceability, approval binding, or publication safety. Do not weaken them merely to make knowledge extraction more flexible.
 
-- `pending`: declared, not yet delivered.
-- `documented`: one canonical Process overview page is recorded by `page_id` / `page_path` and has a matching Page-Source Map entry.
-- `intentionally_omitted`: omission is explicitly approved by a resolvable human decision and has a reason.
-- `deferred`: known gap with a reason and follow-up Analysis Task ID; never counts as complete.
+## 3. Init and Process coverage are not topic-completeness checks
 
-A Process page's presence does not prove the Manifest inventory is complete. LINT-015 enumerates Manifest Processes first and validates their page/disposition in reverse, then checks for unregistered Process pages. See docs/process-coverage.md.
+Init creates the pinned Source Manifest, candidate Repository / Process / Profile mappings, and Wiki skeleton. It does not need to generate detailed Interface, Workflow, Module, Platform Profile, or Architecture Decision pages.
 
-### Process-to-Module mapping
+Ingest is the first substantive source-analysis stage. For every in-scope Manifest Process it must produce a canonical Process overview page, an explicitly approved omission, or a tracked deferred disposition according to `docs/process-coverage.md`.
 
-Each mapping records `process_id`, `repository_id`, `module_id`, mapping status (`confirmed` / `candidate` / `unknown` / `rejected`), `evidence_refs`, applicable `profile_ids`, responsibility note, and constraints.
+**LINT-015 checks Process delivery disposition, not whether every possible engineering topic or template section has been filled.** A valid Process page can be concise and still be complete for its declared task scope. Do not turn Process coverage into a requirement to document startup, concurrency, security, deployment, IPC, data flow, and every other category in every run.
 
-A Process may map to Modules in multiple repositories; a Module remains scoped to exactly one Repository in schema v1. Do not infer this mapping from a module name, directory, generated cluster, or build target alone. The canonical Code Relation and Module rules are in docs/code-analysis-model.md.
+The Source Manifest schema v2, `process_inventory`, `wiki_coverage`, and omission-approval rules remain strict and unchanged. See `docs/process-coverage.md`.
 
+## 4. Task-specific extraction schema
 
-## 4. Relationship semantics
+Before deep reading, derive a task-specific extraction contract from the actual question when the task needs multiple attributes or a structured result.
 
-Use explicit relationship types:
-- implements: Repository implements Process.
-- build_depends_on: build target depends on another target/library.
-- runtime_depends_on: process requires another process/service at runtime.
-- communicates_with: processes exchange information through an identified interface.
-- starts_before: startup ordering is explicitly configured or evidenced.
-- provides_interface / consumes_interface: interface roles.
-- runs_on: Process is supported by a Platform Profile.
+The contract may define:
+- the question and scope;
+- only the fields needed for this task, with meaning and expected value type;
+- which fields are essential to answer this question;
+- evidence required for each field;
+- relationships that must be checked;
+- explicit exclusions and acceptance criteria.
 
-Every system relationship record includes relationship_id, from_id, relationship_type, to_id, profile_ids, evidence_refs, status, constraints, and notes. Never infer one relationship type from another. A CMake target edge is build_depends_on only.
+This contract is local to the Analysis Task. It does not automatically add fields to the global Wiki Schema. See `docs/question-driven-extraction.md` and `references/analysis-task-template.md`.
 
-Code-level relationships (contains, defines, declares, includes, depends_on, calls, inherits, implements, reads, writes) use the separate Code Relation model in docs/code-analysis-model.md. Do not conflate code-level depends_on/calls with Process runtime_depends_on or communicates_with.
+## 5. Relationships
 
-## 5. Page organization
+Use explicit, evidence-backed relationship types when a relationship matters to the task or must be reused:
 
-The destination repository root also contains `AGENTS.md`, the Wiki-local maintenance entry point. Its paths and package provenance follow docs/wiki-maintenance.md.
+- `implements`: Repository implements Process.
+- `build_depends_on`: build target depends on another target/library.
+- `runtime_depends_on`: Process requires another Process/service at runtime.
+- `communicates_with`: Processes exchange information through an identified interface.
+- `starts_before`: startup ordering is explicitly configured or evidenced.
+- `provides_interface` / `consumes_interface`: interface roles.
+- `runs_on`: Process is supported by a Platform Profile.
 
-    wiki/
-      index.md
-      log.md
-      system/
-      processes/<process-id>/
-        overview.md
-        common/
-        profiles/<profile-id>/
-      repositories/<repository-id>/
-        overview.md
-        modules/<module-id>/
-          overview.md
-          architecture.md
-          components.md
-      interfaces/
-      workflows/
-      platform-profiles/
-      decisions/
+A relationship record uses the minimum common fields: stable ID, `from_id`, `relationship_type`, `to_id`, evidence references, and status. Add profile scope, constraints, or notes only when relevant. Do not create a separate page for every relationship.
 
-Only create profile pages for confirmed/in-scope profiles. Do not create empty pages for unsupported combinations. The common directory is only for claims supported across every applicable profile.
+Code-level relationships (`contains`, `defines`, `declares`, `includes`, `depends_on`, `calls`, `inherits`, `implements`, `reads`, `writes`) follow the separate rules in `docs/code-analysis-model.md`. Never conflate code-level `depends_on` / `calls` with Process runtime dependencies or IPC.
+
+A CMake target edge is build evidence only. Never infer runtime dependency, IPC, or startup order from build relationships.
 
 ## 6. Page metadata
 
-Every substantive page begins with metadata equivalent to the following. Root AGENTS.md, wiki/index.md, and wiki/log.md are administrative files exempt from knowledge-page metadata and Claim/Evidence mapping; validate them under docs/wiki-maintenance.md.
+Every substantive knowledge page has a small common frontmatter envelope. The applicable scope fields are added only when relevant.
 
-    ---
-    id: process.telemetry.overview
-    title: 遥测进程概览
-    type: process
-    process_id: telemetry
-    profile_ids: [qnx, android]
-    content_status: candidate
-    change_id: change-2026-001
-    source_manifest_version: 2
-    source_revisions:
-      - repository_id: telemetry-repo
-        commit: <full-40-character-commit-sha>
-    claim_ids:
-      - telemetry.responsibility.001
-    last_reviewed: null
-    ---
+Required common fields:
 
-Use stable IDs. `content_status` is candidate / accepted / stale / superseded. Change Set status is tracked separately. Repository-scoped Module pages use `type: module`; optional high-value symbol pages use `type: code_component`. Keep machine-readable keys, IDs, profile IDs, relationship types, and status enums in canonical English. Human-readable titles and descriptions use Simplified Chinese by default.
+- `id`: stable page ID;
+- `title`: human-readable title;
+- `type`: canonical page type;
+- `content_status`: `candidate` / `accepted` / `stale` / `superseded`;
+- `change_id`: owning candidate Change Set;
+- `source_manifest_version`: Source Manifest schema version;
+- `source_revisions`: repository IDs and full commit SHAs actually used.
 
-## 7. Claim representation
+Conditional fields:
 
-For each material statement record:
-- claim_id;
-- atomic statement;
-- scope_type and scope_id;
-- profile_ids;
-- status: verified / inferred / unknown / stale / contradicted;
-- evidence_refs with supports / contradicts / qualifies relation;
-- reasoning and assumptions for inferred claims;
-- limitations and last_verified_at.
+- `system_id`, `repository_id`, or `process_id`: include the owning scope as applicable;
+- `profile_ids`: include only for profile-scoped content; omit for genuinely platform-neutral content;
+- `claim_ids`: include the Claims used by the page; every substantive factual page must map its material Claims;
+- `last_reviewed`: include when a review timestamp is available.
 
-A page-level source list does not replace Claim-Evidence mapping. See docs/claim-evidence-model.md and references/claim-template.md.
+Example:
 
-## 8. Evidence reference
+```yaml
+---
+id: process.telemetry.overview
+title: 遥测进程概览
+type: process
+process_id: telemetry
+content_status: candidate
+change_id: change-2026-001
+source_manifest_version: 2
+source_revisions:
+  - repository_id: telemetry-repo
+    commit: <full-40-character-commit-sha>
+claim_ids:
+  - telemetry.responsibility.001
+---
+```
 
-Each evidence record identifies repository_id, full commit SHA, repository-relative path, locator type/value, profile scope, evidence type, evidence status, and checked timestamp. Excerpts are optional and must be redacted if sensitive.
+Do not add null-valued placeholders for fields that do not apply. Keep machine-readable keys, IDs, profile IDs, relationship types, and status enums in canonical English. Human-readable titles and descriptions use Simplified Chinese by default.
 
-See docs/source-evidence.md and docs/claim-evidence-model.md.
+Root `AGENTS.md`, `wiki/index.md`, and `wiki/log.md` are administrative files and are validated under `docs/wiki-maintenance.md`, not as knowledge pages.
 
-## 9. Page-Source Map
+## 7. Claim and Evidence
 
-Every substantive page is mapped to:
-- page_id and path;
-- for Module / code-detail pages, optional Code Analysis Snapshot references plus the Module, Component, Relation, and Diagram IDs actually used;
-- claim_ids;
-- source repository IDs, full commit SHAs, relevant paths, and evidence IDs;
-- dependent page IDs;
-- last reviewed change and Wiki commit.
+Every material factual statement must be represented by an atomic Claim and linked to source Evidence.
 
-This reverse index is required for reliable incremental updates. See references/page-source-map-template.md. Code-level reverse references are described in docs/code-analysis-model.md.
+A Claim minimally records:
 
-## 10. Canonical metadata storage
+- `claim_id`, `statement`;
+- `scope_type` and `scope_id`;
+- `status`;
+- `evidence_refs` with `supports` / `contradicts` / `qualifies`.
 
-Use the following default layout in the Engineering Wiki repository:
+Add `profile_ids` only when the claim is profile-specific. Add `reasoning` / `assumptions` for inferred claims, and `limitations` or an explicit gap description when needed. `last_verified_at` is recommended, not a mandatory placeholder.
 
-    wiki/
-      index.md
-      log.md
-      _meta/
-        source-manifest.yaml
-        page-source-map.yaml
-        decisions/
-          process-omission/
-            <decision-id>.yaml
-        decisions/process-omission/<decision-id>.yaml
-        claims/<claim-id>.yaml
-        evidence/<evidence-id>.yaml
-        changes/<change-id>/
-          change-set.yaml
-          code-analysis/<repository-id>/
-            snapshot.yaml
-            report.md
-            raw/
-          init-report.md
-          ingestion-report.md
-          process-coverage-report.md
-          integration-report.md
-          update-report.md
-          query-capture.md
-          lint-report.md
-          independent-review.md
-          human-review-summary.md
-          human-decision.md
-      system/
-      processes/
-      repositories/
-      interfaces/
-      workflows/
-      platform-profiles/
-      decisions/
+An Evidence record minimally identifies `repository_id`, full `commit`, repository-relative `path`, exact `locator_type` / `locator`, `evidence_type`, and `status`. Add `profile_ids` only when evidence is profile-specific. `checked_at` is recommended. Excerpts and analyzer provenance are optional and must be redacted / included only when useful.
 
-Keep human-readable knowledge pages under their entity directories. Keep machine-readable provenance and workflow records under `wiki/_meta/`. Store only the reports applicable to a change. This layout is the v0.1.0 default; a different layout requires an explicit schema decision and corresponding template updates.
+The full conditional rules and static-analysis provenance contract are in `docs/claim-evidence-model.md`.
 
-## 11. State domains
+## 8. Page-Source Map
 
-Keep these independent:
-- Claim status: verified / inferred / unknown / stale / contradicted.
-- Evidence status: valid / unverified / stale / inaccessible / conflicting / redacted.
-- Page content status: candidate / accepted / stale / superseded.
-- Change status: draft / lint_failed / pending_llm_review / llm_changes_requested / pending_human_review / human_changes_requested / approved / approval_stale / published / rejected / superseded.
-- Review execution status: NOT_RUN / RUNNING / COMPLETED / INVALID.
-- LLM review decision: PASS / REVISE / REJECT (only for a valid COMPLETED review; otherwise null).
-- Human decision: approve / request_changes / reject.
-- Run outcome: PASS / PARTIAL / BLOCKED / FAIL (execution-level; BLOCKED is not a Change status).
+Every substantive page has one Page-Source Map entry for reverse impact analysis.
 
-See docs/state-machine.md for transition rules and invariants.
+Required per-page information:
 
-## 12. Cross-profile rules
+- `page_id`, `path`, `page_type`, and `content_status`;
+- the page's `claim_ids`;
+- `source_refs` with repository ID, full commit SHA, relevant paths, and Evidence IDs.
 
-- A profile-specific claim must name its profile.
-- A common claim must be supported in every applicable profile.
+Conditional / optional information:
+
+- `code_analysis_refs` only for code-detail pages that actually use a Code Analysis Snapshot;
+- `depends_on_pages` only when downstream page dependencies are known;
+- review/change timestamps when available.
+
+The map must describe inspected dependencies, not guessed or repository-wide dependencies. A missing or incomplete map makes impact analysis PARTIAL. See `references/page-source-map-template.md`.
+
+## 9. Default storage layout
+
+```text
+wiki/
+  index.md
+  log.md
+  _meta/
+    source-manifest.yaml
+    page-source-map.yaml
+    decisions/
+      process-omission/
+    claims/
+    evidence/
+    changes/<change-id>/
+      change-set.yaml
+      # Only reports/artifacts applicable to this change:
+      init-report.md
+      ingestion-report.md
+      process-coverage-report.md
+      integration-report.md
+      update-report.md
+      query-capture.md
+      lint-report.md
+      independent-review.md
+      human-review-summary.md
+      human-decision.md
+      code-analysis/<repository-id>/
+        snapshot.yaml
+        report.md
+        raw/
+  system/                 # only when System-level synthesis is useful
+  processes/
+  repositories/           # only when repository pages add durable value
+  interfaces/              # only when a durable Interface page is warranted
+  workflows/               # only when a durable Workflow page is warranted
+  platform-profiles/       # only when a profile page adds value
+  decisions/               # actual decisions only
+```
+
+Keep machine-readable provenance and workflow records under `wiki/_meta/`. Keep human-readable knowledge pages under their entity directories. Do not create empty directories/pages just to mirror this example.
+
+## 10. Independent state domains
+
+Keep these status domains separate:
+
+- Claim: `verified` / `inferred` / `unknown` / `stale` / `contradicted`;
+- Evidence: `valid` / `unverified` / `stale` / `inaccessible` / `conflicting` / `redacted`;
+- Page content: `candidate` / `accepted` / `stale` / `superseded`;
+- Change: `draft` / `lint_failed` / `pending_llm_review` / `llm_changes_requested` / `pending_human_review` / `human_changes_requested` / `approved` / `approval_stale` / `published` / `rejected` / `superseded`;
+- Review execution: `NOT_RUN` / `RUNNING` / `COMPLETED` / `INVALID`;
+- LLM Review decision: `PASS` / `REVISE` / `REJECT` only for a valid completed review;
+- Human decision: `approve` / `request_changes` / `reject`;
+- Run outcome: `PASS` / `PARTIAL` / `BLOCKED` / `FAIL`.
+
+See `docs/state-machine.md`. `BLOCKED` is an execution outcome, never a Change status.
+
+## 11. Cross-profile rules
+
+- A profile-specific claim must name the profile(s) actually inspected.
+- A common claim must be supported in every profile declared applicable to that claim.
 - If behavior differs, record the difference instead of forcing a common statement.
-- If a profile has not been inspected, its behavior is unknown.
-- Do not create profiles outside qnx, android, linux-tbox without an explicit project decision.
+- If a profile has not been inspected, its behavior is Unknown.
+- The phase-one profile IDs are `qnx`, `android`, and `linux-tbox`; do not create additional profiles without an explicit project decision.
 
-## 13. Change and approval metadata
+## 12. Change and approval metadata
 
-Each candidate Change Set records change_id, base_wiki_commit, candidate_wiki_commit or diff_digest, changed pages/claims, source manifest version/digest, relevant source revisions, Lint report, independent Review report, current change status, review_execution_status, review_decision (null unless a valid review completed), review_invocation_id when available, run_outcome, and human_decision_id. `BLOCKED` belongs only to run_outcome; it MUST NOT be written to the Change Set `status` field.
+Change Set, Review, Human Decision, snapshot binding, and publication metadata remain strict because they protect approval integrity. Each candidate Change Set binds the exact Wiki diff/revision, Source Manifest version/digest, relevant source revisions, reports, and human decision. Any material change invalidates approval.
 
-New records also identify `origin` (init / ingest / integrate / source_update / query_capture / maintenance), `changed_artifact_paths` for administrative changes, and `query_capture_path` when applicable. These describe scope and provenance, not new states. Legacy records may omit them; preserve history and identify the origin from inspected reports only when needed. Administrative edits remain in the actual candidate diff even though they have no page/Claim IDs.
+Keep workflow metadata outside the engineering Claim/Evidence model. Follow `docs/state-machine.md`, `docs/snapshot-binding.md`, `docs/human-review.md`, and `docs/publication-recovery.md`.
 
-`snapshot_binding_ref` may locate an immutable external candidate binding record. Resolve its base/candidate revision or complete patch digest, manifest digest, scope, and source revisions before gate decisions; null inline self-referential fields are not missing evidence when the external binding is valid. Storage, live progress, and publication finalization follow docs/human-review.md sections 4 and 7.
-
-The reference shape, schema version, payload hashes, portable registry locator, and cross-session verification are canonical in docs/snapshot-binding.md and references/snapshot-binding-template.md. Review and Human Decision repeat the same reference and binding-record digest. New publication finalization also installs `publication_record_ref` shaped by references/publication-progress-template.md; visibility requires a verified completed receipt under docs/publication-recovery.md. These execution records do not add Change, Claim, Evidence, or Review status enums. Registry archives under `wiki/_meta/record-archives/` are administrative artifacts, not indexed knowledge pages.
-
-Human approval binds to the exact candidate snapshot. Any material change invalidates the approval. See docs/human-review.md and references/human-decision-template.md.
+Human edits and accepted history must be preserved. A schema simplification never authorizes overwriting existing Wiki content or weakening review/publication gates.

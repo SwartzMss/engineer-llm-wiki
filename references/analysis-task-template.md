@@ -16,6 +16,21 @@ Use one task per bounded engineering question or concern, not one task per file.
 - Candidate input paths / symbols / configuration keys:
 - Acceptance criteria:
 
+## Optional task-specific extraction contract
+
+Use this section only when the task needs several attributes, a structured comparison, or explicit relationship tracing. A simple task may rely on its objective and acceptance criteria alone.
+
+- Question being answered:
+- Output shape:
+- Scope / profile variants:
+- Explicit exclusions:
+
+| Field / relationship | Meaning and value type | Required for this task? | Evidence needed |
+|---|---|---|---|
+| <only task-relevant field> | <meaning / type / unit> | yes / no | <source / test / configuration evidence> |
+
+This contract is local to this task. It does not add fields to the global Wiki Schema. Missing values remain Unknown / Partial with a stated evidence gap; do not invent values or create null placeholders.
+
 ## Execution
 
 - Execution status: pending / in_progress / completed / blocked

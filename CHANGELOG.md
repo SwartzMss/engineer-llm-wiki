@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Refactor Wiki Schema into a minimal core knowledge layer, optional question-driven extensions, and separate provenance/workflow records.
+- Add Task-Specific Extraction Contracts so Ingest derives only the fields and relations required by each engineering question; add explicit criteria for promoting reusable Schema Extensions.
+- Make Process, Module, Interface, Workflow, System, and Platform Profile templates lightweight outlines rather than field-completion checklists.
+- Make Claim / Evidence and Page-Source Map fields conditional where appropriate; keep source identity, Claim-Evidence traceability, Source Manifest v2, LINT-015, and approval gates strict.
+- Allow Query to perform bounded read-only source inspection when accepted Wiki knowledge is insufficient and pinned source access is available.
+
 - Add repository-scoped Module / Code Component / Code Relation / Diagram knowledge beneath the existing Process-centric model, without changing Process as the primary system-knowledge entity.
 - Add a Skill-first Code Analysis workflow with optional Tree-sitter C/C++ syntax indexing using pinned prebuilt wheels when a bounded task benefits from bulk syntax discovery; no target-project compile, Clang AST, or MCP service.
 - Persist normalized Component/Relation/Evidence JSONL artifacts, parser provenance, checksums, and diagnostics when the optional parser is used; retain bounded Skill source inspection as the default for all languages.

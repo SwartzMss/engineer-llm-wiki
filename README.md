@@ -6,7 +6,8 @@
 
 ## 当前设计范围
 
-- **知识模型**：Process 为系统级知识核心，System 为跨进程整合层；Module 是 Repository 内部的代码知识层，不替代 Process。
+- **知识模型**：采用精简核心 Schema（System / Repository / Process / Claim / Evidence）；Module、Interface、Workflow、Profile、Diagram 等是按问题和证据按需创建的扩展，不是每次 Ingest 的必填清单。
+- **问题驱动提取**：每个 Analysis Task 根据实际工程问题生成任务级字段 / 关系提取契约；一次性字段留在页面或 Task Report，只有具备稳定语义和重复使用价值时才提议提升为全局 Schema Extension。
 - **仓库关系**：Repository 与 Process 为多对多关系；Process/Profile 映射独立记录。
 - **平台范围**：QNX、Android、Linux（TBOX）。
 - **平台建模**：通过 Platform Profile 区分平台共性和特有实现。
@@ -41,7 +42,7 @@ Integrate 不是每次必经步骤：只有需要把多个 Process 的知识整�
 
 发布后进入日常维护：
 
-- `query`：从已发布知识中检索并回答，默认只读。
+- `query`：先检索已发布知识；不足时可在可用的 pinned source 上做有边界的只读源码调查，默认不写 Wiki。
 - `update`：源码变化或用户要求保存新发现时，按影响范围增量更新，并经过适用的质量门禁。
 
 各操作职责：
@@ -127,6 +128,7 @@ wiki/
 - [Architecture](docs/architecture.md)
 - [Context-Bounded Ingestion and Session Handoff](docs/context-management.md)
 - [Wiki Schema](docs/wiki-schema.md)
+- [Question-Driven Knowledge Extraction](docs/question-driven-extraction.md)
 - [Wiki Navigation, Logging, and Query Capture](docs/wiki-maintenance.md)
 - [Snapshot Binding and Cross-session Recovery](docs/snapshot-binding.md)
 - [Publication Progress and Safe Retry](docs/publication-recovery.md)

@@ -1,67 +1,26 @@
 # Repository Inventory Page Template
 
-## Metadata
+Create a Repository page only when it adds durable navigation or source-inventory value. The Source Manifest remains the canonical pinned repository inventory.
 
-- Repository ID:
-- Display name:
-- Canonical remote (without credentials):
-- Superproject/submodule path:
-- Expected pinned commit:
-- Checked-out commit:
-- Checkout status:
-- AGENTS.md inventory/read status:
-- Last inspected:
+## Minimum content
 
-## 1. Repository purpose
+- Repository ID and display name.
+- Canonical remote without credentials, if available.
+- Superproject / submodule path.
+- Expected and checked-out full commit SHAs and checkout status.
+- Evidence-backed repository purpose / known limitations.
 
-Describe the repository's evidenced responsibility. Do not assume one repository equals one Process.
+## Optional inventory
 
-## 2. Build and source inventory
+Add only when useful:
 
-- Build systems:
-- Languages:
-- Executables / service definitions:
-- Major deployment/configuration artifacts:
-- Maintained engineering documentation:
-- Optional CMake DOT result and configure context:
+- AGENTS.md paths and read status;
+- build systems, languages, executables, service definitions;
+- deployment/configuration artifacts and maintained documentation;
+- optional CMake DOT result and configure context;
+- selected Module Tree / high-value Module pages;
+- Code Analysis Snapshot and optional parser/provider provenance, only when Code Analysis ran;
+- Process mappings and profile observations with explicit status;
+- toolchain prerequisites, inaccessible paths, and security-sensitive paths (never copy secret values).
 
-## 3. Repository-Internal Code Analysis
-
-- Code Analysis Snapshot:
-- Analysis method (Skill source inspection by default; optional Tree-sitter-assisted):
-- Optional Tree-sitter runtime / grammar / extractor versions and artifact path:
-- Parser coverage / syntax errors / skipped files:
-- Optional Provider / version / configuration digest (only when actually used):
-- Included / excluded source scope:
-- Coverage and diagnostics:
-- Module Tree:
-- High-value Module pages:
-- Unresolved relations / parser limitations:
-
-Do not infer Process boundaries or runtime behavior from this section alone.
-
-## 4. Implemented Processes
-
-| Process ID | Mapping status | Responsibility | Evidence refs |
-|---|---|---|---|
-
-A repository may implement multiple processes. A process may span multiple repositories.
-
-## 5. Platform observations
-
-Repository-level platform observations are inventory hints only. Confirm actual support through Process-to-Profile mappings.
-
-| Profile ID | Observation | Process IDs affected | Evidence refs |
-|---|---|---|---|
-
-## 6. Source and operational constraints
-
-- Submodule pin / checkout constraints:
-- Toolchain / build prerequisites:
-- Inaccessible or uninitialized paths:
-- Security-sensitive paths (do not copy secret values):
-- Known limitations:
-
-## 7. Claim-Evidence and open questions
-
-Map material repository-level claims to exact source commits and locators. List unresolved process mappings, profile support, and source access gaps.
+Do not turn this page into a duplicate Source Manifest or exhaustive file inventory. Do not infer Process boundaries or runtime behavior from repository metadata alone.

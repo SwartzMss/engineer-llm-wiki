@@ -1,50 +1,28 @@
 # Interface Wiki Page Template
 
-## Metadata
+Use this template only when a process-to-process or process-to-external contract is important to the user's question or is likely to be reused. Do not create a page for every discovered API, socket, message, or function boundary.
 
-- Interface ID:
-- Display name:
-- Status:
-- Source revisions:
-- Platform Profiles:
+## Minimum contract
 
-## 1. Contract
+- Interface ID and display name.
+- Provider and consumer(s), when known.
+- Purpose / boundary.
+- Source revisions and exact Evidence.
+- Status: verified / candidate / unknown / stale.
 
-- Purpose:
-- Provider:
-- Consumer(s):
-- Boundary / ownership:
-- Version and compatibility rules:
+## Add only relevant contract details
 
-## 2. Mechanism
+Depending on the question and available evidence, include:
 
-- IPC / transport / API mechanism:
-- Endpoint / service / device:
-- Connection and initialization sequence:
-- Configuration:
-- Profile-specific implementation:
+- mechanism: IPC / transport / API / endpoint / service / device;
+- message, API, or data schema;
+- required / optional fields, units, encoding, constraints;
+- version and compatibility rules;
+- connection, initialization, setup, teardown, and reconnect behavior;
+- ordering, delivery, retry, timeout, and failure semantics;
+- authentication, authorization, process identity, permissions, and trust boundary;
+- profile-specific implementation differences.
 
-## 3. Data contract
+Verify provider and consumer sides where possible. One-sided evidence remains candidate / unknown. Do not create empty sections or infer a contract from a declaration alone.
 
-- Message / API / schema:
-- Required and optional fields:
-- Units, encoding, and constraints:
-- Ordering, delivery, retry, and timeout semantics:
-
-## 4. Lifecycle and errors
-
-- Setup / teardown:
-- Reconnect / restart behavior:
-- Failure and timeout behavior:
-- Version mismatch handling:
-
-## 5. Security
-
-- Authentication / authorization:
-- Process identity and permissions:
-- Trust boundary and sensitive data:
-- Evidence:
-
-## 6. Claim-Evidence index
-
-Map every material contract statement to exact source repository, full commit SHA, path, locator, evidence type, and profile.
+Every material contract statement must map to an atomic Claim and exact source Evidence.

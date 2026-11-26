@@ -32,7 +32,7 @@ PASS is not the same as approved or published. A required check that did not run
 | Cross-page consistency | 15% |
 | Clarity | 10% |
 
-A critical finding in factual correctness or evidence traceability blocks PASS regardless of score.
+A critical finding in factual correctness or evidence traceability blocks PASS regardless of score. Completeness is evaluated against the declared question, task-specific extraction contract, and Process coverage rules—not against every optional entity type or template heading.
 
 ## 5. Lint gate
 
@@ -70,7 +70,7 @@ If independent context cannot be established, report Review execution status `NO
 ## 7. Severity
 
 - BLOCKER: fabricated source/commit, material false architecture claim, unsafe security claim, or unsupported cross-process/runtime relationship.
-- MAJOR: important claim lacks evidence, wrong profile scope, significant lifecycle/interface omission, or build/runtime confusion.
+- MAJOR: important claim lacks evidence, wrong profile scope, a significant lifecycle/interface omission relative to the declared question and task acceptance criteria, or build/runtime confusion.
 - MINOR: incomplete detail, weak locator, small inconsistency, or unclear wording.
 - INFO: optional improvement or follow-up investigation.
 

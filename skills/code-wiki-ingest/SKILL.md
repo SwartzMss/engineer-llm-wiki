@@ -19,6 +19,7 @@ Follow:
 - docs/skill-contracts.md
 - docs/independent-review-execution.md
 - docs/wiki-schema.md
+- docs/question-driven-extraction.md
 - docs/claim-evidence-model.md
 - docs/source-evidence.md
 - docs/state-machine.md
@@ -82,9 +83,9 @@ When the user requests module/class/function detail, diagrams, or the selected P
 ### 2. Build an Analysis Plan before deep reading
 
 1. Identify the Process or bounded Process scope selected for ingestion. Analyze multiple Processes separately even when they share one repository.
-2. Break the work into Analysis Tasks by engineering concern, not by file. Typical concerns include process boundary/entry, startup/shutdown, suspend/resume, IPC/interface, data flow, concurrency/resource ownership, security/permissions, deployment, profile differences, Module architecture, key Class/Function behavior, and selected call/data-flow paths. Include code-level tasks only when they serve the selected Process scope.
-3. Create only tasks relevant to the actual Process. Do not force every category or create one task per source file.
-4. Each task must state its objective, Process/Profile/repository scope, pinned revisions, candidate input paths/symbols/configuration, dependencies, exclusions, and acceptance criteria.
+2. Break the work into Analysis Tasks by engineering question or concern, not by file. Typical concerns include process boundary/entry, startup/shutdown, suspend/resume, IPC/interface, data flow, concurrency/resource ownership, security/permissions, deployment, profile differences, Module architecture, key Class/Function behavior, and selected call/data-flow paths. This list is a menu of possible questions, not a required checklist. Include code-level tasks only when they serve the selected Process scope.
+3. Create only tasks relevant to the actual Process. For a generic first-pass Ingest with no deeper user question, limit the baseline to Process responsibility / boundary, implementing repositories, evident entry points, known Profile applicability, and material unknowns. Add deeper tasks only when requested or needed to explain a material responsibility or dependency. Do not force every category or create one task per source file.
+4. Each task must state its objective, Process/Profile/repository scope, pinned revisions, candidate input paths/symbols/configuration, dependencies, exclusions, and acceptance criteria. When multiple attributes or a structured result are needed, derive a task-specific extraction contract using references/analysis-task-template.md; do not copy the global entity templates as mandatory fields.
 5. Keep profile-specific behavior separate where implementations may differ. A common claim requires evidence across every applicable profile.
 6. Order dependent tasks. Independent tasks may be delegated only when the host provides genuinely isolated Subagents.
 
@@ -161,16 +162,16 @@ If the Checkpoint is missing or inconsistent, reconstruct task state from durabl
 1. Integrate Task Reports, Claims/Evidence, Repository Map, and relevant existing Wiki knowledge.
 2. Do not reread the entire repository during integration. Reopen source only to validate evidence, resolve conflicts, inspect both sides of an interface, or answer a specific cross-module/cross-repository question.
 3. If substantial new source analysis is required, create a focused follow-up Analysis Task and checkpoint it.
-4. Analyze responsibility, boundaries, lifecycle, interfaces, runtime dependencies, data flow, security, deployment, resource constraints, and failure behavior only to the extent supported by the task coverage.
+4. Synthesize only the engineering concerns covered by the Analysis Tasks. Responsibility and boundary support the minimal Process overview; lifecycle, interfaces, runtime dependencies, data flow, security, deployment, resource constraints, and failure behavior are optional topic sections, not a checklist. Do not create empty sections or pages for topics that were not asked or investigated.
 5. Inspect QNX, Android, and Linux-TBOX separately, but only for profiles present or explicitly in scope. Record Process-to-Profile support status and evidence.
 6. Treat CMake Graphviz DOT only as optional build-target dependency evidence. It does not prove runtime dependencies, IPC, startup order, or call flow. Code-level Module/Component/Relation analysis is performed by the Code Analysis Skill; optional Tree-sitter extraction may supply C/C++ syntax candidates without building the target project. Clang AST and external CodeWiki adapters remain deferred.
-7. Split material statements into atomic Claims. Map each Claim to exact Evidence records with repository, full commit, path, locator, evidence type, profile scope, and supports/contradicts/qualifies relation.
+7. Split material statements into atomic Claims. Map each Claim to exact Evidence records with repository, full commit, path, locator, evidence type, and supports/contradicts/qualifies relation. Add profile scope only when the Claim or Evidence is profile-specific.
 8. Mark claims verified, inferred, unknown, stale, or contradicted. Inferred claims require explicit reasoning; unknown claims require a gap description.
 9. Inspect both sides of interfaces when possible. A one-sided interface remains candidate/unknown.
 10. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and all existing candidate/accepted state boundaries.
 11. For each in-scope Process, set Manifest `wiki_coverage.status` to `documented` only after the canonical Process overview page exists, declares `type: process` and the matching `process_id`, and has a matching Page-Source Map entry. Record its exact `page_id` and `page_path`.
 12. Set `intentionally_omitted` only after recording a non-empty reason and a resolvable Process Omission Decision record that explicitly approves omission of that Process. Set `deferred` only with a non-empty reason and a real follow-up Analysis Task ID. Keep unresolved entries `pending`; never convert absence into omission.
-11. Add contextual links between related knowledge pages and synchronize wiki/index.md with candidate pages and actual page/change status. Persist the ingestion report and append the observed ingest event before freezing the candidate; deferred gate events follow docs/wiki-maintenance.md.
+13. Add contextual links between related knowledge pages and synchronize wiki/index.md with candidate pages and actual page/change status. Persist the ingestion report and append the observed ingest event before freezing the candidate; deferred gate events follow docs/wiki-maintenance.md.
 
 ### 8. Quality gates
 
@@ -191,9 +192,9 @@ Keep all generated content as a candidate diff until human approval and explicit
 - Checkpoint with source revisions, task states, logical-unit cursor, and Session metadata.
 - Session Handoff Note and next Context Pack whenever execution is handed to a fresh context.
 - Process overview and boundary, with coverage status.
-- Profile-specific sections/pages for confirmed or explicitly in-scope profiles.
+- Profile-specific sections/pages only when profile-specific behavior is part of the task scope and evidence has been inspected; Manifest applicability alone does not require a detailed Profile page.
 - Atomic Claim-Evidence records.
-- Interface/Workflow candidates where evidence supports them.
+- Interface / Workflow pages only when the question, selected scope, or downstream reuse warrants a durable artifact; otherwise keep relevant findings on the Process page as Claims and relationships.
 - Page-Source Map entries for inspected sources only.
 - Ingestion report with planned/completed/partial/blocked tasks, coverage, failures, unknowns, and open questions.
 - Proposed Wiki diff.

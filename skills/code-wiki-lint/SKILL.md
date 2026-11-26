@@ -11,7 +11,7 @@ Perform a rule-driven structural and provenance audit. This Skill does not requi
 
 ## Normative references
 
-Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, and docs/language-policy.md. Use references/lint-report-template.md and references/process-coverage-report-template.md.
+Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, and docs/language-policy.md. Use references/lint-report-template.md and references/process-coverage-report-template.md.
 
 Follow docs/code-analysis-model.md and docs/code-analysis-provider.md when the candidate contains Module pages, Code Analysis snapshots, relations, or diagrams.
 
@@ -67,29 +67,36 @@ Run LINT-015 whenever the Source Manifest or a Process page is added, changed, r
 
 ### 3. Page metadata and schema
 
-- Every substantive page has stable ID, title, type, status, and source manifest/revision metadata.
+- Every substantive page has the common required metadata envelope from docs/wiki-schema.md and the applicable owning scope ID.
+- Conditional fields (for example profile IDs, Module mappings, parser provenance, or review timestamps) are required only when the page actually uses them or the content is profile-/tool-specific.
 - Process/profile pages reference valid IDs and correct scope.
 - Common pages do not contain unsupported profile assumptions.
 - Claim IDs and relationship IDs are unique and resolve.
 - Change and approval metadata use canonical status values.
+- Do not fail a page because an optional template heading, optional entity page, or unrelated domain attribute is absent. Empty placeholder fields / unsupported claims are findings.
 
 ### 4. Claim-Evidence integrity
 
-- Every material claim has a stable ID, atomic statement, scope, profile IDs, and status.
+- Every material claim has a stable ID, atomic statement, scope, and status.
 - Every non-unknown material claim has one or more evidence references.
-- Evidence has repository ID, full commit SHA, path, locator, type, profile scope, status, and checked timestamp.
+- Profile IDs are required only when a Claim or Evidence is profile-specific; omit them for platform-neutral facts.
+- Evidence has repository ID, full commit SHA, path, locator, evidence type, and status.
+- checked_at / last_verified_at are recommended freshness metadata; do not fail a record solely because these timestamps are omitted when exact source revision provenance is valid.
 - Evidence-to-claim relation is supports/contradicts/qualifies.
-- Inferred claims include reasoning and assumptions.
+- Inferred claims include reasoning; include assumptions when they affect the inference.
 - Unknown claims identify evidence gaps.
 - Evidence locators resolve at the pinned revision where the host can verify them.
+- Validate task-specific extraction contracts against their own acceptance criteria; do not compare them to every optional global template field.
 - Build graph evidence is not used as runtime/IPC/startup evidence.
 
 ### 5. Page-Source Map and incremental update
 
 - Every substantive page has a Page-Source Map entry.
+- Required Page-Source Map fields are page ID/path/type/status, Claim IDs, and inspected source refs.
+- code_analysis_refs are required only when a code-detail page actually uses a Code Analysis Snapshot; depends_on_pages and review timestamps are conditional on known values.
 - Claim IDs and evidence/source references match the page.
 - Repository commits and changed paths are recorded at the inspected revision.
-- Dependent pages resolve.
+- Declared dependent pages resolve; do not invent dependencies to fill a field.
 - Stale evidence propagates to affected claims/pages.
 - Approval binding matches the candidate diff, Wiki revision, Source Manifest, and relevant source revisions.
 
