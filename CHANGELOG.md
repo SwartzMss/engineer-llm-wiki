@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refactor Ingest into a Process-driven first pass: reuse the revision-bound Init Discovery Snapshot, default to one baseline task per Process, make deep Code Analysis opt-in by need, and reserve Checkpoint/Session Handoff for long or interrupted runs.
+- Move Process Coverage Report generation to Lint/orchestration; keep Ingest focused on candidate Process knowledge, Claims/Evidence, and the Ingestion Report.
 - Refactor Wiki Schema into a minimal core knowledge layer, optional question-driven extensions, and separate provenance/workflow records.
 - Add Task-Specific Extraction Contracts so Ingest derives only the fields and relations required by each engineering question; add explicit criteria for promoting reusable Schema Extensions.
 - Make Process, Module, Interface, Workflow, System, and Platform Profile templates lightweight outlines rather than field-completion checklists.

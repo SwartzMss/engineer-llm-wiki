@@ -15,8 +15,8 @@
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
 - **代码分析**：Skill 源码分析是默认路径，C/C++ 也不例外。Tree-sitter 是可选的语法索引增强，仅在需要批量提取符号、include 和调用点候选时启用；不负责 C++ 语义解析，也不替代源码验证。
-- **Ingest**：Repository Discovery → Manifest-driven Process Inventory → bounded Analysis Tasks → Task Reports / Checkpoint → Process Wiki synthesis。这里的 Process Wiki synthesis 是 Ingest 内部把任务结果汇总为 Process 页面；它不同于后续可选的 System-level Integrate。每个声明的 Process 都必须有页面、经人工批准的明确排除，或可追踪的延期记录；任务完成不等于 Process 覆盖完成。
-- **上下文管理**：任务范围、逻辑单元级持久化、Sequential Session Handoff/Resume 与最小 Context Pack 均由 Skill/Prompt 规范；不依赖 Subagent 或独立运行时。
+- **Ingest**：复用 Init Report 中按源码版本绑定的 Repository Discovery Snapshot → Manifest-driven Process Inventory → 默认每个 Process 一个基础分析任务 → Claims / Evidence → Process Wiki。Ingest 不要求用户先提问；AI 自主梳理 Process 职责、边界、实现仓库、入口和未知项。只有确有必要时才增加深度分析任务；多任务、长任务或中断恢复时才启用 Checkpoint / Session Handoff。Process 覆盖仍由 Manifest 与 LINT-015 严格检查。
+- **上下文管理**：按任务边界控制源码读取和报告；短任务不强制创建 Checkpoint / Context Pack，只有多任务、长任务、中断或确需切换上下文时才启用恢复机制。
 - **质量门禁**：Process Coverage Completeness（LINT-015）+ Referential Integrity → 自动委派独立 Review Subagent → 风险分级的批量 Human Review → 显式授权发布；人工只处理关键决策，不逐条确认代码实体。
 - **状态管理**：Claim、Evidence、Change Set、Review、Human Decision 和 Publication 状态分开管理。
 - **输出语言**：Skill 指令以英文维护；Wiki 和报告默认简体中文。
@@ -47,8 +47,8 @@ Integrate 不是每次必经步骤：只有需要把多个 Process 的知识整�
 
 各操作职责：
 
-- `init`：一次性盘点 Superproject、Submodules、AGENTS.md、commit、Repository / Process / Profile 候选映射，并生成 Manifest 与 Wiki 骨架。
-- `ingest`：真正分析单个 Repository / Process；通过有边界的 Analysis Tasks 读取源码，生成 Claim-Evidence 对应的 Process 知识页面。
+- `init`：一次性盘点 Superproject、Submodules、AGENTS.md、commit、Repository / Process / Profile 候选映射，并在 Initialization Report 中记录可复用的 Repository Discovery Snapshot。
+- `ingest`：消费 Init Snapshot，按 Process 生成最小基础知识；AI 自主提出基础分析问题并通过有边界的任务读取源码，按需调用 Code Analysis，生成 Claim-Evidence 对应的 Process 页面。
 - `integrate`：按需整合多个 Process，形成 System 级架构、进程关系、接口和跨进程工作流。
 - `query`：查询已发布知识，明确区分事实、推断、未知和过期内容；需要保存答案时转入 `update`。
 - `update`：根据源码变化和 Page-Source Map，或明确要求保存的查询发现，生成候选增量更新。
