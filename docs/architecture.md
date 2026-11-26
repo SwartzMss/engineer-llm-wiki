@@ -31,10 +31,10 @@ The destination-root AGENTS.md provides portable maintenance instructions and a 
 
 ## 3. Knowledge production workflow
 
-1. **Source inventory** discovers the superproject, submodules, AGENTS.md files, repository revisions, and declared process/profile mappings.
-2. **Repository / Process mapping** establishes which repositories implement which processes and records evidence and mapping status.
-3. **Repository ingestion** analyzes one repository or process at a time and creates atomic claims and Process knowledge with evidence.
-4. **System integration** reconciles Process pages and creates cross-process architecture, interfaces, dependencies, workflows, and platform comparisons.
+1. **Init — Source inventory** discovers the superproject, submodules, AGENTS.md files, repository revisions, and declared process/profile mappings.
+2. **Init — Repository / Process mapping** establishes which repositories implement which processes and records evidence and mapping status; it also creates the Source Manifest and Wiki skeleton.
+3. **Ingest — Repository ingestion** is the first substantive knowledge-production step: it analyzes one repository or Process at a time and creates atomic claims and Process knowledge with evidence.
+4. **Integrate — Conditional System synthesis** runs only when cross-Process synthesis is in scope. It reconciles Process pages and creates System architecture, cross-process interfaces, dependencies, workflows, and platform comparisons; a single-Process analysis can omit this step.
 5. **Lint** checks schema, metadata, mappings, links, evidence references, Page-Source Map, profile scope, and sensitive-data rules.
 6. **Independent review** challenges claims against source evidence in a separate context.
 7. **Human review** approves, requests changes, or rejects the exact candidate snapshot.
@@ -133,8 +133,8 @@ Every relationship needs evidence, status, and profile scope when platform-depen
 Code Analysis adds implementation detail below Process pages without changing the Process-centric system model.
 
 - Run analysis independently for each Repository at its pinned full commit.
-- The code-wiki-code-analysis Skill remains the orchestrator and semantic authority. For any C/C++ source in scope, it must invoke the bundled Tree-sitter helper and pass the pinned Runtime/C/C++ Grammar preflight before source analysis; no target-project compile, Clang toolchain, MCP server, or external provider is required.
-- The helper persists normalized Component/Relation/Evidence JSONL artifacts and diagnostics in the candidate Change Set. Raw CST is not persisted by default. Missing, incompatible, or uninitializable parser dependencies block C/C++ Code Analysis and require a user-visible installation instruction; no source-only fallback is allowed.
+- The code-wiki-code-analysis Skill remains the orchestrator and semantic authority. Bounded source inspection is the default for C/C++ and other languages; Tree-sitter is an optional helper selected only when syntax-level indexing materially improves a task. No target-project compile, Clang toolchain, MCP server, or external provider is required.
+- When used successfully, the helper persists normalized Component/Relation/Evidence JSONL artifacts and diagnostics in the candidate Change Set. Raw CST is not persisted by default. Missing, incompatible, or uninitializable parser dependencies do not block source-first Code Analysis; the Skill continues with bounded source inspection and records the parser enhancement as unavailable.
 - CodeWiki or another external analyzer remains a separate future opt-in extension; its output must be reconciled against source.
 - Organize Module pages under `wiki/repositories/<repository-id>/modules/<module-id>/`.
 - Link Process pages to relevant Modules through an evidence-backed Process-to-Module mapping.
@@ -160,4 +160,4 @@ Generated claims remain provisional until Lint, independent Review, human approv
 
 ## 12. Explicitly deferred
 
-Phase one includes a mandatory Tree-sitter C/C++ syntax extractor and pinned prebuilt Runtime/Grammar dependencies for C/C++ Code Analysis. It does not include Clang AST, a target-project build, CodeWiki installation, a custom graph runtime, LangChain/LangGraph, MCP server, vector database, custom indexing service, or automatic source-code changes. Optional external Code Analysis provider outputs are governed by docs/code-analysis-provider.md and do not change the Skill-orchestrated implementation form.
+Phase one includes an optional Tree-sitter C/C++ syntax extractor and pinned prebuilt Runtime/Grammar dependencies for tasks that benefit from syntax indexing. It does not include Clang AST, a target-project build, CodeWiki installation, a custom graph runtime, LangChain/LangGraph, MCP server, vector database, custom indexing service, or automatic source-code changes. Optional external Code Analysis provider outputs are governed by docs/code-analysis-provider.md and do not change the Skill-orchestrated implementation form.

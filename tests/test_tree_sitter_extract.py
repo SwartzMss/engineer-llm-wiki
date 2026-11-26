@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the required Tree-sitter C/C++ Code Analysis preflight and extractor."""
+"""Tests for the optional Tree-sitter C/C++ syntax-index helper and extractor."""
 from __future__ import annotations
 
 import builtins
@@ -40,7 +40,7 @@ class PureHelperTests(unittest.TestCase):
         self.assertEqual(extractor.identity_quality("vehicle::(anonymous@20)::Manager"), "weak")
         self.assertEqual(extractor.identity_quality("vehicle::PowerManager"), "strong")
 
-    def test_missing_parser_or_grammar_blocks_with_install_instructions(self):
+    def test_missing_parser_or_grammar_reports_install_instructions(self):
         original_import = builtins.__import__
 
         for missing_module in ("tree_sitter", "tree_sitter_c", "tree_sitter_cpp"):
@@ -51,14 +51,14 @@ class PureHelperTests(unittest.TestCase):
                     return original_import(name, *args, **kwargs)
 
                 with patch("builtins.__import__", side_effect=import_without_selected_module):
-                    with self.assertRaisesRegex(RuntimeError, "Tree-sitter is REQUIRED") as raised:
+                    with self.assertRaisesRegex(RuntimeError, "Tree-sitter extractor was selected") as raised:
                         extractor.load_parsers()
 
                 self.assertIn("install_tree_sitter.py", str(raised.exception))
                 self.assertIn("--no-index", str(raised.exception))
 
     @unittest.skipUnless(HAS_TREE_SITTER, "pinned Tree-sitter wheels are required for version validation")
-    def test_incompatible_parser_versions_block_analysis(self):
+    def test_incompatible_parser_versions_block_extractor_run(self):
         wrong_versions = {
             "tree-sitter": "0.0.0",
             "tree-sitter-c": "0.24.2",
@@ -171,11 +171,11 @@ class ExtractorIntegrationTests(unittest.TestCase):
 
     def test_run_blocks_before_file_discovery_when_parser_is_unavailable(self):
         error = RuntimeError(
-            "Tree-sitter is REQUIRED for C/C++ Code Analysis; install the pinned prebuilt wheels."
+            "Tree-sitter extractor was selected but its runtime or grammar wheel is missing."
         )
         with patch.object(extractor, "load_parsers", side_effect=error), \
              patch.object(extractor, "select_paths") as select_paths:
-            with self.assertRaisesRegex(RuntimeError, "Tree-sitter is REQUIRED"):
+            with self.assertRaisesRegex(RuntimeError, "Tree-sitter extractor was selected"):
                 extractor.run(self.args())
 
         select_paths.assert_not_called()

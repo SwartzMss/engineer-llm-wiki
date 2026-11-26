@@ -24,7 +24,7 @@
 | Code Component | component_id + repository_id | Source-level file, type, function, or other indexed symbol |
 | Code Relation | relation_id | Typed, evidence-backed relationship between code entities |
 | Diagram Artifact | diagram_id | Derived visualization with source relation/evidence references |
-| Code Analysis Snapshot | analysis_id | Bounded Skill analysis pass; C/C++ source scope requires Tree-sitter syntax extraction, while external providers remain opt-in, bound to a repository commit and declared scope |
+| Code Analysis Snapshot | analysis_id | Bounded Skill source-analysis pass; optional Tree-sitter / external-provider artifacts are bound to a repository commit and declared scope when used |
 | Interface | interface_id | Contract between processes or with an external system |
 | Workflow | workflow_id | Multi-step or lifecycle behavior |
 | Platform Profile | profile_id | Atomic OS/deployment scope |
