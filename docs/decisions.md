@@ -84,7 +84,7 @@ Independent repositories may be processed separately, but inaccessible or failed
 
 **Status:** Accepted
 
-Ingest MUST discover repository structure before deep source inspection, plan bounded Analysis Tasks by engineering concern, read only task-relevant source ranges, and persist Task Reports plus a compact Checkpoint. Tasks are not split mechanically by file. Resume verifies pinned source revisions and the Wiki candidate/base before reusing results. Process Integration consumes durable reports first and performs targeted source re-reads only when needed. Host-native isolated Subagents may execute independent Ingest tasks; sequential Checkpoint/Resume remains the portable fallback. This workflow does not introduce a custom runtime, token service, database, or AST dependency.
+Ingest validates source identity, plans bounded Analysis Tasks by engineering concern, reads only task-relevant source ranges, and persists a Task Report for every completed or partial task. A compact Checkpoint is used for multi-task/long-running work, interruption, or resume rather than as mandatory bookkeeping for every short run. Tasks are not split mechanically by file. Resume verifies pinned source revisions and the Wiki candidate/base before reusing results. Process Integration consumes durable reports first and performs targeted source re-reads only when needed. Host-native isolated Subagents may execute independent Ingest tasks; sequential execution remains the portable default. ADR-022 further assigns initial repository discovery to Init and defines Snapshot reuse. This workflow does not introduce a custom runtime, token service, database, or AST dependency.
 
 
 ## ADR-015: Sequential Session Handoff for bounded Ingest
@@ -142,7 +142,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-021: Use a minimal core Schema with question-driven extraction
 
-**Status:** Proposed for the next Code LLM Wiki iteration
+**Status:** Accepted
 
 **Context:** The previous Schema catalogued many valid knowledge and workflow entities and supplied detailed templates. Although templates said to omit unsupported sections, the overall model could still be interpreted as a checklist that Init / Ingest should populate comprehensively. This encourages premature extraction, unnecessary fields, empty sections, and one-off schema growth before the actual engineering question is known.
 
@@ -155,4 +155,21 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Promote a task-local field or entity to a reusable Schema Extension only through an explicit reviewed change after its semantics, reuse, evidence rules, versioning, compatibility, and Lint implications are established.
 - Preserve Source Manifest schema v2 and LINT-015 Process delivery completeness. LINT-015 measures whether every in-scope Process has a valid page / approved omission / tracked deferral; it does not require every engineering topic or template section to be populated.
 
-**Consequences:** Initial Wiki generation becomes smaller and more focused. Knowledge grows through real questions and verified updates. Claim/Evidence quality, source pinning, Process coverage, independent Review, human approval, and publication rules remain unchanged. See docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, and references/analysis-task-template.md.
+**Consequences:** Initial Wiki generation becomes smaller and more focused. The first Process baseline can be produced without a user prompt; later knowledge grows through real questions and verified updates. Claim/Evidence quality, source pinning, Process coverage, independent Review, human approval, and publication rules remain unchanged. See docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, and references/analysis-task-template.md.
+
+## ADR-022: Process-driven baseline Ingest with Init discovery reuse
+
+**Status:** Accepted
+
+**Context:** Ingest repeated repository path discovery, entry-point searches, and Repository Map construction already performed during Init. Its task, checkpoint, and session artifacts could also be interpreted as mandatory overhead for every small first-pass Process. At the same time, making Ingest depend on a user-supplied question would prevent it from producing the first useful Process Wiki when no question had yet been asked.
+
+**Decision:**
+- Init owns initial repository discovery and records a concise, revision-bound Repository Discovery Snapshot in the Initialization Report. The Snapshot contains candidate navigation paths and mappings; it is not behavioral evidence.
+- Ingest validates and reuses the Snapshot. If it is missing or stale, Ingest performs targeted discovery only for the affected Repository/Process scope instead of repeating a full repository inventory.
+- Ingest is Process-driven, not user-question-gated. Its first pass creates one bounded baseline task per in-scope Process by default, covering responsibility/boundary, implementing repositories, evident entry point, known Profile applicability, and material unknowns.
+- The AI derives baseline questions itself. Additional startup, lifecycle, IPC, data-flow, concurrency, security, deployment, Module, Class, Function, and diagram analysis is added only when requested or materially needed.
+- Every completed or partial task retains a durable Task Report with exact Claim/Evidence and limitations. A compact Checkpoint, Context Pack, and Session Handoff are used only for multi-task/long-running/resumable work or a genuine context handoff; a short one-pass baseline does not create them solely for bookkeeping.
+- Ingest produces the candidate Process knowledge and returns it to the workflow orchestrator. The orchestrator generates the Process Coverage Report when a downstream stage requires it; Lint validates or refreshes the report before evaluating LINT-015. The orchestrator applies Lint, independent Review, Human Approval, and Publication according to the requested execution boundary.
+- Claim/Evidence requirements, Manifest `wiki_coverage`, LINT-015, source pinning, and publication gates remain unchanged.
+
+**Consequences:** Initial knowledge generation is cheaper and more predictable. Init discovery is reused rather than repeated, the first Ingest remains possible without a user prompt, and deeper code understanding grows only when a real Process concern justifies it. See `skills/code-wiki-init/SKILL.md`, `skills/code-wiki-ingest/SKILL.md`, `docs/context-management.md`, and `references/init-report-template.md`.

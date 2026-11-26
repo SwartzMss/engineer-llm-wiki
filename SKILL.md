@@ -22,7 +22,7 @@ This repository provides a portable set of Skills and Prompts for building and m
 11. Approval binds to an exact Wiki diff/revision and relevant Source Manifest/source revisions; material changes invalidate it.
 12. Human edits and accepted history must be preserved. Conflicts stop automatic application.
 13. Every declared Process has an explicit `wiki_coverage` disposition in Source Manifest schema v2. Task `coverage_status` is not Process delivery status; LINT-015 checks Manifest-to-page/disposition completeness.
-14. The Wiki Schema is a minimal storage contract, not an extraction checklist. Derive task-specific fields from the engineering question; create optional entity pages only when evidence and reuse justify them.
+14. The Wiki Schema is a minimal storage contract, not an extraction checklist. Derive task-specific fields from a user-supplied or AI-derived Process question; create optional entity pages only when evidence and reuse justify them.
 
 ## Normative documents
 
@@ -41,7 +41,7 @@ All Skills MUST follow:
 - docs/language-policy.md
 - docs/wiki-maintenance.md
 
-The Ingest Skill MUST additionally follow docs/context-management.md. Sequential Session Handoff/Resume is supported through durable Checkpoints, Handoff Notes, and minimal Context Packs; it does not require Subagents and cannot create a new host conversation unless the host exposes that capability.
+The Ingest Skill MUST additionally follow docs/context-management.md. Checkpoint/Resume and sequential Session Handoff are conditional recovery mechanisms for multi-task, long-running, interrupted, or context-constrained work; they are not mandatory artifacts for a short one-pass baseline. A handoff uses durable Checkpoints, Handoff Notes, and minimal Context Packs, does not require Subagents, and cannot create a new host conversation unless the host exposes that capability.
 
 The Code Analysis Skill and any Skill that creates or consumes Module, Code Component, Code Relation, Diagram, or Code Analysis Snapshot records MUST additionally follow docs/code-analysis-model.md and docs/code-analysis-provider.md.
 
@@ -55,7 +55,7 @@ Keep Skill instructions and reusable prompt templates in this repository in Engl
 
 - Initialize a source superproject/Wiki pair: use skills/code-wiki-init/SKILL.md.
 - Build repository-internal Module / Component / Code Relation knowledge when requested or useful: use skills/code-wiki-code-analysis/SKILL.md. It is a source-first Skill sub-workflow of Ingest, not a provider wrapper or replacement for Process analysis; Tree-sitter is optional.
-- Analyze one repository or process: use skills/code-wiki-ingest/SKILL.md. Ingest uses bounded Analysis Tasks and durable Checkpoint/Resume; do not load an entire repository into one context.
+- Analyze one repository or process: use skills/code-wiki-ingest/SKILL.md. Ingest reuses Init discovery, creates a Process-driven baseline without requiring a user question, and uses bounded Analysis Tasks; Checkpoint/Resume is conditional for longer or interrupted runs.
 - Synthesize multiple processes: use skills/code-wiki-integrate/SKILL.md.
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md; navigate from the index, perform bounded read-only source inspection when published Wiki knowledge is insufficient and pinned sources are available, and never write the Wiki during Query.
 - Refresh knowledge after source changes or save a requested query result: use skills/code-wiki-update/SKILL.md. Query capture produces a candidate change even when source commits have not changed.

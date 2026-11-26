@@ -10,6 +10,7 @@ This is a workflow contract, not a new runtime. It does not require a database, 
 
 ## 2. Concepts
 
+- **Init Discovery Snapshot:** the concise, revision-bound navigation handoff embedded in the Init Report, containing candidate paths and Process/Profile mappings. It is a discovery aid, not behavioral evidence.
 - **Analysis Plan:** the finite list of analysis tasks required for the selected Repository / Process / Profile scope.
 - **Analysis Task:** one bounded engineering question or concern, such as process entry, startup lifecycle, suspend/resume, IPC contract, thread/resource ownership, security, or deployment.
 - **Task Report:** the durable result of one task, including findings, exact evidence, unknowns, coverage, and follow-up work.
@@ -22,20 +23,22 @@ Analysis Tasks are not files, classes, or arbitrary line ranges. A task is defin
 
 A task should normally target one Process and one primary concern. Keep profile-specific behavior separate when evidence may differ. A deliberate cross-repository or cross-profile task is allowed when the relationship itself is the objective.
 
-## 3. Discovery before source reading
+## 3. Discovery ownership and reuse
 
-Discovery builds an inventory and identifies likely analysis boundaries. It is not a full code review.
+Init owns the initial repository discovery and records a concise Repository Discovery Snapshot in the Initialization Report. The Snapshot contains repository identity/path, pinned commit and working-tree state, AGENTS.md locations, candidate entry points/service definitions, relevant build/startup/deployment paths, selected public interfaces/docs/tests, and candidate Repository-to-Process / Process-to-Profile mappings.
 
-1. Verify repository identity, working tree state, and the exact pinned full commit SHA.
-2. Read applicable parent and repository AGENTS.md instructions once, plus key maintained project documentation.
-3. Inventory paths and file names; identify likely entry points, executable/service definitions, build targets, deployment files, configuration, public headers, and tests.
-4. Inspect relevant build and service metadata such as CMake, Android.bp/Android.mk, QNX service/startup configuration, permissions, and package definitions.
-5. Produce a Repository Map and candidate Repository-to-Process / Process-to-Profile mappings with explicit status and evidence.
+Ingest consumes that Snapshot rather than repeating the full discovery:
+
+1. Verify repository identity, working-tree state, submodule pins, and exact pinned full commit SHA against the Source Manifest and Init Report.
+2. Reuse candidate paths and mappings automatically only when repository identity, path, full commit, and a clean working-tree state match.
+3. Read applicable AGENTS.md instructions for the current Ingest execution, using the recorded paths. Do not recursively rediscover the same instruction files.
+4. If the Snapshot is missing, incomplete, or stale but the source checkout is clean and pinned, refresh only the affected repository/Process scope. Search the specific service definitions, entry points, build/startup configuration, deployment artifacts, public interfaces, documentation, or tests needed by that Process. A dirty tracked worktree blocks source analysis for that repository; do not treat uncommitted content as evidence at the pinned commit.
+5. Record targeted refreshes and their reasons in the Ingestion Report. Do not rebuild a repository-wide path inventory or Repository Map when valid Init data already exists.
 6. Do not bulk-open all .cpp, .c, .h, or .hpp files during discovery.
 
 Generated output, build directories, vendored dependencies, and unrelated test data are excluded by default. Include them only when the selected task requires them. Tests are valid evidence when they demonstrate behavior and should not be excluded categorically.
 
-File names, directory names, build targets, comments, and AGENTS.md descriptions are discovery hints, not sufficient proof of runtime behavior or platform support.
+File names, directory names, build targets, comments, AGENTS.md descriptions, and Snapshot entries are discovery hints, not sufficient proof of runtime behavior or platform support. Material Claims still require exact source Evidence.
 
 ## 4. Source-reading policy
 
@@ -57,20 +60,15 @@ CMake Graphviz DOT remains optional build-dependency evidence under docs/archite
 
 ## 5. Analysis planning and task execution
 
-Before deep source reading, create an Analysis Plan. Use references/analysis-task-template.md for each task.
+Create one compact Analysis Plan before deep source reading. Reconcile every Manifest Process exactly once and keep the Change Set coverage scope explicit. For a first-pass Ingest, create one baseline task per in-scope Process by default. Its objective is to establish responsibility/boundary, implementing repositories, evident entry point, known Profile applicability, and material unknowns. The AI derives these baseline questions; a user prompt is not required.
 
-The plan should:
-- identify the selected Repository, Process, and applicable Profile scope;
-- list task IDs, objectives, in-scope questions, exclusions, dependencies, candidate inputs, and acceptance criteria;
-- order dependent tasks explicitly;
-- separate independent concerns where doing so reduces context size;
-- include only analysis dimensions relevant to the actual Process.
+Add separate tasks only for materially distinct concerns, an explicit user scope, or work that would exceed a manageable context. Typical concerns include startup/shutdown, suspend/resume, IPC/interface, data flow, concurrency/resource ownership, security/permissions, deployment, and platform differences. These are optional examples, not a checklist.
 
-Typical task categories include process boundary and entry, startup/shutdown, suspend/resume, IPC/interface, data flow, concurrency/resource ownership, security/permissions, deployment, and platform differences. These are examples, not mandatory tasks for every Process.
+Each task identifies the Process/Repository/Profile scope, pinned revisions, objective, candidate inputs, exclusions, dependencies, and acceptance criteria. Add a task-specific extraction contract only when several structured fields or relationships are needed. Do not create one task per file.
 
 Execute one bounded task at a time unless the host supports genuinely isolated Subagents and the tasks are independent. When Subagents are available, provide each worker with an exact task packet, pinned source revisions, allowed scope, required evidence format, and read-only boundaries. Workers return Task Reports; the orchestrator validates evidence locators, reconciles findings, and performs canonical Wiki writes. Do not let concurrent workers overwrite the same Wiki page or metadata file.
 
-Subagent use is optional for Ingest. If the host does not support isolated Subagents, execute tasks sequentially and checkpoint between them. This does not weaken the separate mandatory independent-review requirement in docs/independent-review-execution.md.
+Subagent use is optional for Ingest. If the host does not support isolated Subagents, execute tasks sequentially. Use a Checkpoint when the run is multi-task/long-running, interrupted, resumed, or handed to a fresh context; a short one-pass baseline does not need one solely for bookkeeping. This does not weaken the separate mandatory independent-review requirement in docs/independent-review-execution.md.
 
 A task is complete only when:
 - its stated acceptance criteria have been addressed;
@@ -102,7 +100,7 @@ A **Session** is one sequential execution segment for an Ingest run, backed by o
 
 - A new Session exists only when execution actually continues in a fresh model context. Sending another message in the same conversation does not create a new Session.
 - Sessions execute sequentially in this workflow. Session Handoff does not require, imply, or create parallel Subagents.
-- Each Session consumes a bounded Context Pack and writes durable Task Reports and Checkpoint updates.
+- A Session uses a Context Pack and Checkpoint when it is part of a resumed or handed-off run. A short one-pass run may keep its task and run records without creating Session artifacts.
 - Session IDs are run-local logical IDs such as `session-0001`; do not invent host conversation IDs.
 - Increment the session sequence only after a genuinely fresh context has been opened.
 
@@ -112,10 +110,11 @@ Prefer handoff at a safe task or phase boundary. Handoff is useful when:
 - the host reports context usage at or above a configured project/host threshold;
 - the host warns that context is nearing its limit;
 - repeated large tool outputs or truncation indicate that the remaining work cannot be completed safely in the current context;
-- Discovery and Analysis Planning are complete and deep source analysis is about to begin;
-- the current task or a small group of related tasks is complete and the next work has a materially different focus;
-- Process Integration is about to begin after a large set of Ingest tasks;
+- the current task or a small group of related tasks is complete and a fresh context is genuinely needed to continue safely;
+- Process Integration is about to begin after a large set of Ingest tasks and context pressure makes a handoff useful;
 - the user requests a pause or the work must be resumed later.
+
+Do not hand off merely because Discovery/Planning ended, because one small task completed, or because a phase boundary exists. A handoff is a recovery mechanism, not a mandatory stage.
 
 Do not impose a universal utilization percentage. Use a configured threshold only when the host exposes a trustworthy usage indicator. If no indicator exists, use phase boundaries and qualitative warning signs; never claim to know the exact remaining budget.
 
@@ -161,25 +160,27 @@ Store working artifacts under the candidate Change Set, not in accepted Wiki pag
 
 - wiki/_meta/changes/<change-id>/ingestion/analysis-plan.md
 - wiki/_meta/changes/<change-id>/ingestion/tasks/<task-id>.md
-- wiki/_meta/changes/<change-id>/ingestion/checkpoint.yaml
-- wiki/_meta/changes/<change-id>/ingestion/sessions/session-<sequence>-handoff.md
-- wiki/_meta/changes/<change-id>/ingestion/sessions/session-<next-sequence>-context-pack.md
+- wiki/_meta/changes/<change-id>/ingestion/checkpoint.yaml (only for multi-task/long-running/resumable runs)
+- wiki/_meta/changes/<change-id>/ingestion/sessions/session-<sequence>-handoff.md (only when a real handoff occurs)
+- wiki/_meta/changes/<change-id>/ingestion/sessions/session-<next-sequence>-context-pack.md (only when a real handoff occurs)
 
 Use the exact paths available in the authorized Wiki workspace if its layout differs, and record that layout in the Ingestion Report.
 
-Update the Checkpoint:
+When a Checkpoint is in use, update it:
 - after each meaningful logical analysis unit has been persisted to its Task Report;
 - after each completed task;
 - whenever task coverage becomes partial or task execution becomes blocked;
 - before handing work to another context or Subagent;
 - before stopping because of context pressure or interruption.
 
+Do not create a Checkpoint solely for a short one-pass baseline. The Task Report and Ingestion Report are sufficient durable completion records for that case.
+
 For a Session Handoff, write the Task Report first, then the next Session's Context Pack, then the Handoff Note, and update the Checkpoint last. The Checkpoint is the commit marker and MUST NOT reference an artifact that has not been written.
 
 Keep the Checkpoint compact. Store task details and evidence in Task Reports; reference those artifacts by path rather than copying their contents into the Checkpoint.
 
-On resume:
-1. read the Checkpoint, referenced Handoff Note, and Context Pack for the new Session;
+When a run has a Checkpoint and is resumed:
+1. read the Checkpoint, referenced Handoff Note, and Context Pack for the new Session (if a handoff occurred);
 2. verify the Source Manifest, every relevant full source commit SHA, and the expected Wiki base/candidate workspace;
 3. load only the task definition and Task Report sections, Claims/Evidence, instructions, and source locators named by the Context Pack;
 4. continue from the recorded logical-unit cursor without repeating completed tasks or source reads;
@@ -191,7 +192,7 @@ If the Checkpoint is missing or inconsistent, do not guess where execution stopp
 
 ## 8. Process integration handoff
 
-Process integration should consume the Analysis Plan, Task Reports, Claim/Evidence records, Repository Map, Source Manifest, and relevant Page-Source Map entries.
+Process integration should consume the Analysis Plan, Task Reports, Claim/Evidence records, the Init Report's Repository Discovery Snapshot and mappings, Source Manifest, and relevant Page-Source Map entries. Do not create a second Repository Map when the Init mapping remains valid.
 
 Do not reload every source file already analyzed. Reopen source only to:
 - validate a cited locator;

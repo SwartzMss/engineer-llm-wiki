@@ -1,6 +1,6 @@
 # Analysis Plan Template
 
-Use one plan per Ingest run. The plan is the explicit work order for the declared Process inventory; it is not a substitute for per-task reports.
+Use one compact plan per Ingest run. The plan is the explicit work order for the declared Process inventory; it is not a substitute for per-task reports. For a first-pass baseline, create one task per in-scope Process by default. Add separate tasks only for materially distinct concerns that cannot be handled safely in that baseline task.
 
 ## Metadata
 
@@ -49,7 +49,7 @@ A task may support more than one Process only when the objective and evidence ge
 
 ## 4. Completion rules
 
-- Task completion is recorded only in the task report and Checkpoint.
+- Task completion is recorded in its Task Report and, when the run uses a Checkpoint, in that Checkpoint. A short one-pass run does not need a Checkpoint solely to record completion.
 - Process delivery completion is recorded separately in the Source Manifest \`wiki_coverage\` and Process Coverage Report.
 - A completed task does not automatically set a Process to \`documented\`.
 - A Process is \`documented\` only after its primary page exists, declares the correct Process ID, and has a matching Page-Source Map entry.

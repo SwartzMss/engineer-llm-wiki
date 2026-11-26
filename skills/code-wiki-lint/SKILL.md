@@ -24,7 +24,7 @@ Follow docs/wiki-maintenance.md for maintenance-file validation. Administrative 
 - Claim-Evidence records.
 - Page-Source Map.
 - Available pinned source repositories or source locator access.
-- Change ID and declared review scope, including the Change Set `process_coverage_scope` and Process Coverage Report when Process inventory/pages are affected.
+- Change ID and declared review scope, including the Change Set `process_coverage_scope`, Analysis Plan, and Process Coverage Report if one was already generated. When Process inventory/pages are affected, ensure the orchestrator has generated the report; if it is missing or stale, Lint generates/refreshes it before evaluating LINT-015.
 
 If a required input is missing, report the affected checks as FAIL or NOT RUN/PARTIAL according to whether the missing input is itself a schema violation or an unavailable capability.
 
@@ -50,7 +50,7 @@ If a required input is missing, report the affected checks as FAIL or NOT RUN/PA
 
 ### 2.1 Process inventory completeness (LINT-015)
 
-Run LINT-015 whenever the Source Manifest or a Process page is added, changed, removed, or when the run origin is Init / Ingest / Integrate. For unrelated changes, record PASS as not applicable with the exact scope rationale.
+Run LINT-015 whenever the Source Manifest or a Process page is added, changed, removed, or when the run origin is Init / Ingest / Integrate. Before evaluating it, validate the Process Coverage Report; if absent or stale, generate/refresh it from the Manifest, Change Set scope, Analysis Plan, Process pages, omission decisions, Page-Source Map, and `process_inventory` discovery record. For unrelated changes, record PASS as not applicable with the exact scope rationale.
 
 - Require Source Manifest schema version 2, a root process_inventory discovery record, and a wiki_coverage object on every Process entry. A legacy schema-version-1 Manifest or missing discovery/disposition fields is FAIL until explicitly migrated; never infer intentionally_omitted.
 - Read process_coverage_scope from the Change Set; do not infer scope from the pages that happened to be generated. full_manifest evaluates every Manifest Process. selected_processes requires a non-empty list of IDs that all resolve plus an explicit out-of-scope reason. The Analysis Plan and Process Coverage Report must match the Change Set scope exactly.

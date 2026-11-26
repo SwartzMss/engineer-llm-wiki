@@ -42,6 +42,8 @@ Optional:
 4. Discover AGENTS.md files in each accessible repository and read them before analyzing that repository.
 5. Record inaccessible, uninitialized, permission-denied, and mismatched repositories explicitly.
 6. Identify candidate processes from executable entry points, service definitions, init/service configuration, build targets, documentation, and explicit project metadata.
+
+For each inspected repository, record a compact set of candidate navigation paths in the Initialization Report: relevant entry points/service definitions, build or startup configuration, deployment artifacts, public interfaces, maintained documentation, and tests. Record only useful candidates, not an exhaustive file listing. These are discovery hints, not verified implementation claims.
 7. Create Repository-to-Process mappings with status confirmed/candidate/unknown/rejected and evidence refs. Do not equate repository = process.
 8. Create Process-to-Platform Profile mappings separately with support status supported_verified/present_unverified/unsupported_verified/unknown.
 9. Ask the human only where a materially ambiguous mapping cannot be resolved from source evidence. Preserve unresolved mappings as Unknown until answered.
@@ -55,6 +57,7 @@ Optional:
 
 - Source Manifest with an explicit pending Wiki coverage disposition for every declared Process.
 - Repository inventory with checkout status and AGENTS.md inventory; create repository pages using references/repository-template.md when they add durable value.
+- Repository Discovery Snapshot embedded in the Initialization Report, bound to each repository's identity, path, pinned commit, and working-tree state.
 - Repository-to-Process mapping table.
 - Process-to-Profile applicability table.
 - Wiki directory skeleton and index.
@@ -70,6 +73,7 @@ Optional:
 - Repository and Process are modeled separately.
 - Every declared Process has a stable ID, candidate/confirmed mapping state, and schema-version-2 `wiki_coverage` initialized to `pending`.
 - Report inaccessible or uninspected repositories and unresolved Process candidates; do not claim a complete Process inventory when source discovery is partial.
+- Record only a concise set of candidate navigation paths in the Init Report; bind them to the exact repository revisions and working-tree states, and label them as hints rather than behavioral evidence.
 - Set process_inventory.discovery_status to complete only when the superproject and every declared repository were inspected at their pinned revisions; otherwise use partial/blocked and list exact gaps.
 - Profile applicability is attached to Process, not blindly inherited from Repository.
 - No unsupported process/profile relationship or architecture Claim is asserted.

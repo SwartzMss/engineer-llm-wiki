@@ -1,6 +1,6 @@
 # Analysis Task Template
 
-Use one task per bounded engineering question or concern, not one task per file. Keep the objective narrow enough to complete and verify within a manageable context.
+Use one task per bounded engineering question or concern, not one task per file. For a first-pass Process baseline, one task may cover the small baseline questions together. Split only when concerns have independent objectives or would exceed a manageable context.
 
 ## Task definition
 
@@ -39,9 +39,9 @@ This contract is local to this task. It does not add fields to the global Wiki S
 - Context handoff / Subagent invocation (if applicable):
 - Tool/output limitations:
 
-## Progress ledger
+## Progress ledger (optional)
 
-Record each meaningful logical analysis unit when its result and evidence have been persisted. Do not create one row per file or trivial tool call.
+Use only for multi-step, long-running, interrupted, or resumable tasks. For a small one-pass baseline, omit this section. When used, record meaningful logical units only; do not create one row per file or trivial tool call.
 
 | Unit ID | Question / symbol / behavior traced | Status | Durable findings / Evidence IDs | Resume cursor |
 |---|---|---|---|---|
@@ -74,7 +74,7 @@ Use exact pinned revisions and resolvable locators. Do not invent line numbers o
 | Unknown / conflict | Why unresolved | Required source or decision | Follow-up task ID |
 |---|---|---|---|
 
-## Handoff
+## Handoff (only when a real handoff occurs)
 
 - Durable output path:
 - Checkpoint updated: yes / no
