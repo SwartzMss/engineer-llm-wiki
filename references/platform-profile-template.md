@@ -1,59 +1,24 @@
 # Platform Profile Page Template
 
-## Metadata
+Create a separate Profile page only when profile-specific facts form a useful, reusable body of knowledge. The Source Manifest may record profile identity and applicability without requiring a detailed Profile page.
 
-- Profile ID: qnx / android / linux-tbox
-- OS:
-- Deployment context:
-- Applicability status:
-- Source repositories and revisions:
-- Last reviewed:
+## Minimum content
 
-## 1. Identity and scope
+- Profile ID (`qnx`, `android`, or `linux-tbox`).
+- OS and confirmed deployment context.
+- Applicability status and source repositories / revisions.
+- Claims and Evidence supporting material facts.
 
-Describe the OS and confirmed deployment context. Do not infer product context from the OS name.
+## Optional attributes
 
-## 2. Runtime environment
+Record only values actually inspected or explicitly confirmed:
 
-- CPU / architecture:
-- OS release:
-- BSP / vendor:
-- Init or service manager:
-- Toolchain / compiler:
-- Filesystem / mount layout:
-- Resource constraints:
+- CPU / architecture, OS release, BSP / vendor;
+- init / service manager and toolchain;
+- filesystem / mount layout and resource constraints;
+- IPC, service discovery, logging, diagnostics;
+- device / resource access, security model;
+- package / deployment model;
+- startup, shutdown, suspend / resume, recovery, update, and failure behavior.
 
-Record only inspected or explicitly confirmed values.
-
-## 3. Process applicability
-
-| Process ID | Support status | Evidence refs | Constraints |
-|---|---|---|---|
-
-Use supported_verified / present_unverified / unsupported_verified / unknown.
-
-## 4. Platform services and mechanisms
-
-- IPC mechanisms:
-- Service discovery:
-- Logging / diagnostics:
-- Device and resource access:
-- Security model:
-- Package / deployment model:
-
-## 5. Lifecycle and system behavior
-
-- Boot / startup:
-- Shutdown:
-- Suspend / resume:
-- Recovery:
-- Update:
-- Failure behavior:
-
-## 6. Cross-profile differences
-
-Compare only with profiles whose relevant source has been inspected. Keep claims profile-scoped and evidence-backed.
-
-## 7. Claim-Evidence index and unknowns
-
-List material claims, evidence refs, assumptions, unresolved questions, and source paths needed to resolve them.
+Process applicability may be shown as a table when it helps navigation. Do not infer support from repository-level observations. Compare profiles only where both sides have been inspected. Omit empty fields and sections.

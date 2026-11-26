@@ -1,6 +1,6 @@
 ---
 name: code-wiki-integrate
-description: Synthesize reviewed process-level knowledge from multiple repositories into system-level architecture, interfaces, runtime dependencies, data flows, startup sequences, and platform-specific workflows.
+description: Synthesize reviewed process-level knowledge from multiple repositories into question-relevant system-level architecture and evidence-backed cross-process relationships, creating Interface / Workflow extensions only when warranted.
 ---
 
 # code-wiki-integrate
@@ -11,7 +11,7 @@ Build the system-level view across independent processes and repositories withou
 
 ## Normative references
 
-Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Use references/system-template.md, references/interface-template.md, references/workflow-template.md, references/process-coverage-report-template.md, and references/integration-report-template.md.
+Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Use references/system-template.md, references/interface-template.md, references/workflow-template.md, references/process-coverage-report-template.md, and references/integration-report-template.md.
 
 Follow docs/wiki-maintenance.md for navigation, cross-links, and operation logging.
 
@@ -39,14 +39,14 @@ Candidate Process pages may be used to draft candidate System pages only if thei
 4. Build the initial integration view from Process pages, atomic Claims, Evidence records, and completed Task Reports. Preserve candidate, partial, stale, and unknown states.
 5. Do not reread entire repositories or repeat completed Ingest analysis. Reopen only the exact source ranges needed to validate evidence, resolve contradictions, inspect both sides of an interface, or answer a specific cross-process question.
 6. If a missing relationship requires substantial new source analysis, define a focused follow-up Analysis Task under the current Change Set, execute it with the context-bounded Ingest rules, and checkpoint the result.
-7. Compare interface providers and consumers. Verify both sides where possible.
+7. For interfaces relevant to the selected integration question, compare providers and consumers and verify both sides where possible. Do not attempt an exhaustive interface inventory by default.
 8. Classify each relationship precisely: build_depends_on, runtime_depends_on, communicates_with, provides_interface/consumes_interface, starts_before, or runs_on.
 9. Create a relationship only when evidence supports its type, direction, endpoints, and profile scope. Otherwise record it as candidate/unknown.
 10. Build System architecture and process maps with Claim-Evidence references.
-11. Analyze startup, shutdown, suspend/resume, recovery, and data-flow workflows separately for each applicable Platform Profile.
+11. Analyze startup, shutdown, suspend/resume, recovery, or data-flow workflows only when they are relevant to the selected scope or explain a material cross-Process dependency. Keep each profile separate where behavior differs; do not enumerate every lifecycle topic by default.
 12. Compare QNX, Android, and Linux-TBOX only where both sides of the comparison have been inspected.
 13. Identify contradictions between Process pages, Task Reports, source configuration, interface definitions, and System-level claims.
-14. Update System pages, relationship records, Interface/Workflow pages, and Page-Source Map dependencies. Add contextual links among these pages and their Process pages, synchronize wiki/index.md, and persist the integration report and observed integrate event before freezing the candidate. Defer later gate events outside the frozen snapshot under docs/wiki-maintenance.md.
+14. Update the System page and relevant evidence-backed relationships. Create or update Interface / Workflow pages only when their contract or sequence is important and reusable; otherwise record the findings on the System / Process pages. Update Page-Source Map dependencies, contextual links, and wiki/index.md, then persist the integration report and observed integrate event before freezing the candidate. Defer later gate events outside the frozen snapshot under docs/wiki-maintenance.md.
 15. Generate/update the Process Coverage Report for the declared scope. Verify that every in-scope Manifest Process has a documented page or an explicitly approved omission; pending/deferred entries remain gaps. A selected-processes run must disclose the manifest-wide result.
 16. Check the requested execution boundary first. Run Lint only if in scope; after PASS, verify the immutable binding under docs/snapshot-binding.md and automatically delegate skills/code-wiki-review/SKILL.md through references/review-agent-task-template.md only if Review is in scope. Wait for a completed, snapshot-bound report. When requested Review cannot be delegated/isolated, set execution NOT_RUN, decision null, Change Status pending_llm_review, and run outcome BLOCKED; never misclassify a user-selected stop this way. Keep results as a proposed diff until human approval and authorized publication.
 
@@ -54,8 +54,8 @@ Candidate Process pages may be used to draft candidate System pages only if thei
 
 - System overview and Process inventory.
 - Evidence-backed architecture and relationship map.
-- Interface catalog with provider/consumer evidence.
-- Profile-specific startup/lifecycle workflows.
+- Relevant Interface contracts with provider/consumer evidence, when warranted.
+- Relevant profile-specific workflows, when in scope and supported.
 - Cross-profile differences and explicit unknowns.
 - Integration conflicts and open questions.
 - Process Coverage Report for the declared scope.

@@ -138,3 +138,21 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Do not infer overload resolution, runtime reachability, control flow, data flow, or execution order from syntax-only parser output.
 
 **Consequences:** Ordinary Ingest and C/C++ Code Analysis no longer require parser installation. The existing Tree-sitter extractor, wheelhouse, normalized JSONL format, and integrity tests remain available for tasks that benefit from syntax indexing. No Clang AST, target-project build, MCP service, or external analyzer is introduced by this decision.
+
+
+## ADR-021: Use a minimal core Schema with question-driven extraction
+
+**Status:** Proposed for the next Code LLM Wiki iteration
+
+**Context:** The previous Schema catalogued many valid knowledge and workflow entities and supplied detailed templates. Although templates said to omit unsupported sections, the overall model could still be interpreted as a checklist that Init / Ingest should populate comprehensively. This encourages premature extraction, unnecessary fields, empty sections, and one-off schema growth before the actual engineering question is known.
+
+**Decision:**
+- Define a small stable core knowledge layer: System, Repository, Process, Claim, and Evidence.
+- Treat Module, Code Component, Code Relation, Diagram Artifact, Interface, Workflow, Platform Profile, and Architecture Decision as optional question-driven extensions.
+- Keep Source Manifest, Page-Source Map, Code Analysis Snapshot, Change Set, Review Report, Human Decision, and task / checkpoint records as separate provenance and workflow artifacts. Their correctness constraints remain strict where they protect source identity, Process coverage, traceability, approval, or publication.
+- Derive a Task-Specific Extraction Contract from the actual engineering question when multiple attributes or structured relationships are needed. The contract is local to the task and does not automatically change the global Schema.
+- Allow Query to perform bounded read-only source inspection when accepted Wiki knowledge is insufficient and the pinned source is available. Query never writes Wiki knowledge; requested persistence routes through Update.
+- Promote a task-local field or entity to a reusable Schema Extension only through an explicit reviewed change after its semantics, reuse, evidence rules, versioning, compatibility, and Lint implications are established.
+- Preserve Source Manifest schema v2 and LINT-015 Process delivery completeness. LINT-015 measures whether every in-scope Process has a valid page / approved omission / tracked deferral; it does not require every engineering topic or template section to be populated.
+
+**Consequences:** Initial Wiki generation becomes smaller and more focused. Knowledge grows through real questions and verified updates. Claim/Evidence quality, source pinning, Process coverage, independent Review, human approval, and publication rules remain unchanged. See docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, and references/analysis-task-template.md.

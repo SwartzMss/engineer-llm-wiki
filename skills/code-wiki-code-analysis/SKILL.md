@@ -19,6 +19,7 @@ Follow:
 - docs/code-analysis-model.md
 - docs/code-analysis-provider.md
 - docs/wiki-schema.md
+- docs/question-driven-extraction.md
 - docs/claim-evidence-model.md
 - docs/context-management.md
 - docs/skill-contracts.md

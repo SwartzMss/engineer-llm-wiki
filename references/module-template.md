@@ -1,101 +1,41 @@
 # Module Wiki Page Template
 
-Use only for a repository-internal logical Module. A Module is not automatically a Process, executable, runtime service, or deployment boundary. Omit unsupported sections and record material gaps as Unknown.
+Use only for a repository-internal logical Module that adds durable value to the selected Process or engineering question. A Module is not automatically a Process, executable, service, or runtime boundary.
 
-## Metadata
+## Minimum metadata
 
-- Page ID:
-- Module ID:
-- Repository ID:
-- Parent Module ID:
-- Child Module IDs:
-- Source Manifest version:
-- Source revisions:
-- Code Analysis Snapshot:
-- Applicable Process IDs and mapping status:
-- Profile / build-configuration scope:
-- Wiki content status:
-- Change ID:
-- Last reviewed:
+Use the common page frontmatter from `docs/wiki-schema.md`, plus:
 
-## 1. Module Overview
+- `module_id`;
+- `repository_id`.
 
-- Responsibility and evidence-backed boundary:
-- What the Module owns:
-- What it explicitly does not own:
-- Entry points / registration points:
-- Mapping to Process IDs and evidence:
-- Open questions:
+Add parent/child Module IDs, Process mappings, Profile/build scope, and Code Analysis Snapshot references only when they are known and used.
 
-## 2. Internal Structure
+## Overview
 
-- Component groups:
-- Important Class / Struct / Interface:
-- Key Function / Method:
-- Public APIs and extension points:
-- Child Modules:
-- Component index references:
+Describe the Module's evidenced responsibility and boundary. Preserve candidate / ambiguous grouping where the boundary is uncertain.
 
-Use stable component IDs and preserve source identifiers exactly. Do not create a separate Markdown page for every symbol.
+## Selected implementation details
 
-## 3. Architecture and Relationships
+Include only components that explain the Module or answer the active engineering question:
 
-- Module dependency diagram:
-- Internal component diagram:
-- Incoming / outgoing dependencies:
-- Interfaces provided / consumed:
-- Resolved and unresolved relations:
-- Provider and analysis limitations:
+- important files, classes, functions, and public APIs;
+- entry / registration points;
+- state and resource ownership;
+- callers / callees when verified;
+- interfaces and dependencies;
+- concurrency, failure, or lifecycle behavior when relevant.
 
-Every material edge must link to a Code Relation and its source Evidence.
+Keep ordinary symbols in an index. Do not create a page for every function.
 
-## 4. Key Code Details
+## Relations and diagrams (optional)
 
-For each high-value component:
+Record only useful, evidence-backed relations. Create diagrams only when they improve understanding and their semantics are supported by source evidence. A static call graph is not a runtime sequence.
 
-- Component ID and kind:
-- Qualified symbol and signature:
-- Responsibility:
-- Callers / callees:
-- State or data it reads/writes:
-- Error handling:
-- Thread / lock / resource ownership (only when evidenced):
-- Source path, line range, repository commit:
-- Claim IDs and Evidence IDs:
+## Task-specific findings
 
-## 5. Execution and Data Flow
+Use a task-specific extraction contract when several attributes or relations must be collected. Do not make the same set of fields mandatory for every Module.
 
-- Call graph:
-- Control-flow graph (only when supplied by a capable analyzer):
-- Sequence diagram (only with execution-order evidence):
-- State transitions:
-- Data flow:
-- Failure and recovery paths:
+## Unknowns and maintenance
 
-A static call graph is not a runtime sequence. Mark inferred or incomplete edges and list unresolved dispatch/callback boundaries.
-
-## 6. Platform and Build Variants
-
-- Applicable Process/Profile mappings:
-- Build configuration IDs and compile flags digest:
-- Conditional compilation differences:
-- Platform-specific implementations:
-- Uninspected variants and Unknown behavior:
-
-Do not infer Profile support from a file, macro, target, or Module name alone.
-
-## 7. Constraints and Open Questions
-
-Separate verified constraints, inferred constraints, parser/provider limitations, conflicting evidence, and uninspected scope.
-
-## 8. Claim-Evidence Index
-
-Map each material statement and diagram edge to Claim IDs and exact source Evidence.
-
-## 9. Update and Review Metadata
-
-- Page-Source Map entry:
-- Code Analysis Snapshot:
-- Affected dependent pages:
-- Last accepted change:
-- Current review status:
+Separate verified facts, inferences, unresolved relations, unsupported variants, and uninspected scope. Link material claims to Evidence and keep the Page-Source Map synchronized. Omit empty sections.

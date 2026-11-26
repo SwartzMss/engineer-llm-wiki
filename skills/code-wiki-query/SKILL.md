@@ -11,9 +11,15 @@ Answer engineering questions from accepted Wiki knowledge without silently turni
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, and docs/language-policy.md.
+Follow docs/skill-contracts.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, and docs/language-policy.md.
 
 Follow docs/wiki-maintenance.md for index-first navigation, optional query logging, and requested knowledge capture.
+
+## Inputs
+
+- User's engineering question and the accepted Wiki snapshot / index.
+- Relevant Process / Profile scope and source references.
+- Optional pinned source checkout with full commit SHA when bounded read-only source inspection is needed because Wiki knowledge is insufficient.
 
 ## Default trust policy
 
@@ -22,6 +28,7 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 - Do not treat a verified Claim as proof that its page/change is approved; check page/change publication status separately.
 - If the user explicitly asks to inspect candidate or historical content, label its state and revision clearly.
 - Distinguish verified facts, inferences, unknowns, and conflicts.
+- Derive a task-specific extraction contract from the question when multiple fields or relationships are needed. Do not require or invent a global schema extension for a one-off question.
 - For a new publication with publication_record_ref, verify its completed receipt, binding, and observed finalization commit under docs/publication-recovery.md before exposing that change's new knowledge. Accepted/published labels alone cannot bypass an incomplete or corrupt receipt. Legacy changes without this mechanism retain their prior checks.
 
 ## Procedure
@@ -30,12 +37,13 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 2. Identify relevant Process IDs and Platform Profile(s).
 3. Read the relevant published Wiki pages, Claim-Evidence records, and source references.
 4. Check page/change publication status, Claim status, Evidence status, and source revision freshness.
-5. Answer with applicable scope and distinguish facts from inference.
-6. Cite repository, full commit, path, and line/symbol/configuration locator for material claims.
-7. If evidence is insufficient, say exactly what is unknown and identify the source or profile that must be inspected.
-8. If sources conflict, disclose the conflict; do not choose a side without a documented resolution.
-9. Keep ordinary queries read-only, including the log. Append a redacted query event only when an explicit request or existing local query_logging policy authorizes log-only writes; a strict read-only request overrides that policy. Do not update pages, index, Claims, or publication state as a logging side effect.
-10. If the user requests saving useful findings, use the query-capture mode in skills/code-wiki-update/SKILL.md and references/query-capture-template.md. Preserve the request's scope and existing authorization. Capture is a separate candidate write with ordinary quality gates, not immediate acceptance of this answer. Without a save request, suggest a concrete knowledge gap only when useful and create no capture file.
+5. If the Wiki does not answer the question and the pinned source is available, perform bounded read-only source inspection guided by the task-specific extraction contract. Search first and read only the source needed to answer the question; inspect counterpart implementations / tests when the claim requires them.
+6. Answer with applicable scope and distinguish facts from inference.
+7. Cite repository, full commit, path, and line/symbol/configuration locator for material claims.
+8. If Wiki and source evidence are insufficient or unavailable, say exactly what is unknown and identify the source or profile that must be inspected.
+9. If sources conflict, disclose the conflict; do not choose a side without a documented resolution.
+10. Keep ordinary queries read-only, including Wiki files and the log. Read-only source inspection is allowed; it does not authorize writing pages, index, Claims, maps, or schema changes. Append a redacted query event only when an explicit request or existing local query_logging policy authorizes log-only writes; a strict read-only request overrides that policy.
+11. If the user requests saving useful findings, use the query-capture mode in skills/code-wiki-update/SKILL.md and references/query-capture-template.md. Preserve the request's scope and existing authorization. Capture is a separate candidate write with ordinary quality gates, not immediate acceptance of this answer. Without a save request, suggest a concrete knowledge gap only when useful and create no capture file.
 
 ## Cross-platform questions
 

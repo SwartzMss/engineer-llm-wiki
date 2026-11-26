@@ -34,7 +34,7 @@ The destination-root AGENTS.md provides portable maintenance instructions and a 
 1. **Init — Source inventory** discovers the superproject, submodules, AGENTS.md files, repository revisions, and declared process/profile mappings.
 2. **Init — Repository / Process mapping** establishes which repositories implement which processes and records evidence and mapping status; it also creates the Source Manifest and Wiki skeleton.
 3. **Ingest — Repository ingestion** is the first substantive knowledge-production step: it analyzes one repository or Process at a time and creates atomic claims and Process knowledge with evidence.
-4. **Integrate — Conditional System synthesis** runs only when cross-Process synthesis is in scope. It reconciles Process pages and creates System architecture, cross-process interfaces, dependencies, workflows, and platform comparisons; a single-Process analysis can omit this step.
+4. **Integrate — Conditional System synthesis** runs only when cross-Process synthesis is in scope. It reconciles Process pages and records only the cross-Process architecture, relationships, interfaces, workflows, or platform differences relevant to the selected question; it is not an exhaustive catalogue, and a single-Process analysis can omit this step.
 5. **Lint** checks schema, metadata, mappings, links, evidence references, Page-Source Map, profile scope, and sensitive-data rules.
 6. **Independent review** challenges claims against source evidence in a separate context.
 7. **Human review** approves, requests changes, or rejects the exact candidate snapshot.
@@ -45,18 +45,14 @@ The destination-root AGENTS.md provides portable maintenance instructions and a 
 
 - **System:** the complete software system assembled from multiple repositories and processes.
 - **Repository:** a versioned source repository. A repository may implement one or multiple processes; a process may span multiple repositories.
-- **Module:** a logical code grouping scoped to one Repository; it is not automatically a Process, executable, or runtime boundary.
-- **Code Component:** a source-level entity such as File, Class, Struct, Function, Method, or Interface.
-- **Code Relation:** an evidenced relation such as calls, includes, inherits, implements, reads, writes, or depends_on.
-- **Diagram Artifact:** a source-bound visualization derived from Code Relations and Claims/Evidence.
-- **Process:** the primary unit of engineering knowledge. A process page describes responsibility, boundaries, lifecycle, interfaces, runtime dependencies, data flow, security, deployment, and constraints.
-- **Interface:** a contract between processes or between a process and an external system.
-- **Workflow:** behavior spanning time or multiple components, such as startup, shutdown, suspend/resume, recovery, or update.
-- **Platform Profile:** an atomic platform/deployment configuration. Phase one defines QNX, Android, and Linux-TBOX.
-- **Claim:** one atomic statement with an explicit scope and Claim-Evidence mapping.
-- **Evidence:** a source locator at a pinned repository commit.
-- **Change Set:** a proposed Wiki diff moving through Lint, independent review, human approval, and publication.
-- **Page-Source Map:** a reverse index connecting Wiki pages to claims, source paths/revisions, and dependent pages.
+The knowledge model is question-driven, not a fixed field checklist:
+
+- **Core anchors:** System, Repository, and Process define scope; Process is the primary unit of engineering knowledge.
+- **Claim / Evidence:** the stable fact-and-provenance layer used for every material conclusion.
+- **Optional implementation extensions:** Module, Code Component, Code Relation, and Diagram Artifact are created only when code-level detail or downstream use justifies them.
+- **Optional domain extensions:** Interface, Workflow, Platform Profile, and Architecture Decision are created only when the question, evidence, and reuse value justify them.
+- **Operational records:** Source Manifest, Code Analysis Snapshot, Change Set, Review Report, Human Decision, and Page-Source Map support provenance and governance; they are not a checklist of topics to generate.
+- A Process page records only the responsibility, boundaries, and engineering topics relevant to inspected tasks. Lifecycle, interfaces, runtime dependencies, data flow, security, deployment, and constraints are optional sections, not mandatory fields.
 
 ## 5. Repository / Process / Profile mapping
 
@@ -90,28 +86,19 @@ Do not assume QNX means IVI or Android means IVI. Those associations must come f
         changes/<change-id>/
           change-set.yaml
           reports-and-decisions.md
-      system/
+      system/                       # only when cross-Process synthesis is in scope
         overview.md
-        architecture.md
-        process-map.md
       processes/
         <process-id>/
-          overview.md
-          common/
-          profiles/
-            qnx/
-            android/
-            linux-tbox/
-      repositories/<repository-id>/
+          overview.md                # required for each in-scope Manifest Process
+          profiles/                  # only for relevant, inspected profile-specific knowledge
+      repositories/<repository-id>/  # only when repository pages add durable value
         overview.md
-        modules/<module-id>/
-          overview.md
-          architecture.md
-          components.md
-      interfaces/
-      workflows/
-      platform-profiles/
-      decisions/
+        modules/<module-id>/          # only for useful code-level detail
+      interfaces/                    # only for durable, relevant contracts
+      workflows/                     # only for relevant, evidence-backed sequences
+      platform-profiles/             # only when a separate Profile page adds value
+      decisions/                     # actual recorded decisions only
 
 Only create profile pages for profiles that the process actually supports. Do not create empty pages for unsupported combinations. Common knowledge requires evidence across every applicable profile.
 

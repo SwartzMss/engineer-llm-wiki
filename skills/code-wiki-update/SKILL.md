@@ -11,7 +11,7 @@ Refresh affected knowledge or retain a requested query finding as a candidate ch
 
 ## Normative references
 
-Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md, references/process-coverage-report-template.md, and references/update-report-template.md.
+Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md, references/process-coverage-report-template.md, and references/update-report-template.md.
 
 Follow docs/code-analysis-model.md and docs/code-analysis-provider.md for Module, Component, Relation, Diagram, and provider snapshot changes.
 
@@ -56,10 +56,11 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 ## Query-capture procedure
 
 1. Confirm the authorized finding/scope from the user's request; read the destination entry point, accepted index/pages, manifest/map, exact source revisions, and human edits.
-2. Locate the best existing page to extend. Create a new page only when its scope is distinct, using an existing entity type. Report a no-op if the requested knowledge is already represented accurately.
+2. Locate the best existing page to extend. Create a new page or optional entity only when its scope is distinct and durable reuse justifies it. Do not create a new global field or entity type for a one-off question. Report a no-op if the requested knowledge is already represented accurately.
 3. Create a new draft Change Set with origin query_capture and a query-capture.md record using references/query-capture-template.md. Record the question as a bounded summary; do not persist the full chat.
-4. Reuse existing Claim IDs and original Evidence where they support the same fact. Inspect evidence for new conclusions; create new atomic Claims with justified verified/inferred/unknown status. Neither a prior answer nor a Wiki summary substitutes for original source evidence. Use bounded Ingest for authorized missing source inspection.
+4. Reuse existing Claim IDs and original Evidence where they support the same fact. Inspect evidence for new conclusions; create new atomic Claims with justified verified/inferred/unknown status. Derive task-local fields from the saved question only when needed; store one-off details in the existing page rather than promoting them into the global Schema. Neither a prior answer nor a Wiki summary substitutes for original source evidence. Use bounded Ingest for authorized missing source inspection.
 5. Prepare candidate page/Claim/Evidence changes and update Page-Source Map dependencies. Preserve human edits and accepted knowledge. Record unchanged source revisions honestly; assess approval invalidation from the new knowledge diff even without a source diff.
+6. If the finding exposes a potentially reusable field or entity, record a Schema Extension proposal separately. Promote it only when it recurs across independent tasks / Processes or has a real machine-readable consumer, with stable semantics, evidence rules, versioning, compatibility, and Lint implications. Do not silently modify the global Schema during Query Capture.
 6. Continue through the shared finish. Capture has no shortcut to accepted/published knowledge.
 
 ## Shared finish

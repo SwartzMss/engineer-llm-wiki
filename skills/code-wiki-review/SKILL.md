@@ -11,7 +11,7 @@ Act as an adversarial, independent reviewer invoked automatically as a fresh hos
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/review-report-template.md and references/review-checklist.md.
+Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/review-report-template.md and references/review-checklist.md.
 
 Follow docs/wiki-maintenance.md when checking navigation, captured findings, and operation history. Return a review event to the orchestrator; do not append the log yourself.
 
@@ -32,6 +32,8 @@ Provide the reviewer with:
 Do not treat the generator's conclusions as trusted facts. The orchestrator must pass a bounded package using references/review-agent-task-template.md. If an independent context cannot be established, report execution status NOT_RUN and no Review decision; the orchestrator keeps Change Status at pending_llm_review and sets Run outcome to BLOCKED. A second pass in the same context is not independent.
 
 ## Procedure
+
+Review completeness against the declared question, task-specific extraction contract, Process coverage disposition, and evidence. Do not flag an absent optional entity page, field, or template section unless it is required by that scope or its omission leaves a material claim unsupported.
 
 1. Declare host-provided Subagent invocation ID, reviewer context/model, fresh_context=true, generator_transcript_inherited=false, read_only=true, and independence limitations.
 2. Resolve and verify the immutable binding reference/digest under docs/snapshot-binding.md, reconstruct its exact candidate, then read the Source Manifest, Page-Source Map, changed Wiki pages, related accepted pages, and diff. Do not rely on the generator's prior verification or replace an upstream expected digest.

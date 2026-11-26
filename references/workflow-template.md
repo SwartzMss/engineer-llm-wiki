@@ -1,44 +1,21 @@
 # Workflow Wiki Page Template
 
-## Metadata
+Use this template only when a multi-step lifecycle or execution sequence is part of the question or is durable knowledge worth reusing. Do not create a Workflow page for every sequence inferred from source order.
 
-- Workflow ID:
-- Display name:
-- Workflow type: startup / shutdown / suspend-resume / recovery / update / other
-- Process IDs:
-- Platform Profile:
-- Source revisions:
-- Status:
+## Minimum workflow record
 
-## 1. Trigger and preconditions
+- Workflow ID and display name.
+- Workflow type, when known.
+- Participating Process / Component IDs, when known.
+- Profile and source revision scope.
+- Trigger and preconditions.
+- Ordered steps with actor, action, expected result, and Evidence.
+- Status and known limitations.
 
-- Trigger:
-- Required state:
-- Preconditions:
-- Initiating process/component:
+## Add only relevant details
 
-## 2. Normal sequence
+Depending on the workflow, include synchronization / acknowledgement, timeouts, persistent state, resource ownership, state transitions, failure detection, recovery / fallback, and profile-specific behavior.
 
-| Step | Actor / Process | Action | Expected result | Evidence |
-|---|---|---|---|---|
+A sequence requires evidence that supports the ordering. A static call graph or textual proximity alone does not prove runtime execution order.
 
-## 3. State and ordering
-
-- Required ordering:
-- Synchronization / acknowledgement:
-- Timeouts:
-- Persistent state:
-- Resource ownership:
-
-## 4. Failure and recovery paths
-
-| Failure | Detection | State transition | Recovery / fallback | Evidence |
-|---|---|---|---|---|
-
-## 5. Profile-specific behavior
-
-Describe only the selected profile. Compare profiles in a separate section/page and only where both have been inspected.
-
-## 6. Open questions and Claim-Evidence index
-
-List unknown ordering, missing participants, unverified timeouts, assumptions, and the exact evidence required to resolve them.
+Unknown steps and uninspected participants must remain explicit. Omit empty sections.

@@ -21,28 +21,34 @@ For uncommitted candidates and external binding storage, follow docs/human-revie
 
 ## 3. Claim
 
-A Claim is one atomic, reviewable statement. Split a paragraph when it contains independently verifiable facts.
+A Claim is one atomic, reviewable statement. Split a paragraph when it contains independently verifiable facts. The Claim envelope is intentionally small; task-specific domain attributes belong in the page or a justified extension, not as mandatory fields on every Claim.
 
-Required fields:
+Minimum required fields:
 
 | Field | Required | Meaning |
 |---|---|---|
 | `claim_id` | yes | Stable ID, unique within the Wiki |
-| `statement` | yes | One factual statement, in Simplified Chinese by default |
-| `scope_type` | yes | `system`, `repository`, `process`, `interface`, `workflow`, or `profile` |
+| `statement` | yes | One atomic factual statement, in Simplified Chinese by default |
+| `scope_type` | yes | Stable scope kind, such as `system`, `repository`, `process`, `module`, `interface`, `workflow`, `profile`, or `code_component` |
 | `scope_id` | yes | Stable ID of the scoped entity |
-| `profile_ids` | yes | Explicit profile scope; use an empty list only for genuinely platform-neutral claims |
 | `status` | yes | Claim status from docs/state-machine.md |
-| `evidence_refs` | yes | One or more evidence IDs; empty only when status is unknown |
-| `reasoning` | conditional | Required for inferred claims |
-| `limitations` | conditional | Required when evidence is partial, indirect, or bounded |
-| `last_verified_at` | recommended | Timestamp of the most recent evidence validation |
+| `evidence_refs` | yes | Evidence IDs with `supports` / `contradicts` / `qualifies`; empty only for an explicitly Unknown claim with a gap description |
+
+Conditional / recommended fields:
+
+| Field | When to include | Meaning |
+|---|---|---|
+| `profile_ids` | Only when the Claim is profile-specific | Profiles actually covered by the statement; omit for platform-neutral claims |
+| `reasoning` | Required when status is `inferred` | Explicit reasoning chain |
+| `assumptions` | When an inference depends on assumptions | Assumptions that could change the conclusion |
+| `limitations` | When evidence is partial, indirect, or bounded | Scope and confidence limits |
+| `last_verified_at` | Recommended after evidence validation | Timestamp of the most recent validation |
 
 Claim IDs MUST remain stable when wording is refined. Create a new ID when the underlying fact or scope changes materially.
 
 ## 4. Evidence record
 
-Required fields:
+Core and conditional fields:
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -53,9 +59,9 @@ Required fields:
 | `locator_type` | yes | `line_range`, `symbol`, `config_key`, `document_heading`, or `artifact` |
 | `locator` | yes | Exact line range, symbol, key, heading, or artifact locator |
 | `evidence_type` | yes | `implementation`, `declaration`, `configuration`, `build_graph`, `static_analysis`, `documentation`, `test`, or `history` |
-| `profile_ids` | yes | Profiles for which the evidence was inspected |
 | `status` | yes | Evidence status from docs/state-machine.md |
-| `checked_at` | yes | When the locator was last resolved |
+| `profile_ids` | conditional | Include only when the Evidence is profile-specific |
+| `checked_at` | recommended | When the locator was last resolved |
 | `excerpt` | optional | Short supporting excerpt; omit or redact sensitive content |
 
 An evidence-to-claim link MUST also state its role: `supports`, `contradicts`, or `qualifies`.
@@ -121,16 +127,19 @@ Never infer Process support from a repository name, folder, macro, or build opti
 
 The Page-Source Map is the reverse index used by incremental update. It maps each Wiki page to the claims it contains, source repositories/revisions/paths, and dependent pages.
 
-Required fields per page:
+Required fields per substantive page:
 
-- `page_id`, `path`, `page_type`;
-- `claim_ids`;
-- `source_refs` containing repository ID, full commit SHA, and relevant paths/evidence IDs;
-- `depends_on_pages`;
-- `last_reviewed_change_id`;
-- `content_status`.
+- `page_id`, `path`, `page_type`, and `content_status`;
+- `claim_ids` for the material Claims on that page;
+- `source_refs` containing repository ID, full commit SHA, and the relevant paths / Evidence IDs.
 
-A page-source map entry MUST be updated only after its page and cited sources have actually been inspected. It is not enough to update all commits globally.
+Conditional / optional fields:
+
+- `code_analysis_refs` only when a code-detail page actually uses a Code Analysis Snapshot;
+- `depends_on_pages` only when downstream page dependencies are known;
+- `last_reviewed_change_id`, `last_reviewed_wiki_commit`, and `last_reviewed_at` when review metadata is available.
+
+A Page-Source Map entry MUST be updated only after its page and cited sources have actually been inspected. Do not create placeholder references or infer dependencies. It is not enough to update all commits globally.
 
 ## 8. Incremental invalidation
 
