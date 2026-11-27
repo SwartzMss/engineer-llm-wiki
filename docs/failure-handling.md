@@ -10,7 +10,7 @@ A failure in one independent repository may allow work on other repositories to 
 
 | Scenario / trigger | State and allowed behavior | Prohibited behavior | Output and recovery |
 |---|---|---|---|
-| Submodule not initialized | Mark repository `inaccessible` / inventory `partial`; continue independent repositories | Do not infer its files, processes, or commits | Report path and expected pinned SHA; ask user to initialize or provide access |
+| Submodule not initialized | Mark repository `inaccessible` / inventory `partial`; continue independent repositories | Do not infer its files, contents, or commits | Report path and expected pinned SHA; ask user to initialize or provide access |
 | Repository inaccessible / permission denied | Mark affected repository blocked; retain known metadata only | Do not substitute a similarly named remote or another branch | Report exact repository/path and permission failure; retry only after access is restored |
 | Checked-out commit differs from submodule pin | Mark source snapshot inconsistent; block ingestion for that repository | Do not silently analyze HEAD and claim it represents the pinned superproject revision | Report expected and actual full SHAs; user must restore pin or explicitly authorize a new snapshot |
 | Tracked source worktree is dirty | Block ingestion for that repository because source content cannot be bound to the pinned commit | Do not cite uncommitted content as evidence for the Manifest revision or trust its Discovery Snapshot | Report modified paths/status; require a clean checkout or an explicitly authorized new pinned snapshot |
