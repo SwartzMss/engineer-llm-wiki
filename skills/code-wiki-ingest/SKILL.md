@@ -123,7 +123,7 @@ Process delivery status remains in the Source Manifest. Integrate checks the rel
 
 ### 6. Interruption and continuation
 
-If a run is interrupted, update incomplete task statuses and next actions in the Analysis Plan and summarize them in the Ingestion Report. Save partial Task Records only when needed to preserve findings not yet in canonical outputs. On a later invocation, revalidate Source Manifest revisions and the Wiki base/candidate revision, then continue only incomplete tasks. No Session, Checkpoint, Context Pack, Handoff Note, or separate resume protocol is used.
+If a run is interrupted, update incomplete task statuses and next actions in the Analysis Plan and summarize them in the Analysis Plan run summary. Save partial Task Records only when needed to preserve findings not yet in canonical outputs. On a later invocation, revalidate Source Manifest revisions and the Wiki base/candidate revision, then continue only incomplete tasks. No Session, Checkpoint, Context Pack, Handoff Note, or separate resume protocol is used.
 ### 7. Candidate delivery and quality-gate handoff
 
 Required outputs:
@@ -135,7 +135,7 @@ Required outputs:
 - Atomic Claims and exact Evidence records for material factual statements.
 - Page-Source Map entries for pages and sources actually inspected.
 - Updated Manifest `wiki_coverage` dispositions and synchronized index.
-- Ingestion Report, observed ingest event, and proposed Wiki diff.
+- Completed Analysis Plan with run outcome, gaps/next actions, observed ingest event, and proposed Wiki diff.
 
 Keep generated content in the candidate Change Set. Ingest does not run Lint, independent Review, Human Approval, or Publication itself; it returns the candidate and its evidence package to the workflow orchestrator. The orchestrator applies the user's execution boundary and runs the applicable gates. No Skill may self-approve or publish.
 
