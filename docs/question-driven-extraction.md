@@ -67,14 +67,14 @@ A task-local field may be proposed as a reusable Schema Extension only when all 
 5. The extension adds value beyond a Claim, a page section, or an existing relation.
 6. The proposal includes compatibility, migration, and Lint implications.
 
-Do not silently change the global schema during Query or Ingest. Record a schema proposal in the task / integration report and submit it through an explicit reviewed change. One-off task fields remain task-local.
+Do not silently change the global schema during Query or Ingest. Record a schema proposal in the Analysis Plan or Ingest run summary and submit it through an explicit reviewed change. One-off task fields remain task-local.
 
 ## 6. Stage responsibilities
 
 - **Init:** build the pinned source inventory, mappings, and Wiki skeleton. Do not derive deep domain fields or populate every extension.
 - **Ingest:** create the repository-level baseline and execute bounded tasks. A user question is not required: the AI derives baseline questions from the selected repository or user question—responsibility/boundary, implementing repositories, evident entry point, known Profile applicability, and material unknowns. This is repository-first, question-driven knowledge production, not an instruction to wait for a user prompt. Add deeper questions only when the Process evidence or selected scope makes them material; do not automatically expand into startup, concurrency, IPC, security, deployment, or data-flow analysis. Each task derives its own extraction contract where useful.
 - **Query:** use accepted Wiki knowledge first. If it is insufficient and the pinned source is available, perform bounded read-only source inspection guided by a task-local contract; do not write Wiki files.
-- **Integrate:** synthesize only the cross-component or cross-repository relationships, interfaces, and workflows relevant to the selected scope. Do not generate a full catalog by default.
+- **Ingest:** for a multi-repository question, add a bounded synthesis task to the same Analysis Plan and inspect only the repositories, interfaces, and relationships needed to answer it. Do not create a separate stage or a full architecture catalog.
 - **Update / Query Capture:** persist only explicitly requested findings, using the existing Claim/Evidence and review workflow. Reuse existing schema; propose an extension separately if needed.
 
 ## 7. Quality invariants

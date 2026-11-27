@@ -16,6 +16,6 @@ Create `wiki/log.md` with a short introduction explaining append-only operationa
 - Corrects event: <prior-event-id-only-for-a-correction>
 ```
 
-Operations: `init`, `ingest`, `integrate`, `query`, `capture`, `update`, `lint`, `review`, `publish`. Use actual outcomes: a returned answer is not proof of a published change, and a review launch is not a completed PASS.
+Operations: `init`, `ingest`, `query`, `capture`, `update`, `lint`, `review`, `publish`. Existing historical `integrate` entries are retained unchanged. Use actual outcomes: a returned answer is not proof of a published change, and a review launch is not a completed PASS.
 
 Do not change old entries. Deduplicate an append by Event ID; append a correction rather than editing history. For deferred events retain the actual event timestamp and record when it was later persisted. If no authorized write location is available, return the event without claiming it is saved. Query logging and frozen-snapshot handling follow docs/wiki-maintenance.md.

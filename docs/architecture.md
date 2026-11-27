@@ -38,7 +38,7 @@ Source Repository + pinned revision
  Explicit Publication
 ```
 
-Integrate is optional. Use it only when the user asks for a higher-level view across multiple repositories or when evidence shows that such synthesis is useful.
+Cross-repository synthesis is performed as a bounded task within Ingest when the user's question requires it. It is not a separate Skill or workflow stage.
 
 ## 3. Minimal knowledge model
 
@@ -62,9 +62,9 @@ Every material statement must be traceable to exact source evidence at a pinned 
 
 Create relationships only when their endpoints, semantics, direction, and evidence are clear. Do not infer architecture from naming or directory structure.
 
-## 6. Optional cross-repository synthesis
+## 6. Cross-repository knowledge
 
-When multiple repositories participate in a larger system, Integrate may synthesize their documented responsibilities and evidence-backed relationships. Create a System page only when it adds value. Do not require a Process inventory or a predeclared repository-to-process mapping.
+When multiple repositories participate in a larger system, an Ingest synthesis task may connect their documented responsibilities and evidence-backed relationships. Create a higher-level page only when it adds durable value. Verify relationships against the relevant pinned repositories, and do not require a Process inventory or predeclared repository mapping.
 
 ## 7. Quality and governance
 
