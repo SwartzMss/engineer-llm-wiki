@@ -58,7 +58,7 @@ Core and conditional fields:
 | `path` | yes | Repository-relative path |
 | `locator_type` | yes | `line_range`, `symbol`, `config_key`, `document_heading`, or `artifact` |
 | `locator` | yes | Exact line range, symbol, key, heading, or artifact locator |
-| `evidence_type` | yes | `implementation`, `declaration`, `configuration`, `build_graph`, `static_analysis`, `documentation`, `test`, or `history` |
+| `evidence_type` | yes | `implementation`, `declaration`, `configuration`, `static_analysis`, `documentation`, `test`, or `history` |
 | `status` | yes | Evidence status from docs/state-machine.md |
 | `profile_ids` | conditional | Include only when the Evidence is profile-specific |
 | `checked_at` | recommended | When the locator was last resolved |
@@ -82,7 +82,6 @@ Derived artifacts supplement source evidence; they do not replace it. Verify mat
 - The evidence must support the exact wording, not merely the general topic.
 - Behavior claims should prefer implementation, configuration, and tests over comments or README text.
 - A declaration proves that an interface is declared, not that it is invoked at runtime.
-- A CMake DOT edge proves a configured build-target dependency only.
 - Runtime dependency, IPC, and startup-order claims need evidence appropriate to those relationships.
 - Profile-specific claims must be supported by evidence inspected for that profile.
 - A common claim must be supported across every profile declared applicable to that claim.
