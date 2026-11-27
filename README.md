@@ -50,7 +50,7 @@ Integrate 不是每次必经步骤：只有需要把多个 Process 的知识整�
 - `query`：查询已发布知识，明确区分事实、推断、未知和过期内容；需要保存答案时转入 `update`。
 - `update`：根据源码变化和 Page-Source Map，或明确要求保存的查询发现，生成候选增量更新。
 - `review`：质量门禁中的独立 Review，由入口 Skill 自动委派隔离的 Subagent。
-- `code-analysis`：Ingest 内按需调用的 Repository 内部代码分析子流程，使用定向源码检查，不依赖 Parser / AST。
+- `code-analysis`：按需执行的 Repository 内部模块分析子流程，不属于普通 Ingest 的必经步骤。
 - `lint`：质量门禁，检查结构、链接、证据、映射、状态和一致性。
 
 ## 仓库结构
