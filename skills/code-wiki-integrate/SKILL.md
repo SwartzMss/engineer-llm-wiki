@@ -27,7 +27,7 @@ Apply the execution boundary in docs/skill-contracts.md before later checks, inc
 - Each input page has a content/review status and Claim-Evidence mapping.
 - Required source revisions and relevant interface evidence are accessible.
 
-If prerequisites are missing, produce an integration gap report rather than presenting a complete System architecture. Missing, partial, or blocked Analysis Tasks must remain visible; do not infer complete Process coverage from a Process page alone.
+If prerequisites are missing, produce an integration gap report rather than presenting a complete System architecture. Missing, partial, or blocked Analysis Tasks must remain visible; do not infer complete repository understanding from a single page alone.
 
 Candidate repository pages may be used for higher-level synthesis only if their unapproved status is preserved and every derived claim remains traceable. Published/reviewed pages are preferred inputs.
 
