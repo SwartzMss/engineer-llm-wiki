@@ -16,7 +16,7 @@ Build and maintain a source-grounded Wiki for code repositories. Keep the workfl
 5. Material factual Claims must map to exact source Evidence at pinned repository commits. Preserve verified, inferred, unknown, stale, and contradicted states.
 6. Claim status, Evidence status, Change status, Review decision, Human decision, and Publication status are separate domains.
 7. Never infer runtime behavior, ownership, call flow, or architecture from names, directory layout, build dependencies, or comments alone.
-8. Code Analysis is optional. Ordinary Ingest uses bounded source reading and does not require AST, parser, compiler, or external analyzer infrastructure.
+8. Source-code investigation is a built-in capability of Ingest and Query. Read declarations, implementations, callers/callees, tests, configuration, and relevant data paths directly when needed; do not route ordinary work through a separate Code Analysis Skill or require AST, parser, compiler, or external analyzer infrastructure.
 9. No generated knowledge becomes accepted/published without Lint, independent LLM Review through a host-native Subagent, human approval, and explicit publication.
 10. Approval binds to the exact Wiki candidate and relevant source revisions. Material changes invalidate approval.
 11. Preserve human edits and accepted history. Stop on unresolved conflicts.
@@ -39,8 +39,6 @@ All Skills follow:
 - docs/wiki-maintenance.md
 
 Ingest additionally follows docs/context-management.md. The Analysis Plan is the normal task registry, run summary, and continuation record. Detailed Task Records are optional and used only when needed for supplemental extraction contracts or partial/blocked/interrupted findings not preserved in canonical outputs.
-
-Code Analysis and Skills that create/consume Module, Component, Relation, or Diagram artifacts additionally follow docs/code-analysis-model.md and docs/code-analysis-provider.md.
 
 ## Output language
 
