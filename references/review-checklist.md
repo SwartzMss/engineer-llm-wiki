@@ -2,8 +2,8 @@
 
 ## A. Provenance and Claim-Evidence
 
-- [ ] Snapshot binding identity/digest and complete patch/tree reconstruction match the review package; payloads are available through the portable registry.
-- [ ] Every material claim is atomic and has a stable Claim ID.
+- [ ] Snapshot binding identity/digest and complete patch/tree reconstruction match the review package.
+- [ ] Every material claim is atomic, scoped, and has a stable Claim ID.
 - [ ] Every material claim maps to specific supporting/contradicting/qualifying evidence.
 - [ ] Repository IDs and full commit SHAs are valid.
 - [ ] Paths and line/symbol/configuration locators resolve at the pinned revision.
@@ -11,43 +11,34 @@
 - [ ] No fabricated files, symbols, commits, or line numbers.
 - [ ] Sensitive source excerpts are omitted or safely redacted.
 
-## B. Process understanding
+## B. Repository understanding
 
-- [ ] Process responsibility and boundaries are clear.
-- [ ] Repository-to-Process mapping is evidence-based and many-to-many.
-- [ ] Process-to-Profile support is recorded separately from repository inventory.
-- [ ] Lifecycle covers startup, initialization, ready, shutdown, and recovery where applicable.
-- [ ] Interfaces identify provider, consumer, mechanism, contract, and profile variants.
-- [ ] Runtime dependencies are not inferred from build dependencies.
-- [ ] Important error paths, timeouts, and constraints are not omitted.
+- [ ] The repository purpose, major responsibilities, and important boundaries are explained at the level required by the task.
+- [ ] Important entry points and main execution/data paths are supported by source evidence.
+- [ ] Dependencies, interfaces, configuration, build/test conventions, and constraints are described only when relevant and evidenced.
+- [ ] Optional Module / Component groupings are justified by implementation evidence, not directory names alone.
+- [ ] Important error paths, timeouts, resource ownership, and lifecycle behavior are not omitted when material to the requested scope.
+- [ ] The Wiki does not claim exhaustive file, symbol, or call-graph coverage without evidence.
 
-## C. Platform Profile
+## C. Variants and optional architecture
 
-- [ ] Claims have the correct profile scope.
-- [ ] QNX, Android, and Linux-TBOX are not treated as interchangeable.
-- [ ] Deployment context is not guessed.
-- [ ] Common claims are supported across every declared applicable profile.
-- [ ] Uninspected profiles are marked Unknown.
+- [ ] Claims are scoped to the inspected repository revision and relevant build/configuration variants.
+- [ ] Uninspected variants are not treated as equivalent to inspected variants.
+- [ ] Optional Process, System, Interface, Workflow, or Platform Profile concepts are created only when the task requires them and evidence supports them.
+- [ ] Cross-repository relationships identify endpoints, direction, semantics, and source evidence.
+- [ ] Runtime dependencies, communication, build configuration, and source-level calls are not conflated.
+- [ ] Diagrams are omitted or explicitly qualified when their material edges cannot be supported.
 
-## D. System integration
-
-- [ ] Every cross-process edge has a relationship type and evidence.
-- [ ] IPC claims have interface/configuration/implementation evidence.
-- [ ] Startup ordering has startup configuration or runtime evidence.
-- [ ] CMake DOT edges are labeled as build dependencies only.
-- [ ] Both sides of important interfaces are checked where possible.
-- [ ] Conflicts between Process pages and System pages are resolved or explicitly recorded.
-
-## E. State and incremental update
+## D. State and incremental update
 
 - [ ] Claim and Evidence statuses are not confused with approval status.
-- [ ] Page-Source Map links pages to claims, source paths/revisions, and dependent pages.
+- [ ] Page-Source Map links pages to claims, source paths/revisions, and known dependent pages.
 - [ ] Stale evidence invalidates affected claims/pages until revalidated.
 - [ ] Approval is bound to the exact candidate diff/commit and relevant source snapshot.
 - [ ] Any material post-approval change invalidates approval.
 - [ ] AI updates preserve human edits and stop on overlapping conflicts.
 
-## F. Quality and independence
+## E. Quality and independence
 
 - [ ] Lint checks and NOT RUN checks are explicitly reported.
 - [ ] Independent LLM review used a separate invocation and fresh context.
@@ -57,7 +48,7 @@
 - [ ] BLOCKER/MAJOR findings prevent PASS.
 - [ ] Reviewer limitations and uninspected scope are explicit.
 
-## G. Human approval and publication
+## F. Human approval and publication
 
 Check completed steps only; before human review, approval/publication items below are pending rather than prerequisites for the independent reviewer's PASS. Follow docs/human-escalation-policy.md: human review is decision-focused and batch-level, not per-record confirmation.
 
@@ -65,14 +56,14 @@ Check completed steps only; before human review, approval/publication items belo
 - [ ] Source Manifest and relevant source revisions are available and the reviewer inspected the scope relevant to any escalated decision.
 - [ ] Lint and independent Review reports were inspected.
 - [ ] Genuine human decisions are consolidated with impact, evidence, and safe fallback; non-blocking Unknowns are explicitly listed.
-- [ ] The reviewer did not need to manually re-validate every parser fact, Component, Function, Relation, or locator that passed deterministic checks and independent Review.
+- [ ] The reviewer did not need to manually re-validate every optional entity, symbol, relationship, or locator that passed deterministic checks and independent Review.
 - [ ] One human decision applies to the exact Change Set: approve / request_changes / reject.
 - [ ] Decision record binds reviewer, timestamp, diff/Wiki commit, source snapshot, reports, comments, and waivers.
 - [ ] Publication waits for explicit human authorization.
 - [ ] The publication plan/progress references bind the same candidate, target, and actual authorization; interrupted publication cannot become query-visible before a verified completion receipt.
 - [ ] Rejected candidates and prior decisions remain in audit history.
 
-## H. Maintenance and captured knowledge
+## G. Maintenance and captured knowledge
 
 - [ ] Destination instructions locate the Wiki and full workflow package and preserve the same trust/publication boundaries.
 - [ ] Index summaries add no unsupported claims; page/change visibility matches the reviewed snapshot.
