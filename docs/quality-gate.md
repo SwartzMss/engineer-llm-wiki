@@ -44,7 +44,7 @@ Lint is a rule-driven structural/provenance audit, not a compiled linter in v0.1
 - Page-Source Map coverage and dependencies;
 - internal links and relationship types;
 - stale, contradictory, or overgeneralized claims;
-- sensitive-data leakage.
+- sensitive-data leakage;
 - Wiki-local maintenance instructions, index coverage/status, contextual links, append-only log integrity, and query-capture provenance under docs/wiki-maintenance.md. Administrative files do not need fabricated Claims.
 
 Lint result is PASS / FAIL / PARTIAL. Every check is PASS / FAIL / PARTIAL / NOT RUN with scope and reason. There is no mandatory Process inventory or per-entity page coverage gate. Required NOT RUN checks block progression.
