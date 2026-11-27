@@ -12,7 +12,7 @@ Default to a repository-first model:
 - Evidence identifies the exact source location supporting or challenging a Claim.
 - Page-Source Map connects knowledge pages to source paths and revisions for incremental updates.
 
-Do not require a Process, System, Platform Profile, Module, Interface, Workflow, or Diagram. These are optional concepts, created only when the repository and question make them useful.
+Do not require a Process, System, Platform Profile, Module, Interface, Workflow, or Diagram. These are optional concepts, created only when the repository and question make them useful. Optional pages use the common page metadata and evidence model; derive their content structure from the actual question and source material. Dedicated templates are not required.
 
 ## 2. Core knowledge records
 
