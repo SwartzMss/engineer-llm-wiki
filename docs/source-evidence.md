@@ -40,6 +40,7 @@ Evidence types:
 - declaration: interface/header/type declaration;
 - configuration: startup, permission, service, build, or deployment configuration;
 - build_graph: CMake DOT or other generated build dependency data;
+- static_analysis: output from an explicitly used static-analysis tool, treated as derived evidence;
 - documentation: maintained technical documentation or README;
 - test: test code or test result that demonstrates behavior;
 - history: commit or change record.
