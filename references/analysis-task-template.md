@@ -1,18 +1,11 @@
-# Detailed Analysis Task Template (Optional)
+# Detailed Task Record Template (Optional)
 
-Use this record only when a task needs a detailed extraction contract, or when partial/blocked/interrupted work contains findings or continuation details not already preserved in canonical Wiki outputs. Simple baseline tasks belong only in the Analysis Plan.
+Use this record only when the Analysis Plan and canonical Wiki outputs cannot preserve a task-specific extraction contract, supplemental findings, or partial/blocked/interrupted continuation details. The Analysis Plan remains authoritative for the task objective, scope, pinned revisions, dependencies, acceptance criteria, and status. Do not copy those fields here.
 
-## Task metadata
+## Reference
 
 - Task ID:
-- Objective:
-- Process IDs:
-- Repository IDs and pinned commits:
-- Platform Profile IDs:
-- Dependencies / exclusions:
-- Acceptance criteria:
-- Status: pending / in_progress / complete / partial / blocked
-- Analysis Plan reference:
+- Analysis Plan path:
 
 ## Optional task-specific extraction contract
 
