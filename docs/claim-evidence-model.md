@@ -38,7 +38,7 @@ Conditional / recommended fields:
 
 | Field | When to include | Meaning |
 |---|---|---|
-| `variant` | Only when a specific build/configuration variant changes the claim | The exact variant covered; omit when not relevant |
+| `profile_ids` | Only when the Claim is profile-specific | Profiles actually covered by the statement; omit for platform-neutral claims |
 | `reasoning` | Required when status is `inferred` | Explicit reasoning chain |
 | `assumptions` | When an inference depends on assumptions | Assumptions that could change the conclusion |
 | `limitations` | When evidence is partial, indirect, or bounded | Scope and confidence limits |
@@ -65,6 +65,17 @@ Core and conditional fields:
 | `excerpt` | optional | Short supporting excerpt; omit or redact sensitive content |
 
 An evidence-to-claim link MUST also state its role: `supports`, `contradicts`, or `qualifies`.
+
+### Optional derived-tool provenance
+
+When an Evidence record relies on an external analyzer or generated analysis artifact, retain the original source repository, commit, path, and locator, and add only the provenance needed to reproduce the derived observation:
+
+- `analysis_tool`: tool or provider name;
+- `analysis_tool_version`: exact version or revision, when available;
+- `analysis_artifact_ref`: artifact path plus exact record locator;
+- `analysis_configuration`: relevant configuration or digest, only when it affects the result.
+
+Derived artifacts supplement source evidence; they do not replace it. Verify material findings against the original source before treating them as facts.
 
 ## 5. Claim-to-evidence rules
 
