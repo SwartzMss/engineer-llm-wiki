@@ -27,7 +27,7 @@ evidence:
     path: <repository-relative-path>
     locator_type: line_range # line_range | symbol | config_key | document_heading | artifact
     locator: "<exact source locator>"
-    evidence_type: implementation # implementation | declaration | configuration | build_graph | static_analysis | documentation | test | history
+    evidence_type: implementation # implementation | declaration | configuration | static_analysis | documentation | test | history
     status: valid # valid | unverified | stale | inaccessible | conflicting | redacted
     # profile_ids: [qnx] # include only when the Evidence is profile-specific
     # Recommended after resolving the locator:
