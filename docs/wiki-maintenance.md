@@ -23,13 +23,13 @@ The local entry point is an instruction file, not a factual engineering page. Ge
 
 ## 3. Content index and page links
 
-Maintain `wiki/index.md` using references/wiki-index-template.md. Each substantive page present in the selected Wiki snapshot has one canonical entry with its stable page ID, relative Markdown link, one-line summary, entity type, Process/Profile scope, page content status, owning Change ID, and publication state resolved from that Change Set.
+Maintain `wiki/index.md` using references/wiki-index-template.md. Each substantive page present in the selected Wiki snapshot has one canonical entry with its stable page ID, relative Markdown link, one-line summary, entity type, optional scope labels when relevant, page content status, owning Change ID, and publication state resolved from that Change Set.
 
 - Group entries by System, Process, Repository, Interface, Workflow, Platform Profile, and Architecture Decision. Separate current accepted/published entries from candidate, stale, and historical entries. State explicitly when there is no published knowledge yet.
 - Derive summaries from the linked pages; do not introduce new engineering claims in the index. If a page and its Change Set disagree, flag the inconsistency instead of assigning a more trusted status.
 - Synchronize entries whenever Init, Ingest, Integrate, Update, or query capture adds, changes, moves, or supersedes pages. Put index edits in the same candidate diff as the page edits. Update publication visibility with the authorized publication state transition, and include the intended metadata transition in the review package.
 - Query reads the index of the selected accepted snapshot first, then verifies page/change status and evidence. An index entry is navigation, not proof or an approval. If the index is missing/incomplete, fall back to scoped page discovery, disclose the limitation, and do not repair it during a read-only query.
-- Add contextual relative Markdown links between related knowledge pages. Repository/Process pages should link to relevant interfaces, workflows, and system views. A bare ID in YAML is not a navigable page link. Standard Markdown links are sufficient; Obsidian-specific syntax is optional.
+- Add contextual relative Markdown links between related knowledge pages. Repository pages should link to relevant optional Module, Component, Interface, Workflow, or System pages when those pages exist. A bare ID in YAML is not a navigable page link. Standard Markdown links are sufficient; Obsidian-specific syntax is optional.
 
 The index must reach every substantive page. Lint also reports pages with no meaningful inbound link outside the index, missing cross-references, and important concepts that may merit a page. These are maintenance findings, not a requirement to invent content or create empty pages; an intentionally standalone page can have a recorded rationale.
 
@@ -54,7 +54,7 @@ Query answers first. If the user requests saving, documenting, or updating the W
 
 Capture proceeds as follows:
 1. Verify the accepted Wiki base, current source revisions, destination, and human edits. Use references/query-capture-template.md to record the question, bounded findings, source/Claim references, and intended page changes under a **new draft Change Set**.
-2. Search the index and existing pages. Extend the appropriate Process, Interface, Workflow, or System page before creating a duplicate Q&A page. A question spanning processes may belong in a System or Workflow page; keep existing schema types.
+2. Search the index and existing pages. Extend the Repository page or the most relevant existing optional entity page before creating a duplicate Q&A page. A question spanning repositories may belong in an optional System or Workflow page when that synthesis adds value; otherwise keep it in the relevant Repository pages.
 3. Distinguish reused facts from new conclusions. Existing claims retain their IDs and evidence; a newly derived conclusion gets its own Claim and original source evidence with inference/assumptions where applicable. A chat answer or Wiki summary is not primary evidence.
 4. Inspect missing evidence through bounded Ingest tasks if that read scope is authorized. Otherwise record the gap and leave the claim unknown. Never turn a plausible answer into a verified claim merely because the user wants to save it.
 5. Prepare candidate page, Claim/Evidence, Page-Source Map, cross-link, and index changes. Preserve accepted pages and human text. Record the capture event and update report.
