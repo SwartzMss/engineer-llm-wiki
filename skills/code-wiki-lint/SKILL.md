@@ -13,7 +13,7 @@ Perform a deterministic structural and provenance audit of a candidate Code Wiki
 
 Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, and docs/language-policy.md. Use references/lint-report-template.md.
 
-Follow Code Analysis contracts only when the candidate contains Code Analysis artifacts. Follow docs/wiki-maintenance.md for administrative-file validation.
+Follow docs/wiki-maintenance.md for administrative-file validation.
 
 ## Inputs
 

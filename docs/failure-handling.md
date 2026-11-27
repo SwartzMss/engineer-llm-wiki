@@ -85,16 +85,13 @@ Use one overall run outcome, stored separately from Change Set status:
 
 `BLOCKED` is not a Change Set status, Review execution status, or LLM review decision. A PARTIAL or BLOCKED run cannot create accepted Wiki knowledge. A failed optional CMake DOT attempt alone does not make an otherwise complete ingestion fail.
 
-## 7. Optional external provider failures
+## 7. Source investigation limitations
 
-- **External provider not installed, not configured, or not selected:** normal. Run bounded source inspection; do not mark Code Analysis NOT_RUN or partial solely because no provider exists.
-- **Optional provider invocation fails or its schema/provenance is invalid:** reject only the affected provider artifact and continue with source inspection where possible.
-- **Optional provider workspace expires:** rerun only if its artifacts are genuinely needed; never cite a vanished temporary path.
-- **Repository / commit mismatch:** block Code Analysis for the affected Repository until the checkout matches the Source Manifest.
+- **Repository / commit mismatch:** stop inspection for the affected repository until the checkout matches the Source Manifest.
 - **Required source, configuration, or test is inaccessible:** mark only the affected finding/task unknown or partial; continue independent bounded tasks.
-- **Module boundary or symbol identity is ambiguous:** preserve candidate/ambiguous status and the competing evidence; do not force a grouping or merge identities.
+- **Module boundary or symbol identity is ambiguous:** preserve candidate/ambiguous status and competing evidence; do not force a grouping or merge identities.
 - **Call target cannot be resolved:** preserve the call-site as unresolved; do not infer a callee from a matching name or comment.
 - **Unsupported language construct, macro, conditional compilation, generated code, virtual dispatch, callback, or function pointer:** record the limitation and keep unverified edges unknown/unresolved.
 - **Source locator cannot be reopened at the pinned commit:** do not promote the related fact to verified.
-- **Configuration / variant not inspected:** do not generalize findings to uninspected build configurations, platforms, or runtime variants; keep them Unknown.
+- **Configuration / variant not inspected:** do not generalize findings to uninspected variants; keep them unknown.
 - **Diagram evidence insufficient:** omit the diagram or mark it candidate with explicit gaps. Static calls do not prove runtime sequence.

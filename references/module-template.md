@@ -1,6 +1,6 @@
 # Module Wiki Page Template
 
-Use only for a repository-internal logical Module that adds durable value to the selected Process or engineering question. A Module is not automatically a Process, executable, service, or runtime boundary.
+Use only for a repository-internal logical Module that adds durable value to explaining the repository or answering an engineering question. A Module is not automatically an executable, service, or runtime boundary.
 
 ## Minimum metadata
 
@@ -9,7 +9,7 @@ Use the common page frontmatter from `docs/wiki-schema.md`, plus:
 - `module_id`;
 - `repository_id`.
 
-Add parent/child Module IDs, Process mappings, Profile/build scope, and Code Analysis Snapshot references only when they are known and used.
+Add parent/child Module IDs and relevant configuration scope only when they are known and useful.
 
 ## Overview
 
@@ -38,4 +38,4 @@ Use a task-specific extraction contract when several attributes or relations mus
 
 ## Unknowns and maintenance
 
-Separate verified facts, inferences, unresolved relations, unsupported variants, and uninspected scope. Link material claims to Evidence and keep the Page-Source Map synchronized. Omit empty sections.
+Separate verified facts, inferences, unresolved relations, and uninspected scope. Link material claims to Evidence and keep the Page-Source Map synchronized. Omit empty sections.

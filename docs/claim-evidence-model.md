@@ -38,7 +38,7 @@ Conditional / recommended fields:
 
 | Field | When to include | Meaning |
 |---|---|---|
-| `profile_ids` | Only when the Claim is profile-specific | Profiles actually covered by the statement; omit for platform-neutral claims |
+| `variant` | Only when a specific build/configuration variant changes the claim | The exact variant covered; omit when not relevant |
 | `reasoning` | Required when status is `inferred` | Explicit reasoning chain |
 | `assumptions` | When an inference depends on assumptions | Assumptions that could change the conclusion |
 | `limitations` | When evidence is partial, indirect, or bounded | Scope and confidence limits |
@@ -66,18 +66,6 @@ Core and conditional fields:
 
 An evidence-to-claim link MUST also state its role: `supports`, `contradicts`, or `qualifies`.
 
-### Optional external-analyzer provenance
-
-When an Evidence record is based on an explicitly selected external analyzer, retain the ordinary source fields above and add only the provenance that applies:
-
-- `analysis_snapshot_ref`: candidate-relative path to the Code Analysis Snapshot;
-- `analysis_method`: `external_provider_assisted`;
-- `configuration_id` / `configuration_digest`, when build or profile configuration affects the observation;
-- `analysis_artifact_ref`: candidate-relative artifact path plus exact record locator / JSON pointer;
-- `provider_id`, exact `provider_version`, and `provider_artifact_ref`;
-- the original repository-relative source path and symbol/line locator supporting the extracted fact.
-
-The Evidence `path` and `locator` always identify the original source repository and source location. An external analyzer artifact is derived evidence, not a replacement for source evidence. Static analysis does not by itself establish business intent, runtime reachability, platform support, or execution order. Generated diagrams are not source Evidence; their edges must point to Code Relations and underlying Evidence.
 ## 5. Claim-to-evidence rules
 
 - The evidence must support the exact wording, not merely the general topic.
@@ -112,7 +100,6 @@ Required fields per substantive page:
 
 Conditional / optional fields:
 
-- `code_analysis_refs` only when a code-detail page actually uses a Code Analysis Snapshot;
 - `depends_on_pages` only when downstream page dependencies are known;
 - `last_reviewed_change_id`, `last_reviewed_wiki_commit`, and `last_reviewed_at` when review metadata is available.
 

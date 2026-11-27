@@ -13,8 +13,6 @@ Refresh affected knowledge or retain a requested query finding as a candidate ch
 
 docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md and references/update-report-template.md.
 
-Follow docs/code-analysis-model.md and docs/code-analysis-provider.md for Module, Component, Relation, Diagram, and provider snapshot changes.
-
 Follow docs/wiki-maintenance.md for navigation, logging, and query capture. Use references/query-capture-template.md for requested answer writeback.
 
 ## Modes
@@ -42,14 +40,14 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 2. Inspect current superproject commit and every relevant submodule pin.
 3. Compare old/new full commit SHAs. Do not rely on branch names alone.
 4. Identify changed repositories and paths from Git history/diff where available.
-5. Map changed paths to Evidence IDs, Claims, Process/Profile pages, Module pages, Code Components, Code Relations, Diagram Artifacts, Interface, Workflow, and System pages.
+5. Map changed paths to Evidence IDs, Claims, and affected repository or optional component pages.
 6. Mark evidence, claims, affected code facts, Module pages, and diagrams sourced from changed locations stale until re-extracted or revalidated.
-7. Re-run the Code Analysis Skill for affected Modules at the new pinned commit using bounded source inspection. Re-read changed source and relevant surrounding context; inspect both sides of changed interfaces when possible. If an external provider was used for the prior snapshot, compare its version/configuration and revalidate provider-derived facts against the new source revision.
-8. Revalidate downstream cross-process relationships and workflows if endpoints, contracts, startup configuration, or platform behavior changed.
+7. Re-read changed source and relevant surrounding context at the new pinned commit. Follow affected callers, callees, tests, and configuration only as needed to revalidate existing claims; inspect both sides of changed interfaces when possible.
+8. Revalidate affected component or cross-repository relationships when endpoints, contracts, configuration, or runtime behavior changed.
 9. Compare candidate output with current Wiki and last accepted base. Preserve human changes.
 10. If AI and human edits overlap semantically, stop and report a conflict; do not overwrite either side.
-11. Update only affected Process, Module, Component, and dependent pages. Do not regenerate unrelated pages. If Module boundaries split/merge, analysis scope or parser/grammar/extractor version changes, or optional provider identity changes make impact uncertain, broaden review and preserve the old mapping as history.
-12. Update Source Manifest and Page-Source Map only for source revisions and pages actually inspected, including code_analysis_refs for the exact snapshots and Module / Component / Relation IDs used. Update the Manifest and Page-Source Map only for repository revisions and pages actually inspected.
+11. Update only affected repository and optional component pages. Do not regenerate unrelated pages. If component boundaries materially change or the affected scope is uncertain, broaden review and preserve the prior mapping as history.
+12. Update Source Manifest and Page-Source Map only for repository revisions and pages actually inspected.
 13. Assess whether prior approvals are invalidated. Any relevant source, diff, manifest mapping, or scope change makes the approval stale.
 14. Continue through the shared finish.
 
