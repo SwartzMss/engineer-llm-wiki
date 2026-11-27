@@ -101,7 +101,7 @@ For each task:
 
 Use atomic Claims for material factual statements, not for every sentence or navigation hint. Map each Claim to Evidence that supports, contradicts, or qualifies its exact wording. Inferred Claims require explicit reasoning; unknowns require a concrete gap. Keep Profile-specific findings separate when implementations differ.
 
-Task Reports are the durable record of completed or partial work. If interrupted, save the active task's verified findings and next action in a partial Task Report and Ingestion Report; a later invocation revalidates source revisions and the Wiki base before continuing. Do not create a separate Checkpoint or Session handoff protocol.
+Task Reports are the durable record of completed or partial work. If interrupted, save the active task's verified findings and next action in a partial Task Report and Ingestion Report; a later invocation revalidates source revisions and the Wiki base before continuing.
 
 ### 4. Optional repository-internal Code Analysis
 

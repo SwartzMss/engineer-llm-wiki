@@ -151,7 +151,6 @@ For every source language and scope:
 - Preserve unknowns, unassigned components, unresolved relations, exclusions, and limitations.
 
 An optional provider block is populated only if an external analyzer was explicitly selected and actually executed. Never invent provider metadata or raw artifact paths.
-An optional provider block is populated only if an external analyzer was explicitly selected and actually executed. Never invent provider metadata or raw artifact paths.
 
 Generate a Code Analysis Report. Do not copy full source files into the Wiki; retain source locators and only the bounded excerpts needed for evidence and review.
 
