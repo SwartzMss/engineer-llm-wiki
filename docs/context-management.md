@@ -11,7 +11,7 @@ Bound source reading to a concrete engineering question and the smallest useful 
 - **Canonical knowledge:** completed findings live in Process / Module pages and Claim/Evidence records.
 - **Detailed Task Record:** optional. Create it only for partial/blocked/interrupted work or when a complex task needs a task-specific extraction contract or supplemental analysis record.
 
-Tasks are bounded engineering questions, not one file or one class each. A first-pass Ingest normally uses one baseline task per Process. Split only for independent concerns or when one task becomes too large.
+Tasks are bounded engineering questions, not one file or one class each. A first-pass Ingest normally uses one baseline task per selected repository. Split only for independent concerns or when one task becomes too large.
 
 ## 3. Discovery ownership and reuse
 
@@ -20,7 +20,7 @@ Init owns initial repository discovery and records a concise Repository Discover
 1. Verify repository identity, working-tree state, submodule pins, and exact full commit SHA against the Source Manifest and Init Report.
 2. Reuse candidate paths only when repository identity, path, full commit, and clean tracked working-tree state match.
 3. Read applicable AGENTS.md files using recorded paths; do not recursively rediscover the same instruction files.
-4. If the Snapshot is missing, incomplete, or stale, refresh only the affected Process/repository scope and record why.
+4. If the Snapshot is missing, incomplete, or stale, refresh only the affected repository/scope and record why.
 5. Do not rebuild a repository-wide path inventory when valid Init data exists.
 6. A dirty tracked worktree blocks evidence analysis for that repository. Untracked files must be excluded or confirmed irrelevant.
 
@@ -43,11 +43,11 @@ Do not impose a universal file-count or token-count limit. Split tasks when thei
 
 ## 5. Planning and task completion
 
-Create one compact Analysis Plan before deep source reading. It lists only tasks in the Change Set's declared Process scope; the Source Manifest remains the authoritative Process inventory and disposition record.
+Create one compact Analysis Plan before deep source reading. It lists only tasks in the declared repository scope; the Source Manifest remains the authoritative repository identity and revision record.
 
-Each task records an objective, Process/Repository/Profile scope, pinned revisions, dependencies, exclusions, acceptance criteria, one status (`pending`, `in_progress`, `complete`, `partial`, or `blocked`), and output references / next action. Add a task-specific extraction contract only when several fields, a comparison, or relationship tracing genuinely needs one.
+Each task records an objective, Repository scope, pinned revisions, dependencies, exclusions, acceptance criteria, one status (`pending`, `in_progress`, `complete`, `partial`, or `blocked`), and output references / next action. Add a task-specific extraction contract only when several fields, a comparison, or relationship tracing genuinely needs one.
 
-A task is `complete` only when its acceptance criteria are met and its findings are persisted in canonical Process/Module pages and Claim/Evidence records. A completed task does not require a separate Task Record. Update the Analysis Plan with the output references.
+A task is `complete` only when its acceptance criteria are met and its findings are persisted in canonical repository/Module pages and Claim/Evidence records. A completed task does not require a separate Task Record. Update the Analysis Plan with the output references.
 
 Create a Detailed Task Record only when verified findings or unresolved work are not yet represented in canonical outputs, the task is partial/blocked/interrupted, or supplemental task detail is genuinely useful. Do not create a Task Record merely to repeat Claim/Evidence or page content.
 
@@ -63,12 +63,12 @@ If execution stops before completion:
 
 The Analysis Plan is the sole normal continuation record and run summary. Optional Task Records supplement it only when necessary; no Session IDs, Checkpoints, Context Packs, Handoff Notes, or separate resume protocol are used.
 
-## 7. Process integration
+## 7. Optional cross-repository integration
 
-Integration consumes Process pages, Claim/Evidence, the Analysis Plan, Init Discovery Snapshot, Source Manifest, and Page-Source Map. Read optional Task Records only when they contain partial or supplemental findings not yet represented in canonical knowledge. Re-read source only for targeted validation or unresolved cross-boundary questions.
+Integration consumes repository pages, Claim/Evidence, the Analysis Plan, Init Discovery Snapshot, Source Manifest, and Page-Source Map. Read optional Task Records only when they contain partial or supplemental findings not yet represented in canonical knowledge. Re-read source only for targeted validation or unresolved cross-boundary questions.
 
 ## 8. Coverage and state boundaries
 
-Task status is workflow metadata. It is not Claim, Evidence, Process `wiki_coverage`, Change Set, Review, Human Decision, or Publication status.
+Task status is workflow metadata. It is not Claim, Evidence, Change Set, Review, Human Decision, or Publication status.
 
-A completed task does not prove that its Process has a canonical page. Manifest `wiki_coverage`, Page-Source Map, and LINT-015 remain authoritative for Process delivery completeness.
+A completed task means its declared acceptance criteria were met; it does not claim exhaustive repository coverage.
