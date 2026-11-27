@@ -152,7 +152,7 @@ Follow docs/failure-handling.md and docs/context-management.md. A failure in one
 - Do not report Process Coverage PASS when an in-scope Process is pending/deferred or lacks its page/Page-Source Map binding.
 - Do not bulk-read an entire repository into one context.
 - Do not repeat full discovery when a matching Init Snapshot is available.
-- Do not invent completion after truncation, interruption, or missing reports.
+- Do not invent completion after truncation, interruption, or missing required records/evidence.
 - Do not infer platform support from names, directories, macros, or build targets.
 - Do not infer runtime relationships from CMake.
 - Do not invent startup order, IPC semantics, permission behavior, or suspend/resume support.
