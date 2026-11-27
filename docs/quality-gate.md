@@ -108,7 +108,6 @@ The orchestrator records observed gate events under docs/wiki-maintenance.md. Li
 
 Templates:
 - references/init-report-template.md
-- references/ingestion-report-template.md
 - references/integration-report-template.md
 - references/update-report-template.md
 - references/lint-report-template.md
