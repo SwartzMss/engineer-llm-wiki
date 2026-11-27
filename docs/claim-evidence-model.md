@@ -29,7 +29,7 @@ Minimum required fields:
 |---|---|---|
 | `claim_id` | yes | Stable ID, unique within the Wiki |
 | `statement` | yes | One atomic factual statement, in Simplified Chinese by default |
-| `scope_type` | yes | Stable scope kind, such as `system`, `repository`, `process`, `module`, `interface`, `workflow`, `profile`, or `code_component` |
+| `scope_type` | yes | Stable scope kind, such as `system`, `repository`, `page`, `process`, `module`, `interface`, `workflow`, `profile`, or `code_component` |
 | `scope_id` | yes | Stable ID of the scoped entity |
 | `status` | yes | Claim status from docs/state-machine.md |
 | `evidence_refs` | yes | Evidence IDs with `supports` / `contradicts` / `qualifies`; empty only for an explicitly Unknown claim with a gap description |
