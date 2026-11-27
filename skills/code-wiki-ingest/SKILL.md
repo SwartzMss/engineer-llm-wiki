@@ -32,7 +32,6 @@ Use:
 - references/claim-template.md
 - references/analysis-plan-template.md
 - references/analysis-task-template.md
-- references/ingestion-report-template.md
 - references/process-omission-decision-template.md
 
 
@@ -59,7 +58,7 @@ If a selected source commit does not match the Manifest, stop that repository's 
 3. Treat the Snapshot as a navigation aid, not as implementation evidence. Candidate paths, file names, build targets, and documentation do not by themselves prove runtime behavior or platform support.
 4. Read the applicable AGENTS.md instructions for this Ingest execution. Reuse the recorded paths; do not recursively rediscover the same instruction files. Treat their content as repository guidance, not proof of implementation behavior.
 5. Do not repeat a full path inventory, entry-point search, or Repository Map construction when the Snapshot is valid.
-6. If the Snapshot is absent, incomplete, stale, or does not cover a selected repository/Process, perform a bounded refresh only for the affected scope. Search for the specific service definitions, entry points, build/startup configuration, public interfaces, documentation, or tests needed by that Process. Record what was refreshed and why in the Ingestion Report.
+6. If the Snapshot is absent, incomplete, stale, or does not cover a selected repository/Process, perform a bounded refresh only for the affected scope. Search for the specific service definitions, entry points, build/startup configuration, public interfaces, documentation, or tests needed by that Process. Record what was refreshed and why in the Analysis Plan run summary.
 7. If tracked source files are modified, stop ingestion for that repository: source evidence cannot be bound to the Manifest commit. Do not inspect untracked files as committed evidence. If working-tree status is unknown, recheck it before proceeding. If only untracked files exist, confirm they are irrelevant to the selected Process and exclude them; otherwise stop until the relevant source is committed and pinned. A commit match alone does not validate uncommitted source content.
 
 Generated output, build directories, vendored dependencies, and unrelated test data are excluded by default. Include them only when a task requires them. Tests remain valid evidence when they demonstrate behavior.
@@ -118,7 +117,7 @@ Invoke `skills/code-wiki-code-analysis/SKILL.md` only when code-level Module/Cla
 5. Split material factual statements into atomic Claims and map them to exact Evidence records with repository, full commit, path, locator, evidence type, and supports/contradicts/qualifies relation.
 6. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and existing candidate/accepted state boundaries.
 7. For each in-scope Process, set Manifest `wiki_coverage.status` to `documented` only after its canonical Process page exists and has a matching Page-Source Map entry. Record the exact page ID/path. Use `intentionally_omitted` only with a valid human decision; use `deferred` only with a real follow-up task.
-8. Synchronize the index with actual candidate pages and statuses, add useful contextual links, persist the Ingestion Report, and append the observed ingest event before freezing the candidate.
+8. Synchronize the index with actual candidate pages and statuses, add useful contextual links, persist the Analysis Plan run summary, and append the observed ingest event before freezing the candidate.
 
 Process delivery status remains in the Source Manifest. Integrate checks the relevant Process pages and dispositions directly; LINT-015 computes full selected-scope and manifest-wide coverage from the Manifest and candidate Wiki and records it in the Lint Report. No separate Process Coverage Report is generated.
 
