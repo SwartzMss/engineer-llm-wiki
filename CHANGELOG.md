@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fold bounded source investigation into Ingest and Query; remove the standalone Code Analysis Skill, model/provider contracts, and dedicated snapshot/report artifacts. Keep optional Module/Component/Relation/Diagram knowledge and record findings through ordinary Claim/Evidence and Page-Source Map entries.
+
 - Simplify Ingest artifacts: Analysis Plan becomes the single task registry; completed findings live in Process pages and Claim/Evidence records; detailed Task Records are optional for partial or complex tasks. Task execution and coverage use one status.
 - Fold the per-Process coverage inventory and selected/manifest-wide results into the Lint Report's LINT-015 section; remove the standalone Process Coverage Report template.
 - Fold the Ingest run summary, gaps, and next actions into the Analysis Plan; remove the standalone Ingestion Report template and Change Set reference.
