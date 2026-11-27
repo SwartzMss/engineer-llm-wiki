@@ -41,7 +41,7 @@ All Skills MUST follow:
 - docs/language-policy.md
 - docs/wiki-maintenance.md
 
-The Ingest Skill MUST additionally follow docs/context-management.md for bounded source reading, task scope, and durable Task Reports. Interrupted work continues from saved Task Reports after revalidating source revisions and the Wiki base; no Session, Checkpoint, Context Pack, or Handoff artifacts are used for Ingest.
+The Ingest Skill MUST additionally follow docs/context-management.md for bounded source reading and task scope. The Analysis Plan is the sole normal task registry, run summary, and continuation record; use optional Detailed Task Records only when needed to preserve task-specific extraction contracts or partial/blocked/interrupted findings not already represented in canonical outputs. Resume only after revalidating source revisions and the Wiki base; no Session, Checkpoint, Context Pack, or Handoff artifacts are used for Ingest.
 
 The Code Analysis Skill and any Skill that creates or consumes Module, Code Component, Code Relation, Diagram, or Code Analysis Snapshot records MUST additionally follow docs/code-analysis-model.md and docs/code-analysis-provider.md.
 
@@ -55,7 +55,7 @@ Keep Skill instructions and reusable prompt templates in this repository in Engl
 
 - Initialize a source superproject/Wiki pair: use skills/code-wiki-init/SKILL.md.
 - Build repository-internal Module / Component / Code Relation knowledge when requested or useful: use skills/code-wiki-code-analysis/SKILL.md. It is a source-first Skill sub-workflow of Ingest, not a provider wrapper or replacement for Process analysis.
-- Analyze one repository or process: use skills/code-wiki-ingest/SKILL.md. Ingest reuses Init discovery, creates a Process-driven baseline without requiring a user question, and uses bounded Analysis Tasks with durable Task Reports.
+- Analyze one repository or process: use skills/code-wiki-ingest/SKILL.md. Ingest reuses Init discovery, creates a Process-driven baseline without requiring a user question, and uses bounded Analysis Tasks registered in the Analysis Plan; completed findings live in canonical Wiki pages and Claim/Evidence records.
 - Synthesize multiple processes: use skills/code-wiki-integrate/SKILL.md.
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md; navigate from the index, perform bounded read-only source inspection when published Wiki knowledge is insufficient and pinned sources are available, and never write the Wiki during Query.
 - Refresh knowledge after source changes or save a requested query result: use skills/code-wiki-update/SKILL.md. Query capture produces a candidate change even when source commits have not changed.

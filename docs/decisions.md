@@ -176,7 +176,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-023: Keep Ingest task state report-based; remove Session lifecycle
 
-**Status:** Accepted; Task Record frequency superseded by ADR-025
+**Status:** Superseded by ADR-026
 
 **Context:** Sequential Session Handoff added a second workflow layer around ordinary Ingest: Session IDs, Checkpoints, Context Packs, Handoff Notes, and resume sequencing. These artifacts duplicate progress already represented by Analysis Plans, Task Reports, and the Ingestion Report. They also imply host conversation lifecycle capabilities that a portable Skill cannot control.
 
@@ -206,7 +206,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 **Consequences:** The current Skill package has no parser installation, grammar, or parser-artifact dependency. Code Analysis remains available through targeted source inspection; parser extraction can be reconsidered only after a real POC demonstrates a clear quality or efficiency benefit.
 ## ADR-025: Make the Analysis Plan the task registry and fold Process coverage into Lint
 
-**Status:** Accepted
+**Status:** Accepted; Ingestion Report consolidation superseded by ADR-026
 
 **Context:** The default Ingest path produced an Analysis Plan, a separate task definition/report for each task, an Ingestion Report, and a Process Coverage Report. These artifacts repeated information already owned by the Source Manifest, Process pages, Claim/Evidence records, Page-Source Map, and Lint Report. Requiring a Task Report for every completed baseline task made ordinary Ingest more administrative than analytical.
 
@@ -220,3 +220,21 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Preserve Manifest schema v2, reverse Process coverage validation, Claim/Evidence traceability, source revision binding, independent Review, human approval, and publication safeguards.
 
 **Consequences:** A normal Ingest run has one task registry and one concise run summary. Canonical knowledge records carry completed findings; optional Task Records preserve only work that cannot be represented there. LINT-015 remains strict while producing one authoritative coverage report inside Lint.
+
+
+## ADR-026: Consolidate Ingest run reporting into the Analysis Plan
+
+**Status:** Accepted
+
+**Context:** ADR-025 made the Analysis Plan the sole task registry and made detailed Task Records optional, but retained a separate Ingestion Report for run summaries and continuation. The Plan already owns task status, output references, gaps, and next actions. Maintaining a second file for run outcome and a second copy of gaps/next actions adds a write and read step without introducing a distinct source of truth.
+
+**Decision:**
+- Make the Analysis Plan the sole Ingest task registry, run-level summary, and normal continuation record.
+- Add execution timing, repository/discovery summary, generated page and Claim/Evidence counts, gaps, and proposed next action to the Analysis Plan. Keep run outcome in the Change Set as its single source of truth.
+- Derive task counts from the task registry; do not store duplicate counts.
+- Keep Detailed Task Records optional and limited to task-specific extraction contracts or partial/blocked/interrupted findings that cannot be preserved in canonical pages and the Analysis Plan.
+- Remove the standalone Ingestion Report template, Change Set report references, and all Skill/documentation requirements to create or consume an Ingestion Report.
+- Keep Init, Integrate, Update, Lint, Review, Human Decision, and Publication records separate where they have distinct lifecycle or authority.
+- Preserve the Change Set as the authority for source revisions, Wiki base, and Process coverage scope; preserve the Source Manifest as the authority for Process inventory and delivery disposition.
+
+**Consequences:** A normal Ingest run produces one Analysis Plan plus canonical knowledge outputs. Continuation requires reading the Plan and only those optional Task Records it references. Run-level reporting no longer duplicates task state, gaps, or next actions. Claim/Evidence, LINT-015, independent Review, human approval, and publication safeguards are unchanged.

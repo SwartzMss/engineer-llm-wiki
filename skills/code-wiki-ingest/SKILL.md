@@ -32,7 +32,6 @@ Use:
 - references/claim-template.md
 - references/analysis-plan-template.md
 - references/analysis-task-template.md
-- references/ingestion-report-template.md
 - references/process-omission-decision-template.md
 
 
@@ -59,7 +58,7 @@ If a selected source commit does not match the Manifest, stop that repository's 
 3. Treat the Snapshot as a navigation aid, not as implementation evidence. Candidate paths, file names, build targets, and documentation do not by themselves prove runtime behavior or platform support.
 4. Read the applicable AGENTS.md instructions for this Ingest execution. Reuse the recorded paths; do not recursively rediscover the same instruction files. Treat their content as repository guidance, not proof of implementation behavior.
 5. Do not repeat a full path inventory, entry-point search, or Repository Map construction when the Snapshot is valid.
-6. If the Snapshot is absent, incomplete, stale, or does not cover a selected repository/Process, perform a bounded refresh only for the affected scope. Search for the specific service definitions, entry points, build/startup configuration, public interfaces, documentation, or tests needed by that Process. Record what was refreshed and why in the Ingestion Report.
+6. If the Snapshot is absent, incomplete, stale, or does not cover a selected repository/Process, perform a bounded refresh only for the affected scope. Search for the specific service definitions, entry points, build/startup configuration, public interfaces, documentation, or tests needed by that Process. Record what was refreshed and why in the Analysis Plan run summary.
 7. If tracked source files are modified, stop ingestion for that repository: source evidence cannot be bound to the Manifest commit. Do not inspect untracked files as committed evidence. If working-tree status is unknown, recheck it before proceeding. If only untracked files exist, confirm they are irrelevant to the selected Process and exclude them; otherwise stop until the relevant source is committed and pinned. A commit match alone does not validate uncommitted source content.
 
 Generated output, build directories, vendored dependencies, and unrelated test data are excluded by default. Include them only when a task requires them. Tests remain valid evidence when they demonstrate behavior.
@@ -118,13 +117,13 @@ Invoke `skills/code-wiki-code-analysis/SKILL.md` only when code-level Module/Cla
 5. Split material factual statements into atomic Claims and map them to exact Evidence records with repository, full commit, path, locator, evidence type, and supports/contradicts/qualifies relation.
 6. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and existing candidate/accepted state boundaries.
 7. For each in-scope Process, set Manifest `wiki_coverage.status` to `documented` only after its canonical Process page exists and has a matching Page-Source Map entry. Record the exact page ID/path. Use `intentionally_omitted` only with a valid human decision; use `deferred` only with a real follow-up task.
-8. Synchronize the index with actual candidate pages and statuses, add useful contextual links, persist the Ingestion Report, and append the observed ingest event before freezing the candidate.
+8. Synchronize the index with actual candidate pages and statuses, add useful contextual links, persist the Analysis Plan run summary, and append the observed ingest event before freezing the candidate.
 
 Process delivery status remains in the Source Manifest. Integrate checks the relevant Process pages and dispositions directly; LINT-015 computes full selected-scope and manifest-wide coverage from the Manifest and candidate Wiki and records it in the Lint Report. No separate Process Coverage Report is generated.
 
 ### 6. Interruption and continuation
 
-If a run is interrupted, update incomplete task statuses and next actions in the Analysis Plan and summarize them in the Ingestion Report. Save partial Task Records only when needed to preserve findings not yet in canonical outputs. On a later invocation, revalidate Source Manifest revisions and the Wiki base/candidate revision, then continue only incomplete tasks. No Session, Checkpoint, Context Pack, Handoff Note, or separate resume protocol is used.
+If a run is interrupted, update incomplete task statuses and next actions in the Analysis Plan and summarize them in the Analysis Plan run summary. Save partial Task Records only when needed to preserve findings not yet in canonical outputs. On a later invocation, revalidate Source Manifest revisions and the Wiki base/candidate revision, then continue only incomplete tasks. No Session, Checkpoint, Context Pack, Handoff Note, or separate resume protocol is used.
 ### 7. Candidate delivery and quality-gate handoff
 
 Required outputs:
@@ -136,7 +135,7 @@ Required outputs:
 - Atomic Claims and exact Evidence records for material factual statements.
 - Page-Source Map entries for pages and sources actually inspected.
 - Updated Manifest `wiki_coverage` dispositions and synchronized index.
-- Ingestion Report, observed ingest event, and proposed Wiki diff.
+- Completed Analysis Plan with run outcome, gaps/next actions, observed ingest event, and proposed Wiki diff.
 
 Keep generated content in the candidate Change Set. Ingest does not run Lint, independent Review, Human Approval, or Publication itself; it returns the candidate and its evidence package to the workflow orchestrator. The orchestrator applies the user's execution boundary and runs the applicable gates. No Skill may self-approve or publish.
 
@@ -153,7 +152,7 @@ Follow docs/failure-handling.md and docs/context-management.md. A failure in one
 - Do not report Process Coverage PASS when an in-scope Process is pending/deferred or lacks its page/Page-Source Map binding.
 - Do not bulk-read an entire repository into one context.
 - Do not repeat full discovery when a matching Init Snapshot is available.
-- Do not invent completion after truncation, interruption, or missing reports.
+- Do not invent completion after truncation, interruption, or missing required records/evidence.
 - Do not infer platform support from names, directories, macros, or build targets.
 - Do not infer runtime relationships from CMake.
 - Do not invent startup order, IPC semantics, permission behavior, or suspend/resume support.

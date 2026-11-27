@@ -44,7 +44,6 @@ impact:
   impact_assessment: "<bounded impact summary>"
 reports:
   init_report_id: null
-  ingestion_report_ids: []
   integration_report_ids: []
   update_report_id: null
   lint_report_id: null

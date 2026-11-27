@@ -138,7 +138,7 @@ wiki/
 - Source Manifest: `references/source-manifest-template.md`
 - Page-Source Map: `references/page-source-map-template.md`
 - Repository / Process / System / Interface / Workflow / Platform Profile: `references/*-template.md`
-- Init / Ingestion / Integration / Update / Lint / Review: `references/*-report-template.md`
+- Init / Integration / Update / Lint / Review reports: `references/*-report-template.md`; Ingest run summary is part of `references/analysis-plan-template.md`
 - Automatic Review Subagent Task: `references/review-agent-task-template.md`
 - Human Review Summary: `references/human-review-summary-template.md`
 - Human Decision: `references/human-decision-template.md`
