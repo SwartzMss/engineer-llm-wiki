@@ -1,6 +1,6 @@
 # Synthetic recovery validation
 
-This exercise checks the file/Git contracts in docs/snapshot-binding.md and docs/publication-recovery.md. It does not ingest a business repository or establish real human approval. The fixture generator creates inputs and checks final artifacts; it is not a recovery implementation or Wiki runtime.
+This exercise checks the file/Git contracts in `docs/snapshot-binding.md` and `docs/publication-recovery.md`. It does not ingest a business repository or establish real human approval. The fixture generator creates inputs and checks final artifacts; it is not a recovery implementation or Wiki runtime.
 
 ## Reproduce
 

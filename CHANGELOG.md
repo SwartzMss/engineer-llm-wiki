@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remove obsolete synthetic examples, including the retired Code Analysis Snapshot; move recovery validation documentation under `tests/` beside its fixture generator.
+
 - Fold bounded source investigation into Ingest and Query; remove the standalone Code Analysis Skill, model/provider contracts, and dedicated snapshot/report artifacts. Keep optional Module/Component/Relation/Diagram knowledge and record findings through ordinary Claim/Evidence and Page-Source Map entries.
 
 - Simplify Ingest artifacts: Analysis Plan becomes the single task registry; completed findings live in Process pages and Claim/Evidence records; detailed Task Records are optional for partial or complex tasks. Task execution and coverage use one status.
