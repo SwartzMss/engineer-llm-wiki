@@ -105,7 +105,6 @@ Invoke `skills/code-wiki-code-analysis/SKILL.md` only when code-level Module/Cla
 - Do not invoke Code Analysis solely because the repository contains C/C++.
 - Use Module/Component/Relation outputs as candidate navigation and evidence inputs. Verify material facts against pinned source before writing Claims.
 - Do not create a Module page for every function or a complete call graph by default.
-- CMake Graphviz DOT, when available, is build-target dependency evidence only; it does not prove runtime dependencies, IPC, startup order, or call flow.
 - Clang AST and external CodeWiki adapters remain deferred.
 
 ### 5. Integrate the minimal Process Wiki
