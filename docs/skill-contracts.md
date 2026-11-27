@@ -18,7 +18,7 @@ Every independently invokable Skill MUST:
 10. Retain accepted content and human edits; stop on unresolved conflicts.
 11. Follow docs/wiki-maintenance.md for navigation, operation events, and query capture.
 
-Optional entity types are not mandatory deliverables. No Skill may require Process, System, Platform Profile, Module, Interface, Workflow, or Diagram records unless the task explicitly needs them and source evidence supports them.
+Optional entity types are not mandatory deliverables. No Skill may require any optional entity type unless the task explicitly needs it and source evidence supports it.
 
 ## 2. Skill contract matrix
 
