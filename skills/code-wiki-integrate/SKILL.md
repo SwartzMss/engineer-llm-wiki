@@ -11,7 +11,7 @@ Build the system-level view across independent processes and repositories withou
 
 ## Normative references
 
-Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Use references/system-template.md, references/interface-template.md, references/workflow-template.md, references/process-coverage-report-template.md, and references/integration-report-template.md.
+Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Use references/system-template.md, references/interface-template.md, references/workflow-template.md, and references/integration-report-template.md.
 
 Follow docs/wiki-maintenance.md for navigation, cross-links, and operation logging.
 

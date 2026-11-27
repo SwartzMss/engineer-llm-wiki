@@ -11,7 +11,7 @@ Refresh affected knowledge or retain a requested query finding as a candidate ch
 
 ## Normative references
 
-Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md, references/process-coverage-report-template.md, and references/update-report-template.md.
+Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md and references/update-report-template.md.
 
 Follow docs/code-analysis-model.md and docs/code-analysis-provider.md for Module, Component, Relation, Diagram, and provider snapshot changes.
 

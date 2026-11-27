@@ -113,7 +113,6 @@ Templates:
 - references/update-report-template.md
 - references/lint-report-template.md
 - references/analysis-plan-template.md
-- references/process-coverage-report-template.md
 - references/process-omission-decision-template.md
 - references/review-agent-task-template.md
 - references/review-report-template.md
