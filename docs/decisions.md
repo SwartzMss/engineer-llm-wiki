@@ -103,7 +103,7 @@ Adapt the configurable LLM Wiki pattern with a destination-root AGENTS.md, a syn
 
 **Status:** Accepted for the next Code LLM Wiki iteration; Tree-sitter portion superseded by ADR-024
 
-Keep Process as the primary system/behavior knowledge entity and add a separate Repository-scoped Module / Code Component / Code Relation layer for implementation details. The implementation is Skill-orchestrated: bounded source discovery, candidate Module decomposition, selective symbol inventory, source-verified relations, and evidence-backed diagrams. Bounded source inspection is the default; Tree-sitter is an optional syntax-index enhancement for tasks that benefit from it. No Clang AST, target compilation, MCP, or external Provider is required. High-value Module pages are generated within the existing Wiki, while ordinary symbols remain in structured indexes. External analyzers remain separate opt-in enhancements and cannot replace source verification. See docs/code-analysis-model.md, docs/code-analysis-provider.md, and skills/code-wiki-code-analysis/SKILL.md.
+Keep Process as the primary system/behavior knowledge entity and add a separate Repository-scoped Module / Code Component / Code Relation layer for implementation details. The implementation is Skill-orchestrated: bounded source discovery, candidate Module decomposition, selective symbol inventory, source-verified relations, and evidence-backed diagrams. Bounded source inspection is the built-in method. The historical Tree-sitter enhancement is superseded by ADR-024; external analyzers remain separate opt-in extensions. No Clang AST, target compilation, MCP, or external Provider is required. High-value Module pages are generated within the existing Wiki, while ordinary symbols remain in structured indexes. External analyzers remain separate opt-in enhancements and cannot replace source verification. See docs/code-analysis-model.md, docs/code-analysis-provider.md, and skills/code-wiki-code-analysis/SKILL.md.
 
 
 ## ADR-018: Adopt first-party Tree-sitter syntax extraction (initially optional)
@@ -173,6 +173,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Claim/Evidence requirements, Manifest `wiki_coverage`, LINT-015, source pinning, and publication gates remain unchanged.
 
 **Consequences:** Initial knowledge generation is cheaper and more predictable. Init discovery is reused rather than repeated, the first Ingest remains possible without a user prompt, and deeper code understanding grows only when a real Process concern justifies it. See `skills/code-wiki-init/SKILL.md`, `skills/code-wiki-ingest/SKILL.md`, `docs/context-management.md`, and `references/init-report-template.md`.
+
 ## ADR-023: Keep Ingest task state report-based; remove Session lifecycle
 
 **Status:** Accepted

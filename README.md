@@ -16,7 +16,7 @@
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
 - **代码分析**：使用 Skill 对源码进行定向分析；C/C++ 同样不需要额外 Parser 或 AST 工具。Code Analysis 仅在需要模块、符号、调用关系或实现细节时按需调用。
 - **Ingest**：复用 Init Report 中按源码版本绑定的 Repository Discovery Snapshot → Manifest-driven Process Inventory → 默认每个 Process 一个基础分析任务 → Claims / Evidence → Process Wiki。Ingest 不要求用户先提问；AI 自主梳理 Process 职责、边界、实现仓库、入口和未知项。只有确有必要时才增加深度分析任务；中断后从 Task Report 继续。Process 覆盖仍由 Manifest 与 LINT-015 严格检查。
-- **上下文管理**：按任务边界控制源码读取；Task Report 记录完成情况、证据、未知项和后续任务，不维护 Session / Checkpoint / Handoff 生命周期。
+- **Ingest 上下文管理**：按任务边界控制源码读取；Task Report 记录完成情况、证据、未知项和后续任务，不维护 Ingest Session / Checkpoint / Handoff 生命周期。
 - **质量门禁**：Process Coverage Completeness（LINT-015）+ Referential Integrity → 自动委派独立 Review Subagent → 风险分级的批量 Human Review → 显式授权发布；人工只处理关键决策，不逐条确认代码实体。
 - **状态管理**：Claim、Evidence、Change Set、Review、Human Decision 和 Publication 状态分开管理。
 - **输出语言**：Skill 指令以英文维护；Wiki 和报告默认简体中文。
