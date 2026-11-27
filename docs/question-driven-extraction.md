@@ -43,7 +43,7 @@ Example task-local field set for a startup question:
 | ready_condition | How readiness is declared | condition | state transition, IPC, or test evidence |
 | failure_path | What happens when initialization fails | structured steps | error path and recovery evidence |
 
-A concurrency question would derive a different field set, such as shared resource, owner, concurrent actors, synchronization primitive, critical section, lifetime, and unresolved race conditions. Do not carry startup fields into that task unless they are relevant.
+A concurrency question would derive a different field set, such as shared resource, owner, concurrent actors, synchronization primitive, critical section, lifetime, and unresolved race conditions. Do not carry startup fields into that task unless relevant.
 
 A field marked required in this contract is required **for this task only**. If source evidence is unavailable, record Unknown / Partial with the exact gap; never fabricate a value to satisfy the contract.
 
