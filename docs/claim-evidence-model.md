@@ -160,15 +160,14 @@ If changed paths cannot be mapped reliably, mark the impact scope unknown and br
 ```yaml
 claims:
   - claim_id: process.telemetry.startup.qnx.001
-    statement: "该进程在 QNX Profile 下由指定启动配置拉起。"
-    scope_type: process
-    scope_id: telemetry
-    profile_ids: [qnx]
+    statement: "该模块通过配置文件注册指定的服务入口。"
+    scope_type: repository
+    scope_id: telemetry-repo
     status: verified
     evidence_refs:
       - evidence_id: ev.telemetry.init.001
         relation: supports
-    limitations: "仅适用于记录的 QNX source revision。"
+    limitations: "仅适用于记录的 source revision。"
 
 evidence:
   - evidence_id: ev.telemetry.init.001
@@ -178,7 +177,6 @@ evidence:
     locator_type: line_range
     locator: "12-24"
     evidence_type: configuration
-    profile_ids: [qnx]
     status: valid
     checked_at: "YYYY-MM-DDThh:mm:ssZ"
 ```
