@@ -149,7 +149,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 **Decision:**
 - Define a small stable core knowledge layer: System, Repository, Process, Claim, and Evidence.
 - Treat Module, Code Component, Code Relation, Diagram Artifact, Interface, Workflow, Platform Profile, and Architecture Decision as optional question-driven extensions.
-- Keep Source Manifest, Page-Source Map, Code Analysis Snapshot, Change Set, Review Report, Human Decision, and Task Reports as separate provenance and workflow artifacts. Their correctness constraints remain strict where they protect source identity, Process coverage, traceability, approval, or publication.
+- Keep Source Manifest, Page-Source Map, Code Analysis Snapshot, Change Set, Review Report, Human Decision, and optional Task Records as separate provenance and workflow artifacts. Their correctness constraints remain strict where they protect source identity, Process coverage, traceability, approval, or publication.
 - Derive a Task-Specific Extraction Contract from the actual engineering question when multiple attributes or structured relationships are needed. The contract is local to the task and does not automatically change the global Schema.
 - Allow Query to perform bounded read-only source inspection when accepted Wiki knowledge is insufficient and the pinned source is available. Query never writes Wiki knowledge; requested persistence routes through Update.
 - Promote a task-local field or entity to a reusable Schema Extension only through an explicit reviewed change after its semantics, reuse, evidence rules, versioning, compatibility, and Lint implications are established.
@@ -159,7 +159,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-022: Process-driven baseline Ingest with Init discovery reuse
 
-**Status:** Accepted; Task Record frequency superseded by ADR-025; Checkpoint/Session details superseded by ADR-023
+**Status:** Accepted; Task Record frequency and Process Coverage Report superseded by ADR-025; Checkpoint/Session details superseded by ADR-023
 
 **Context:** Ingest repeated repository path discovery, entry-point searches, and Repository Map construction already performed during Init. Its task, checkpoint, and session artifacts could also be interpreted as mandatory overhead for every small first-pass Process. At the same time, making Ingest depend on a user-supplied question would prevent it from producing the first useful Process Wiki when no question had yet been asked.
 

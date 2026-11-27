@@ -132,7 +132,7 @@ If a run is interrupted, update incomplete task statuses and next actions in the
 Required outputs:
 
 - Reused Init Report / Repository Discovery Snapshot reference, plus a concise record of any targeted refresh.
-- Process inventory reconciliation and compact Analysis Plan.
+- In-scope Process disposition reconciliation against the Manifest and a compact Analysis Plan task registry.
 - Completed task findings in canonical Process pages and Claim/Evidence records; optional Task Records only for partial/blocked/complex work.
 - Canonical minimal Process overview pages for documented in-scope Processes.
 - Atomic Claims and exact Evidence records for material factual statements.

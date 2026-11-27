@@ -61,7 +61,8 @@ List every Manifest Process exactly once, including out-of-scope entries.
 - Inaccessible / mismatched repositories:
 - Required follow-up actions:
 
-Rules: pending/deferred in-scope entries fail selected-scope completeness. A selected-processes PASS is not a manifest-wide PASS. Manifest-wide PASS requires full-manifest scope and complete source discovery at pinned revisions.
+Rules: pending/deferred in-scope entries fail selected-scope completeness. A selected-processes PASS is not automatically a manifest-wide PASS. Manifest-wide PASS requires complete source discovery and valid dispositions for every Manifest Process at pinned revisions.
+
 ## Findings
 
 | ID | Severity | File / locator | Problem | Required correction |

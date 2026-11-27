@@ -49,7 +49,7 @@ An omission requires an immutable Process Omission Decision approved by an autho
 
 ### Deferred Process
 
-A deferred Process requires a non-empty reason and a `follow_up_task_id` that resolves to a task in the Analysis Plan. Deferred remains incomplete.
+A deferred Process requires a non-empty reason and a `follow_up_task_id` that resolves to a task in a retained Analysis Plan. If the task is part of the current run, it must appear in the current Plan; a prior deferred task may resolve through its retained earlier Plan. Deferred remains incomplete.
 
 ## 3. Coverage scope
 
@@ -85,14 +85,14 @@ LINT-015 MUST:
 
 1. Require Manifest schema version 2, a valid root `process_inventory`, and `wiki_coverage` on every Process entry. Legacy version 1 requires explicit migration.
 2. Read scope only from the Change Set. For selected scope, verify every selected ID resolves and the out-of-scope reason is non-empty. Do not infer scope from generated pages.
-3. Enumerate Manifest Processes before reading pages and validate every in-scope disposition.
+3. Validate the current Analysis Plan task registry: task IDs are unique, every task Process ID resolves to the Manifest and is in scope, repository IDs/commits match the Manifest, and each task has one valid status. Then enumerate Manifest Processes before reading pages and validate every in-scope disposition.
 4. For `documented`, validate the canonical page, Process ID, page ID/path, content status, source revisions, and exactly one matching Page-Source Map entry.
 5. For `intentionally_omitted`, resolve the human decision and verify Process ID, Manifest identity/schema version, reason, and relevant source revisions.
-6. For `deferred`, verify the reason and that `follow_up_task_id` resolves in the Analysis Plan. It remains incomplete and fails selected-scope completeness.
+6. For `deferred`, verify the reason and that `follow_up_task_id` resolves in a retained Analysis Plan (current or prior). It remains incomplete and fails selected-scope completeness.
 7. Treat `pending` or missing/invalid dispositions as incomplete. Unresolved implementing-repository mappings must be reported and cannot be silently treated as complete.
 8. Reverse-check Process pages: every page must resolve to a Manifest Process and match its declared page ID/path. Orphan, duplicate, or unregistered Process pages fail.
 9. Report every Manifest Process exactly once in the LINT-015 section of the Lint Report, including out-of-scope entries, with selected-scope and manifest-wide results.
-10. For manifest-wide PASS, require full-manifest scope, complete discovery, the superproject and every Manifest repository inspected exactly once at pinned revisions, no uninspected repositories, and no unresolved discovery limitations.
+10. For manifest-wide PASS, require complete discovery, valid dispositions for every Manifest Process, the superproject and every Manifest repository inspected exactly once at pinned revisions, no uninspected repositories, and no unresolved discovery limitations. A selected-scope run may report manifest-wide PASS only when all out-of-scope entries are already validly resolved.
 
 LINT-015 ties together existing manifest, Page-Source Map, and index checks; it does not replace them.
 
@@ -101,7 +101,7 @@ LINT-015 ties together existing manifest, Page-Source Map, and index checks; it 
 - **Selected-scope PASS:** every selected Process is documented or explicitly approved as intentionally omitted, and all required references resolve.
 - **Selected-scope FAIL:** any selected Process is pending/deferred, has an invalid disposition, lacks its page/map, or lacks omission approval.
 - **Selected-scope PARTIAL:** required source inventory or validation capability is unavailable.
-- **Manifest-wide PASS:** only possible for full-manifest scope with complete source discovery and valid dispositions for every Manifest Process.
+- **Manifest-wide PASS:** requires complete source discovery and valid dispositions for every Manifest Process, including out-of-scope entries. A selected-scope PASS alone does not imply it.
 - **Manifest-wide PARTIAL:** any Process is out of scope, pending/deferred, or source discovery is incomplete.
 
 The LINT-015 section in `references/lint-report-template.md` is the sole coverage report. A selected-scope PASS does not imply manifest-wide PASS.
