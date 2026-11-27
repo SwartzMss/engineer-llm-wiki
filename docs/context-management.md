@@ -10,7 +10,6 @@ Bound source reading to a concrete engineering question and the smallest useful 
 - **Analysis Plan:** the single task registry for one Ingest run, including task scope, acceptance criteria, status, output references, and next action.
 - **Canonical knowledge:** completed findings live in Process / Module pages and Claim/Evidence records.
 - **Detailed Task Record:** optional. Create it only for partial/blocked/interrupted work or when a complex task needs a task-specific extraction contract or supplemental analysis record.
-- **Ingestion Report:** concise run summary, gaps, and next action; it does not duplicate task findings or Process inventory.
 
 Tasks are bounded engineering questions, not one file or one class each. A first-pass Ingest normally uses one baseline task per Process. Split only for independent concerns or when one task becomes too large.
 
@@ -58,11 +57,11 @@ If execution stops before completion:
 
 1. Update the task's Plan status to `partial` or `blocked` and record the exact next action.
 2. Save a partial Task Record only when the Plan and canonical outputs cannot preserve the verified findings, inspected scope, or unresolved details needed to continue safely.
-3. Record incomplete task IDs and the next action in the Ingestion Report.
+3. Record incomplete task IDs, gaps, and the next action in the Analysis Plan run summary.
 4. On a later invocation, revalidate Source Manifest revisions and the Wiki base/candidate revision, then read the Analysis Plan and only the relevant optional Task Records.
 5. Reuse completed tasks only when their source revisions and output references remain valid.
 
-The Analysis Plan and Ingestion Report are the normal continuation records. Optional Task Records supplement them; no Session IDs, Checkpoints, Context Packs, Handoff Notes, or separate resume protocol are used.
+The Analysis Plan is the sole normal continuation record and run summary. Optional Task Records supplement it only when necessary; no Session IDs, Checkpoints, Context Packs, Handoff Notes, or separate resume protocol are used.
 
 ## 7. Process integration
 
