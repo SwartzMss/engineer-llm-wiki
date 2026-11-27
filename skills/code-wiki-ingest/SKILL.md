@@ -9,7 +9,7 @@ description: Understand one or more pinned source repositories and produce a con
 
 Produce a useful explanation of the selected repository or repositories without exhaustive file reading, mandatory entity discovery, or premature deep analysis. When the task spans repositories, perform the required synthesis inside the same Ingest run.
 
-Start by understanding what the repository is for, how it is organized, and how its main execution or data paths work. Derive deeper questions from actual source evidence and user intent. Do not require a user question when the user asks for a general repository Wiki, but do not force every possible topic into the first pass.
+Start by understanding what each selected repository is for, how it is organized, and how its main execution or data paths work. Derive deeper questions from actual source evidence and user intent. Do not require a user question when the user asks for a general repository Wiki, but do not force every possible topic into the first pass.
 
 ## Normative references
 
@@ -69,7 +69,7 @@ For each task:
 6. Record exact source locators tied to the exact repository commit.
 7. For a multi-repository task, verify each material cross-repository relationship against evidence from both sides where available. Keep build dependencies, runtime behavior, interfaces, and ownership distinct; mark inaccessible counterparts or unresolved direction explicitly.
 8. Stop when the repository-level explanation or task acceptance criteria are met. Create a focused follow-up task for a genuinely separate concern.
-8. Persist completed findings directly in canonical Wiki pages and Claim/Evidence records. Use optional Task Records only for partial/blocked/interrupted work or supplemental detail not represented in canonical outputs.
+9. Persist completed findings directly in canonical Wiki pages and Claim/Evidence records. Use optional Task Records only for partial/blocked/interrupted work or supplemental detail not represented in canonical outputs.
 
 Use atomic Claims for material factual statements, not every sentence or navigation hint. Inferred Claims require explicit reasoning; unknowns require a concrete gap. Do not promote every observed symbol or relation into a global schema entity.
 
@@ -78,10 +78,10 @@ Use atomic Claims for material factual statements, not every sentence or navigat
 1. Create or update an overview page for each selected repository with only supported knowledge: purpose, boundaries, major areas, entry points, main paths, important dependencies/interfaces, build/test conventions, constraints, and unknowns as relevant.
 2. When a multi-repository task needs a durable shared explanation, add one higher-level page describing only the evidenced relationships and boundaries. Do not create it merely because multiple repositories were selected.
 3. Add Module, Component, Interface, Workflow, Process, System, Profile, Code Relation, or Diagram pages only when the task and evidence justify durable value.
-3. Split material factual statements into atomic Claims and map them to exact Evidence records with repository, full commit, path, locator, evidence type, and supports/contradicts/qualifies relation.
-4. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and existing content state.
-5. Synchronize index and contextual links. Complete the Analysis Plan run summary and observed operation event before freezing the candidate.
-6. Return the candidate Wiki diff and evidence package to the orchestrator. Ingest does not self-run or bypass required gates.
+4. Split material factual statements into atomic Claims and map them to exact Evidence records with repository, full commit, path, locator, evidence type, and supports/contradicts/qualifies relation.
+5. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and existing content state.
+6. Synchronize index and contextual links. Complete the Analysis Plan run summary and observed operation event before freezing the candidate.
+7. Return the candidate Wiki diff and evidence package to the orchestrator. Ingest does not self-run or bypass required gates.
 
 ## Interruption and continuation
 

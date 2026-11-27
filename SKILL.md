@@ -47,7 +47,7 @@ Unless requested otherwise, generated Wiki pages, reports, query answers, and us
 ## Route the task
 
 - Initialize a source repository/Wiki pair: use skills/code-wiki-init/SKILL.md.
-- Understand a repository or bounded code scope: use skills/code-wiki-ingest/SKILL.md.
+- Understand one or more repositories or a bounded code scope: use skills/code-wiki-ingest/SKILL.md.
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md. Query is read-only by default.
 - Refresh knowledge after source changes or save a requested query result: use skills/code-wiki-update/SKILL.md.
 - Check structure, links, evidence, mappings, and state consistency: use skills/code-wiki-lint/SKILL.md.

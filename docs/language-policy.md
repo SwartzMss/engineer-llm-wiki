@@ -7,7 +7,7 @@ Unless the user explicitly requests another language, all generated engineering 
 This applies to:
 - Wiki pages at System, Process, Interface, and Workflow levels;
 - architecture descriptions and platform comparisons;
-- repository analysis, Ingest reports, and cross-repository synthesis findings;
+- repository analysis and cross-repository synthesis findings;
 - update summaries and change-impact reports;
 - independent LLM review reports and quality-gate findings;
 - query answers derived from the Wiki.

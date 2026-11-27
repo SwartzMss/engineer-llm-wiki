@@ -25,7 +25,7 @@ Optional entity types are not mandatory deliverables. No Skill may require any o
 | Skill | Required inputs | Primary outputs | Mutation boundary |
 |---|---|---|---|
 | init | Source repository/workspace, Wiki destination, Git state | Source Manifest, repository revision inventory, lightweight discovery snapshot, Wiki skeleton, Init Report | Authorized Wiki inventory artifacts only |
-| ingest | Manifest, selected repository/scope, pinned commits, instructions, existing Wiki | Analysis Plan, repository overview, relevant supporting pages, Claims/Evidence, Page-Source Map | Candidate Wiki only |
+| ingest | Manifest, selected repository/repositories or bounded scope, pinned commits, instructions, existing Wiki | Analysis Plan, repository overview pages, optional cross-repository synthesis, Claims/Evidence, Page-Source Map | Candidate Wiki only |
 | query | User question, accepted Wiki, pinned source checkout when available | Answer by combining Wiki retrieval and bounded source inspection, with evidence and uncertainty | Read-only by default |
 | update | Manifest, Page-Source Map, source changes or requested capture | Impact assessment, proposed Wiki diff, Update Report | Candidate Wiki only |
 | lint | Candidate Wiki, Manifest, Change Set, Claim/Evidence, Page-Source Map | Deterministic Lint Report | Read-only |
