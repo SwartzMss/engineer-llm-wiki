@@ -48,7 +48,7 @@ Use:
 - Authorized Wiki destination and base revision.
 - Existing accepted Wiki knowledge.
 - The matching Init Report containing the Repository Discovery Snapshot, when available. For older workspaces or missing snapshots, perform only the bounded fallback discovery described below.
-- Prior Analysis Plan and Task Reports only when continuing interrupted work.
+- Prior Analysis Plan and any referenced optional Task Records only when continuing interrupted work.
 
 If a selected source commit does not match the Manifest, stop that repository's ingestion. If Process/Profile mapping is uncertain, preserve candidate/unknown status; do not guess.
 
@@ -69,10 +69,8 @@ Generated output, build directories, vendored dependencies, and unrelated test d
 ### 2. Reconcile Process scope and build a small Analysis Plan
 
 1. Identify the in-scope Process set from the Change Set and Source Manifest. Analyze separate Processes separately even when they share a Repository.
-2. Reconcile every Manifest Process exactly once in the Analysis Plan:
-   - For `full_manifest`, every Manifest Process is in scope.
-   - For `selected_processes`, list the selected IDs and retain every other Manifest Process as out of scope with the declared reason.
-3. Assign every in-scope Process an explicit action: document, request an omission decision, or defer with a real follow-up task. Never silently drop a Process because it has no page.
+2. Read the Manifest as the authoritative Process inventory and use the Change Set `process_coverage_scope` as the authoritative scope. Do not copy every Manifest Process or out-of-scope entry into the Analysis Plan.
+3. For each in-scope Process, choose the required disposition: document, request a human omission decision, or defer with a real follow-up task. LINT-015 later checks every Manifest Process directly; the Plan is a task registry, not a second inventory.
 4. For a first-pass Ingest, create one baseline Analysis Task per Process planned for documentation by default. Its objective is to establish:
    - the Process responsibility and boundary;
    - the implementing Repository or Repositories;
@@ -84,7 +82,7 @@ Generated output, build directories, vendored dependencies, and unrelated test d
 7. Keep the Analysis Plan compact. Each task states its objective, Process/Repository/Profile scope, pinned revisions, candidate inputs, exclusions, and observable acceptance criteria. Add a task-specific extraction contract only when multiple fields, a comparison, or relationship tracing genuinely needs one.
 8. Every Process planned for documentation must have at least one bounded task and a canonical primary overview-page path. A deferred Process needs a real follow-up task ID. An omission request is not an approval; only a resolvable human decision permits `intentionally_omitted`.
 
-Save one Analysis Plan under the candidate Change Set using references/analysis-plan-template.md. Use references/analysis-task-template.md for each task/report. The Plan and final Process Coverage Report must use exactly the same scope.
+Save one Analysis Plan under the candidate Change Set using references/analysis-plan-template.md. It contains only in-scope tasks and their status/output references. Do not duplicate the Change Set scope or full Manifest inventory. Use references/analysis-task-template.md only when a task needs a detailed extraction contract or a supplemental/partial record.
 
 ### 3. Execute bounded Analysis Tasks
 
@@ -97,11 +95,11 @@ For each task:
 5. Bound tool output. If output is truncated, record the gap and inspect the missing range; never treat truncated output as complete evidence.
 6. Record exact source locators at inspection time, tied to the exact repository commit. Avoid repeated reads unless a contradiction, missing context, or revision change requires them.
 7. Stop when the acceptance criteria are met. If a separate concern emerges, create a focused follow-up task instead of broadening the current task indefinitely.
-8. Create a concise durable Task Report for each completed or partial task. Record material verified/inferred findings, exact Evidence, unknowns, contradictions, inspected scope, and limitations. Do not create a progress-ledger row for every file or trivial tool call.
+8. Update the task's single status in the Analysis Plan. For a completed task, persist findings directly in the Process page and Claim/Evidence records, then link those outputs from the Plan. Create a separate Task Record only for partial/blocked/interrupted work or genuinely complex analysis that is not represented by canonical outputs.
 
 Use atomic Claims for material factual statements, not for every sentence or navigation hint. Map each Claim to Evidence that supports, contradicts, or qualifies its exact wording. Inferred Claims require explicit reasoning; unknowns require a concrete gap. Keep Profile-specific findings separate when implementations differ.
 
-Task Reports are the durable record of completed or partial work. If interrupted, save the active task's verified findings and next action in a partial Task Report and Ingestion Report; a later invocation revalidates source revisions and the Wiki base before continuing.
+The Analysis Plan is the authoritative task registry. If interrupted, update the active task to `partial` or `blocked`, record its next action, and save a partial Task Record only when the Plan and canonical outputs cannot preserve the verified findings or continuation context. A later invocation revalidates source revisions and the Wiki base before continuing.
 
 ### 4. Optional repository-internal Code Analysis
 
@@ -115,7 +113,7 @@ Invoke `skills/code-wiki-code-analysis/SKILL.md` only when code-level Module/Cla
 
 ### 5. Integrate the minimal Process Wiki
 
-1. Integrate Task Reports, Claims/Evidence, the Init Snapshot, Manifest mappings, and relevant accepted Wiki knowledge. Do not reconstruct a new Repository Map when the Init mapping remains valid.
+1. Integrate Process pages, Claims/Evidence, the Analysis Plan, the Init Snapshot, Manifest mappings, and relevant accepted Wiki knowledge. Read optional Task Records only when they contain partial or supplemental findings not yet represented in canonical outputs. Do not reconstruct a new Repository Map when the Init mapping remains valid.
 2. Create or update the canonical Process overview with only supported baseline knowledge: responsibility, boundary, implementing repositories, evident entry point, known Profile applicability, material behavior actually investigated, and explicit unknowns.
 3. Add deeper sections or separate Interface, Workflow, Module, Code Relation, Diagram, Profile, or ADR artifacts only when the analysis task and evidence justify their durable value. Do not create empty sections, placeholder pages, or exhaustive catalogues.
 4. Inspect only Profiles present or explicitly in scope. Do not generalize a claim across Profiles without evidence for each applicable implementation.
@@ -124,18 +122,18 @@ Invoke `skills/code-wiki-code-analysis/SKILL.md` only when code-level Module/Cla
 7. For each in-scope Process, set Manifest `wiki_coverage.status` to `documented` only after its canonical Process page exists and has a matching Page-Source Map entry. Record the exact page ID/path. Use `intentionally_omitted` only with a valid human decision; use `deferred` only with a real follow-up task.
 8. Synchronize the index with actual candidate pages and statuses, add useful contextual links, persist the Ingestion Report, and append the observed ingest event before freezing the candidate.
 
-The workflow orchestrator generates the Process Coverage Report from the Manifest, Change Set scope, Analysis Plan, and candidate Wiki before any downstream stage that requires it (including Integrate or Lint). Lint validates the report and refreshes it when missing or stale. Ingest prepares consistent source data and scope; it does not create a competing coverage report.
+Process delivery status remains in the Source Manifest. Integrate checks the relevant Process pages and dispositions directly; LINT-015 computes full selected-scope and manifest-wide coverage from the Manifest and candidate Wiki and records it in the Lint Report. No separate Process Coverage Report is generated.
 
 ### 6. Interruption and continuation
 
-If a run is interrupted, save partial Task Reports and record unfinished tasks plus the next action in the Ingestion Report. On a later invocation, revalidate the Source Manifest revisions and Wiki base/candidate revision, then continue only incomplete tasks from those reports. Do not create Session IDs, Checkpoints, Context Packs, Handoff Notes, or a separate resume protocol.
+If a run is interrupted, update incomplete task statuses and next actions in the Analysis Plan and summarize them in the Ingestion Report. Save partial Task Records only when needed to preserve findings not yet in canonical outputs. On a later invocation, revalidate Source Manifest revisions and the Wiki base/candidate revision, then continue only incomplete tasks. No Session, Checkpoint, Context Pack, Handoff Note, or separate resume protocol is used.
 ### 7. Candidate delivery and quality-gate handoff
 
 Required outputs:
 
 - Reused Init Report / Repository Discovery Snapshot reference, plus a concise record of any targeted refresh.
 - Process inventory reconciliation and compact Analysis Plan.
-- A bounded Task Report for every completed or partial Analysis Task.
+- Completed task findings in canonical Process pages and Claim/Evidence records; optional Task Records only for partial/blocked/complex work.
 - Canonical minimal Process overview pages for documented in-scope Processes.
 - Atomic Claims and exact Evidence records for material factual statements.
 - Page-Source Map entries for pages and sources actually inspected.
@@ -152,7 +150,7 @@ Follow docs/failure-handling.md and docs/context-management.md. A failure in one
 
 - Do not equate one Repository with one Process.
 - Do not equate one task or one inspected file set with complete Process coverage.
-- Do not equate task `coverage_status: complete` with Manifest `wiki_coverage.status: documented`.
+- Do not equate task `status: complete` with Manifest `wiki_coverage.status: documented`.
 - Do not mark a Process intentionally omitted without an explicit, resolvable human decision.
 - Do not report Process Coverage PASS when an in-scope Process is pending/deferred or lacks its page/Page-Source Map binding.
 - Do not bulk-read an entire repository into one context.

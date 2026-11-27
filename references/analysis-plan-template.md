@@ -1,6 +1,6 @@
 # Analysis Plan Template
 
-Use one compact plan per Ingest run. The plan is the explicit work order for the declared Process inventory; it is not a substitute for per-task reports. For a first-pass baseline, create one task per in-scope Process by default. Add separate tasks only for materially distinct concerns that cannot be handled safely in that baseline task.
+Use one compact plan per Ingest run. The Source Manifest is the authoritative Process inventory and delivery-disposition record. This plan is only the work registry for tasks in the Change Set's declared scope.
 
 ## Metadata
 
@@ -10,48 +10,28 @@ Use one compact plan per Ingest run. The plan is the explicit work order for the
 - Source Manifest path / schema version / digest:
 - Wiki base commit:
 - Created at:
-- Process coverage scope: full_manifest / selected_processes
-- Selected Process IDs (empty only for full_manifest):
-- Out-of-scope reason (required for selected_processes):
 
-## 1. Process inventory reconciliation
+## Task registry
 
-Include every Process ID from the Source Manifest exactly once. Do not build this table only from discovered pages or only from the selected repository.
+List only tasks that must be performed in the declared Change Set scope. Do not copy the full Manifest Process inventory, out-of-scope Processes, or `process_coverage_scope` into this file.
 
-| Process ID | Lifecycle status | Repository mapping status / repositories | Current wiki_coverage.status | In scope? | Planned action | Primary Process page | Analysis Task IDs | Acceptance / disposition evidence |
-|---|---|---|---|---|---|---|---|---|
+| Order | Task ID | Process IDs | Objective | Repository IDs / pinned commits | Profile IDs | Depends on | Acceptance criteria | Status | Output refs / optional Task Record / next action |
+|---|---|---|---|---|---|---|---|---|---|
 
-Rules:
-- \`full_manifest\`: every Manifest Process is in scope.
-- \`selected_processes\`: list the selected Process IDs explicitly. Every other Manifest Process remains visible as out of scope with the exact out-of-scope reason; do not imply it was analyzed.
-- Planned action is one of \`document\`, \`request_omission_decision\`, \`defer_with_follow_up\`, or \`out_of_scope\`.
-- Every in-scope Process must have a planned disposition. A Process planned for documentation must have at least one bounded Analysis Task and a canonical overview-page path.
-- An omission request is not an approved omission. Do not update the Manifest to \`intentionally_omitted\` until a human decision record explicitly approves it.
-- A deferred Process needs a follow-up Analysis Task ID and remains incomplete.
-- Do not infer that a Process does not exist because no page was found. Completeness is measured against the Source Manifest; Init must disclose inaccessible repositories and unresolved inventory candidates.
+Task status is one of `pending`, `in_progress`, `complete`, `partial`, or `blocked`:
 
-## 2. Analysis Tasks
+- `pending`: not started.
+- `in_progress`: currently being executed.
+- `complete`: acceptance criteria are met and findings are persisted in canonical pages and Claim/Evidence records.
+- `partial`: some verified work is saved, but acceptance criteria remain incomplete; record the next action.
+- `blocked`: a prerequisite prevents safe continuation; record the blocker and required action.
 
-Create bounded tasks using \`references/analysis-task-template.md\`. Each task must identify:
-- task ID and objective;
-- one or more Process IDs from the in-scope inventory;
-- repository IDs and exact pinned commits;
-- applicable Platform Profile IDs;
-- dependencies, candidate paths/symbols/configuration, and explicit exclusions;
-- acceptance criteria and expected durable output.
+## Rules
 
-A task may support more than one Process only when the objective and evidence genuinely overlap. Every Process planned for documentation must be covered by at least one task whose acceptance criteria contribute to its primary page.
-
-## 3. Execution order and dependencies
-
-| Order | Task ID | Depends on | Process IDs | Expected output | Stop condition |
-|---|---|---|---|---|---|
-
-## 4. Completion rules
-
-- Task completion is recorded in its Task Report. The Ingestion Report summarizes completed, partial, and unfinished tasks.
-- Process delivery completion is recorded separately in the Source Manifest \`wiki_coverage\` and Process Coverage Report.
-- A completed task does not automatically set a Process to \`documented\`.
-- A Process is \`documented\` only after its primary page exists, declares the correct Process ID, and has a matching Page-Source Map entry.
-- \`pending\` and \`deferred\` are incomplete. \`intentionally_omitted\` counts as a resolved disposition only with a resolvable human approval record.
-- The plan, Change Set \`process_coverage_scope\`, and Process Coverage Report must declare the same scope.
+- The default first-pass plan has one baseline task per in-scope Process planned for documentation. Split only for materially distinct concerns or when a task becomes too large.
+- A task may cover multiple Processes only when the objective and evidence genuinely overlap.
+- Every deferred Process must reference a real task ID in this registry. An omission request is not approval; only a human decision can set `intentionally_omitted` in the Manifest.
+- Completed tasks do not require separate Task Reports. Store completed findings in Process/Module pages and Claim/Evidence records, then link those outputs here.
+- Use `references/analysis-task-template.md` only for a complex task-specific extraction contract or a partial/blocked/interrupted Task Record that contains information not already represented in canonical outputs.
+- The Analysis Plan does not determine Process delivery completion. The Manifest `wiki_coverage` and LINT-015 do.
+- LINT-015 reads scope from the Change Set and enumerates every Manifest Process directly. The Lint Report contains the per-Process coverage table and selected-scope / manifest-wide results.

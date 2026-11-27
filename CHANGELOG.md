@@ -2,12 +2,14 @@
 
 ## Unreleased
 
-- Remove Ingest Session IDs, Checkpoints, Context Packs, Handoff Notes, and the Session resume protocol; Task Reports and the Ingestion Report are the only continuation records.
+- Simplify Ingest artifacts: Analysis Plan becomes the single task registry; completed findings live in Process pages and Claim/Evidence records; detailed Task Records are optional for partial or complex tasks. Task execution and coverage use one status.
+- Fold the per-Process coverage inventory and selected/manifest-wide results into the Lint Report's LINT-015 section; remove the standalone Process Coverage Report template.
+- Reduce the Ingestion Report to run-level summary, scope references, gaps, and next actions instead of duplicating task, evidence, coverage, and gate records.
+- Remove Ingest Session IDs, Checkpoints, Context Packs, Handoff Notes, and the Session resume protocol; the Analysis Plan and Ingestion Report are the normal continuation records, with optional Task Records for incomplete or complex work.
 - Remove the Tree-sitter extractor, offline wheelhouse, installer, parser-specific schemas/artifacts, CI workflow, and tests. Built-in Code Analysis now uses bounded source inspection only; external analyzers remain future opt-in extensions.
 - Keep publication progress checkpoints because they protect idempotent Git publication, not model-context lifecycle.
 - Keep automatic isolated Subagent Review and all Claim/Evidence, source-pinning, Process Coverage, human approval, and publication gates.
-- Refactor Ingest into a Process-driven first pass: reuse the revision-bound Init Discovery Snapshot, default to one baseline task per Process, make deep Code Analysis opt-in by need, and use Task Reports as the only Ingest continuation records.
-- Move Process Coverage Report generation to Lint/orchestration; keep Ingest focused on candidate Process knowledge, Claims/Evidence, and the Ingestion Report.
+- Refactor Ingest into a Process-driven first pass: reuse the revision-bound Init Discovery Snapshot, default to one baseline task per Process, and make deep Code Analysis opt-in by need.
 - Refactor Wiki Schema into a minimal core knowledge layer, optional question-driven extensions, and separate provenance/workflow records.
 - Add Task-Specific Extraction Contracts so Ingest derives only the fields and relations required by each engineering question; add explicit criteria for promoting reusable Schema Extensions.
 - Make Process, Module, Interface, Workflow, System, and Platform Profile templates lightweight outlines rather than field-completion checklists.
@@ -29,7 +31,7 @@
 - Clarify explicitly requested stage boundaries and exact external bindings for uncommitted candidates, with frozen reports and publication metadata kept separate from reviewed knowledge.
 
 
-- Refactor Ingest into repository discovery, bounded Analysis Tasks, targeted source reading, and durable Task Reports.
+- Refactor Ingest into repository discovery, bounded Analysis Tasks, targeted source reading, and canonical Process / Claim / Evidence outputs.
 - Add bounded source-reading rules and a reusable Analysis Task template without introducing a runtime, database, AST extractor, or token-counting service.
 - Update Process Integration to consume durable task results first and re-read source only for targeted validation or unresolved cross-boundary questions.
 - Define optional host-native Subagent delegation for independent Ingest tasks while preserving the mandatory isolated Review gate.

@@ -2,22 +2,13 @@
 
 ## 1. Purpose
 
-The Source Manifest is not only a provenance index. It is also the declared Process inventory against which Wiki delivery must be checked.
+The Source Manifest is the authoritative Process inventory and delivery-disposition record. LINT-015 performs the reverse completeness check: enumerate Manifest Processes first, then verify that each in-scope Process has a canonical page or an explicitly authorized omission.
 
-The workflow has two different completeness questions:
+Referential integrity and delivery completeness are different. Valid links among existing pages do not prove that every declared Process has been delivered. Completeness is measured against the declared Manifest; it cannot prove that an undiscovered Process is absent. Init must disclose inaccessible or uninspected repositories, and an incomplete inventory cannot receive manifest-wide PASS.
 
-1. **Referential integrity:** Do the pages, Claims, Evidence, IDs, links, and Page-Source Map entries that already exist refer to valid objects?
-2. **Delivery completeness:** For every Process declared in the Manifest, is there a canonical Process page or an explicit, authorized disposition explaining why no page exists?
+## 2. Manifest schema and dispositions
 
-Passing referential integrity does not imply delivery completeness. LINT-015 performs the reverse check: enumerate Manifest Processes first, then verify each required page/disposition.
-
-Completeness is measured relative to the declared Source Manifest. It cannot prove that an undiscovered Process is absent. Init must inspect the relevant source inventory, record candidate/unknown mappings, and disclose inaccessible or uninspected repositories. A partial source inventory cannot produce a manifest-wide PASS.
-
-## 2. Manifest schema
-
-Source Manifest schema version 2 requires an explicit Process-discovery record and a delivery disposition on every `processes[]` entry.
-
-The root-level discovery record is:
+Schema version 2 requires a root `process_inventory` record and one `wiki_coverage` object per Process:
 
 ```yaml
 process_inventory:
@@ -25,140 +16,105 @@ process_inventory:
   inspected_repository_ids: []
   uninspected_repository_ids: []
   limitations: []
+
+processes:
+  - id: <process-id>
+    wiki_coverage:
+      status: pending # pending | documented | intentionally_omitted | deferred
+      page_id: null
+      page_path: null
+      reason: null
+      decision_ref: null
+      follow_up_task_id: null
 ```
 
-The repository ID lists include the superproject repository ID plus every repository ID declared in the Manifest. A manifest-wide PASS requires all declared source repositories to be inspected at their pinned revisions, no uninspected IDs, and no unresolved discovery limitations.
-
-Every Process entry also includes:
-
-```yaml
-wiki_coverage:
-  status: pending # pending | documented | intentionally_omitted | deferred
-  page_id: null
-  page_path: null
-  reason: null
-  decision_ref: null
-  follow_up_task_id: null
-```
-
-The coverage disposition is independent from:
-- `lifecycle_status` (whether the real-world Process is active/candidate/retired);
-- Repository-to-Process mapping status;
-- Process-to-Profile support status;
-- Analysis Task execution/`coverage_status`;
-- page `content_status`;
-- Change Set status and run outcome.
-
-### Status semantics
-
-| Status | Required data | Counts as resolved? | Rule |
+| Status | Required data | Resolved? | Meaning |
 |---|---|---:|---|
-| `pending` | No page/decision/follow-up refs | No | Declared but not yet delivered |
+| `pending` | No page / decision / task refs | No | Declared, not yet delivered |
 | `documented` | `page_id`, `page_path` | Yes | Canonical Process overview exists and is mapped |
-| `intentionally_omitted` | `reason`, resolvable `decision_ref` | Yes, with approval | Human decision explicitly approves omitting this Process |
-| `deferred` | `reason`, `follow_up_task_id` | No | Known gap tracked for later work |
+| `intentionally_omitted` | `reason`, resolvable `decision_ref` | Yes, with human approval | Authorized omission of this Process |
+| `deferred` | `reason`, `follow_up_task_id` | No | Tracked gap; still incomplete |
 
 Unused fields must be null. Do not retain stale page references after changing a Process to omitted or deferred.
 
-### Documented page contract
+The disposition is independent of Process lifecycle, Repository-to-Process mapping, Process-to-Profile support, page content status, and Change Set status. Task status is workflow metadata and never sets `wiki_coverage` automatically.
 
-A `documented` Process must point to exactly one canonical primary overview page:
-- the file exists at `page_path`;
-- frontmatter declares `type: process` and the same `process_id`;
-- the page ID equals `page_id`;
-- page `content_status` is `candidate` or `accepted`, not stale/superseded/rejected;
-- one matching Page-Source Map entry exists with `page_type: process`, the same page ID/path, and source references for the inspected implementing repositories;
-- the page is indexed exactly once with its actual page/change state.
+### Documented Process
 
-Supporting profile pages, Module pages, repository pages, and System pages do not substitute for the canonical Process overview.
+A documented Process points to exactly one canonical overview page that exists, declares `type: process` and the same `process_id`, has the matching page ID, and has exactly one matching Page-Source Map entry with source references for the inspected implementing repositories. The page must be candidate or accepted, not stale or superseded.
 
-### Intentionally omitted contract
+### Intentionally omitted Process
 
-An omission is an explicit human decision, not an AI inference. It requires:
-- a non-empty reason;
-- a resolvable `decision_ref` to an immutable Process Omission Decision record, normally stored at `wiki/_meta/decisions/process-omission/<decision-id>.yaml`;
-- `decision: omit_from_wiki`, the same Process ID, a named human decision-maker, a timestamp, the Source Manifest ID/schema version, and the implementing repositories' pinned source revisions.
+An omission requires an immutable Process Omission Decision approved by an authorized human. It must name exactly one Process, a non-empty reason, the Manifest identity/schema version, and relevant implementing-repository commits. An empty search result, unknown mapping, lifecycle label, or AI assertion is not approval. See `references/process-omission-decision-template.md`.
 
-Use `references/process-omission-decision-template.md`. This decision authorizes omission of one Process only; it does not approve the current Change Set for publication. A prior Human Decision may be reused only when it explicitly contains the same Process ID, Manifest identity, and relevant pinned source revisions. The omission record must not hash the final Manifest bytes because the Manifest contains the record's own decision_ref, which would create a circular digest dependency.
+### Deferred Process
 
-An empty search result, uncertain Repository mapping, candidate lifecycle status, inaccessible source, or lack of time is not an omission decision. Those cases remain pending or deferred.
-
-### Deferred contract
-
-A deferred Process requires:
-- a non-empty reason;
-- a resolvable `follow_up_task_id` in the Analysis Plan / Task records.
-
-Deferred means incomplete. It makes the selected-scope completeness result FAIL until the Process is documented or explicitly omitted by a human decision.
+A deferred Process requires a non-empty reason and a `follow_up_task_id` that resolves to a task in the Analysis Plan. Deferred remains incomplete.
 
 ## 3. Coverage scope
 
-The Change Set declares `process_coverage_scope`:
+The Change Set is the single source of truth for `process_coverage_scope`:
 
 ```yaml
 process_coverage_scope:
   mode: selected_processes # full_manifest | selected_processes
-  process_ids:
-    - telemetry
+  process_ids: [telemetry]
   out_of_scope_reason: "This change is limited to the telemetry Process."
 ```
 
-- **full_manifest:** every Process in the Source Manifest is in scope. `process_ids` must be empty and `out_of_scope_reason` null.
-- **selected_processes:** `process_ids` must be non-empty, unique, and resolve to Manifest Process IDs. `out_of_scope_reason` must explain why remaining Process entries are not part of this run.
-- Null scope is allowed only for a change that does not modify the Source Manifest's Process inventory or any Process page and is not an Init / Ingest / Integrate run.
-- The Analysis Plan and Process Coverage Report must repeat the exact scope. Lint must not infer scope from the pages that happen to exist.
+- `full_manifest`: every Manifest Process is in scope; `process_ids` is empty and `out_of_scope_reason` is null.
+- `selected_processes`: IDs are non-empty, unique, and resolve to Manifest entries; `out_of_scope_reason` explains why other entries are excluded.
+- Null scope is allowed only when the change does not affect Process inventory/pages and is not an Init, Ingest, or Integrate run.
+- The Analysis Plan contains tasks only for work in the declared scope. It does not repeat the full Manifest inventory or copy the Change Set scope.
 
-A selected-processes run can pass for the selected IDs while the manifest-wide result remains PARTIAL. It must not be described as whole-System or full-manifest completeness. Existing out-of-scope statuses are still reported; their absence from this run is not evidence of completion.
+A selected-processes run can pass for selected IDs while the manifest-wide result remains PARTIAL. Never describe selected-scope PASS as whole-System completeness.
 
-## 4. Ingest contract
+## 4. Ingest responsibilities
 
-Before deep source analysis:
-1. Enumerate every Process in the Manifest and reconcile it against the declared Change Set scope.
-2. Write every Manifest Process exactly once in the Analysis Plan inventory table, including out-of-scope entries.
-3. Assign each in-scope Process a planned action: document, request an omission decision, or defer with a follow-up task.
-4. A Process planned for documentation receives at least one bounded Analysis Task and a canonical overview path.
-5. Do not update `wiki_coverage` to `documented` until the page and Page-Source Map entry both exist and agree.
-6. Do not update it to `intentionally_omitted` until the Process Omission Decision record exists and explicitly approves the omission.
-7. Keep unresolved entries pending; keep deferred entries linked to a real follow-up task.
+1. Read the Manifest first and use the Change Set to determine the in-scope Process set.
+2. Create tasks only for work that must be performed: normally one baseline task per Process planned for documentation; a deferred Process must reference a real follow-up task in the Analysis Plan.
+3. Keep omission requests separate from approved omissions. Only a resolvable human decision permits `intentionally_omitted`.
+4. Update `wiki_coverage` to `documented` only after the canonical Process page and Page-Source Map entry both exist and agree.
+5. Do not create a task or page for every possible engineering topic. Process delivery completeness is not topic completeness.
 
-Analysis Task `coverage_status: complete` means only that the individual task met its acceptance criteria. It never sets Process `wiki_coverage.status` automatically.
+## 5. LINT-015 validation
 
-## 5. LINT-015 validation algorithm
+Run LINT-015 whenever the Source Manifest or a Process page changes, or when the run is Init / Ingest / Integrate. Lint computes coverage directly from the Manifest, Change Set scope, Analysis Plan, Process pages, omission decisions, Page-Source Map, and source-inventory record. No separate Process Coverage Report is generated.
 
-When Process inventory/pages are in scope, LINT-015 MUST:
+LINT-015 MUST:
 
-1. Require Source Manifest schema version 2 and a `wiki_coverage` object on every Process entry. A legacy version-1 manifest must be migrated explicitly; missing coverage is never interpreted as intentionally omitted.
-2. Read `process_coverage_scope` from the Change Set and verify the Analysis Plan and Process Coverage Report use the same scope.
-3. Enumerate Manifest Process entries first. Validate stable unique Process IDs and legal status values.
-4. For each in-scope Process:
-   - `documented`: verify the primary page contract, Page-Source Map binding, current source revisions, and index registration;
-   - `intentionally_omitted`: verify reason and the approving Process Omission Decision record / prior Human Decision, including Process ID, Manifest ID/schema version, and relevant pinned source revisions;
-   - `pending` or `deferred`: FAIL the selected-scope completeness check;
-   - missing/invalid disposition or unresolved implementing-repository mapping: FAIL or PARTIAL with an exact finding; never silently pass.
-5. Reverse-enumerate current Process pages. Every page must resolve to a Manifest Process and agree with its declared page ID/path. Orphan, duplicate, or unregistered Process pages are FAIL.
-6. Produce counts for every Manifest Process, including out-of-scope entries, and state selected-scope and manifest-wide results separately.
-7. For full-manifest PASS, verify process_inventory.discovery_status is complete, inspected_repository_ids covers the superproject plus every Manifest repository exactly once, uninspected_repository_ids is empty, and limitations contain no unresolved discovery gaps. Also verify every source checkout matches its pinned revision. Inaccessible, uninitialized, mismatched, or uninspected repositories prevent a manifest-wide PASS.
+1. Require Manifest schema version 2, a valid root `process_inventory`, and `wiki_coverage` on every Process entry. Legacy version 1 requires explicit migration.
+2. Read scope only from the Change Set. For selected scope, verify every selected ID resolves and the out-of-scope reason is non-empty. Do not infer scope from generated pages.
+3. Enumerate Manifest Processes before reading pages and validate every in-scope disposition.
+4. For `documented`, validate the canonical page, Process ID, page ID/path, content status, source revisions, and exactly one matching Page-Source Map entry.
+5. For `intentionally_omitted`, resolve the human decision and verify Process ID, Manifest identity/schema version, reason, and relevant source revisions.
+6. For `deferred`, verify the reason and that `follow_up_task_id` resolves in the Analysis Plan. It remains incomplete and fails selected-scope completeness.
+7. Treat `pending` or missing/invalid dispositions as incomplete. Unresolved implementing-repository mappings must be reported and cannot be silently treated as complete.
+8. Reverse-check Process pages: every page must resolve to a Manifest Process and match its declared page ID/path. Orphan, duplicate, or unregistered Process pages fail.
+9. Report every Manifest Process exactly once in the LINT-015 section of the Lint Report, including out-of-scope entries, with selected-scope and manifest-wide results.
+10. For manifest-wide PASS, require full-manifest scope, complete discovery, the superproject and every Manifest repository inspected exactly once at pinned revisions, no uninspected repositories, and no unresolved discovery limitations.
 
-LINT-015 does not replace LINT-003 (source manifest / pinned commits), LINT-006 (Page-Source Map), or LINT-012 (index coverage). It binds those existing checks to each required Process entry.
+LINT-015 ties together existing manifest, Page-Source Map, and index checks; it does not replace them.
 
 ## 6. Result semantics
 
-- **Selected-scope PASS:** every selected Process is documented or explicitly approved as intentionally omitted; all required references resolve.
-- **Selected-scope FAIL:** any selected Process is pending/deferred, has an invalid disposition, lacks its page/map, or lacks an omission approval.
-- **Selected-scope PARTIAL:** required source inventory or validation capability is unavailable, so completeness cannot be established.
-- **Manifest-wide PASS:** only possible when full_manifest scope is checked, process_inventory.discovery_status is complete, every declared source repository was inspected at its pinned revision, no discovery limitations remain, and all Manifest Processes have valid resolved dispositions.
+- **Selected-scope PASS:** every selected Process is documented or explicitly approved as intentionally omitted, and all required references resolve.
+- **Selected-scope FAIL:** any selected Process is pending/deferred, has an invalid disposition, lacks its page/map, or lacks omission approval.
+- **Selected-scope PARTIAL:** required source inventory or validation capability is unavailable.
+- **Manifest-wide PASS:** only possible for full-manifest scope with complete source discovery and valid dispositions for every Manifest Process.
 - **Manifest-wide PARTIAL:** any Process is out of scope, pending/deferred, or source discovery is incomplete.
 
-A LINT-015 PASS for selected scope does not imply manifest-wide PASS. The Process Coverage Report must show both values and exact counts.
+The LINT-015 section in `references/lint-report-template.md` is the sole coverage report. A selected-scope PASS does not imply manifest-wide PASS.
 
 ## 7. Legacy migration
 
-Schema-version-1 manifests remain readable for historical provenance. Before a Process Coverage Lint can PASS:
-- set `schema_version: 2`;
-- add `process_inventory` with an honest discovery status and inspected/uninspected repository lists;
-- add `wiki_coverage` to every Process;
-- point documented entries to an existing canonical Process page and matching Page-Source Map record;
-- use intentionally_omitted only with an explicit approving Process Omission Decision;
-- leave unknown/unresolved entries pending or deferred.
+Before Process Coverage Lint can PASS on a schema-version-1 Manifest:
 
-Never mass-fill all existing Processes as documented based only on page counts, or as omitted to make the gate pass. Recompute the Source Manifest digest and refresh any candidate binding/approval that depends on it.
+- set `schema_version: 2`;
+- add `process_inventory` with honest discovery status and inspected/uninspected repository lists;
+- add `wiki_coverage` to every Process;
+- point documented entries to an existing canonical Process page and matching Page-Source Map entry;
+- use intentionally_omitted only with an explicit human decision;
+- leave unresolved entries pending or deferred.
+
+Never mass-fill Processes as documented or omitted by assumption. Recompute the Source Manifest digest and refresh any candidate binding/approval that depends on it.
