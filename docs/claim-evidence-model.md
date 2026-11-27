@@ -29,7 +29,7 @@ Minimum required fields:
 |---|---|---|
 | `claim_id` | yes | Stable ID, unique within the Wiki |
 | `statement` | yes | One atomic factual statement, in Simplified Chinese by default |
-| `scope_type` | yes | Stable scope kind, such as `system`, `repository`, `process`, `module`, `interface`, `workflow`, `profile`, or `code_component` |
+| `scope_type` | yes | Stable scope kind, such as `system`, `repository`, `page`, `process`, `module`, `interface`, `workflow`, `profile`, or `code_component` |
 | `scope_id` | yes | Stable ID of the scoped entity |
 | `status` | yes | Claim status from docs/state-machine.md |
 | `evidence_refs` | yes | Evidence IDs with `supports` / `contradicts` / `qualifies`; empty only for an explicitly Unknown claim with a gap description |
@@ -38,7 +38,7 @@ Conditional / recommended fields:
 
 | Field | When to include | Meaning |
 |---|---|---|
-| `variant` | Only when a specific build/configuration variant changes the claim | The exact variant covered; omit when not relevant |
+| `profile_ids` | Only when the Claim is profile-specific | Profiles actually covered by the statement; omit for platform-neutral claims |
 | `reasoning` | Required when status is `inferred` | Explicit reasoning chain |
 | `assumptions` | When an inference depends on assumptions | Assumptions that could change the conclusion |
 | `limitations` | When evidence is partial, indirect, or bounded | Scope and confidence limits |
@@ -58,7 +58,7 @@ Core and conditional fields:
 | `path` | yes | Repository-relative path |
 | `locator_type` | yes | `line_range`, `symbol`, `config_key`, `document_heading`, or `artifact` |
 | `locator` | yes | Exact line range, symbol, key, heading, or artifact locator |
-| `evidence_type` | yes | `implementation`, `declaration`, `configuration`, `build_graph`, `static_analysis`, `documentation`, `test`, or `history` |
+| `evidence_type` | yes | `implementation`, `declaration`, `configuration`, `static_analysis`, `documentation`, `test`, or `history` |
 | `status` | yes | Evidence status from docs/state-machine.md |
 | `profile_ids` | conditional | Include only when the Evidence is profile-specific |
 | `checked_at` | recommended | When the locator was last resolved |
@@ -66,12 +66,22 @@ Core and conditional fields:
 
 An evidence-to-claim link MUST also state its role: `supports`, `contradicts`, or `qualifies`.
 
+### Optional derived-tool provenance
+
+When an Evidence record relies on an external analyzer or generated analysis artifact, retain the original source repository, commit, path, and locator, and add only the provenance needed to reproduce the derived observation:
+
+- `analysis_tool`: tool or provider name;
+- `analysis_tool_version`: exact version or revision, when available;
+- `analysis_artifact_ref`: artifact path plus exact record locator;
+- `analysis_configuration`: relevant configuration or digest, only when it affects the result.
+
+Derived artifacts supplement source evidence; they do not replace it. Verify material findings against the original source before treating them as facts.
+
 ## 5. Claim-to-evidence rules
 
 - The evidence must support the exact wording, not merely the general topic.
 - Behavior claims should prefer implementation, configuration, and tests over comments or README text.
 - A declaration proves that an interface is declared, not that it is invoked at runtime.
-- A CMake DOT edge proves a configured build-target dependency only.
 - Runtime dependency, IPC, and startup-order claims need evidence appropriate to those relationships.
 - Profile-specific claims must be supported by evidence inspected for that profile.
 - A common claim must be supported across every profile declared applicable to that claim.

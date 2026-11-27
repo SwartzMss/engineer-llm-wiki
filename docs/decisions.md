@@ -8,13 +8,13 @@ Use portable Agent Skills and Prompts as the complete implementation form for th
 
 ## ADR-002: Process-centric knowledge model
 
-**Status:** Accepted for v0.1.0
+**Status:** Superseded by ADR-027 for the default knowledge model; retained as history
 
 Use Process as the primary knowledge entity and System as the cross-process synthesis layer. Repository and Process are distinct and have a many-to-many relationship. A repository may contain multiple processes; a process may span repositories.
 
 ## ADR-003: Atomic Platform Profiles
 
-**Status:** Accepted for v0.1.0
+**Status:** Superseded by ADR-027 for the default knowledge model; retained as history
 
 Phase-one profiles are qnx, android, and linux-tbox. Bind OS and known deployment context in each profile. Do not generate an unrestricted OS × product matrix. QNX and Android product context must be discovered from the real project; do not assume IVI or TBOX. Linux-TBOX is one bound profile.
 
@@ -28,7 +28,7 @@ Original v0.1.0 decision: do not introduce Tree-sitter, Clang AST, or other AST 
 
 ## ADR-005: Include optional CMake Graphviz DOT
 
-**Status:** Accepted for v0.1.0
+**Status:** Superseded by ADR-027; CMake DOT is not part of the current default workflow
 
 Support CMake Graphviz DOT as optional build-target dependency evidence when CMake is used and a representative configuration can be generated. DOT does not prove runtime dependencies, IPC, startup ordering, or call relationships. Failure/unavailability must not block unrelated ingestion.
 
@@ -76,13 +76,13 @@ AI updates must not overwrite human edits. Overlapping semantic changes stop for
 
 ## ADR-013: Partial failure is explicit
 
-**Status:** Accepted for v0.1.0
+**Status:** Accepted for general partial-failure handling; optional CMake DOT behavior superseded by ADR-027
 
 Independent repositories may be processed separately, but inaccessible or failed scopes must be reported. PARTIAL/BLOCKED runs cannot be treated as complete System knowledge or published. Optional CMake DOT failure alone does not block unrelated work.
 
 ## ADR-014: Bounded and resumable repository ingestion
 
-**Status:** Accepted; Task Record frequency superseded by ADR-025; Checkpoint/resume details superseded by ADR-023
+**Status:** Partially superseded by ADR-027 for Process-specific task planning; Task Record frequency superseded by ADR-025; Checkpoint/resume details superseded by ADR-023
 
 Ingest validates source identity, plans bounded Analysis Tasks by engineering concern, reads only task-relevant source ranges, and persists a Task Report for every completed or partial task. A compact Checkpoint is used for multi-task/long-running work, interruption, or resume rather than as mandatory bookkeeping for every short run. Tasks are not split mechanically by file. Resume verifies pinned source revisions and the Wiki candidate/base before reusing results. Process Integration consumes durable reports first and performs targeted source re-reads only when needed. Host-native isolated Subagents may execute independent Ingest tasks; sequential execution remains the portable default. ADR-022 further assigns initial repository discovery to Init and defines Snapshot reuse. This workflow does not introduce a custom runtime, token service, database, or AST dependency.
 
@@ -95,15 +95,15 @@ Large Ingest runs may outlive a single model context. The workflow therefore sup
 
 ## ADR-016: Portable Wiki maintenance and query capture
 
-**Status:** Accepted
+**Status:** Accepted; Process/System page types are optional under ADR-027
 
 Adapt the configurable LLM Wiki pattern with a destination-root AGENTS.md, a synchronized content index, contextual page links, an append-only operation log, and explicit query-to-Update capture. Keep Process/System entities and source-evidence gates. Source repositories at pinned commits serve as raw sources. Query remains read-only by default; opt-in logging permits log-only writes, and requested answer retention creates a reviewed candidate even when source commits are unchanged. Preserve existing human instructions and history. Operational events never establish knowledge validity and must not mutate frozen review/approval snapshots. See docs/wiki-maintenance.md.
 
 ## ADR-017: Repository-scoped Module and Code Knowledge Layer
 
-**Status:** Accepted for the next Code LLM Wiki iteration; Tree-sitter portion superseded by ADR-024
+**Status:** Historical; standalone workflow and snapshot portions superseded by ADR-028; optional code-knowledge concepts retained by ADR-027
 
-Keep Process as the primary system/behavior knowledge entity and add a separate Repository-scoped Module / Code Component / Code Relation layer for implementation details. The implementation is Skill-orchestrated: bounded source discovery, candidate Module decomposition, selective symbol inventory, source-verified relations, and evidence-backed diagrams. Bounded source inspection is the built-in method. The historical Tree-sitter enhancement is superseded by ADR-024; external analyzers remain separate opt-in extensions. No Clang AST, target compilation, MCP, or external Provider is required. High-value Module pages are generated within the existing Wiki, while ordinary symbols remain in structured indexes. External analyzers remain separate opt-in enhancements and cannot replace source verification. See docs/code-analysis-model.md, docs/code-analysis-provider.md, and skills/code-wiki-code-analysis/SKILL.md.
+This decision introduced repository-scoped implementation knowledge beneath the then-current Process model. Its source-inspection and evidence principles remain useful, but the dedicated Skill, model/provider contracts, and snapshot handoff are no longer part of the current workflow. The current rules are in ADR-027 and ADR-028.
 
 
 ## ADR-018: Adopt first-party Tree-sitter syntax extraction (initially optional)
@@ -142,7 +142,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-021: Use a minimal core Schema with question-driven extraction
 
-**Status:** Accepted
+**Status:** Partially superseded by ADR-027 (repository-first core) and ADR-028 (retirement of the Code Analysis Snapshot)
 
 **Context:** The previous Schema catalogued many valid knowledge and workflow entities and supplied detailed templates. Although templates said to omit unsupported sections, the overall model could still be interpreted as a checklist that Init / Ingest should populate comprehensively. This encourages premature extraction, unnecessary fields, empty sections, and one-off schema growth before the actual engineering question is known.
 
@@ -159,7 +159,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-022: Process-driven baseline Ingest with Init discovery reuse
 
-**Status:** Accepted; Task Record frequency and Process Coverage Report superseded by ADR-025; Checkpoint/Session details superseded by ADR-023
+**Status:** Superseded by ADR-027 for the Process-driven baseline; artifact simplifications are recorded by ADR-023, ADR-025, and ADR-026
 
 **Context:** Ingest repeated repository path discovery, entry-point searches, and Repository Map construction already performed during Init. Its task, checkpoint, and session artifacts could also be interpreted as mandatory overhead for every small first-pass Process. At the same time, making Ingest depend on a user-supplied question would prevent it from producing the first useful Process Wiki when no question had yet been asked.
 
@@ -192,21 +192,21 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-024: Defer parser and AST extraction; use bounded source inspection
 
-**Status:** Accepted
+**Status:** Partially superseded by ADR-028; parser/AST deferral remains in effect
 
 **Context:** The optional Tree-sitter experiment introduced a parser runtime, C/C++ grammar wheels, installer, extractor, normalized parser artifacts, parser-aware Lint, CI, and tests. These facilities add maintenance and setup cost before the project has demonstrated that parser output materially improves Process Wiki quality. Tree-sitter supplies syntax observations, not compiler-backed C++ semantics.
 
 **Decision:**
 - Remove the first-party Tree-sitter extractor, offline wheelhouse, installer, dependency manifest, parser-specific artifact schema, parser-aware Lint rules, CI workflow, and parser tests from the current repository.
 - Use bounded Skill source inspection as the only built-in Code Analysis method for every language, including C/C++.
-- Preserve the repository-scoped Module, Code Component, Code Relation, Diagram, and Code Analysis Snapshot concepts. Their facts must be grounded in inspected source and exact evidence locators.
-- Keep external analyzers as a separate future opt-in extension. Their output must be reconciled against original source before use.
+- Preserve optional repository-scoped Module, Component, Relation, and Diagram knowledge when it materially helps answer a question; ground findings in inspected source and exact evidence locators.
+- Do not require an external analyzer. If a derived analysis tool is explicitly used, treat its output as supplemental evidence and verify material findings against original source.
 - Keep Clang AST, compiler-backed semantic extraction, and target-project compilation deferred.
 
-**Consequences:** The current Skill package has no parser installation, grammar, or parser-artifact dependency. Code Analysis remains available through targeted source inspection; parser extraction can be reconsidered only after a real POC demonstrates a clear quality or efficiency benefit.
+**Consequences:** The current workflow has no parser installation, grammar, parser-artifact, or standalone code-analysis dependency. Source inspection is performed directly by Ingest and Query. The former dedicated snapshot/provider workflow is retired by ADR-028.
 ## ADR-025: Make the Analysis Plan the task registry and fold Process coverage into Lint
 
-**Status:** Accepted; Ingestion Report consolidation superseded by ADR-026
+**Status:** Partially superseded by ADR-027 for Process coverage and LINT-015; Analysis Plan simplification remains historical context for ADR-026
 
 **Context:** The default Ingest path produced an Analysis Plan, a separate task definition/report for each task, an Ingestion Report, and a Process Coverage Report. These artifacts repeated information already owned by the Source Manifest, Process pages, Claim/Evidence records, Page-Source Map, and Lint Report. Requiring a Task Report for every completed baseline task made ordinary Ingest more administrative than analytical.
 
@@ -224,7 +224,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-026: Consolidate Ingest run reporting into the Analysis Plan
 
-**Status:** Accepted
+**Status:** Accepted for the Analysis Plan as the run/task record; Process-specific details superseded by ADR-027
 
 **Context:** ADR-025 made the Analysis Plan the sole task registry and made detailed Task Records optional, but retained a separate Ingestion Report for run summaries and continuation. The Plan already owns task status, output references, gaps, and next actions. Maintaining a second file for run outcome and a second copy of gaps/next actions adds a write and read step without introducing a distinct source of truth.
 
@@ -256,3 +256,21 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Keep Integrate optional. Deeper source inspection is built into Ingest and Query rather than exposed as a separate Skill. A higher-level architecture page is created only when a cross-repository question or architecture need justifies it.
 
 **Consequences:** A single ordinary repository can be initialized, understood, queried, and maintained without inventing a Process/System/platform taxonomy. Completeness is evaluated against the user's declared repository/task scope and acceptance criteria, not exhaustive entity enumeration. Existing Process-oriented Wiki content remains readable as optional historical/domain knowledge.
+
+
+## ADR-028: Fold code investigation into Ingest and Query
+
+**Status:** Accepted
+
+**Context:** A separate Code Analysis Skill, model, provider contract, snapshot, and report duplicated capabilities already required by ordinary repository understanding and engineering Q&A. It also introduced an unnecessary handoff between source investigation and Wiki generation.
+
+**Decision:**
+- Make bounded source inspection a built-in capability of Ingest and Query; do not expose a separate Code Analysis Skill or route.
+- Ingest starts with repository purpose, major structure, entry points, and main execution/data paths, then follows relevant symbols, callers/callees, configuration, tests, state, resource, concurrency, or error paths only when useful.
+- Query retrieves accepted Wiki knowledge first and inspects the pinned source directly when the Wiki is insufficient or the question requires implementation-level verification. Query remains read-only by default.
+- Update revalidates affected Claims and optional knowledge pages directly against the new pinned source revision; no separate analysis snapshot or handoff is required.
+- Keep Module, Component, Relation, and Diagram as optional Wiki concepts. Record material facts through ordinary Claims, Evidence, and Page-Source Map entries.
+- Remove the standalone Code Analysis Skill, model/provider contracts, and dedicated snapshot/report templates. Do not require AST, parser, compiler, or external analyzer infrastructure.
+- If an external analysis tool is explicitly used, record its name/version and artifact locator as optional derived-tool provenance in the Evidence record; original source remains authoritative.
+
+**Consequences:** Source investigation and knowledge production form one continuous workflow. The core remains repository-first and question-driven, while deeper code understanding is available without a separate Skill or additional runtime infrastructure.

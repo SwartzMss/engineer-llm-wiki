@@ -10,15 +10,12 @@ A failure in one independent repository may allow work on other repositories to 
 
 | Scenario / trigger | State and allowed behavior | Prohibited behavior | Output and recovery |
 |---|---|---|---|
-| Submodule not initialized | Mark repository `inaccessible` / inventory `partial`; continue independent repositories | Do not infer its files, processes, or commits | Report path and expected pinned SHA; ask user to initialize or provide access |
+| Submodule not initialized | Mark repository `inaccessible` / inventory `partial`; continue independent repositories | Do not infer its files, contents, or commits | Report path and expected pinned SHA; ask user to initialize or provide access |
 | Repository inaccessible / permission denied | Mark affected repository blocked; retain known metadata only | Do not substitute a similarly named remote or another branch | Report exact repository/path and permission failure; retry only after access is restored |
 | Checked-out commit differs from submodule pin | Mark source snapshot inconsistent; block ingestion for that repository | Do not silently analyze HEAD and claim it represents the pinned superproject revision | Report expected and actual full SHAs; user must restore pin or explicitly authorize a new snapshot |
 | Tracked source worktree is dirty | Block ingestion for that repository because source content cannot be bound to the pinned commit | Do not cite uncommitted content as evidence for the Manifest revision or trust its Discovery Snapshot | Report modified paths/status; require a clean checkout or an explicitly authorized new pinned snapshot |
-| One repository contains multiple processes | Create separate candidate Process mappings | Do not equate repository = process | Record evidence for each mapping; request confirmation only for material ambiguity |
-| Process boundary unclear | Keep mapping `candidate` or `unknown`; block unsupported integration edges | Do not invent process boundaries | Provide competing interpretations and evidence gaps for human confirmation |
-| Profile evidence missing | Mark Process/Profile support `unknown` | Do not infer support from names, macros, directories, or build targets | Record which profile/source needs inspection |
-| Only some profiles supported | Analyze confirmed profiles independently | Do not generalize one profile to others | Create pages only for confirmed/in-scope profiles; other profiles remain Unknown |
-| Process deferred | Require `deferred`, a reason, and a real follow-up Analysis Task ID; selected-scope completeness remains FAIL | Do not count deferred work as complete | Resume the follow-up task and update the disposition when resolved |
+| Optional module/component boundary is unclear | Keep the proposed grouping `candidate` or `unknown`; continue independent repository analysis | Do not invent ownership or runtime boundaries | Record competing interpretations and source gaps; escalate only when the distinction materially affects the requested answer |
+| Build/configuration variant is not inspected | Limit the claim to inspected variants or mark it `unknown` | Do not generalize one variant to all builds or deployments | Record the exact variant inspected and what remains unverified |
 
 ## 3. Evidence and generation
 
@@ -28,13 +25,11 @@ A failure in one independent repository may allow work on other repositories to 
 | Conflicting source evidence | Mark evidence `conflicting`; claim `contradicted` or `unknown` | Do not choose the more convenient source without rationale | List both sources, scope, revision, and unresolved interpretation; request engineering decision |
 | Only one side of an interface is found | Mark interface/relationship candidate or unknown | Do not assert confirmed provider-consumer behavior or direction | Report inspected side and missing counterpart; inspect other repository/configuration |
 | Relationship direction unclear | Keep relationship unverified | Do not reverse or infer direction from naming alone | Record candidate endpoints and required evidence |
-| CMake configure unavailable/fails | Record DOT as unavailable with environment/error context; continue other analysis | Do not block unrelated ingestion or invent a graph | Report command/configuration/toolchain limitation; retry only with representative setup |
-| Graphviz generation fails | Record failure; build-graph check NOT RUN | Do not infer target graph from incomplete logs | Report CMake configure status and Graphviz error; optional unless target dependency is essential to the task |
 | Generation interrupted | Keep candidate `draft`; preserve completed canonical outputs and update the Analysis Plan task status | Do not mark partial pages accepted or infer that unsaved work completed | Save an optional partial Task Record only when needed to preserve findings not yet in canonical outputs; record the next action in the Analysis Plan run summary |
-| Some repositories fail | Mark run `PARTIAL`; continue independent scopes | Do not claim complete System architecture | List successful, failed, skipped repositories; retry failed scopes |
+| Some repositories fail | Mark the affected multi-repository run `PARTIAL`; continue independent scopes | Do not claim complete cross-repository synthesis | List successful, failed, and skipped repositories; retry failed scopes |
 | Sensitive information detected | Redact content; evidence may be redacted; stop copying affected excerpt | Never write credentials, tokens, private keys, or sensitive payloads into Wiki/reports | Report locator and redaction reason without exposing value; follow project secret-handling procedure |
 | Context pressure approaches the host limit | Stop expanding scope; finish a safely completable logical unit and update its Analysis Plan status | Do not rely on automatic compaction as lossless memory; do not keep loading unrelated files | Save a partial Task Record only if verified findings cannot be recovered from canonical outputs; record the next action in the Analysis Plan run summary |
-| Context is exhausted before a task completes | Set the single task status to `partial` or `blocked`; preserve verified findings and unresolved questions | Do not mark the task or Process complete; do not reconstruct missing details from memory | Update the Analysis Plan and save a partial Task Record only when canonical outputs do not preserve the required continuation context |
+| Context is exhausted before a task completes | Set the single task status to `partial` or `blocked`; preserve verified findings and unresolved questions | Do not mark the task or declared scope complete; do not reconstruct missing details from memory | Update the Analysis Plan and save a partial Task Record only when canonical outputs do not preserve the required continuation context |
 | Tool output is truncated or clipped | Mark the affected inspection incomplete and fetch the exact missing source range | Do not cite truncated output as complete evidence | Record the path/range and retry with smaller targeted reads; keep dependent claims unknown until resolved |
 | An Analysis Task expands into multiple independent concerns | Stop scope expansion and create follow-up tasks with explicit objectives and dependencies | Do not keep broadening one task or create one task per source file | Update the Analysis Plan; retain the original task's completed/partial status and output references |
 | Ingestion is interrupted | Continue later from Analysis Plan task statuses and canonical outputs after verifying source revisions and Wiki base | Do not assume an in-progress task completed; do not rerun all completed tasks by default | Read optional partial Task Records only where referenced; reconstruct missing findings from source and mark uncertain tasks partial |
@@ -83,7 +78,7 @@ Use one overall run outcome, stored separately from Change Set status:
 - `BLOCKED`: a required prerequisite or quality gate prevents safe continuation. The Change Set retains its current canonical status; for a post-Lint Review block this is `pending_llm_review`.
 - `FAIL`: a required deterministic check found a violation that has not been corrected.
 
-`BLOCKED` is not a Change Set status, Review execution status, or LLM review decision. A PARTIAL or BLOCKED run cannot create accepted Wiki knowledge. A failed optional CMake DOT attempt alone does not make an otherwise complete ingestion fail.
+`BLOCKED` is not a Change Set status, Review execution status, or LLM review decision. A PARTIAL or BLOCKED run cannot create accepted Wiki knowledge. An unavailable optional analysis tool alone does not make otherwise complete source understanding fail.
 
 ## 7. Source investigation limitations
 

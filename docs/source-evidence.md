@@ -39,7 +39,7 @@ Evidence types:
 - implementation: executable source code;
 - declaration: interface/header/type declaration;
 - configuration: startup, permission, service, build, or deployment configuration;
-- build_graph: CMake DOT or other generated build dependency data;
+- static_analysis: output from an explicitly used static-analysis tool, treated as derived evidence;
 - documentation: maintained technical documentation or README;
 - test: test code or test result that demonstrates behavior;
 - history: commit or change record.
@@ -79,11 +79,9 @@ When sensitive material is encountered:
 - report the affected path and required handling without echoing the secret;
 - follow the source project's incident/secret-handling procedure.
 
-## 7. Generated artifacts
+## 7. Tool-derived artifacts
 
-CMake DOT is evidence of CMake target/build dependencies for the recorded configure context. Record source commit, CMake version if known, generator, toolchain file and relevant options (without secrets), configure success/failure, and DOT artifact path.
-
-Do not treat DOT edges as runtime dependencies or IPC. If an external static analyzer is explicitly used, record its provider/version, exact source commit, analyzed scope, and artifact locator. Treat its output as derived candidate evidence and verify material findings against the original source.
+If an external static-analysis or other analysis tool is explicitly used, record its exact version when available, source commit, analyzed scope, and artifact locator. Treat its output as derived candidate evidence and verify material findings against the original source. Do not treat generated dependency data as proof of runtime behavior or IPC.
 
 ## 8. Source revision changes
 

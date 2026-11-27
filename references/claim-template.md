@@ -6,7 +6,7 @@ Use one Claim per independently verifiable statement. This template shows the mi
 claims:
   - claim_id: <stable-claim-id>
     statement: "<one atomic statement>"
-    scope_type: process # system | repository | process | module | interface | workflow | profile | code_component
+    scope_type: repository # system | repository | page | process | module | interface | workflow | profile | code_component
     scope_id: <stable-entity-id>
     status: verified # verified | inferred | unknown | stale | contradicted
     evidence_refs:
@@ -27,20 +27,18 @@ evidence:
     path: <repository-relative-path>
     locator_type: line_range # line_range | symbol | config_key | document_heading | artifact
     locator: "<exact source locator>"
-    evidence_type: implementation # implementation | declaration | configuration | build_graph | static_analysis | documentation | test | history
+    evidence_type: implementation # implementation | declaration | configuration | static_analysis | documentation | test | history
     status: valid # valid | unverified | stale | inaccessible | conflicting | redacted
     # profile_ids: [qnx] # include only when the Evidence is profile-specific
     # Recommended after resolving the locator:
     # checked_at: "<ISO-8601 timestamp>"
     # Optional short excerpt; redact secrets and sensitive values:
     # excerpt: "<redacted excerpt>"
-    # Optional external-analyzer provenance; include only when actually used:
-    # analysis_snapshot_ref: "<candidate-relative snapshot path>"
-    # analysis_method: external_provider_assisted
+    # Optional derived-tool provenance; include only when actually used:
+    # analysis_tool: "<tool or provider name>"
+    # analysis_tool_version: "<exact version or revision>"
     # analysis_artifact_ref: "<artifact path + exact record locator>"
-    # provider_id: "<external provider>"
-    # provider_version: "<exact version>"
-    # provider_artifact_ref: "<artifact path + exact record locator>"
+    # analysis_configuration: "<relevant configuration or digest>"
 ```
 
 ## Conditional rules

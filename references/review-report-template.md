@@ -35,7 +35,7 @@ Follow docs/snapshot-binding.md before reusing any candidate. Repeat the resolve
 - Pages reviewed:
 - Claims reviewed:
 - Relationships/interfaces reviewed:
-- Profiles reviewed:
+- Build/configuration variants reviewed:
 - Excluded or inaccessible scope:
 
 ## Findings
@@ -58,8 +58,8 @@ A BLOCKER or MAJOR finding prohibits PASS until corrected. Its severity alone do
 
 - Factual correctness:
 - Evidence traceability:
-- Profile scope:
-- Process boundaries:
+- Applicable scope and variants:
+- Repository/component boundaries:
 - Interface and relationship correctness:
 - Lifecycle / error-path completeness:
 - Cross-page consistency:
@@ -81,4 +81,4 @@ For `NOT_RUN` or `INVALID`, leave the review decision null. If review is blocked
 
 ## Reviewer limitations
 
-State unavailable repositories, source paths, tools, profile coverage, or context limitations. This report is advisory and does not constitute human approval.
+State unavailable repositories, source paths, tools, variant coverage, optional entity scope, or context limitations. This report is advisory and does not constitute human approval.

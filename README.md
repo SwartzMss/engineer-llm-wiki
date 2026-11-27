@@ -45,8 +45,10 @@ wiki/
       workflows/            # 按需
   _meta/
     source-manifest.yaml
-    claims.yaml
-    evidence.yaml
+    claims/
+      <claim-id>.yaml
+    evidence/
+      <evidence-id>.yaml
     page-source-map.yaml
     changes/
 ```

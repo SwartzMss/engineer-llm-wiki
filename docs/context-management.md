@@ -8,7 +8,7 @@ Bound source reading to a concrete engineering question and the smallest useful 
 
 - **Init Discovery Snapshot:** revision-bound navigation hints in the Init Report. It is not behavioral evidence.
 - **Analysis Plan:** the single task registry for one Ingest run, including task scope, acceptance criteria, status, output references, and next action.
-- **Canonical knowledge:** completed findings live in Process / Module pages and Claim/Evidence records.
+- **Canonical knowledge:** completed findings live in Repository pages, justified optional entity pages, and Claim/Evidence records.
 - **Detailed Task Record:** optional. Create it only for partial/blocked/interrupted work or when a complex task needs a task-specific extraction contract or supplemental analysis record.
 
 Tasks are bounded engineering questions, not one file or one class each. A first-pass Ingest normally uses one baseline task per selected repository. Split only for independent concerns or when one task becomes too large.

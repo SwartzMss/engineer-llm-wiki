@@ -63,7 +63,7 @@ For each task:
 
 1. Build a minimal working context from applicable instructions, valid Init Snapshot entries, accepted Wiki knowledge, task objective, and only required source inputs.
 2. Search for relevant symbols, APIs, configuration keys, entry points, callers, and tests before opening implementation files.
-3. Read the smallest useful logical source units: implementation, declarations/types, necessary caller/callee context, configuration, docs, and tests as needed.
+3. Read the smallest useful logical source units: implementation, declarations/types, necessary caller/callee context, configuration, docs, and tests as needed. Follow relevant state transitions, resource ownership, concurrency, and error paths only when they materially explain the behavior or satisfy acceptance criteria.
 4. Expand only when current evidence shows additional files are needed to satisfy acceptance criteria.
 5. Bound tool output. If truncated, inspect the missing range; never treat truncated output as complete evidence.
 6. Record exact source locators tied to the exact repository commit.
@@ -72,17 +72,7 @@ For each task:
 
 Use atomic Claims for material factual statements, not every sentence or navigation hint. Inferred Claims require explicit reasoning; unknowns require a concrete gap. Do not promote every observed symbol or relation into a global schema entity.
 
-### 4. Deeper source investigation when useful
-
-Deeper code investigation is part of Ingest, not a separate workflow. When the repository overview or task requires more detail, continue with bounded source inspection:
-
-- Inspect relevant declarations and implementations, then follow only the callers, callees, data paths, configuration, and tests needed to explain the behavior.
-- Analyze module boundaries, symbol relationships, state transitions, resource ownership, concurrency, and error handling only when they materially improve the Wiki or satisfy task acceptance criteria.
-- Keep symbol and relationship inventories selective; do not create a page for every function or claim to have a complete call graph.
-- Verify every material finding against the pinned source and preserve unresolved targets or ambiguous relationships as unknown.
-- Do not require a parser, AST, compiler-backed analyzer, external provider, or separate Code Analysis Skill.
-
-### 5. Write the repository Wiki
+### 4. Write the repository Wiki
 
 1. Create or update a repository overview page with only supported knowledge: purpose, boundaries, major areas, entry points, main paths, important dependencies/interfaces, build/test conventions, constraints, and unknowns as relevant.
 2. Add Module, Component, Interface, Workflow, Process, System, Profile, Code Relation, or Diagram pages only when the task and evidence justify durable value.
