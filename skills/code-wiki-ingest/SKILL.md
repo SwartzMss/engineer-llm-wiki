@@ -72,14 +72,15 @@ For each task:
 
 Use atomic Claims for material factual statements, not every sentence or navigation hint. Inferred Claims require explicit reasoning; unknowns require a concrete gap. Do not promote every observed symbol or relation into a global schema entity.
 
-### 4. Optional Code Analysis
+### 4. Deeper source investigation when useful
 
-Invoke skills/code-wiki-code-analysis/SKILL.md only when the requested answer needs reusable module/component/symbol inventories, code-level relationships, or diagrams that cannot be explained clearly with bounded source reading alone.
+Deeper code investigation is part of Ingest, not a separate workflow. When the repository overview or task requires more detail, continue with bounded source inspection:
 
-- Do not invoke it solely because the repository contains C/C++.
-- Do not create a Module page for every function or a complete call graph by default.
-- Verify material facts against pinned source before writing Claims.
-- Parser, AST, compiler-backed analysis, and external providers are not prerequisites for ordinary Ingest.
+- Inspect relevant declarations and implementations, then follow only the callers, callees, data paths, configuration, and tests needed to explain the behavior.
+- Analyze module boundaries, symbol relationships, state transitions, resource ownership, concurrency, and error handling only when they materially improve the Wiki or satisfy task acceptance criteria.
+- Keep symbol and relationship inventories selective; do not create a page for every function or claim to have a complete call graph.
+- Verify every material finding against the pinned source and preserve unresolved targets or ambiguous relationships as unknown.
+- Do not require a parser, AST, compiler-backed analyzer, external provider, or separate Code Analysis Skill.
 
 ### 5. Write the repository Wiki
 
