@@ -1,147 +1,72 @@
 # Code LLM Wiki
 
-一套以 **Skill / Prompt** 驱动的代码知识沉淀工作流，用于理解软件代码仓库、提取有证据支撑的知识，并持续维护工程 Wiki。
+一套以 **Skill / Prompt** 驱动的代码知识沉淀工作流：帮助 AI 理解代码仓库、提取有源码证据支撑的知识，并持续维护工程 Wiki。
 
-核心目标：从 Superproject、Git Submodules、源码和现有工程文档中提取有证据支撑的知识，以 Process 为基本单元组织，再整合成 System 级架构知识，最终沉淀到独立 Wiki 仓库。
+## 核心原则
 
-## 当前设计范围
+- **Repository-first**：以代码仓库及其固定版本作为默认分析边界。一个仓库可以独立构建 Wiki，不要求先定义 System、Process 或平台模型。
+- **问题驱动**：从用户问题、项目目标或代码中自然显现的关键问题出发。AI 先建立整体理解，再按需深入，不按固定清单机械盘点所有细节。
+- **轻量知识模型**：默认使用 Repository、Claim、Evidence、Page 和 Page-Source Map。Module、Component、Interface、Workflow、Process、System、Diagram 等仅在代码和问题确实需要时创建。
+- **证据优先**：重要事实关联精确源码位置、仓库身份和完整 commit SHA；区分事实、推断、未知、过期和冲突。
+- **渐进式深入**：先理解仓库目的、主要结构、关键入口和核心执行路径；只有问题需要时才分析函数、调用关系、时序、并发或安全细节。
+- **增量维护**：通过 Page-Source Map 将源码变化映射到受影响的 Claim 和 Wiki 页面。
+- **安全发布**：候选知识经过 Lint、独立 Review、人工批准和显式发布后，才能成为正式知识。
 
-- **知识模型**：采用精简核心 Schema（System / Repository / Process / Claim / Evidence）；Module、Interface、Workflow、Profile、Diagram 等是按问题和证据按需创建的扩展，不是每次 Ingest 的必填清单。
-- **问题驱动提取**：每个 Analysis Task 根据实际工程问题生成任务级字段 / 关系提取契约；一次性字段留在 Process / Module 页面，只有具备稳定语义和重复使用价值时才提议提升为全局 Schema Extension。
-- **平台建模**：通过 Platform Profile 区分平台共性和特有实现。
-- **源码证据**：重要结论拆分为 Claim，并关联 Evidence、repository、full commit 和 locator。
-- **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
-- **Ingest**：复用 Init Report 中按源码版本绑定的 Repository Discovery Snapshot → Manifest 中的 Process 清单 → 默认每个 Process 一个基础分析任务 → Claims / Evidence → Process Wiki。Ingest 不要求用户先提问；AI 自主梳理 Process 职责、边界、实现仓库、入口和未知项。任务状态统一记录在 Analysis Plan；完成结果直接进入 Process 页面和 Claim / Evidence，未完成任务才按需保存 Task Record。Process 覆盖仍由 Manifest 与 LINT-015 严格检查。
-- **Ingest 上下文管理**：Analysis Plan 是唯一任务清单；完成结果进入正式知识记录，只有部分完成或需要额外分析记录的任务才保留 Task Record。
-- **质量门禁**：Process Coverage Completeness（LINT-015）+ Referential Integrity → 自动委派独立 Review Subagent → 风险分级的批量 Human Review → 显式授权发布；人工只处理关键决策，不逐条确认代码实体。
-- **状态管理**：Claim、Evidence、Change Set、Review、Human Decision 和 Publication 状态分开管理。
-- **输出语言**：Skill 指令以英文维护；Wiki 和报告默认简体中文。
-- **知识维护**：目标 Wiki 自带 `AGENTS.md` 维护入口、持续同步的 `index.md` 和追加式 `log.md`；普通查询默认只读，用户要求保存的问答成果进入候选更新与评审。
-
-## 使用阶段与工作流
-
-首次构建知识库时，按以下路径执行：
+## 工作流
 
 ```text
-Init（一次性初始化 / 仓库盘点）
-  -> Ingest（真正的源码分析与 Process Wiki 生成）
-  -> Integrate（按需：跨 Process 的 System 级整合）
-  -> Process Coverage + Lint
+Init（确认仓库、版本与 Wiki 工作区）
+  -> Ingest（理解仓库并生成第一版知识）
+  -> [Integrate（仅在需要跨仓库或整体架构整合时）]
+  -> Lint
   -> Independent Review
   -> Human Approval
   -> Explicit Publication
 ```
 
-**Init 和 Ingest 是基本首次使用流程。** Init 只建立可信的来源清单、Process 候选清单和 Wiki 骨架，不做深度源码蒸馏；Ingest 才是第一次真正分析工程源码、生成 Claim / Evidence 和 Process 页面。
+日常维护：
 
-Integrate 不是每次必经步骤：只有需要把多个 Process 的知识整合成 System 架构、跨进程接口和工作流时才执行。单个 Process 的分析可以在 Ingest 后进入质量门禁。
+- `query`：优先检索已发布 Wiki；不足时对固定版本源码做有边界的只读调查。
+- `update`：根据源码变化或用户要求，更新受影响的知识。
+- `code-analysis`：仅在需要更细的模块、符号或代码关系分析时调用。
 
-发布后进入日常维护：
+Init 只做轻量初始化和源码版本绑定；Ingest 才是实际的代码理解与知识生成阶段。普通仓库不需要先经过 Process 识别，也不需要为每个目录、文件或函数创建页面。
 
-- `query`：先检索已发布知识；不足时可在可用的 pinned source 上做有边界的只读源码调查，默认不写 Wiki。
-- `update`：源码变化或用户要求保存新发现时，按影响范围增量更新，并经过适用的质量门禁。
-
-各操作职责：
-
-- `init`：一次性盘点 Superproject、Submodules、AGENTS.md、commit、Repository / Process / Profile 候选映射，并在 Initialization Report 中记录可复用的 Repository Discovery Snapshot。
-- `ingest`：消费 Init Snapshot，按 Process 生成最小基础知识；AI 自主提出基础分析问题并通过有边界的任务读取源码，按需调用 Code Analysis，生成 Claim-Evidence 对应的 Process 页面。
-- `integrate`：按需整合多个 Process，形成 System 级架构、进程关系、接口和跨进程工作流。
-- `query`：查询已发布知识，明确区分事实、推断、未知和过期内容；需要保存答案时转入 `update`。
-- `update`：根据源码变化和 Page-Source Map，或明确要求保存的查询发现，生成候选增量更新。
-- `review`：质量门禁中的独立 Review，由入口 Skill 自动委派隔离的 Subagent。
-- `code-analysis`：按需执行的 Repository 内部模块分析子流程，不属于普通 Ingest 的必经步骤。
-- `lint`：质量门禁，检查结构、链接、证据、映射、状态和一致性。
-
-## 仓库结构
-
-- `SKILL.md`：入口 Skill 与工作流路由。
-- `skills/`：8 个独立工作流 Skill（含按需执行的 Code Analysis）。
-- `docs/`：架构、Schema、Claim/Evidence、状态机、失败处理、质量门禁、人工审批和 Skill 合约。
-- `references/`：知识模板、Manifest、Page-Source Map、各类报告和决策记录模板。
-- `examples/`：合成示例材料。
-- `tests/recovery_fixture.py`：生成和检查恢复演练的数据，不执行 Wiki 工作流；见 [合成恢复验证](examples/recovery-validation.md)。
-
-## 核心约束
-
-- 区分 Build Dependency、Runtime Dependency、IPC 和 Startup Ordering。
-- 平台共性必须有证据支撑；未知内容标记为 Unknown。
-- 重要 Claim 必须有逐条 Claim-Evidence 映射。
-- 未通过 Lint、独立 Review、人工批准并显式发布的候选内容不得作为正式知识。
-- 人工审核按 Change Set 批量决策；不要求逐个确认 Component、Function 或 Relation，关键歧义集中升级。
-- 非阻塞 Unknown 必须如实保留，不因未知而自动要求人工补答案，也不得伪装为 Verified。
-- 人工审批绑定精确 Diff、Wiki revision 和相关 Source Manifest/source revisions；内容变化使审批失效。
-- 增量更新不得覆盖未经确认的人工修订。
-- 失败、跳过、不可访问和未执行的检查必须显式报告，不能伪装成 PASS。
-
-## 使用入口与生成物
-
-保留本仓库的完整目录，让具备文件、Git 和隔离子 Agent 能力的 Coding Agent 读取根目录 `SKILL.md`，并提供源码工作区、独立 Wiki Git 仓库和首轮分析范围。工作流引用路径以本 Skill 仓库根目录为基准。当前没有独立 CLI 或后台服务。
-
-`init` 在目标 Wiki 仓库生成维护入口和骨架：
+## 默认知识结构
 
 ```text
-AGENTS.md                    # 本地维护规则、路径和完整 Skill 的版本化定位信息
 wiki/
-  index.md                   # 页面链接、摘要、范围及发布状态
-  log.md                     # 已发生操作的追加式时间线
-  system/ processes/         # 系统与进程知识
-  interfaces/ workflows/     # 接口与跨进程流程
-  _meta/                     # 源码清单、结论/证据、变更与评审记录
+  index.md
+  repositories/
+    <repository>/
+      overview.md
+      modules/              # 按需
+      components/           # 按需
+      interfaces/           # 按需
+      workflows/            # 按需
+  _meta/
+    source-manifest.yaml
+    claims.yaml
+    evidence.yaml
+    page-source-map.yaml
+    changes/
 ```
 
-后续 Agent 从目标仓库的 `AGENTS.md` 开始，查询先读索引。用户要求“把这个分析保存到 Wiki”时，先复用已有页面与原始证据，再生成候选变更并通过原有检查、评审和发布流程。源码版本不变也可能产生新的知识变更。
+具体目录可按目标 Wiki 现状调整，不要求每个仓库生成所有目录或实体页面。知识模型是最小存储约定，不是 AI 的提取清单。
 
-普通查询默认不写文件，也不写日志；可在目标 Wiki 明确启用仅记录查询日志的策略。检查与评审后产生的事件由主 Agent 记录在冻结快照之外，不得修改已经评审的候选内容。详情见 [Wiki 维护规则](docs/wiki-maintenance.md)。
+## 质量与安全
 
-这套结构采用 [Karpathy 的 LLM Wiki 思路](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)，并针对代码工程增加证据、版本和评审约束。原文是可按领域调整的模式说明，不是固定目录标准；本项目不宣称通过官方符合性认证。
+- 只把源码或可信工程文档能够支持的内容写成事实。
+- 不把目录名、文件名、构建依赖或注释单独当作运行时行为证据。
+- 不因知识结构需要而臆造任何实体、架构层级或关系。
+- 保留未知项、证据冲突和分析范围限制。
+- 不覆盖人工修改；遇到冲突先停止并报告。
+- 不通过 Lint、独立 Review、人工批准和显式授权，不发布候选知识。
 
-## 设计规范索引
+## 使用方式
 
-- [Architecture](docs/architecture.md)
-- [Bounded Ingest Context](docs/context-management.md)
-- [Wiki Schema](docs/wiki-schema.md)
-- [Question-Driven Knowledge Extraction](docs/question-driven-extraction.md)
-- [Wiki Navigation, Logging, and Query Capture](docs/wiki-maintenance.md)
-- [Snapshot Binding and Independent Gate Verification](docs/snapshot-binding.md)
-- [Publication Progress and Safe Retry](docs/publication-recovery.md)
-- [Repository-Scoped Code Analysis Model](docs/code-analysis-model.md)
-- [Code Analysis Provider Contract](docs/code-analysis-provider.md)
-- [Claim / Evidence / Page-Source Map](docs/claim-evidence-model.md)
-- [Workflow State Model](docs/state-machine.md)
-- [Failure Handling](docs/failure-handling.md)
-- [Skill Contracts](docs/skill-contracts.md)
-- [Source Evidence](docs/source-evidence.md)
-- [Strict Quality Gate](docs/quality-gate.md)
-- [Automatic Independent Review Execution](docs/independent-review-execution.md)
-- [Human Review and Publication](docs/human-review.md)
-- [Risk-Based Human Escalation and Batch Review](docs/human-escalation-policy.md)
-- [Process Inventory and Wiki Coverage Completeness](docs/process-coverage.md)
-- [Language Policy](docs/language-policy.md)
-- [Architecture Decisions](docs/decisions.md)
+让具备文件读写、Git 和隔离 Subagent 能力的 Coding Agent 读取根目录 `SKILL.md`，提供源码仓库工作区和独立 Wiki 工作区，并说明希望理解的范围。可以从整个仓库开始，也可以指定模块或具体问题。
 
-## Report and template index
+当前项目以 Skills / Prompts 作为工作流入口，不提供独立 CLI 或后台服务。Skill 指令和可复用 Prompt 使用英文维护；生成的 Wiki 和面向用户的报告默认使用简体中文。
 
-- Claim / Evidence: `references/claim-template.md`
-- Analysis Plan: `references/analysis-plan-template.md`
-- Optional detailed Task Record: `references/analysis-task-template.md`
-- Process Omission Decision: `references/process-omission-decision-template.md`
-- Change Set: `references/change-set-template.md`
-- Platform Profile: `references/platform-profile-template.md`
-- Architecture Decision: `references/architecture-decision-template.md`
-- Source Manifest: `references/source-manifest-template.md`
-- Page-Source Map: `references/page-source-map-template.md`
-- Repository / Process / System / Interface / Workflow / Platform Profile: `references/*-template.md`
-- Init / Integration / Update / Lint / Review reports: `references/*-report-template.md`; Ingest run summary is part of `references/analysis-plan-template.md`
-- Automatic Review Subagent Task: `references/review-agent-task-template.md`
-- Human Review Summary: `references/human-review-summary-template.md`
-- Human Decision: `references/human-decision-template.md`
-- Code Analysis Snapshot / Report: `references/code-analysis-snapshot-template.md`, `references/code-analysis-report-template.md`
-- Example Code Analysis Snapshot: `examples/code-analysis-snapshot.yaml`
-- Repository Module page: `references/module-template.md`
-- Destination Wiki Entry: `references/wiki-agents-template.md`
-- Content Index / Operation Log: `references/wiki-index-template.md`, `references/wiki-log-template.md`
-- Query Capture: `references/query-capture-template.md`
-- Snapshot Binding: `references/snapshot-binding-template.md`
-- Publication Plan / Progress and Authorization: `references/publication-plan-template.md`, `references/publication-progress-template.md`
-
-The current design uses bounded, source-first Skill analysis. No Tree-sitter extractor, AST pipeline, or parser dependency is included; Clang AST and compiler-backed semantic analysis remain deferred. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.
+本项目参考 [Karpathy 的 LLM Wiki 思路](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)，并增加代码证据、版本追溯、增量更新和评审约束。

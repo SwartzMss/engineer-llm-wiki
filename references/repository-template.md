@@ -20,7 +20,7 @@ Add only when useful:
 - optional CMake DOT result and configure context;
 - selected Module Tree / high-value Module pages;
 - Code Analysis Snapshot and optional parser/provider provenance, only when Code Analysis ran;
-- Process mappings and profile observations with explicit status;
+- Optional Process or platform observations only when evidenced and relevant;
 - toolchain prerequisites, inaccessible paths, and security-sensitive paths (never copy secret values).
 
 Do not turn this page into a duplicate Source Manifest or exhaustive file inventory. Do not infer Process boundaries or runtime behavior from repository metadata alone.

@@ -15,14 +15,10 @@ A failure in one independent repository may allow work on other repositories to 
 | Checked-out commit differs from submodule pin | Mark source snapshot inconsistent; block ingestion for that repository | Do not silently analyze HEAD and claim it represents the pinned superproject revision | Report expected and actual full SHAs; user must restore pin or explicitly authorize a new snapshot |
 | Tracked source worktree is dirty | Block ingestion for that repository because source content cannot be bound to the pinned commit | Do not cite uncommitted content as evidence for the Manifest revision or trust its Discovery Snapshot | Report modified paths/status; require a clean checkout or an explicitly authorized new pinned snapshot |
 | One repository contains multiple processes | Create separate candidate Process mappings | Do not equate repository = process | Record evidence for each mapping; request confirmation only for material ambiguity |
-| One process spans repositories | Link all implementing repositories to one Process ID | Do not duplicate the process solely because it spans repositories | Record each repository's responsibility and evidence |
 | Process boundary unclear | Keep mapping `candidate` or `unknown`; block unsupported integration edges | Do not invent process boundaries | Provide competing interpretations and evidence gaps for human confirmation |
 | Profile evidence missing | Mark Process/Profile support `unknown` | Do not infer support from names, macros, directories, or build targets | Record which profile/source needs inspection |
 | Only some profiles supported | Analyze confirmed profiles independently | Do not generalize one profile to others | Create pages only for confirmed/in-scope profiles; other profiles remain Unknown |
-| Process page absent from a Manifest entry | Keep `wiki_coverage.status: pending`; LINT-015 fails when it is in scope | Do not infer intentional omission from an empty search or task completion | Create the canonical Process page or obtain an explicit Human Decision approving omission |
-| Process deliberately omitted | Require `intentionally_omitted`, a reason, and a resolvable approving Process Omission Decision | Do not treat an AI-generated rationale or unknown mapping as authorization | Resolve the decision reference and rerun LINT-015 |
 | Process deferred | Require `deferred`, a reason, and a real follow-up Analysis Task ID; selected-scope completeness remains FAIL | Do not count deferred work as complete | Resume the follow-up task and update the disposition when resolved |
-| Manifest schema v1 or missing `process_inventory` / `wiki_coverage` | Keep legacy provenance readable but fail Process Coverage Lint until explicit schema-v2 migration | Do not mass-mark old entries documented/omitted or assume source discovery was complete | Add an honest process_inventory discovery record and a verified disposition for every Process; recompute the manifest digest |
 
 ## 3. Evidence and generation
 
@@ -68,7 +64,6 @@ A failure in one independent repository may allow work on other repositories to 
 | Unrelated source commit changes | Perform dependency-impact assessment | Do not invalidate or preserve approval without checking scope | Record proof of unaffected dependencies; otherwise invalidate conservatively |
 | AI update conflicts with human edit | Pause affected page; report conflict | Do not overwrite or drop human text | Offer three-way merge proposal; human resolves; new diff must pass gates |
 | Page deletion is proposed | Keep the current page accepted and represent the proposed deletion in a draft Change Set | Do not delete accepted knowledge automatically | Show references, dependent pages, source reason, and migration/redirect proposal for human decision |
-| Process appears removed or renamed | Set lifecycle_status to deprecated_candidate pending human confirmation | Do not erase historical Process page or ID automatically | Confirm replacement/retirement with owner; only then set lifecycle_status to retired_confirmed, preserve the old Process ID, and link its successor |
 | Evidence becomes stale | Mark evidence and dependent claims/pages stale | Do not present stale claims as current | Run impact analysis and revalidate |
 | Query finds draft/unreviewed content | Exclude by default; optionally report a knowledge gap | Do not answer as accepted fact | Query only published knowledge by default; identify missing/unknown evidence |
 | Query finds stale or contradicted claim | Exclude from unqualified factual answer; disclose status if useful | Do not silently use it as current verified knowledge | Cite the status and recommend revalidation |
@@ -101,5 +96,5 @@ Use one overall run outcome, stored separately from Change Set status:
 - **Call target cannot be resolved:** preserve the call-site as unresolved; do not infer a callee from a matching name or comment.
 - **Unsupported language construct, macro, conditional compilation, generated code, virtual dispatch, callback, or function pointer:** record the limitation and keep unverified edges unknown/unresolved.
 - **Source locator cannot be reopened at the pinned commit:** do not promote the related fact to verified.
-- **Configuration / Profile not inspected:** do not generalize findings to QNX, Android, and Linux-TBOX; keep uninspected variants Unknown.
+- **Configuration / variant not inspected:** do not generalize findings to uninspected build configurations, platforms, or runtime variants; keep them Unknown.
 - **Diagram evidence insufficient:** omit the diagram or mark it candidate with explicit gaps. Static calls do not prove runtime sequence.

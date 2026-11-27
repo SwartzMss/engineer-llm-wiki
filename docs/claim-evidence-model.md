@@ -94,31 +94,11 @@ The Evidence `path` and `locator` always identify the original source repository
 - Unknown claims must identify the missing evidence or unresolved question.
 - Do not copy secrets, tokens, private keys, personal data, or sensitive payloads into evidence excerpts. Preserve the locator and mark the evidence redacted where necessary.
 
-## 6. Repository / Process / Profile mapping
+## 6. Optional entity scope
 
-Do not store platform applicability only at Repository level. A repository may contain multiple processes with different platform support.
+Claims normally use `scope_type: repository` or `scope_type: page`. Use another scope type only when a corresponding optional entity page/record exists and improves traceability. Do not create Repository-to-Process, Process-to-Profile, or other mapping records by default.
 
-Represent these separately:
-
-1. Repository-to-Process mapping: `repository_id`, `process_id`, mapping status, evidence refs, notes.
-2. Process-to-Profile mapping: `process_id`, `profile_id`, support status, evidence refs, notes.
-3. Repository-to-Profile observation: optional inventory metadata; it does not by itself prove that every process in the repository supports that profile.
-
-Mapping statuses:
-
-- `confirmed`: direct evidence or explicit project-owner confirmation.
-- `candidate`: plausible mapping awaiting confirmation.
-- `unknown`: insufficient evidence.
-- `rejected`: investigated and not applicable, with reason/evidence.
-
-Process profile support statuses:
-
-- `supported_verified`
-- `present_unverified`
-- `unsupported_verified`
-- `unknown`
-
-Never infer Process support from a repository name, folder, macro, or build option alone.
+If platform/configuration variants matter to a specific finding, record the exact variant as conditional scope metadata and cite evidence for each inspected variant. Do not create a global Platform Profile taxonomy merely to store a one-off distinction.
 
 ## 7. Page-source map
 
@@ -160,15 +140,14 @@ If changed paths cannot be mapped reliably, mark the impact scope unknown and br
 ```yaml
 claims:
   - claim_id: process.telemetry.startup.qnx.001
-    statement: "该进程在 QNX Profile 下由指定启动配置拉起。"
-    scope_type: process
-    scope_id: telemetry
-    profile_ids: [qnx]
+    statement: "该模块通过配置文件注册指定的服务入口。"
+    scope_type: repository
+    scope_id: telemetry-repo
     status: verified
     evidence_refs:
       - evidence_id: ev.telemetry.init.001
         relation: supports
-    limitations: "仅适用于记录的 QNX source revision。"
+    limitations: "仅适用于记录的 source revision。"
 
 evidence:
   - evidence_id: ev.telemetry.init.001
@@ -178,7 +157,6 @@ evidence:
     locator_type: line_range
     locator: "12-24"
     evidence_type: configuration
-    profile_ids: [qnx]
     status: valid
     checked_at: "YYYY-MM-DDThh:mm:ssZ"
 ```

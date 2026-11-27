@@ -18,7 +18,7 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 ## Inputs
 
 - User's engineering question and the accepted Wiki snapshot / index.
-- Relevant Process / Profile scope and source references.
+- Relevant repository, module, or component scope and source references.
 - Optional pinned source checkout with full commit SHA when bounded read-only source inspection is needed because Wiki knowledge is insufficient.
 
 ## Default trust policy
@@ -33,8 +33,8 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 
 ## Procedure
 
-1. Read the destination Wiki's AGENTS.md and wiki/index.md at the selected accepted snapshot. Use the index to locate relevant knowledge, then classify the question as system-level, process-level, interface, workflow, security, deployment, or platform comparison. If the index is missing or incomplete, use scoped page discovery and disclose the navigation gap without editing it.
-2. Identify relevant Process IDs and Platform Profile(s).
+1. Read the destination Wiki's AGENTS.md and wiki/index.md at the selected accepted snapshot. Use the index to locate relevant knowledge, then classify the question by the concepts actually present in the repository; do not force it into a predefined entity taxonomy. If the index is missing or incomplete, use scoped page discovery and disclose the navigation gap without editing it.
+2. Identify relevant repositories, pages, components, and source revisions.
 3. Read the relevant published Wiki pages, Claim-Evidence records, and source references.
 4. Check page/change publication status, Claim status, Evidence status, and source revision freshness.
 5. If the Wiki does not answer the question and the pinned source is available, perform bounded read-only source inspection guided by the task-specific extraction contract. Search first and read only the source needed to answer the question; inspect counterpart implementations / tests when the claim requires them.
@@ -47,12 +47,12 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 
 ## Cross-platform questions
 
-Compare QNX, Android, and Linux-TBOX only for profiles represented in the Source Manifest and backed by reviewed/published pages. Never assume an uninspected profile behaves like another profile.
+Compare platform-specific behavior only when the user asks and the relevant source variants have been inspected. Never assume an uninspected platform behaves like another.
 
 ## Output format
 
 - Direct answer.
-- Relevant Process/Profile scope.
+- Relevant repository/component scope.
 - Verified evidence and source locators.
 - Inferences and assumptions.
 - Constraints, exceptions, conflicts, and unknowns.

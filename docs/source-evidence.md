@@ -15,10 +15,10 @@ Record for each source repository:
 - pinned full commit SHA;
 - branch/tag as informational metadata only;
 - AGENTS.md paths that were read;
-- repository-to-process mappings and their evidence/status;
+- repository identity and the exact source revision used;
 - ingestion timestamp.
 
-Record Process-to-Platform Profile applicability separately. Do not assume all processes in one repository share the same platform support.
+Record platform-specific observations only when the repository and task require them. Do not assume one inspected variant represents all variants.
 
 Never store credentials, access tokens, private keys, or secret values in the manifest or Wiki.
 
@@ -61,7 +61,7 @@ Every material claim maps to one or more specific evidence records. Each link st
 For each claim ask:
 - Does the cited source support this exact statement?
 - Is the source from the correct repository and commit?
-- Does the evidence apply to the stated Platform Profile?
+- Does the evidence apply to the stated repository revision and any explicitly scoped variant?
 - Does it prove behavior, or only a declaration/build dependency?
 - Are relevant conditions, compile flags, feature guards, error paths, and configuration branches omitted?
 - Is the statement atomic and bounded?

@@ -238,3 +238,21 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Preserve the Change Set as the authority for source revisions, Wiki base, and Process coverage scope; preserve the Source Manifest as the authority for Process inventory and delivery disposition.
 
 **Consequences:** A normal Ingest run produces one Analysis Plan plus canonical knowledge outputs. Continuation requires reading the Plan and only those optional Task Records it references. Run-level reporting no longer duplicates task state, gaps, or next actions. Claim/Evidence, LINT-015, independent Review, human approval, and publication safeguards are unchanged.
+
+
+## ADR-027: Adopt a repository-first Code Wiki model
+
+**Status:** Accepted; supersedes ADR-002, ADR-003, ADR-005, and the Process-specific coverage portions of ADR-017 for the current workflow.
+
+**Context:** The original design assumed a process-oriented embedded/system project, with a fixed platform set, Repository-to-Process mappings, Process coverage dispositions, and System synthesis as the primary knowledge model. That specialization adds mandatory discovery, schemas, tasks, and Lint gates that are unnecessary for an ordinary code repository and makes the Wiki less portable.
+
+**Decision:**
+- Make a source Repository at a pinned commit the default analysis boundary and default unit of Init/Ingest.
+- Make Page, Claim, Evidence, and Page-Source Map the default knowledge records.
+- Treat Module, Component, Process, System, Interface, Workflow, Platform Profile, Relation, and Diagram as optional extensions created only when the code/question justifies them.
+- Remove mandatory Process discovery, Repository-to-Process and Process-to-Profile mappings, per-Process baseline tasks/pages, Process omission approvals, wiki_coverage, process_coverage_scope, and LINT-015.
+- Replace the schema-version-2 Process inventory Manifest with schema-version-3 repository identity/revision inventory for new work. Existing schema-version-2 manifests remain historical input and may be read for provenance; do not force-migrate them unless a user requests it.
+- Keep Claim/Evidence traceability, Page-Source Map, incremental invalidation, Lint, independent Review, human approval, and explicit publication.
+- Keep Integrate and Code Analysis optional. A System page is created only when a cross-repository question or architecture need justifies it.
+
+**Consequences:** A single ordinary repository can be initialized, understood, queried, and maintained without inventing a Process/System/platform taxonomy. Completeness is evaluated against the user's declared repository/task scope and acceptance criteria, not exhaustive entity enumeration. Existing Process-oriented Wiki content remains readable as optional historical/domain knowledge.
