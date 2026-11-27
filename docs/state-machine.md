@@ -81,7 +81,6 @@ A rejected candidate never changes an already accepted page. A proposed deletion
 
 ## 4.1 Process Wiki coverage disposition
 
-Process Wiki coverage is a separate state domain stored in each Source Manifest Process entry as `wiki_coverage.status`. It does not replace Process lifecycle, task coverage, page content status, or Change Set status.
 
 Canonical values:
 - `pending`: the Process is declared but has no resolved Wiki delivery.
@@ -100,7 +99,6 @@ Allowed transitions:
 | documented | deferred | The primary page is invalidated/removed and a tracked follow-up is created |
 | intentionally_omitted | documented | A later authorized change reverses the omission and creates the primary page |
 
-`pending` and `deferred` never satisfy Process Coverage completeness. `documented` does not mean accepted/published; page `content_status` and Change Set approval remain independent. See docs/process-coverage.md for scope, validation, and legacy migration.
 
 ## 5. Change-set status
 
