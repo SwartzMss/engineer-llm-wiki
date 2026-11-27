@@ -197,7 +197,6 @@ wiki/
       change-set.yaml
       # Only reports/artifacts applicable to this change:
       init-report.md
-      ingestion-report.md
       integration-report.md
       update-report.md
       query-capture.md
