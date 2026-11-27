@@ -76,7 +76,7 @@ AI updates must not overwrite human edits. Overlapping semantic changes stop for
 
 ## ADR-013: Partial failure is explicit
 
-**Status:** Accepted for v0.1.0
+**Status:** Accepted for general partial-failure handling; optional CMake DOT behavior superseded by ADR-027
 
 Independent repositories may be processed separately, but inaccessible or failed scopes must be reported. PARTIAL/BLOCKED runs cannot be treated as complete System knowledge or published. Optional CMake DOT failure alone does not block unrelated work.
 
