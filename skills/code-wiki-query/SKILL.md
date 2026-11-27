@@ -7,7 +7,7 @@ description: Answer engineering questions from the accepted Code LLM Wiki with s
 
 ## Goal
 
-Answer engineering questions from accepted Wiki knowledge without silently turning incomplete, stale, or unreviewed content into certainty.
+Answer engineering questions by combining accepted Wiki knowledge with direct, bounded inspection of the pinned source code whenever needed. Do not silently turn incomplete, stale, or unreviewed content into certainty.
 
 ## Normative references
 
@@ -37,17 +37,13 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 2. Identify relevant repositories, pages, components, and source revisions.
 3. Read the relevant published Wiki pages, Claim-Evidence records, and source references.
 4. Check page/change publication status, Claim status, Evidence status, and source revision freshness.
-5. If the Wiki does not answer the question and the pinned source is available, perform bounded read-only source inspection guided by the task-specific extraction contract. Search first and read only the source needed to answer the question; inspect counterpart implementations / tests when the claim requires them.
+5. Determine whether the Wiki evidence is sufficient for the actual question. If not, inspect the pinned source directly. Search for relevant symbols, entry points, callers/callees, types, configuration, and tests; read the smallest useful source ranges and follow only the call/data paths needed to verify the answer. This may include module boundaries, function behavior, call relationships, state transitions, concurrency, resource lifetime, or error paths when relevant. No separate Code Analysis Skill or precomputed code index is required.
 6. Answer with applicable scope and distinguish facts from inference.
 7. Cite repository, full commit, path, and line/symbol/configuration locator for material claims.
-8. If Wiki and source evidence are insufficient or unavailable, say exactly what is unknown and identify the source or profile that must be inspected.
+8. If Wiki and source evidence are insufficient or unavailable, say exactly what is unknown and identify the additional source or configuration that must be inspected.
 9. If sources conflict, disclose the conflict; do not choose a side without a documented resolution.
 10. Keep ordinary queries read-only, including Wiki files and the log. Read-only source inspection is allowed; it does not authorize writing pages, index, Claims, maps, or schema changes. Append a redacted query event only when an explicit request or existing local query_logging policy authorizes log-only writes; a strict read-only request overrides that policy.
 11. If the user requests saving useful findings, use the query-capture mode in skills/code-wiki-update/SKILL.md and references/query-capture-template.md. Preserve the request's scope and existing authorization. Capture is a separate candidate write with ordinary quality gates, not immediate acceptance of this answer. Without a save request, suggest a concrete knowledge gap only when useful and create no capture file.
-
-## Cross-platform questions
-
-Compare platform-specific behavior only when the user asks and the relevant source variants have been inspected. Never assume an uninspected platform behaves like another.
 
 ## Output format
 
