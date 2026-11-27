@@ -11,7 +11,7 @@ This contract is local to one task. It is not a new global entity schema and doe
 ## 2. Operating loop
 
 1. **Interpret the question.** Identify the engineering concern and what a useful, verifiable answer must contain.
-2. **Resolve scope.** Identify Process, Repository, Profile, pinned source revisions, and relevant existing Wiki pages.
+2. **Resolve scope.** Identify the relevant Repository, pinned source revision, and existing Wiki pages. Add other scope only when the question requires it.
 3. **Derive task fields.** Select only the attributes and relationships required to answer the question.
 4. **Inspect sources.** Search first, then read bounded source ranges, configuration, tests, and counterpart implementations as needed.
 5. **Record findings.** Create atomic Claims and exact Evidence. Mark inference, unknowns, conflicts, and limits explicitly.
@@ -25,7 +25,7 @@ Create this contract inside an Analysis Task when the task needs multiple attrib
 | Item | Meaning |
 |---|---|
 | Question / objective | The exact engineering question being answered |
-| Scope | Process, Repository, Profile, source revision, and allowed paths |
+| Scope | Repository, source revision, and allowed paths; optional entities only when relevant |
 | Required fields | Only attributes needed to answer this question |
 | Field semantics | Meaning, expected value type / unit, and acceptable values when relevant |
 | Evidence rule | What source or test evidence is needed to support each field |
@@ -49,7 +49,7 @@ A field marked required in this contract is required **for this task only**. If 
 
 ## 4. How to persist task-specific findings
 
-- Prefer extending the most relevant existing Process or Module page.
+- Prefer extending the most relevant repository or module page.
 - Use ordinary prose, tables, or a small structured block for one-off attributes. Do not create a new global entity or canonical field for every question.
 - Use Claims for material factual statements and Evidence for exact source provenance.
 - Create an Interface, Workflow, Module, Code Relation, Diagram, Platform Profile, or ADR structure only when its reuse, scope, or downstream consumers justify it.
@@ -61,7 +61,7 @@ A field marked required in this contract is required **for this task only**. If 
 A task-local field may be proposed as a reusable Schema Extension only when all of the following are true:
 
 1. Its meaning and value type are stable and unambiguous.
-2. It recurs across multiple independent questions / Processes, or a real downstream consumer needs machine-readable consistency.
+2. It recurs across multiple independent questions / repositories, or a real downstream consumer needs machine-readable consistency.
 3. It can be extracted and verified reproducibly from source evidence.
 4. Its absence, unknown state, profile scope, and versioning behavior are defined.
 5. The extension adds value beyond a Claim, a page section, or an existing relation.
@@ -72,9 +72,9 @@ Do not silently change the global schema during Query or Ingest. Record a schema
 ## 6. Stage responsibilities
 
 - **Init:** build the pinned source inventory, mappings, and Wiki skeleton. Do not derive deep domain fields or populate every extension.
-- **Ingest:** create the required Process baseline and execute bounded tasks. A user question is not required: the AI derives baseline questions from each Process—responsibility/boundary, implementing repositories, evident entry point, known Profile applicability, and material unknowns. This is Process-driven first-pass knowledge production, not an instruction to wait for a user prompt. Add deeper questions only when the Process evidence or selected scope makes them material; do not automatically expand into startup, concurrency, IPC, security, deployment, or data-flow analysis. Each task derives its own extraction contract where useful.
+- **Ingest:** create the repository-level baseline and execute bounded tasks. A user question is not required: the AI derives baseline questions from the selected repository or user question—responsibility/boundary, implementing repositories, evident entry point, known Profile applicability, and material unknowns. This is repository-first, question-driven knowledge production, not an instruction to wait for a user prompt. Add deeper questions only when the Process evidence or selected scope makes them material; do not automatically expand into startup, concurrency, IPC, security, deployment, or data-flow analysis. Each task derives its own extraction contract where useful.
 - **Query:** use accepted Wiki knowledge first. If it is insufficient and the pinned source is available, perform bounded read-only source inspection guided by a task-local contract; do not write Wiki files.
-- **Integrate:** synthesize only the cross-Process relationships, interfaces, and workflows relevant to the selected scope. Do not generate a full catalog by default.
+- **Integrate:** synthesize only the cross-component or cross-repository relationships, interfaces, and workflows relevant to the selected scope. Do not generate a full catalog by default.
 - **Update / Query Capture:** persist only explicitly requested findings, using the existing Claim/Evidence and review workflow. Reuse existing schema; propose an extension separately if needed.
 
 ## 7. Quality invariants
@@ -85,6 +85,6 @@ Question-driven extraction changes **what gets extracted**, not the standard of 
 - Verified claims require evidence that supports the exact wording.
 - Inferred claims expose reasoning and assumptions.
 - Unknowns identify the missing source, profile, or test.
-- Cross-profile claims are not generalized from one inspected profile.
+- Claims scoped to different variants or configurations are not generalized from one inspected profile.
 - Build dependencies, runtime dependencies, IPC, and startup ordering remain distinct.
 - Candidate knowledge remains unpublished until the existing Lint, independent Review, Human Approval, and Publication gates pass.
