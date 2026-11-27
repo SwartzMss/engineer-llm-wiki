@@ -5,7 +5,7 @@
 - Simplify Ingest artifacts: Analysis Plan becomes the single task registry; completed findings live in Process pages and Claim/Evidence records; detailed Task Records are optional for partial or complex tasks. Task execution and coverage use one status.
 - Fold the per-Process coverage inventory and selected/manifest-wide results into the Lint Report's LINT-015 section; remove the standalone Process Coverage Report template.
 - Fold the Ingest run summary, gaps, and next actions into the Analysis Plan; remove the standalone Ingestion Report template and Change Set reference.
-- Remove Ingest Session IDs, Checkpoints, Context Packs, Handoff Notes, and the Session resume protocol; the Analysis Plan and Ingestion Report are the normal continuation records, with optional Task Records for incomplete or complex work.
+- Remove Ingest Session IDs, Checkpoints, Context Packs, Handoff Notes, and the Session resume protocol; the Analysis Plan is the sole normal continuation record, with optional Task Records for incomplete or complex work.
 - Remove the Tree-sitter extractor, offline wheelhouse, installer, parser-specific schemas/artifacts, CI workflow, and tests. Built-in Code Analysis now uses bounded source inspection only; external analyzers remain future opt-in extensions.
 - Keep publication progress checkpoints because they protect idempotent Git publication, not model-context lifecycle.
 - Keep automatic isolated Subagent Review and all Claim/Evidence, source-pinning, Process Coverage, human approval, and publication gates.
