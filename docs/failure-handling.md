@@ -19,10 +19,7 @@ A failure in one independent repository may allow work on other repositories to 
 | Process boundary unclear | Keep mapping `candidate` or `unknown`; block unsupported integration edges | Do not invent process boundaries | Provide competing interpretations and evidence gaps for human confirmation |
 | Profile evidence missing | Mark Process/Profile support `unknown` | Do not infer support from names, macros, directories, or build targets | Record which profile/source needs inspection |
 | Only some profiles supported | Analyze confirmed profiles independently | Do not generalize one profile to others | Create pages only for confirmed/in-scope profiles; other profiles remain Unknown |
-| Process page absent from a Manifest entry | Keep `wiki_coverage.status: pending`; LINT-015 fails when it is in scope | Do not infer intentional omission from an empty search or task completion | Create the canonical Process page or obtain an explicit Human Decision approving omission |
-| Process deliberately omitted | Require `intentionally_omitted`, a reason, and a resolvable approving Process Omission Decision | Do not treat an AI-generated rationale or unknown mapping as authorization | Resolve the decision reference and rerun LINT-015 |
 | Process deferred | Require `deferred`, a reason, and a real follow-up Analysis Task ID; selected-scope completeness remains FAIL | Do not count deferred work as complete | Resume the follow-up task and update the disposition when resolved |
-| Manifest schema v1 or missing `process_inventory` / `wiki_coverage` | Keep legacy provenance readable but fail Process Coverage Lint until explicit schema-v2 migration | Do not mass-mark old entries documented/omitted or assume source discovery was complete | Add an honest process_inventory discovery record and a verified disposition for every Process; recompute the manifest digest |
 
 ## 3. Evidence and generation
 
@@ -101,5 +98,5 @@ Use one overall run outcome, stored separately from Change Set status:
 - **Call target cannot be resolved:** preserve the call-site as unresolved; do not infer a callee from a matching name or comment.
 - **Unsupported language construct, macro, conditional compilation, generated code, virtual dispatch, callback, or function pointer:** record the limitation and keep unverified edges unknown/unresolved.
 - **Source locator cannot be reopened at the pinned commit:** do not promote the related fact to verified.
-- **Configuration / Profile not inspected:** do not generalize findings to QNX, Android, and Linux-TBOX; keep uninspected variants Unknown.
+- **Configuration / variant not inspected:** do not generalize findings to uninspected build configurations, platforms, or runtime variants; keep them Unknown.
 - **Diagram evidence insufficient:** omit the diagram or mark it candidate with explicit gaps. Static calls do not prove runtime sequence.
