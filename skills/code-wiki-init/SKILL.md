@@ -7,7 +7,7 @@ description: Initialize a source repository and destination Code Wiki by recordi
 
 ## Goal
 
-Prepare a safe, reproducible source snapshot and an empty or existing Wiki workspace. Init is lightweight setup, not a deep code-analysis stage.
+Prepare a safe, reproducible source snapshot and an empty or existing Wiki workspace. Init is lightweight setup, not a substantive source-understanding stage.
 
 ## Normative references
 
