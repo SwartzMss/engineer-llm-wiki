@@ -1,6 +1,6 @@
 ---
 name: code-llm-wiki
-description: Build and maintain a source-grounded engineering Wiki for multi-repository, process-oriented software systems. Use to initialize, ingest, integrate, query, update, review, or validate knowledge across a superproject and Git submodules.
+description: Build and maintain a source-grounded Code Wiki for software repositories. Use to initialize, analyze, query, update, review, or validate repository knowledge.
 ---
 
 # Code LLM Wiki — entry skill
@@ -11,8 +11,6 @@ This repository provides a portable set of Skills and Prompts for building and m
 
 1. The primary system-knowledge entity is **Process**. Repository-scoped **Module** pages add implementation detail but never replace Process.
 2. The upper knowledge layer is **System**, describing cross-process architecture and behavior.
-3. Repository and Process are distinct entities with a many-to-many relationship.
-4. Process-to-Platform Profile applicability is recorded independently from Repository inventory.
 6. Important claims are atomic and mapped to source evidence at exact pinned commits.
 7. Claim status, Evidence status, Change status, Review decision, Human decision, and Publication status are separate domains.
 8. Build dependency, runtime dependency, IPC relationship, and startup ordering must never be conflated.
