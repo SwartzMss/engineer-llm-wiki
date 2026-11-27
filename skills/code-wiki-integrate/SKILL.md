@@ -29,7 +29,7 @@ Apply the execution boundary in docs/skill-contracts.md before later checks, inc
 
 If prerequisites are missing, produce an integration gap report rather than presenting a complete System architecture. Missing, partial, or blocked Analysis Tasks must remain visible; do not infer complete Process coverage from a Process page alone.
 
-Candidate repository pages may be used to draft candidate System pages only if their unapproved status is preserved and every derived claim remains traceable. Published/reviewed Process pages are preferred inputs.
+Candidate repository pages may be used for higher-level synthesis only if their unapproved status is preserved and every derived claim remains traceable. Published/reviewed pages are preferred inputs.
 
 ## Procedure
 
@@ -45,8 +45,8 @@ Candidate repository pages may be used to draft candidate System pages only if t
 10. Build System architecture and process maps with Claim-Evidence references.
 11. Analyze startup, shutdown, suspend/resume, recovery, or data-flow workflows only when they are relevant to the selected scope or explain a material cross-Process dependency. Keep each profile separate where behavior differs; do not enumerate every lifecycle topic by default.
 12. Compare platforms only where both sides of the comparison have been inspected.
-13. Identify contradictions between Process pages, optional Task Records, source configuration, interface definitions, and System-level claims.
-14. Update the System page and relevant evidence-backed relationships. Create or update Interface / Workflow pages only when their contract or sequence is important and reusable; otherwise record the findings on the System / Process pages. Update Page-Source Map dependencies, contextual links, and wiki/index.md, then persist the integration report and observed integrate event before freezing the candidate. Defer later gate events outside the frozen snapshot under docs/wiki-maintenance.md.
+13. Identify contradictions between repository pages, optional Task Records, source configuration, interface definitions, and synthesis claims.
+14. Update the System page and relevant evidence-backed relationships. Create or update Interface / Workflow pages only when their contract or sequence is important and reusable; otherwise record the findings on the relevant repository pages. Update Page-Source Map dependencies, contextual links, and wiki/index.md, then persist the integration report and observed integrate event before freezing the candidate. Defer later gate events outside the frozen snapshot under docs/wiki-maintenance.md.
 15. Reconcile the synthesis against the requested repository scope and ensure every material statement has supporting evidence.
 16. Check the requested execution boundary first. Run Lint only if in scope; after PASS, verify the immutable binding under docs/snapshot-binding.md and automatically delegate skills/code-wiki-review/SKILL.md through references/review-agent-task-template.md only if Review is in scope. Wait for a completed, snapshot-bound report. When requested Review cannot be delegated/isolated, set execution NOT_RUN, decision null, Change Status pending_llm_review, and run outcome BLOCKED; never misclassify a user-selected stop this way. Keep results as a proposed diff until human approval and authorized publication.
 
