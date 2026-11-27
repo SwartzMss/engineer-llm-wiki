@@ -15,8 +15,6 @@ Init establishes what repositories and candidate Processes exist. Ingest establi
 
 Follow:
 - docs/process-coverage.md
-- docs/code-analysis-model.md
-- docs/code-analysis-provider.md
 - docs/context-management.md
 - docs/skill-contracts.md
 - docs/independent-review-execution.md
@@ -103,7 +101,7 @@ The Analysis Plan is the authoritative task registry. If interrupted, update the
 
 ### 4. Optional repository-internal Code Analysis
 
-Invoke `skills/code-wiki-code-analysis/SKILL.md` only when code-level Module/Class/Function detail, diagrams, or implementation relationships are explicitly requested or materially necessary to explain the selected Process.
+Invoke `skills/code-wiki-code-analysis/SKILL.md` only when code-level Module/Class/Function detail, diagrams, or implementation relationships are explicitly requested or materially necessary to explain the selected Process. When invoking it, load and follow `docs/code-analysis-model.md` and `docs/code-analysis-provider.md`; do not load these optional-analysis contracts for an ordinary Process baseline.
 
 - Do not invoke Code Analysis solely because the repository contains C/C++.
 - Use Module/Component/Relation outputs as candidate navigation and evidence inputs. Verify material facts against pinned source before writing Claims.
