@@ -11,7 +11,7 @@ Answer a cross-repository or higher-level architecture question using existing W
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Use interface/workflow templates only when their artifacts are justified.
+Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, and docs/language-policy.md. Derive the structure of any optional page from the synthesis question and available evidence; no dedicated entity template is required.
 
 ## Preconditions
 
@@ -20,7 +20,7 @@ Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-
 - Candidate/accepted/stale status is clear.
 - The user question or identified need actually requires synthesis across repository/component boundaries.
 
-If these conditions are not met, produce a bounded gap report. Do not manufacture a System model to satisfy this Skill.
+If these conditions are not met, produce a bounded gap report. Do not manufacture a higher-level architecture model to satisfy this Skill.
 
 ## Procedure
 
@@ -29,7 +29,7 @@ If these conditions are not met, produce a bounded gap report. Do not manufactur
 3. Preserve candidate, partial, stale, contradicted, and unknown states.
 4. Re-read only source ranges needed to validate a cross-boundary claim, interface, dependency, or contradiction.
 5. Create a relationship only when endpoints, semantics, direction, and evidence are clear. Distinguish build dependencies from runtime communication and other behavior.
-6. Create a higher-level architecture page only when it provides durable value. A System, Process, Interface, or Workflow entity is optional, not a prerequisite.
+6. Create a higher-level architecture page only when it provides durable value. Optional entity types are not prerequisites.
 7. Verify both sides of an interface where possible. Record unresolved endpoints and assumptions explicitly.
 8. Update Claims/Evidence and Page-Source Map for the pages and sources actually inspected.
 9. Synchronize index and contextual links, record the integration report and observed event, then return a candidate diff to the orchestrator.

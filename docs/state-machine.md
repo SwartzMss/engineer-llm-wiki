@@ -1,5 +1,7 @@
 # Workflow and State Model
 
+The Change Set record shape is defined in `references/change-set-template.md`. Use it as the common record for a proposed Wiki change; the state rules below define the allowed meanings and transitions.
+
 ## 1. State domains are separate
 
 The workflow MUST NOT use one status field to represent both the truth of a claim and the approval state of a Wiki change.
