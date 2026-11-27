@@ -60,7 +60,7 @@ The host must expose native Subagent/Agent delegation and return a completed res
 The reviewer must:
 - receive exact source revisions, relevant source excerpts, candidate pages, Claim-Evidence mapping, Page-Source Map, and prior findings;
 - enumerate material claims and verify evidence fit;
-- check repository scope, component boundaries, interface direction, relationship types, lifecycle, failure paths, security, and deployment where applicable;
+- check repository scope, code boundaries, interface direction, relationship types, lifecycle, failure paths, security, and deployment where applicable;
 - challenge broad terms such as always, never, all platforms, required, and guaranteed;
 - report exact claim, evidence, problem, severity, and correction.
 
@@ -68,8 +68,8 @@ If independent context cannot be established, report Review execution status `NO
 
 ## 7. Severity
 
-- BLOCKER: fabricated source/commit, material false architecture claim, unsafe security claim, or unsupported cross-process/runtime relationship.
-- MAJOR: important claim lacks evidence, wrong profile scope, a significant lifecycle/interface omission relative to the declared question and task acceptance criteria, or build/runtime confusion.
+- BLOCKER: fabricated source/commit, material false architecture claim, unsafe security claim, or unsupported runtime relationship.
+- MAJOR: important claim lacks evidence, wrong configuration scope, a significant lifecycle/interface omission relative to the declared question and task acceptance criteria, or build/runtime confusion.
 - MINOR: incomplete detail, weak locator, small inconsistency, or unclear wording.
 - INFO: optional improvement or follow-up investigation.
 
@@ -81,8 +81,8 @@ Follow docs/human-escalation-policy.md.
 
 - Human-in-the-loop is for material engineering decisions and governance, not manual validation of every generated record.
 - Deterministic checks validate repeatable facts; the Generation Skill resolves fixable findings; the independent Subagent challenges material semantic claims.
-- Do not request per-page, per-Claim, per-Component, per-Function, or per-Relation confirmation.
-- A valid Unknown / unresolved item is not automatically blocking. Escalate only when it affects a declared acceptance criterion or a material ownership, platform, lifecycle, interface, security, concurrency, or historical decision.
+- Do not request per-page, per-Claim, per-code-symbol, or per-relationship confirmation.
+- A valid Unknown / unresolved item is not automatically blocking. Escalate only when it affects a declared acceptance criterion or a material ownership, lifecycle, interface, security, concurrency, or historical decision.
 - Consolidate genuine questions in one Human Review Summary. Human approval is one decision for the exact immutable Change Set, not a series of item-level approvals.
 - The human reviewer has access to the full diff and evidence package, but should focus detailed inspection on escalated/high-impact items and rely on passed gates for routine mechanical checks.
 - No unresolved BLOCKER/MAJOR finding may remain at human approval. Non-blocking Unknowns may be accepted only as explicitly disclosed limitations; they are never relabeled verified.
@@ -91,7 +91,7 @@ Follow docs/human-escalation-policy.md.
 
 Human decisions are approve / request_changes / reject. Prepare the review package with references/human-review-summary-template.md before presenting it to the human reviewer.
 
-The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, both gate reports, the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, Component, or relation that passed deterministic checks and independent Review.
+The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, both gate reports, the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, code symbol, or relation that passed deterministic checks and independent Review.
 
 Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and report IDs. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
 
