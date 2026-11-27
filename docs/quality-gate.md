@@ -32,15 +32,14 @@ PASS is not the same as approved or published. A required check that did not run
 | Cross-page consistency | 15% |
 | Clarity | 10% |
 
-A critical finding in factual correctness or evidence traceability blocks PASS regardless of score. Completeness is evaluated against the declared question, task-specific extraction contract, and Process coverage rules—not against every optional entity type or template heading.
+A critical finding in factual correctness or evidence traceability blocks PASS regardless of score. Completeness is evaluated against the declared repository/task scope and acceptance criteria—not against every optional entity type or template heading.
 
 ## 5. Lint gate
 
 Lint is a rule-driven structural/provenance audit, not a compiled linter in v0.1.0. It checks:
 - required files, metadata, stable IDs, and schema;
 - Source Manifest and exact pinned commits;
-- Repository/Process/Profile mappings;
-- reverse Process inventory-to-page/disposition completeness (LINT-015);
+- Repository identity, source revisions, and declared scope;
 - Claim-Evidence references and locator resolution where the host can verify;
 - Page-Source Map coverage and dependencies;
 - internal links and relationship types;
@@ -48,7 +47,7 @@ Lint is a rule-driven structural/provenance audit, not a compiled linter in v0.1
 - sensitive-data leakage.
 - Wiki-local maintenance instructions, index coverage/status, contextual links, append-only log integrity, and query-capture provenance under docs/wiki-maintenance.md. Administrative files do not need fabricated Claims.
 
-Lint result is PASS / FAIL / PARTIAL. Every check is PASS / FAIL / PARTIAL / NOT RUN with scope and reason. LINT-015 is mandatory for Init / Ingest / Integrate and any candidate touching the Process inventory or Process pages. It evaluates the explicit Change Set `process_coverage_scope`, reports both selected-scope and manifest-wide coverage, and keeps task status separate from Process delivery completeness. Required NOT RUN checks block progression. The LINT-015 inventory and both results are included in `references/lint-report-template.md`; see docs/process-coverage.md.
+Lint result is PASS / FAIL / PARTIAL. Every check is PASS / FAIL / PARTIAL / NOT RUN with scope and reason. There is no mandatory Process inventory or per-entity page coverage gate. Required NOT RUN checks block progression.
 
 Before any gate that relies on a frozen snapshot, validate the binding under docs/snapshot-binding.md. A required corrupt/missing binding blocks advancement rather than being accepted as an alternative snapshot. Publication and retry additionally require docs/publication-recovery.md; labels alone do not establish completion.
 
@@ -61,7 +60,7 @@ The host must expose native Subagent/Agent delegation and return a completed res
 The reviewer must:
 - receive exact source revisions, relevant source excerpts, candidate pages, Claim-Evidence mapping, Page-Source Map, and prior findings;
 - enumerate material claims and verify evidence fit;
-- check profile scope, process boundaries, interface direction, relationship types, lifecycle, failure paths, security, and deployment where applicable;
+- check repository scope, component boundaries, interface direction, relationship types, lifecycle, failure paths, security, and deployment where applicable;
 - challenge broad terms such as always, never, all platforms, required, and guaranteed;
 - report exact claim, evidence, problem, severity, and correction.
 
@@ -112,7 +111,6 @@ Templates:
 - references/update-report-template.md
 - references/lint-report-template.md
 - references/analysis-plan-template.md
-- references/process-omission-decision-template.md
 - references/review-agent-task-template.md
 - references/review-report-template.md
 - references/human-review-summary-template.md
