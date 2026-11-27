@@ -7,7 +7,7 @@
 - [ ] Every material claim maps to specific supporting/contradicting/qualifying evidence.
 - [ ] Repository IDs and full commit SHAs are valid.
 - [ ] Paths and line/symbol/configuration locators resolve at the pinned revision.
-- [ ] Evidence supports the exact claim, profile, and relationship type.
+- [ ] Evidence supports the exact claim, applicable scope, and relationship type.
 - [ ] No fabricated files, symbols, commits, or line numbers.
 - [ ] Sensitive source excerpts are omitted or safely redacted.
 
