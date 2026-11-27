@@ -40,13 +40,13 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 2. Inspect current superproject commit and every relevant submodule pin.
 3. Compare old/new full commit SHAs. Do not rely on branch names alone.
 4. Identify changed repositories and paths from Git history/diff where available.
-5. Map changed paths to Evidence IDs, Claims, and affected repository or optional component pages.
+5. Map changed paths to Evidence IDs, Claims, and every affected Wiki page, including repository and optional component pages where applicable.
 6. Mark evidence, claims, affected code facts, Module pages, and diagrams sourced from changed locations stale until re-extracted or revalidated.
 7. Re-read changed source and relevant surrounding context at the new pinned commit. Follow affected callers, callees, tests, and configuration only as needed to revalidate existing claims; inspect both sides of changed interfaces when possible.
 8. Revalidate affected component or cross-repository relationships when endpoints, contracts, configuration, or runtime behavior changed.
 9. Compare candidate output with current Wiki and last accepted base. Preserve human changes.
 10. If AI and human edits overlap semantically, stop and report a conflict; do not overwrite either side.
-11. Update only affected repository and optional component pages. Do not regenerate unrelated pages. If component boundaries materially change or the affected scope is uncertain, broaden review and preserve the prior mapping as history.
+11. Update only affected Wiki pages and their relevant optional entities. Do not regenerate unrelated pages. If component boundaries materially change or the affected scope is uncertain, broaden review and preserve the prior mapping as history.
 12. Update Source Manifest and Page-Source Map only for repository revisions and pages actually inspected.
 13. Assess whether prior approvals are invalidated. Any relevant source, diff, manifest mapping, or scope change makes the approval stale.
 14. Continue through the shared finish.
@@ -59,7 +59,7 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 4. Reuse existing Claim IDs and original Evidence where they support the same fact. Inspect evidence for new conclusions; create new atomic Claims with justified verified/inferred/unknown status. Derive task-local fields from the saved question only when needed; store one-off details in the existing page rather than promoting them into the global Schema. Neither a prior answer nor a Wiki summary substitutes for original source evidence. Use bounded Ingest for authorized missing source inspection.
 5. Prepare candidate page/Claim/Evidence changes and update Page-Source Map dependencies. Preserve human edits and accepted knowledge. Record unchanged source revisions honestly; assess approval invalidation from the new knowledge diff even without a source diff.
 6. If the finding exposes a potentially reusable field or entity, record a Schema Extension proposal separately. Promote it only when it recurs across independent tasks / Processes or has a real machine-readable consumer, with stable semantics, evidence rules, versioning, compatibility, and Lint implications. Do not silently modify the global Schema during Query Capture.
-6. Continue through the shared finish. Capture has no shortcut to accepted/published knowledge.
+7. Continue through the shared finish. Capture has no shortcut to accepted/published knowledge.
 
 ## Shared finish
 
