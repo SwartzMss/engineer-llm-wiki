@@ -53,8 +53,8 @@ These records support correctness, incremental updates, and governance. They are
 
 - Source Manifest and its Process inventory / `wiki_coverage` dispositions;
 - Page-Source Map;
-- Code Analysis Snapshot and its optional parser/provider provenance;
-- Change Set, Analysis Plan, Analysis Task Report, Checkpoint, and Context Pack;
+- Code Analysis Snapshot and optional external-provider provenance;
+- Change Set, Analysis Plan, and Analysis Task Report;
 - Lint / Review reports and Human Decision records.
 
 Keep these records strict where they protect source identity, Process coverage, evidence traceability, approval binding, or publication safety. Do not weaken them merely to make knowledge extraction more flexible.

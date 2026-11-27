@@ -19,7 +19,7 @@ Follow docs/wiki-maintenance.md when checking navigation, captured findings, and
 
 This Skill MUST run only inside a host-native Subagent / Agent delegation launched automatically by the orchestrator after Lint PASS. Use a separate model invocation and fresh context from generation. Prefer a different model when available.
 
-Do not ask the user to manually create another IDE conversation or copy a prompt. Do not run as a second role in the generator's existing context. If the host cannot provide a fresh isolated Subagent invocation, return execution status NOT_RUN with no Review decision. The orchestrator keeps Change Status at pending_llm_review and sets Run outcome to BLOCKED. There is no manual-session or same-context fallback.
+Do not ask the user to manually create another IDE conversation or copy a prompt. Do not run as a second role in the generator's existing context. If the host cannot provide an isolated Subagent invocation, return execution status NOT_RUN with no Review decision. The orchestrator keeps Change Status at pending_llm_review and sets Run outcome to BLOCKED. There is no manual reviewer-handoff or same-context fallback.
 
 Provide the reviewer with:
 - exact candidate Wiki snapshot/diff and base commit;

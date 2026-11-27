@@ -2,7 +2,7 @@
 
 ## 1. Responsibility boundary
 
-The three quality gates have different responsibilities. Independent LLM Review is automatically delegated to a fresh, read-only Subagent by the orchestrator; it is not a manual second-session workflow:
+The three quality gates have different responsibilities. Independent LLM Review is automatically delegated to a read-only Subagent by the orchestrator; it is not a manual second-agent workflow:
 
 | Gate | Owner | Responsibility | Can approve publication? |
 |---|---|---|---|
@@ -43,7 +43,7 @@ The reviewer should:
 - review the consolidated Unknowns and limitations, deciding whether any violates the stated acceptance criteria;
 - make one approve, request_changes, or reject decision for the bound Change Set.
 
-Routine parser facts and source locators that pass deterministic validation do not need manual reconfirmation. A non-blocking Unknown can remain Unknown; the human is not required to invent or resolve an answer. If a required decision is not supplied, preserve the affected item as candidate/unknown and limit only the dependent scope. Do not repeatedly ask for the same non-blocking confirmation.
+Routine source findings and source locators that pass deterministic validation do not need manual reconfirmation. A non-blocking Unknown can remain Unknown; the human is not required to invent or resolve an answer. If a required decision is not supplied, preserve the affected item as candidate/unknown and limit only the dependent scope. Do not repeatedly ask for the same non-blocking confirmation.
 
 Follow docs/human-escalation-policy.md for escalation triggers and non-escalation cases.
 
@@ -69,7 +69,7 @@ A rejected candidate is immutable audit history. Do not silently reopen or rewri
 
 ## 5. Approval binding
 
-The canonical format, durable registry, references, cross-session validation, and archival rules are in docs/snapshot-binding.md and references/snapshot-binding-template.md. They apply to both commit-backed and patch-backed candidates. Resolve and verify the exact binding before accepting Review, human approval, or publication; missing/damaged bindings block those gates.
+The canonical format, durable registry, references, independent gate validation, and archival rules are in docs/snapshot-binding.md and references/snapshot-binding-template.md. They apply to both commit-backed and patch-backed candidates. Resolve and verify the exact binding before accepting Review, human approval, or publication; missing/damaged bindings block those gates.
 
 A human approval record MUST include:
 

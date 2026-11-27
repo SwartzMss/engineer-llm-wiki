@@ -105,14 +105,9 @@ Run LINT-015 whenever the Source Manifest or a Process page is added, changed, r
 When Code Analysis artifacts are in scope:
 
 - Every snapshot references an existing Repository ID and the exact full source commit in the Source Manifest.
-- Every snapshot records its analysis method, source commit, included/excluded paths, declared task scope, coverage, diagnostics, and limitations. Tree-sitter metadata and artifact paths are required only when the optional parser was actually used. A C/C++ snapshot without a parser block is valid when its analysis method is `skill_source_inspection`; parser absence is not a Lint failure. Provider ID/version/mode/configuration/artifact provenance is required only when an external provider was actually used.
-- When parser artifacts are referenced, all normalized files must exist, their SHA-256 checksums must match the manifest, and each record must be bound to the snapshot's exact source commit and repository. Do not require artifacts when the parser was not selected or did not run successfully.
-- When the parser ran, parser coverage, syntax errors, skipped files, unsupported languages, profile labels, and the fact that compiler configuration was not applied are explicit. When it did not run, the snapshot must not invent parser counts or artifact references.
-- Tree-sitter parser artifacts are not treated as compiler-semantic facts; no call target is resolved solely from a syntactic identifier.
 - Every Module belongs to one Repository in schema v1; Module IDs are stable and parent/child references resolve.
 - Every Code Component ID is unique within its Repository and has a valid kind, path, symbol/signature where available, and source revision.
 - Every Code Relation has valid endpoints, a declared relation type, source locator(s), resolution status, evidence references, and an analysis-snapshot reference. Provider artifact locators are required only for relations derived from external-provider artifacts.
-- A `calls` relation has call-site and target-resolution evidence. Tree-sitter call-expression records alone must remain unresolved; a matching identifier is not target-resolution evidence. Generic provider `depends_on` edges are not relabeled as calls.
 - Unresolved, ambiguous, external, and unsupported edges remain explicit; they are not counted as resolved calls.
 - Process-to-Module mappings have evidence and explicit mapping status; Module names or directory names alone do not confirm a mapping.
 - Page-Source Map code_analysis_refs resolve to the snapshot and only list IDs actually used by that page.

@@ -44,12 +44,12 @@ A task may support more than one Process only when the objective and evidence ge
 
 ## 3. Execution order and dependencies
 
-| Order | Task ID | Depends on | Process IDs | Expected output | Stop / handoff condition |
+| Order | Task ID | Depends on | Process IDs | Expected output | Stop condition |
 |---|---|---|---|---|---|
 
 ## 4. Completion rules
 
-- Task completion is recorded in its Task Report and, when the run uses a Checkpoint, in that Checkpoint. A short one-pass run does not need a Checkpoint solely to record completion.
+- Task completion is recorded in its Task Report. The Ingestion Report summarizes completed, partial, and unfinished tasks.
 - Process delivery completion is recorded separately in the Source Manifest \`wiki_coverage\` and Process Coverage Report.
 - A completed task does not automatically set a Process to \`documented\`.
 - A Process is \`documented\` only after its primary page exists, declares the correct Process ID, and has a matching Page-Source Map entry.

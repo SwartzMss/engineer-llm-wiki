@@ -17,7 +17,7 @@ This repository provides a portable set of Skills and Prompts for building and m
 6. Important claims are atomic and mapped to source evidence at exact pinned commits.
 7. Claim status, Evidence status, Change status, Review decision, Human decision, and Publication status are separate domains.
 8. Build dependency, runtime dependency, IPC relationship, and startup ordering must never be conflated.
-9. Code Analysis is Skill-orchestrated and source-first: bounded Skill source inspection is the default for every language, including C/C++. Tree-sitter is an optional first-party syntax-index helper used only when it materially improves a specific task; its absence or failure never blocks ordinary source analysis. Parser-derived facts retain exact provenance and remain subject to source verification. No target-project compile, Clang AST, MCP, or external analyzer is required. CMake DOT remains optional build-dependency evidence only.
+9. Code Analysis is Skill-orchestrated and source-first: bounded Skill source inspection is the only built-in analysis path for every language, including C/C++. No parser, AST extractor, target-project compile, MCP service, or external analyzer is required. CMake DOT remains optional build-dependency evidence only.
 10. No generated page is accepted without Lint, automatically delegated independent LLM Review through a host-native Subagent, and human approval.
 11. Approval binds to an exact Wiki diff/revision and relevant Source Manifest/source revisions; material changes invalidate it.
 12. Human edits and accepted history must be preserved. Conflicts stop automatic application.
@@ -41,7 +41,7 @@ All Skills MUST follow:
 - docs/language-policy.md
 - docs/wiki-maintenance.md
 
-The Ingest Skill MUST additionally follow docs/context-management.md. Checkpoint/Resume and sequential Session Handoff are conditional recovery mechanisms for multi-task, long-running, interrupted, or context-constrained work; they are not mandatory artifacts for a short one-pass baseline. A handoff uses durable Checkpoints, Handoff Notes, and minimal Context Packs, does not require Subagents, and cannot create a new host conversation unless the host exposes that capability.
+The Ingest Skill MUST additionally follow docs/context-management.md for bounded source reading, task scope, and durable Task Reports. Interrupted work continues from saved Task Reports after revalidating source revisions and the Wiki base; no Session, Checkpoint, Context Pack, or Handoff artifacts are used for Ingest.
 
 The Code Analysis Skill and any Skill that creates or consumes Module, Code Component, Code Relation, Diagram, or Code Analysis Snapshot records MUST additionally follow docs/code-analysis-model.md and docs/code-analysis-provider.md.
 
@@ -54,8 +54,8 @@ Keep Skill instructions and reusable prompt templates in this repository in Engl
 ## Route the task
 
 - Initialize a source superproject/Wiki pair: use skills/code-wiki-init/SKILL.md.
-- Build repository-internal Module / Component / Code Relation knowledge when requested or useful: use skills/code-wiki-code-analysis/SKILL.md. It is a source-first Skill sub-workflow of Ingest, not a provider wrapper or replacement for Process analysis; Tree-sitter is optional.
-- Analyze one repository or process: use skills/code-wiki-ingest/SKILL.md. Ingest reuses Init discovery, creates a Process-driven baseline without requiring a user question, and uses bounded Analysis Tasks; Checkpoint/Resume is conditional for longer or interrupted runs.
+- Build repository-internal Module / Component / Code Relation knowledge when requested or useful: use skills/code-wiki-code-analysis/SKILL.md. It is a source-first Skill sub-workflow of Ingest, not a provider wrapper or replacement for Process analysis.
+- Analyze one repository or process: use skills/code-wiki-ingest/SKILL.md. Ingest reuses Init discovery, creates a Process-driven baseline without requiring a user question, and uses bounded Analysis Tasks with durable Task Reports.
 - Synthesize multiple processes: use skills/code-wiki-integrate/SKILL.md.
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md; navigate from the index, perform bounded read-only source inspection when published Wiki knowledge is insufficient and pinned sources are available, and never write the Wiki during Query.
 - Refresh knowledge after source changes or save a requested query result: use skills/code-wiki-update/SKILL.md. Query capture produces a candidate change even when source commits have not changed.

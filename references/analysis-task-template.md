@@ -36,17 +36,8 @@ This contract is local to this task. It does not add fields to the global Wiki S
 - Execution status: pending / in_progress / completed / blocked
 - Task coverage status: not_started / partial / complete
 - Started / completed:
-- Context handoff / Subagent invocation (if applicable):
+- Subagent invocation (if applicable):
 - Tool/output limitations:
-
-## Progress ledger (optional)
-
-Use only for multi-step, long-running, interrupted, or resumable tasks. For a small one-pass baseline, omit this section. When used, record meaningful logical units only; do not create one row per file or trivial tool call.
-
-| Unit ID | Question / symbol / behavior traced | Status | Durable findings / Evidence IDs | Resume cursor |
-|---|---|---|---|---|
-
-Statuses are workflow metadata: not_started / partial / completed.
 
 ## Findings
 
@@ -73,14 +64,6 @@ Use exact pinned revisions and resolvable locators. Do not invent line numbers o
 
 | Unknown / conflict | Why unresolved | Required source or decision | Follow-up task ID |
 |---|---|---|---|
-
-## Handoff (only when a real handoff occurs)
-
-- Durable output path:
-- Checkpoint updated: yes / no
-- Next task IDs:
-- Resume instruction:
-- Overall task conclusion:
 
 Task coverage status is workflow metadata for this bounded task only. A completed task is not proof that its Process has a Wiki page and is not proof of Process inventory completeness.
 

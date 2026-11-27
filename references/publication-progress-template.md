@@ -34,7 +34,7 @@ attempt_report_refs: []
 updated_at: <ISO-8601-with-timezone>
 ```
 
-The reference stored in the Change Set and supplied to resumed sessions is:
+The reference stored in the Change Set and supplied to retrying executions is:
 
 ```yaml
 publication_record_ref:

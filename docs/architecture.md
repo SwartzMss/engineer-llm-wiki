@@ -120,8 +120,7 @@ Every relationship needs evidence, status, and profile scope when platform-depen
 Code Analysis adds implementation detail below Process pages without changing the Process-centric system model.
 
 - Run analysis independently for each Repository at its pinned full commit.
-- The code-wiki-code-analysis Skill remains the orchestrator and semantic authority. Bounded source inspection is the default for C/C++ and other languages; Tree-sitter is an optional helper selected only when syntax-level indexing materially improves a task. No target-project compile, Clang toolchain, MCP server, or external provider is required.
-- When used successfully, the helper persists normalized Component/Relation/Evidence JSONL artifacts and diagnostics in the candidate Change Set. Raw CST is not persisted by default. Missing, incompatible, or uninitializable parser dependencies do not block source-first Code Analysis; the Skill continues with bounded source inspection and records the parser enhancement as unavailable.
+- The code-wiki-code-analysis Skill remains the orchestrator and semantic authority. Bounded source inspection is the built-in method for C/C++ and other languages. No parser, AST extractor, target-project compile, Clang toolchain, or MCP server is required.
 - CodeWiki or another external analyzer remains a separate future opt-in extension; its output must be reconciled against source.
 - Organize Module pages under `wiki/repositories/<repository-id>/modules/<module-id>/`.
 - Link Process pages to relevant Modules through an evidence-backed Process-to-Module mapping.
@@ -147,4 +146,4 @@ Generated claims remain provisional until Lint, independent Review, human approv
 
 ## 12. Explicitly deferred
 
-Phase one includes an optional Tree-sitter C/C++ syntax extractor and pinned prebuilt Runtime/Grammar dependencies for tasks that benefit from syntax indexing. It does not include Clang AST, a target-project build, CodeWiki installation, a custom graph runtime, LangChain/LangGraph, MCP server, vector database, custom indexing service, or automatic source-code changes. Optional external Code Analysis provider outputs are governed by docs/code-analysis-provider.md and do not change the Skill-orchestrated implementation form.
+Phase one uses bounded Skill source inspection for implementation detail. It does not include Tree-sitter, Clang AST, a target-project build, CodeWiki installation, a custom graph runtime, LangChain/LangGraph, MCP server, vector database, custom indexing service, or automatic source-code changes. Optional external Code Analysis provider outputs are governed by docs/code-analysis-provider.md and do not change the Skill-orchestrated implementation form.

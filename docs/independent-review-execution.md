@@ -6,7 +6,7 @@ v0.1.0 supports exactly one independent-review execution mode:
 
 **Automatic delegation to a host-native Subagent / independent Agent invocation.**
 
-The workflow MUST NOT ask the user to manually open a second IDE conversation, copy a prompt, or transfer a review package. Manual-session execution is not a supported fallback.
+The workflow MUST NOT ask the user to manually run a second conversation, copy a prompt, or transfer a review package. Manual reviewer handoff is not a supported fallback.
 
 A Skill or Prompt cannot create a new model context by itself. The IDE/Agent host must expose a native delegation capability that can start a separate model invocation with a fresh context and return its result to the orchestrator. This is a host capability requirement, not a custom runtime requirement of Code LLM Wiki.
 
@@ -45,7 +45,7 @@ First apply the explicit execution boundary in docs/skill-contracts.md. The auto
 3. If Lint is PASS, the orchestrator creates an immutable Review Package for the exact candidate snapshot.
 4. The orchestrator automatically delegates a new Subagent invocation using the task contract in `references/review-agent-task-template.md` and the `code-wiki-review` Skill.
 5. The orchestrator waits for the Subagent to finish. It must not treat an invocation request/accepted state as a completed review.
-6. The reviewer returns a structured report. The orchestrator validates its Change ID, snapshot_binding_ref and snapshot_binding_sha256 under docs/snapshot-binding.md, candidate Wiki commit/diff digest, Source Manifest digest, source revisions, reviewer invocation identity, and decision. Resolve and validate the immutable bundle independently in each new session.
+6. The reviewer returns a structured report. The orchestrator validates its Change ID, snapshot_binding_ref and snapshot_binding_sha256 under docs/snapshot-binding.md, candidate Wiki commit/diff digest, Source Manifest digest, source revisions, reviewer invocation identity, and decision. Resolve and validate the immutable bundle independently in each Review invocation.
 7. The orchestrator persists the report under `wiki/_meta/changes/<change-id>/independent-review.md` and binds its ID/digest to the Change Set.
 
    This is the canonical archival path. While the candidate is frozen, persist the report and live Change Set progress outside that snapshot in its authorized execution/binding workspace, then archive them through the separate audit/finalization process in docs/human-review.md. Never change the reviewed candidate to record its own review. For an uncommitted candidate, resolve and validate the complete external patch binding before reviewing it.
@@ -109,7 +109,7 @@ If a report is returned but fails validation, the orchestrator MUST reject it an
 - A reviewer REVISE result returns the Change Set to draft; Lint and independent Review both run again after correction.
 - A reviewer REJECT result is terminal for that Change Set; a new attempt receives a new Change ID.
 - If the host cannot launch the Subagent, returns an error, or cannot prove isolation, set Review execution status to `NOT_RUN`, Review decision to null, keep Change Status at `pending_llm_review`, and set Run outcome to `BLOCKED`.
-- There is no manual new-session fallback and no same-context fallback.
+- There is no manual reviewer-handoff fallback and no same-context fallback.
 
 ## 8. Boundary
 

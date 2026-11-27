@@ -4,7 +4,7 @@
 
 Status: extension point only; not required by the current Skill-first workflow.
 
-The Code Analysis Skill is the orchestrator and semantic authority. It may use the optional first-party Tree-sitter C/C++ syntax helper; this helper is not an external Provider. No CodeWiki installation, MCP server, database, graph service, Clang AST, or target-project build is required.
+The Code Analysis Skill is the orchestrator and semantic authority. Its built-in analysis method is bounded source inspection. This document defines only a future, explicitly selected external-analyzer extension; no external provider is required by the current workflow.
 
 This document defines the compatibility boundary for a future external provider. It is not an instruction to install, launch, or invoke one. CodeWiki 2.x is a candidate for future evaluation, not an active runtime dependency or a required adapter in this iteration.
 
