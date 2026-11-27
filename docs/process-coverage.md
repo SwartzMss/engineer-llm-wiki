@@ -79,13 +79,13 @@ A selected-processes run can pass for selected IDs while the manifest-wide resul
 
 ## 5. LINT-015 validation
 
-Run LINT-015 whenever the Source Manifest or a Process page changes, or when the run is Init / Ingest / Integrate. Lint computes coverage directly from the Manifest, Change Set scope, Analysis Plan, Process pages, omission decisions, Page-Source Map, and source-inventory record. No separate Process Coverage Report is generated.
+Run LINT-015 whenever the Source Manifest or a Process page changes, or when the run is Init / Ingest / Integrate. Lint computes coverage directly from the Manifest, Change Set scope, Process pages, omission decisions, Page-Source Map, and source-inventory record; it consults current or retained Analysis Plans only to validate task references. No separate Process Coverage Report is generated.
 
 LINT-015 MUST:
 
 1. Require Manifest schema version 2, a valid root `process_inventory`, and `wiki_coverage` on every Process entry. Legacy version 1 requires explicit migration.
 2. Read scope only from the Change Set. For selected scope, verify every selected ID resolves and the out-of-scope reason is non-empty. Do not infer scope from generated pages.
-3. Validate the current Analysis Plan task registry: task IDs are unique, every task Process ID resolves to the Manifest and is in scope, repository IDs/commits match the Manifest, and each task has one valid status. Then enumerate Manifest Processes before reading pages and validate every in-scope disposition.
+3. If an Analysis Plan exists, validate its task registry: task IDs are unique, every task Process ID resolves to the Manifest and is in scope, repository IDs/commits match the Manifest, and each task has one valid status. An Analysis Plan is required for Ingest, but not for an Update that creates no new analysis task. Then enumerate Manifest Processes before reading pages and validate every in-scope disposition.
 4. For `documented`, validate the canonical page, Process ID, page ID/path, content status, source revisions, and exactly one matching Page-Source Map entry.
 5. For `intentionally_omitted`, resolve the human decision and verify Process ID, Manifest identity/schema version, reason, and relevant source revisions.
 6. For `deferred`, verify the reason and that `follow_up_task_id` resolves in a retained Analysis Plan (current or prior). It remains incomplete and fails selected-scope completeness.
@@ -102,7 +102,7 @@ LINT-015 ties together existing manifest, Page-Source Map, and index checks; it 
 - **Selected-scope FAIL:** any selected Process is pending/deferred, has an invalid disposition, lacks its page/map, or lacks omission approval.
 - **Selected-scope PARTIAL:** required source inventory or validation capability is unavailable.
 - **Manifest-wide PASS:** requires complete source discovery and valid dispositions for every Manifest Process, including out-of-scope entries. A selected-scope PASS alone does not imply it.
-- **Manifest-wide PARTIAL:** any Process is out of scope, pending/deferred, or source discovery is incomplete.
+- **Manifest-wide PARTIAL:** any Manifest Process is pending/deferred or has an invalid disposition, or source discovery is incomplete. An out-of-scope Process that already has a valid disposition does not by itself make the manifest-wide result partial.
 
 The LINT-015 section in `references/lint-report-template.md` is the sole coverage report. A selected-scope PASS does not imply manifest-wide PASS.
 
