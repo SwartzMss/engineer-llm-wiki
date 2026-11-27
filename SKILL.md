@@ -13,11 +13,10 @@ This repository provides a portable set of Skills and Prompts for building and m
 2. The upper knowledge layer is **System**, describing cross-process architecture and behavior.
 3. Repository and Process are distinct entities with a many-to-many relationship.
 4. Process-to-Platform Profile applicability is recorded independently from Repository inventory.
-5. Phase-one Platform Profiles are **qnx**, **android**, and **linux-tbox**.
 6. Important claims are atomic and mapped to source evidence at exact pinned commits.
 7. Claim status, Evidence status, Change status, Review decision, Human decision, and Publication status are separate domains.
 8. Build dependency, runtime dependency, IPC relationship, and startup ordering must never be conflated.
-9. Code Analysis is Skill-orchestrated and source-first: bounded Skill source inspection is the only built-in analysis path for every language, including C/C++. No parser, AST extractor, target-project compile, MCP service, or external analyzer is required. CMake DOT remains optional build-dependency evidence only.
+9. Code Analysis is an optional, task-driven sub-workflow; ordinary Process Ingest does not require it.
 10. No generated page is accepted without Lint, automatically delegated independent LLM Review through a host-native Subagent, and human approval.
 11. Approval binds to an exact Wiki diff/revision and relevant Source Manifest/source revisions; material changes invalidate it.
 12. Human edits and accepted history must be preserved. Conflicts stop automatic application.
