@@ -11,7 +11,7 @@ target:
   branch: <exact-target-branch>
   expected_commit: <full-pre-publication-commit>
 transitions:
-  - path: wiki/processes/<process-id>/overview.md
+  - path: wiki/repositories/<repository-id>/overview.md
     selector: frontmatter.content_status
     before: candidate
     after: accepted

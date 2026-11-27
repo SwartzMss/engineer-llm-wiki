@@ -1,10 +1,10 @@
-# Wiki Navigation and Maintenance
+# Wiki Maintenance
 
-## 1. Purpose and scope
+## 1. Purpose
 
-This contract completes the persistent Wiki maintenance loop: discover knowledge through an index, record operations, retain useful query results, and let another Agent resume maintenance from the Wiki repository itself.
+The Wiki is a source-grounded, incrementally maintained knowledge base. Keep the workflow repository-first: discover a repository, understand the question-relevant parts, record claims with source evidence, and publish reviewed changes. Optional architecture concepts are introduced only when the code and task justify them.
 
-It adapts [Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) to source-grounded engineering knowledge. That document describes a configurable pattern, not a fixed directory standard or certification. Source repositories at pinned commits serve as the raw-source layer; copying them into a `raw/` directory is unnecessary.
+It adapts [Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) to source-grounded engineering knowledge. Source repositories at pinned commits serve as the raw-source layer; copying them into a `raw/` directory is unnecessary.
 
 ## 2. Wiki-local entry point
 
@@ -25,11 +25,11 @@ The local entry point is an instruction file, not a factual engineering page. Ge
 
 Maintain `wiki/index.md` using references/wiki-index-template.md. Each substantive page present in the selected Wiki snapshot has one canonical entry with its stable page ID, relative Markdown link, one-line summary, entity type, optional scope labels when relevant, page content status, owning Change ID, and publication state resolved from that Change Set.
 
-- Group entries by System, Process, Repository, Interface, Workflow, Platform Profile, and Architecture Decision. Separate current accepted/published entries from candidate, stale, and historical entries. State explicitly when there is no published knowledge yet.
+- Group entries by repository first. Add optional knowledge categories such as Module, Component, Process, System, Interface, Workflow, Platform Profile, or Architecture Decision only when those pages exist and improve navigation. Separate current accepted/published entries from candidate, stale, and historical entries. State explicitly when there is no published knowledge yet.
 - Derive summaries from the linked pages; do not introduce new engineering claims in the index. If a page and its Change Set disagree, flag the inconsistency instead of assigning a more trusted status.
 - Synchronize entries whenever Init, Ingest, Integrate, Update, or query capture adds, changes, moves, or supersedes pages. Put index edits in the same candidate diff as the page edits. Update publication visibility with the authorized publication state transition, and include the intended metadata transition in the review package.
 - Query reads the index of the selected accepted snapshot first, then verifies page/change status and evidence. An index entry is navigation, not proof or an approval. If the index is missing/incomplete, fall back to scoped page discovery, disclose the limitation, and do not repair it during a read-only query.
-- Add contextual relative Markdown links between related knowledge pages. Repository pages should link to relevant optional Module, Component, Interface, Workflow, or System pages when those pages exist. A bare ID in YAML is not a navigable page link. Standard Markdown links are sufficient; Obsidian-specific syntax is optional.
+- Add contextual relative Markdown links between related knowledge pages. Repository pages should link to relevant optional knowledge pages when those pages exist. A bare ID in YAML is not a navigable page link. Standard Markdown links are sufficient; Obsidian-specific syntax is optional.
 
 The index must reach every substantive page. Lint also reports pages with no meaningful inbound link outside the index, missing cross-references, and important concepts that may merit a page. These are maintenance findings, not a requirement to invent content or create empty pages; an intentionally standalone page can have a recorded rationale.
 
@@ -54,7 +54,7 @@ Query answers first. If the user requests saving, documenting, or updating the W
 
 Capture proceeds as follows:
 1. Verify the accepted Wiki base, current source revisions, destination, and human edits. Use references/query-capture-template.md to record the question, bounded findings, source/Claim references, and intended page changes under a **new draft Change Set**.
-2. Search the index and existing pages. Extend the Repository page or the most relevant existing optional entity page before creating a duplicate Q&A page. A question spanning repositories may belong in an optional System or Workflow page when that synthesis adds value; otherwise keep it in the relevant Repository pages.
+2. Search the index and existing pages. Extend the Repository page or the most relevant existing optional knowledge page before creating a duplicate Q&A page. A question spanning repositories may belong in an optional higher-level architecture or workflow page when that synthesis adds value; otherwise keep it in the relevant Repository pages.
 3. Distinguish reused facts from new conclusions. Existing claims retain their IDs and evidence; a newly derived conclusion gets its own Claim and original source evidence with inference/assumptions where applicable. A chat answer or Wiki summary is not primary evidence.
 4. Inspect missing evidence through bounded Ingest tasks if that read scope is authorized. Otherwise record the gap and leave the claim unknown. Never turn a plausible answer into a verified claim merely because the user wants to save it.
 5. Prepare candidate page, Claim/Evidence, Page-Source Map, cross-link, and index changes. Preserve accepted pages and human text. Record the capture event and update report.
