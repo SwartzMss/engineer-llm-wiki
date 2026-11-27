@@ -8,13 +8,13 @@ Use portable Agent Skills and Prompts as the complete implementation form for th
 
 ## ADR-002: Process-centric knowledge model
 
-**Status:** Accepted for v0.1.0
+**Status:** Superseded by ADR-027 for the default knowledge model; retained as history
 
 Use Process as the primary knowledge entity and System as the cross-process synthesis layer. Repository and Process are distinct and have a many-to-many relationship. A repository may contain multiple processes; a process may span repositories.
 
 ## ADR-003: Atomic Platform Profiles
 
-**Status:** Accepted for v0.1.0
+**Status:** Superseded by ADR-027 for the default knowledge model; retained as history
 
 Phase-one profiles are qnx, android, and linux-tbox. Bind OS and known deployment context in each profile. Do not generate an unrestricted OS × product matrix. QNX and Android product context must be discovered from the real project; do not assume IVI or TBOX. Linux-TBOX is one bound profile.
 
@@ -28,7 +28,7 @@ Original v0.1.0 decision: do not introduce Tree-sitter, Clang AST, or other AST 
 
 ## ADR-005: Include optional CMake Graphviz DOT
 
-**Status:** Accepted for v0.1.0
+**Status:** Superseded by ADR-027; CMake DOT is not part of the current default workflow
 
 Support CMake Graphviz DOT as optional build-target dependency evidence when CMake is used and a representative configuration can be generated. DOT does not prove runtime dependencies, IPC, startup ordering, or call relationships. Failure/unavailability must not block unrelated ingestion.
 
@@ -95,7 +95,7 @@ Large Ingest runs may outlive a single model context. The workflow therefore sup
 
 ## ADR-016: Portable Wiki maintenance and query capture
 
-**Status:** Accepted
+**Status:** Accepted; Process/System page types are optional under ADR-027
 
 Adapt the configurable LLM Wiki pattern with a destination-root AGENTS.md, a synchronized content index, contextual page links, an append-only operation log, and explicit query-to-Update capture. Keep Process/System entities and source-evidence gates. Source repositories at pinned commits serve as raw sources. Query remains read-only by default; opt-in logging permits log-only writes, and requested answer retention creates a reviewed candidate even when source commits are unchanged. Preserve existing human instructions and history. Operational events never establish knowledge validity and must not mutate frozen review/approval snapshots. See docs/wiki-maintenance.md.
 
