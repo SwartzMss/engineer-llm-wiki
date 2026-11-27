@@ -230,7 +230,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 **Decision:**
 - Make the Analysis Plan the sole Ingest task registry, run-level summary, and normal continuation record.
-- Add concise run outcome, execution timing, repository/discovery summary, generated page and Claim/Evidence counts, gaps, and proposed next action to the Analysis Plan.
+- Add execution timing, repository/discovery summary, generated page and Claim/Evidence counts, gaps, and proposed next action to the Analysis Plan. Keep run outcome in the Change Set as its single source of truth.
 - Derive task counts from the task registry; do not store duplicate counts.
 - Keep Detailed Task Records optional and limited to task-specific extraction contracts or partial/blocked/interrupted findings that cannot be preserved in canonical pages and the Analysis Plan.
 - Remove the standalone Ingestion Report template, Change Set report references, and all Skill/documentation requirements to create or consume an Ingestion Report.
