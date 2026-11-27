@@ -1,6 +1,6 @@
 # Code LLM Wiki
 
-一套以 **Skill / Prompt** 驱动的代码知识沉淀工作流，面向由多个独立进程/服务仓库组成的工程系统。
+一套以 **Skill / Prompt** 驱动的代码知识沉淀工作流，用于理解软件代码仓库、提取有证据支撑的知识，并持续维护工程 Wiki。
 
 核心目标：从 Superproject、Git Submodules、源码和现有工程文档中提取有证据支撑的知识，以 Process 为基本单元组织，再整合成 System 级架构知识，最终沉淀到独立 Wiki 仓库。
 
@@ -8,7 +8,6 @@
 
 - **知识模型**：采用精简核心 Schema（System / Repository / Process / Claim / Evidence）；Module、Interface、Workflow、Profile、Diagram 等是按问题和证据按需创建的扩展，不是每次 Ingest 的必填清单。
 - **问题驱动提取**：每个 Analysis Task 根据实际工程问题生成任务级字段 / 关系提取契约；一次性字段留在 Process / Module 页面，只有具备稳定语义和重复使用价值时才提议提升为全局 Schema Extension。
-- **仓库关系**：Repository 与 Process 为多对多关系；Process/Profile 映射独立记录。
 - **平台建模**：通过 Platform Profile 区分平台共性和特有实现。
 - **源码证据**：重要结论拆分为 Claim，并关联 Evidence、repository、full commit 和 locator。
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
@@ -64,8 +63,6 @@ Integrate 不是每次必经步骤：只有需要把多个 Process 的知识整�
 
 ## 核心约束
 
-- 不按目录结构机械划分 Process。
-- Repository ↔ Process 为多对多；Profile 支持必须落到 Process 级别。
 - 区分 Build Dependency、Runtime Dependency、IPC 和 Startup Ordering。
 - 平台共性必须有证据支撑；未知内容标记为 Unknown。
 - 重要 Claim 必须有逐条 Claim-Evidence 映射。
