@@ -11,8 +11,6 @@
 - Wiki base/candidate commit:
 - Source Manifest version/digest:
 - Process coverage scope (mode / selected IDs):
-- Selected-scope Process Coverage result:
-- Manifest-wide Process Coverage result:
 - Scope:
 - Overall result: PASS / FAIL / PARTIAL
 
@@ -37,6 +35,33 @@
 | LINT-015 | Process inventory completeness (Manifest → Process page / explicit disposition) | PASS / FAIL / PARTIAL / NOT RUN | | | |
 
 For LINT-014, PASS may mean verified not applicable when this is not a query-capture change; record that scope decision. For LINT-015, report both selected-scope and manifest-wide results; a selected-scope PASS must not be described as manifest-wide completeness. Do not invent a capture record. For LINT-013, absence of a disabled query log or a disclosed deferred post-freeze event is not a missing required event. Lint returns its own event to the orchestrator without changing this snapshot.
+
+## Process inventory coverage (LINT-015)
+
+List every Manifest Process exactly once, including out-of-scope entries.
+
+| Process ID | Lifecycle | Repository mappings | Manifest disposition | Page ID / path | Decision reference | Follow-up Task ID | In scope? | Result / finding |
+|---|---|---|---|---|---|---|---|---|
+
+| Metric | Count |
+|---|---:|
+| Declared Processes | |
+| In-scope Processes | |
+| Documented | |
+| Intentionally omitted with valid decision | |
+| Deferred | |
+| Pending / missing disposition | |
+| Out of scope | |
+| Invalid / orphaned Process pages | |
+
+- Selected-scope result: PASS / FAIL / PARTIAL
+- Manifest-wide result: PASS / FAIL / PARTIAL
+- Source inventory limitations:
+- Unresolved Repository-to-Process mappings:
+- Inaccessible / mismatched repositories:
+- Required follow-up actions:
+
+Rules: pending/deferred in-scope entries fail selected-scope completeness. A selected-processes PASS is not automatically a manifest-wide PASS. Manifest-wide PASS requires complete source discovery and valid dispositions for every Manifest Process at pinned revisions.
 
 ## Findings
 

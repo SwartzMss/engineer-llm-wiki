@@ -11,7 +11,7 @@ Perform a rule-driven structural and provenance audit. This Skill does not requi
 
 ## Normative references
 
-Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, and docs/language-policy.md. Use references/lint-report-template.md and references/process-coverage-report-template.md.
+Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, and docs/language-policy.md. Use references/lint-report-template.md.
 
 Follow docs/code-analysis-model.md and docs/code-analysis-provider.md when the candidate contains Module pages, Code Analysis snapshots, relations, or diagrams.
 
@@ -24,7 +24,7 @@ Follow docs/wiki-maintenance.md for maintenance-file validation. Administrative 
 - Claim-Evidence records.
 - Page-Source Map.
 - Available pinned source repositories or source locator access.
-- Change ID and declared review scope, including the Change Set `process_coverage_scope`, Analysis Plan, and Process Coverage Report if one was already generated. When Process inventory/pages are affected, ensure the orchestrator has generated the report; if it is missing or stale, Lint generates/refreshes it before evaluating LINT-015.
+- Change ID and declared review scope, including the Change Set `process_coverage_scope`, Process inventory, and the Analysis Plan when the current run creates or continues analysis tasks. An Analysis Plan is required for Ingest but not for every Process-page Update. Lint computes LINT-015 directly from canonical inputs; no pre-generated coverage report is required.
 
 If a required input is missing, report the affected checks as FAIL or NOT RUN/PARTIAL according to whether the missing input is itself a schema violation or an unavailable capability.
 
@@ -50,19 +50,19 @@ If a required input is missing, report the affected checks as FAIL or NOT RUN/PA
 
 ### 2.1 Process inventory completeness (LINT-015)
 
-Run LINT-015 whenever the Source Manifest or a Process page is added, changed, removed, or when the run origin is Init / Ingest / Integrate. Before evaluating it, validate the Process Coverage Report; if absent or stale, generate/refresh it from the Manifest, Change Set scope, Analysis Plan, Process pages, omission decisions, Page-Source Map, and `process_inventory` discovery record. For unrelated changes, record PASS as not applicable with the exact scope rationale.
+Run LINT-015 whenever the Source Manifest or a Process page is added, changed, removed, or when the run origin is Init / Ingest / Integrate. Compute it directly from the Manifest, Change Set scope, Process pages, omission decisions, Page-Source Map, and `process_inventory` discovery record; consult current/retained Analysis Plans only to validate current tasks or deferred task references. For unrelated changes, record PASS as not applicable with the exact scope rationale.
 
 - Require Source Manifest schema version 2, a root process_inventory discovery record, and a wiki_coverage object on every Process entry. A legacy schema-version-1 Manifest or missing discovery/disposition fields is FAIL until explicitly migrated; never infer intentionally_omitted.
-- Read process_coverage_scope from the Change Set; do not infer scope from the pages that happened to be generated. full_manifest evaluates every Manifest Process. selected_processes requires a non-empty list of IDs that all resolve plus an explicit out-of-scope reason. The Analysis Plan and Process Coverage Report must match the Change Set scope exactly.
+- Read process_coverage_scope from the Change Set; do not infer scope from the pages that happened to be generated. full_manifest evaluates every Manifest Process. selected_processes requires a non-empty list of IDs that all resolve plus an explicit out-of-scope reason. When an Analysis Plan exists, it must contain only tasks in the Change Set scope; it does not duplicate the scope or the full Manifest inventory. Validate unique task IDs, task Process IDs, repository pins, acceptance criteria, and the single task status (`pending`, `in_progress`, `complete`, `partial`, or `blocked`).
 - Enumerate the Manifest Process list first, then evaluate each entry. Do not start from existing Wiki pages; this is the reverse-coverage check.
 - For documented, require the exact page_id and page_path; verify the file exists, declares type: process and the same process_id, has current candidate/accepted content status, and has exactly one matching page_type: process Page-Source Map entry. Verify the page path and ID match the Manifest and its source revisions resolve to the pinned Manifest revisions.
 - For intentionally_omitted, require a non-empty reason and a resolvable Process Omission Decision record (or prior Human Decision) whose decision is omit_from_wiki / explicit approval, names the same Process ID, and matches the Manifest ID/schema version and implementing repositories' pinned source revisions. Do not require a digest of the final Manifest bytes because its decision_ref would create a circular hash. A generator assertion, empty search result, unknown mapping, or lifecycle label is not approval.
-- For deferred, require a non-empty reason and a resolvable follow-up Analysis Task ID. It remains incomplete and FAILS the selected-scope completeness gate.
+- For deferred, require a non-empty reason and a follow-up task ID that resolves in the current or a retained prior Analysis Plan. It remains incomplete and FAILS the selected-scope completeness gate.
 - For pending, fail the selected-scope completeness gate.
 - In-scope Processes must have confirmed, evidence-backed Repository mappings or an explicit unresolved mapping finding; unresolved mappings make the result PARTIAL/FAIL and cannot be silently treated as complete.
 - Reverse-check current Process pages: each must resolve to a Manifest Process and match its declared page ID/path. Report orphan, duplicate, or unregistered Process pages as FAIL.
 - Verify every documented disposition in the selected scope is represented once in the index and Page-Source Map. LINT-006/LINT-012 remain responsible for the full map/index checks; LINT-015 ties them to each required Process inventory entry.
-- Produce a Process Coverage Report with counts for all Manifest Processes. A selected-processes PASS is scoped only; any out-of-scope pending/deferred entries keep the manifest-wide result PARTIAL. Never report a selected-scope PASS as whole-System completeness.
+- Include every Manifest Process exactly once in the LINT-015 section of the Lint Report, with counts and both selected-scope and manifest-wide results. A selected-processes PASS is scoped only; any out-of-scope pending/deferred entries keep the manifest-wide result PARTIAL. Never report a selected-scope PASS as whole-System completeness.
 - Full-manifest PASS additionally requires process_inventory.discovery_status: complete; inspected_repository_ids must include the superproject repository ID and every Manifest repository ID exactly once; uninspected_repository_ids must be empty; limitations must not contain unresolved discovery gaps; and all checkouts must match their pinned revisions. Inaccessible, uninitialized, mismatched, or uninspected repositories, or unresolved Process discovery, prevent a manifest-wide PASS. Completeness is relative to the declared Manifest and cannot prove that an undiscovered Process is absent.
 
 ### 3. Page metadata and schema
@@ -167,7 +167,7 @@ A required NOT RUN check cannot be treated as PASS. A PARTIAL Lint result cannot
 
 ## Output
 
-Return the complete references/lint-report-template.md structure and Process Coverage Report: result, checks passed/failed/PARTIAL/NOT RUN, selected-scope and manifest-wide coverage, exact paths/locators, findings, limitations, and remediation.
+Return the complete references/lint-report-template.md structure, including the LINT-015 Process inventory, selected-scope and manifest-wide results, exact paths/locators, findings, limitations, and remediation. Do not generate a separate Process Coverage Report.
 
 Return the observed lint event to the orchestrator. Lint does not append the log or repair the index it is checking.
 

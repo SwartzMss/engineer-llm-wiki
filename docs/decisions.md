@@ -82,7 +82,7 @@ Independent repositories may be processed separately, but inaccessible or failed
 
 ## ADR-014: Bounded and resumable repository ingestion
 
-**Status:** Accepted; Checkpoint/resume details superseded by ADR-023
+**Status:** Accepted; Task Record frequency superseded by ADR-025; Checkpoint/resume details superseded by ADR-023
 
 Ingest validates source identity, plans bounded Analysis Tasks by engineering concern, reads only task-relevant source ranges, and persists a Task Report for every completed or partial task. A compact Checkpoint is used for multi-task/long-running work, interruption, or resume rather than as mandatory bookkeeping for every short run. Tasks are not split mechanically by file. Resume verifies pinned source revisions and the Wiki candidate/base before reusing results. Process Integration consumes durable reports first and performs targeted source re-reads only when needed. Host-native isolated Subagents may execute independent Ingest tasks; sequential execution remains the portable default. ADR-022 further assigns initial repository discovery to Init and defines Snapshot reuse. This workflow does not introduce a custom runtime, token service, database, or AST dependency.
 
@@ -149,7 +149,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 **Decision:**
 - Define a small stable core knowledge layer: System, Repository, Process, Claim, and Evidence.
 - Treat Module, Code Component, Code Relation, Diagram Artifact, Interface, Workflow, Platform Profile, and Architecture Decision as optional question-driven extensions.
-- Keep Source Manifest, Page-Source Map, Code Analysis Snapshot, Change Set, Review Report, Human Decision, and Task Reports as separate provenance and workflow artifacts. Their correctness constraints remain strict where they protect source identity, Process coverage, traceability, approval, or publication.
+- Keep Source Manifest, Page-Source Map, Code Analysis Snapshot, Change Set, Review Report, Human Decision, and optional Task Records as separate provenance and workflow artifacts. Their correctness constraints remain strict where they protect source identity, Process coverage, traceability, approval, or publication.
 - Derive a Task-Specific Extraction Contract from the actual engineering question when multiple attributes or structured relationships are needed. The contract is local to the task and does not automatically change the global Schema.
 - Allow Query to perform bounded read-only source inspection when accepted Wiki knowledge is insufficient and the pinned source is available. Query never writes Wiki knowledge; requested persistence routes through Update.
 - Promote a task-local field or entity to a reusable Schema Extension only through an explicit reviewed change after its semantics, reuse, evidence rules, versioning, compatibility, and Lint implications are established.
@@ -159,7 +159,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-022: Process-driven baseline Ingest with Init discovery reuse
 
-**Status:** Accepted; Checkpoint/Session details superseded by ADR-023
+**Status:** Accepted; Task Record frequency and Process Coverage Report superseded by ADR-025; Checkpoint/Session details superseded by ADR-023
 
 **Context:** Ingest repeated repository path discovery, entry-point searches, and Repository Map construction already performed during Init. Its task, checkpoint, and session artifacts could also be interpreted as mandatory overhead for every small first-pass Process. At the same time, making Ingest depend on a user-supplied question would prevent it from producing the first useful Process Wiki when no question had yet been asked.
 
@@ -176,7 +176,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-023: Keep Ingest task state report-based; remove Session lifecycle
 
-**Status:** Accepted
+**Status:** Accepted; Task Record frequency superseded by ADR-025
 
 **Context:** Sequential Session Handoff added a second workflow layer around ordinary Ingest: Session IDs, Checkpoints, Context Packs, Handoff Notes, and resume sequencing. These artifacts duplicate progress already represented by Analysis Plans, Task Reports, and the Ingestion Report. They also imply host conversation lifecycle capabilities that a portable Skill cannot control.
 
@@ -204,3 +204,19 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Keep Clang AST, compiler-backed semantic extraction, and target-project compilation deferred.
 
 **Consequences:** The current Skill package has no parser installation, grammar, or parser-artifact dependency. Code Analysis remains available through targeted source inspection; parser extraction can be reconsidered only after a real POC demonstrates a clear quality or efficiency benefit.
+## ADR-025: Make the Analysis Plan the task registry and fold Process coverage into Lint
+
+**Status:** Accepted
+
+**Context:** The default Ingest path produced an Analysis Plan, a separate task definition/report for each task, an Ingestion Report, and a Process Coverage Report. These artifacts repeated information already owned by the Source Manifest, Process pages, Claim/Evidence records, Page-Source Map, and Lint Report. Requiring a Task Report for every completed baseline task made ordinary Ingest more administrative than analytical.
+
+**Decision:**
+- The Source Manifest remains the sole authority for Process inventory and `wiki_coverage`; the Change Set remains the sole authority for `process_coverage_scope`.
+- The Analysis Plan is the sole task registry. It lists only in-scope tasks and records one task status: `pending`, `in_progress`, `complete`, `partial`, or `blocked`. It does not duplicate the full Manifest inventory or Change Set scope.
+- Completed task findings are persisted directly in canonical Process/Module pages and Claim/Evidence records. The Analysis Plan links those outputs; completed tasks do not require separate Task Reports.
+- A Detailed Task Record is optional and reserved for partial/blocked/interrupted work or complex tasks whose extraction contract or supplemental findings are not represented in canonical outputs.
+- The Ingestion Report is a concise run summary with gaps and next actions. It does not duplicate the full task registry, Process inventory, Claim/Evidence contents, Process coverage table, or gate results.
+- LINT-015 computes coverage directly from the Manifest, Change Set scope, Analysis Plan, Process pages, omission decisions, Page-Source Map, and discovery record. Its per-Process inventory and selected-scope / manifest-wide results are embedded in the Lint Report; the standalone Process Coverage Report is removed.
+- Preserve Manifest schema v2, reverse Process coverage validation, Claim/Evidence traceability, source revision binding, independent Review, human approval, and publication safeguards.
+
+**Consequences:** A normal Ingest run has one task registry and one concise run summary. Canonical knowledge records carry completed findings; optional Task Records preserve only work that cannot be represented there. LINT-015 remains strict while producing one authoritative coverage report inside Lint.

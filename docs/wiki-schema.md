@@ -54,7 +54,7 @@ These records support correctness, incremental updates, and governance. They are
 - Source Manifest and its Process inventory / `wiki_coverage` dispositions;
 - Page-Source Map;
 - Code Analysis Snapshot and optional external-provider provenance;
-- Change Set, Analysis Plan, and Analysis Task Report;
+- Change Set and Analysis Plan; optional detailed Task Records only when needed;
 - Lint / Review reports and Human Decision records.
 
 Keep these records strict where they protect source identity, Process coverage, evidence traceability, approval binding, or publication safety. Do not weaken them merely to make knowledge extraction more flexible.
@@ -81,7 +81,7 @@ The contract may define:
 - relationships that must be checked;
 - explicit exclusions and acceptance criteria.
 
-This contract is local to the Analysis Task. It does not automatically add fields to the global Wiki Schema. See `docs/question-driven-extraction.md` and `references/analysis-task-template.md`.
+This contract is local to the Analysis Task. It does not automatically add fields to the global Wiki Schema. Keep simple task definitions in the Analysis Plan; use `references/analysis-task-template.md` only when a task needs a detailed extraction contract or a partial-work record. See `docs/question-driven-extraction.md`.
 
 ## 5. Relationships
 
@@ -198,7 +198,6 @@ wiki/
       # Only reports/artifacts applicable to this change:
       init-report.md
       ingestion-report.md
-      process-coverage-report.md
       integration-report.md
       update-report.md
       query-capture.md

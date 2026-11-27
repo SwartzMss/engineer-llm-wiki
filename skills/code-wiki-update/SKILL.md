@@ -11,7 +11,7 @@ Refresh affected knowledge or retain a requested query finding as a candidate ch
 
 ## Normative references
 
-Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md, references/process-coverage-report-template.md, and references/update-report-template.md.
+Follow docs/process-coverage.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md and references/update-report-template.md.
 
 Follow docs/code-analysis-model.md and docs/code-analysis-provider.md for Module, Component, Relation, Diagram, and provider snapshot changes.
 
@@ -67,7 +67,7 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 
 1. Synchronize contextual page links and wiki/index.md in the candidate diff. Include actual content/change state and keep unpublished findings out of accepted navigation. Record changed administrative paths as well as knowledge pages.
 2. Persist the update report and an observed update or capture event. Freeze the candidate snapshot; Lint/Review and later publication events are returned to the orchestrator and persisted outside that frozen snapshot under docs/wiki-maintenance.md.
-3. Recheck the execution boundary in docs/skill-contracts.md: candidate-only stops before Lint; no-Review never delegates a reviewer. If Process pages or inventory are in scope, generate the Process Coverage Report and set the Change Set scope to the affected Process IDs (or full_manifest when appropriate); then run LINT-015 with Lint on changed pages and dependencies. After PASS, verify the binding under docs/snapshot-binding.md and automatically delegate a fresh host-native Review Subagent through references/review-agent-task-template.md and skills/code-wiki-review/SKILL.md only if Review is in scope. Wait for a completed, bound report. For requested Review that cannot execute, use execution NOT_RUN, decision null, Change Status pending_llm_review, and run outcome BLOCKED; a user-selected stop is reported separately as scoped completion with later gates not run.
+3. Recheck the execution boundary in docs/skill-contracts.md: candidate-only stops before Lint; no-Review never delegates a reviewer. If Process pages or inventory are in scope, set the Change Set scope to the affected Process IDs (or full_manifest when appropriate); Lint computes LINT-015 directly from the Manifest and candidate Wiki. After PASS, verify the binding under docs/snapshot-binding.md and automatically delegate a fresh host-native Review Subagent through references/review-agent-task-template.md and skills/code-wiki-review/SKILL.md only if Review is in scope. Wait for a completed, bound report. For requested Review that cannot execute, use execution NOT_RUN, decision null, Change Status pending_llm_review, and run outcome BLOCKED; a user-selected stop is reported separately as scoped completion with later gates not run.
 4. Present the source revision summary, impact/capture report, actual diff, findings, open questions, and the reached stop boundary. Proceed to human review only when it is in scope and the required gates passed. Retain existing approval/publication boundaries.
 
 ## Required outputs
@@ -78,7 +78,7 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 - Stale claims not yet revalidated.
 - Human-edit conflict report, if any.
 - Approval invalidation assessment.
-- Process Coverage Report and the selected-scope / manifest-wide completeness results when Process pages or inventory are affected.
+- Lint Report with the LINT-015 Process inventory and selected-scope / manifest-wide completeness results when Process pages or inventory are affected.
 - Reports for gates actually requested and run. For a user-selected stop, list omitted gates as NOT RUN due to scope without fabricating reports. If requested Review delegation is blocked after Lint PASS, record execution NOT_RUN, decision null, Change Status pending_llm_review, and Run outcome BLOCKED.
 - Proposed Git diff and update report.
 - Update origin (source_update or query_capture), capture record when applicable, synchronized index/cross-links, and operation event persistence status.
