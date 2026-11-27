@@ -37,7 +37,6 @@ Use:
 - references/ingestion-report-template.md
 - references/process-omission-decision-template.md
 
-Use references/checkpoint-template.md, references/context-pack-template.md, and references/session-handoff-template.md only when a run needs durable resume or a real Session Handoff.
 
 ## Required inputs
 
@@ -49,7 +48,7 @@ Use references/checkpoint-template.md, references/context-pack-template.md, and 
 - Authorized Wiki destination and base revision.
 - Existing accepted Wiki knowledge.
 - The matching Init Report containing the Repository Discovery Snapshot, when available. For older workspaces or missing snapshots, perform only the bounded fallback discovery described below.
-- A prior Analysis Plan, Task Reports, and Checkpoint only when resuming an interrupted run.
+- Prior Analysis Plan and Task Reports only when continuing interrupted work.
 
 If a selected source commit does not match the Manifest, stop that repository's ingestion. If Process/Profile mapping is uncertain, preserve candidate/unknown status; do not guess.
 
@@ -102,15 +101,13 @@ For each task:
 
 Use atomic Claims for material factual statements, not for every sentence or navigation hint. Map each Claim to Evidence that supports, contradicts, or qualifies its exact wording. Inferred Claims require explicit reasoning; unknowns require a concrete gap. Keep Profile-specific findings separate when implementations differ.
 
-Use a compact Checkpoint when the run has multiple tasks, is long-running, is interrupted/resumed, or needs a Session Handoff. A short one-pass baseline run may record completion in its Task Report and Ingestion Report without creating a Checkpoint. When a Checkpoint is used, update it after persisted logical units and task transitions; never advance its cursor before the corresponding Task Report is saved.
+Task Reports are the durable record of completed or partial work. If interrupted, save the active task's verified findings and next action in a partial Task Report and Ingestion Report; a later invocation revalidates source revisions and the Wiki base before continuing.
 
 ### 4. Optional repository-internal Code Analysis
 
 Invoke `skills/code-wiki-code-analysis/SKILL.md` only when code-level Module/Class/Function detail, diagrams, or implementation relationships are explicitly requested or materially necessary to explain the selected Process.
 
 - Do not invoke Code Analysis solely because the repository contains C/C++.
-- Tree-sitter is optional and must be selected only when syntax indexing materially helps the active task. Do not install/build dependencies implicitly.
-- If Tree-sitter is unavailable or not selected, continue with bounded source inspection; parser absence does not block Ingest.
 - Use Module/Component/Relation outputs as candidate navigation and evidence inputs. Verify material facts against pinned source before writing Claims.
 - Do not create a Module page for every function or a complete call graph by default.
 - CMake Graphviz DOT, when available, is build-target dependency evidence only; it does not prove runtime dependencies, IPC, startup order, or call flow.
@@ -129,14 +126,9 @@ Invoke `skills/code-wiki-code-analysis/SKILL.md` only when code-level Module/Cla
 
 The workflow orchestrator generates the Process Coverage Report from the Manifest, Change Set scope, Analysis Plan, and candidate Wiki before any downstream stage that requires it (including Integrate or Lint). Lint validates the report and refreshes it when missing or stale. Ingest prepares consistent source data and scope; it does not create a competing coverage report.
 
-### 6. Resume and Session Handoff (only when needed)
+### 6. Interruption and continuation
 
-- Resume only from durable Task Reports and a Checkpoint that references the same Source Manifest, pinned source revisions, Wiki base, and candidate Change Set. Revalidate these bindings before trusting prior results.
-- Create Context Packs and Handoff Notes only when execution must continue in a genuinely fresh model context. Do not create a new Session after Discovery/Planning or after every small task by default.
-- Prefer handoff at a safe task boundary when context warnings, repeated truncation, interruption, user-requested pause, or the remaining work cannot be completed safely in the current context.
-- If the host cannot create a fresh conversation, save the handoff artifacts, provide the exact resume instruction, and stop. Do not claim the context was reset.
-- Sequential Session Handoff is not a substitute for the mandatory isolated Subagent used by the independent Review gate.
-
+If a run is interrupted, save partial Task Reports and record unfinished tasks plus the next action in the Ingestion Report. On a later invocation, revalidate the Source Manifest revisions and Wiki base/candidate revision, then continue only incomplete tasks from those reports. Do not create Session IDs, Checkpoints, Context Packs, Handoff Notes, or a separate resume protocol.
 ### 7. Candidate delivery and quality-gate handoff
 
 Required outputs:
@@ -149,7 +141,6 @@ Required outputs:
 - Page-Source Map entries for pages and sources actually inspected.
 - Updated Manifest `wiki_coverage` dispositions and synchronized index.
 - Ingestion Report, observed ingest event, and proposed Wiki diff.
-- Checkpoint / Context Pack / Handoff Note only when resume or handoff was actually needed.
 
 Keep generated content in the candidate Change Set. Ingest does not run Lint, independent Review, Human Approval, or Publication itself; it returns the candidate and its evidence package to the workflow orchestrator. The orchestrator applies the user's execution boundary and runs the applicable gates. No Skill may self-approve or publish.
 

@@ -24,7 +24,7 @@ Process-to-Profile applicability is separate from Repository inventory because p
 
 **Status:** Superseded by ADR-018
 
-Original v0.1.0 decision: do not introduce Tree-sitter, Clang AST, or other AST extraction in the first Skill/Prompt-only iteration. ADR-018 later introduced an optional first-party Tree-sitter syntax helper; ADR-019 temporarily made it mandatory for C/C++ Code Analysis; ADR-020 restores its optional, task-driven status. Clang AST and compiler-backed semantic analysis remain deferred.
+Original v0.1.0 decision: do not introduce Tree-sitter, Clang AST, or other AST extraction in the first Skill/Prompt-only iteration. ADR-018 through ADR-020 document a later Tree-sitter experiment; ADR-024 supersedes those parser decisions and removes the extractor from the current implementation. Clang AST and compiler-backed semantic analysis remain deferred.
 
 ## ADR-005: Include optional CMake Graphviz DOT
 
@@ -82,14 +82,14 @@ Independent repositories may be processed separately, but inaccessible or failed
 
 ## ADR-014: Bounded and resumable repository ingestion
 
-**Status:** Accepted
+**Status:** Accepted; Checkpoint/resume details superseded by ADR-023
 
 Ingest validates source identity, plans bounded Analysis Tasks by engineering concern, reads only task-relevant source ranges, and persists a Task Report for every completed or partial task. A compact Checkpoint is used for multi-task/long-running work, interruption, or resume rather than as mandatory bookkeeping for every short run. Tasks are not split mechanically by file. Resume verifies pinned source revisions and the Wiki candidate/base before reusing results. Process Integration consumes durable reports first and performs targeted source re-reads only when needed. Host-native isolated Subagents may execute independent Ingest tasks; sequential execution remains the portable default. ADR-022 further assigns initial repository discovery to Init and defines Snapshot reuse. This workflow does not introduce a custom runtime, token service, database, or AST dependency.
 
 
 ## ADR-015: Sequential Session Handoff for bounded Ingest
 
-**Status:** Accepted
+**Status:** Superseded by ADR-023
 
 Large Ingest runs may outlive a single model context. The workflow therefore supports sequential Sessions backed by fresh model contexts, with durable Task Reports, a versioned Checkpoint, a Handoff Note, and a minimal Context Pack. The Skill does not assume it can create a new IDE/chat conversation; when the host lacks that capability, it writes the handoff artifacts, prints a resume instruction, and stops for the user to open a fresh conversation. Session Handoff is not Subagent delegation and is not a fallback for the mandatory independent Review gate. Automatic context compaction may still occur; correctness must rely on persisted artifacts rather than chat history.
 
@@ -101,20 +101,20 @@ Adapt the configurable LLM Wiki pattern with a destination-root AGENTS.md, a syn
 
 ## ADR-017: Repository-scoped Module and Code Knowledge Layer
 
-**Status:** Accepted for the next Code LLM Wiki iteration
+**Status:** Accepted for the next Code LLM Wiki iteration; Tree-sitter portion superseded by ADR-024
 
-Keep Process as the primary system/behavior knowledge entity and add a separate Repository-scoped Module / Code Component / Code Relation layer for implementation details. The implementation is Skill-orchestrated: bounded source discovery, candidate Module decomposition, selective symbol inventory, source-verified relations, and evidence-backed diagrams. Bounded source inspection is the default; Tree-sitter is an optional syntax-index enhancement for tasks that benefit from it. No Clang AST, target compilation, MCP, or external Provider is required. High-value Module pages are generated within the existing Wiki, while ordinary symbols remain in structured indexes. External analyzers remain separate opt-in enhancements and cannot replace source verification. See docs/code-analysis-model.md, docs/code-analysis-provider.md, and skills/code-wiki-code-analysis/SKILL.md.
+Keep Process as the primary system/behavior knowledge entity and add a separate Repository-scoped Module / Code Component / Code Relation layer for implementation details. The implementation is Skill-orchestrated: bounded source discovery, candidate Module decomposition, selective symbol inventory, source-verified relations, and evidence-backed diagrams. Bounded source inspection is the built-in method. The historical Tree-sitter enhancement is superseded by ADR-024; external analyzers remain separate opt-in extensions. No Clang AST, target compilation, MCP, or external Provider is required. High-value Module pages are generated within the existing Wiki, while ordinary symbols remain in structured indexes. External analyzers remain separate opt-in enhancements and cannot replace source verification. See docs/code-analysis-model.md, docs/code-analysis-provider.md, and skills/code-wiki-code-analysis/SKILL.md.
 
 
 ## ADR-018: Adopt first-party Tree-sitter syntax extraction (initially optional)
 
-**Status:** Accepted as the initial optional-extractor design; policy later changed by ADR-019 and restored by ADR-020
+**Status:** Superseded by ADR-024; retained as implementation history
 
 Keep the Code Analysis Skill as the orchestrator and semantic authority, and add an optional first-party Tree-sitter helper for C/C++ syntax extraction. Use pinned Python bindings and prebuilt C/C++ grammar wheels with binary-only installation; do not compile the target project, introduce Clang AST, add MCP, or create a parser service. Persist normalized Component, Relation, Evidence, diagnostics, parser/grammar/extractor versions, checksums, scope, and source commit in the candidate Change Set; do not persist raw CST by default. Syntactic call sites remain unresolved until the Skill verifies their targets from source context. At the time of this initial decision, if compatible wheels were unavailable, the workflow fell back to bounded Skill source inspection. ADR-019 supersedes that fallback policy and makes the parser mandatory for C/C++ scope. This superseded ADR-004 only for introducing Tree-sitter syntax extraction.
 
 ## ADR-019: Require Tree-sitter preflight for C/C++ Code Analysis
 
-**Status:** Superseded by ADR-020
+**Status:** Superseded by ADR-020 and ADR-024
 
 **Context:** The initial ADR-018 allowed C/C++ Code Analysis to continue with Skill-only source inspection when Tree-sitter wheels were unavailable. This made the structural inventory dependent on host setup and allowed two nominally identical Code Analysis runs to produce materially different levels of code structure without a clear gate.
 
@@ -124,7 +124,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-020: Keep Tree-sitter optional and source-first
 
-**Status:** Accepted
+**Status:** Superseded by ADR-024; retained as implementation history
 
 **Context:** Making Tree-sitter mandatory for every C/C++ Code Analysis run blocks simple, focused source investigations when the optional parser is absent or incompatible. Tree-sitter supplies syntax observations, not compiler-backed C++ semantics; its setup cost is not justified for every Process or function-level task.
 
@@ -149,7 +149,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 **Decision:**
 - Define a small stable core knowledge layer: System, Repository, Process, Claim, and Evidence.
 - Treat Module, Code Component, Code Relation, Diagram Artifact, Interface, Workflow, Platform Profile, and Architecture Decision as optional question-driven extensions.
-- Keep Source Manifest, Page-Source Map, Code Analysis Snapshot, Change Set, Review Report, Human Decision, and task / checkpoint records as separate provenance and workflow artifacts. Their correctness constraints remain strict where they protect source identity, Process coverage, traceability, approval, or publication.
+- Keep Source Manifest, Page-Source Map, Code Analysis Snapshot, Change Set, Review Report, Human Decision, and Task Reports as separate provenance and workflow artifacts. Their correctness constraints remain strict where they protect source identity, Process coverage, traceability, approval, or publication.
 - Derive a Task-Specific Extraction Contract from the actual engineering question when multiple attributes or structured relationships are needed. The contract is local to the task and does not automatically change the global Schema.
 - Allow Query to perform bounded read-only source inspection when accepted Wiki knowledge is insufficient and the pinned source is available. Query never writes Wiki knowledge; requested persistence routes through Update.
 - Promote a task-local field or entity to a reusable Schema Extension only through an explicit reviewed change after its semantics, reuse, evidence rules, versioning, compatibility, and Lint implications are established.
@@ -159,7 +159,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-022: Process-driven baseline Ingest with Init discovery reuse
 
-**Status:** Accepted
+**Status:** Accepted; Checkpoint/Session details superseded by ADR-023
 
 **Context:** Ingest repeated repository path discovery, entry-point searches, and Repository Map construction already performed during Init. Its task, checkpoint, and session artifacts could also be interpreted as mandatory overhead for every small first-pass Process. At the same time, making Ingest depend on a user-supplied question would prevent it from producing the first useful Process Wiki when no question had yet been asked.
 
@@ -173,3 +173,34 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Claim/Evidence requirements, Manifest `wiki_coverage`, LINT-015, source pinning, and publication gates remain unchanged.
 
 **Consequences:** Initial knowledge generation is cheaper and more predictable. Init discovery is reused rather than repeated, the first Ingest remains possible without a user prompt, and deeper code understanding grows only when a real Process concern justifies it. See `skills/code-wiki-init/SKILL.md`, `skills/code-wiki-ingest/SKILL.md`, `docs/context-management.md`, and `references/init-report-template.md`.
+
+## ADR-023: Keep Ingest task state report-based; remove Session lifecycle
+
+**Status:** Accepted
+
+**Context:** Sequential Session Handoff added a second workflow layer around ordinary Ingest: Session IDs, Checkpoints, Context Packs, Handoff Notes, and resume sequencing. These artifacts duplicate progress already represented by Analysis Plans, Task Reports, and the Ingestion Report. They also imply host conversation lifecycle capabilities that a portable Skill cannot control.
+
+**Decision:**
+- Remove the Ingest Session model, Checkpoint template, Context Pack template, Session Handoff template, and the associated resume protocol.
+- Keep one durable Task Report for each completed or partial Analysis Task. The Ingestion Report records task status, gaps, and the next action.
+- If interrupted, save a partial Task Report and Ingestion Report. A later invocation revalidates the Source Manifest revisions and Wiki base, then continues only incomplete tasks from those reports.
+- Do not create separate Session IDs, context handoff artifacts, or Checkpoint files for Ingest.
+- Keep publication progress records and their transactional checkpoints. They protect idempotent Git publication and are unrelated to model-context lifecycle.
+- Keep the mandatory isolated Subagent for independent Review. Removing Ingest Session Handoff does not permit manual or same-context Review.
+
+**Consequences:** Ingest has fewer workflow artifacts and no artificial Session lifecycle. Task Reports remain the durable record of findings and continuation. Publication safety and independent Review isolation are unchanged.
+
+## ADR-024: Defer parser and AST extraction; use bounded source inspection
+
+**Status:** Accepted
+
+**Context:** The optional Tree-sitter experiment introduced a parser runtime, C/C++ grammar wheels, installer, extractor, normalized parser artifacts, parser-aware Lint, CI, and tests. These facilities add maintenance and setup cost before the project has demonstrated that parser output materially improves Process Wiki quality. Tree-sitter supplies syntax observations, not compiler-backed C++ semantics.
+
+**Decision:**
+- Remove the first-party Tree-sitter extractor, offline wheelhouse, installer, dependency manifest, parser-specific artifact schema, parser-aware Lint rules, CI workflow, and parser tests from the current repository.
+- Use bounded Skill source inspection as the only built-in Code Analysis method for every language, including C/C++.
+- Preserve the repository-scoped Module, Code Component, Code Relation, Diagram, and Code Analysis Snapshot concepts. Their facts must be grounded in inspected source and exact evidence locators.
+- Keep external analyzers as a separate future opt-in extension. Their output must be reconciled against original source before use.
+- Keep Clang AST, compiler-backed semantic extraction, and target-project compilation deferred.
+
+**Consequences:** The current Skill package has no parser installation, grammar, or parser-artifact dependency. Code Analysis remains available through targeted source inspection; parser extraction can be reconsidered only after a real POC demonstrates a clear quality or efficiency benefit.

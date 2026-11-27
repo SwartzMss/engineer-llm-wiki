@@ -56,7 +56,7 @@ Before any gate that relies on a frozen snapshot, validate the binding under doc
 
 After Lint PASS, the orchestrator MUST automatically delegate a fresh Subagent invocation using `references/review-agent-task-template.md` and `skills/code-wiki-review/SKILL.md`. The reviewer must be a separate model invocation and fresh context from generation. Prefer a different model when available.
 
-The host must expose native Subagent/Agent delegation and return a completed result. The Skill package does not create a new model context by itself. The reviewer must not inherit the Generation Agent transcript or hidden reasoning. There is no manual new-session or same-context fallback. If the host cannot launch the Subagent or prove isolation, set Review execution status to `NOT_RUN` (or `INVALID` for a returned but invalid report), keep Review decision null, leave Change Status at `pending_llm_review`, and set Run outcome to `BLOCKED`.
+The host must expose native Subagent/Agent delegation and return a completed result. The Skill package does not create a new model context by itself. The reviewer must not inherit the Generation Agent transcript or hidden reasoning. There is no manual second-agent or same-context fallback. If the host cannot launch the Subagent or prove isolation, set Review execution status to `NOT_RUN` (or `INVALID` for a returned but invalid report), keep Review decision null, leave Change Status at `pending_llm_review`, and set Run outcome to `BLOCKED`.
 
 The reviewer must:
 - receive exact source revisions, relevant source excerpts, candidate pages, Claim-Evidence mapping, Page-Source Map, and prior findings;
@@ -92,7 +92,7 @@ Follow docs/human-escalation-policy.md.
 
 Human decisions are approve / request_changes / reject. Prepare the review package with references/human-review-summary-template.md before presenting it to the human reviewer.
 
-The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, both gate reports, the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every parser record, Component, or routine relation that passed deterministic checks and independent Review.
+The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, both gate reports, the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, Component, or relation that passed deterministic checks and independent Review.
 
 Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and report IDs. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
 

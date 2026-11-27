@@ -13,11 +13,9 @@
 - Platform Profile IDs:
 - Wiki base commit:
 - Candidate change ID:
-- Resumed from Checkpoint: yes / no
 - Init Report / Repository Discovery Snapshot path:
 - Snapshot reused / refreshed / unavailable, with affected repositories and reason:
 - Analysis Plan path:
-- Checkpoint path (only when used):
 
 ## Process inventory coverage
 
@@ -60,8 +58,8 @@ The Process Coverage Report lists every Manifest Process exactly once. Task comp
 - Partial tasks:
 - Blocked tasks:
 - Not-started tasks:
-- Context handoffs / Subagent tasks:
-- Resume point / next action:
+- Subagent tasks:
+- Incomplete tasks / next action:
 
 Task execution and coverage statuses are workflow metadata, not Claim or Change Set states.
 

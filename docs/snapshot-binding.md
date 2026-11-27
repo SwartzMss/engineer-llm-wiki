@@ -21,13 +21,13 @@ The binding also records Source Manifest path/version/digest, source repository 
 
 `source_manifest.version` copies the manifest's `schema_version`; it is not a content revision counter. The exact manifest bytes are identified by the digest, alongside the pinned source revisions.
 
-## 3. Verification in every fresh session and at each gate
+## 3. Verification at each independent gate and when execution resumes
 
 1. Resolve the registry and exact binding reference from the task/handoff or Change Set. Check registry identity, schema version, binding ID, and Change ID. Obtain the expected binding digest from the completed upstream report/decision or authorized handoff; do not silently replace it with a newly calculated value. At first Review, the orchestrator establishes it when freezing and supplies it to the reviewer.
 2. Hash binding.yaml and every referenced immutable payload before use. Check payload paths stay within the bundle. A digest stored next to modified payloads is not permission to update an upstream report's expected digest.
 3. Resolve the base commit from the identified Wiki repository. Reconstruct the candidate in an isolated disposable worktree/index, apply the exact patch, and verify its complete tree OID. For commit-backed bindings, also verify the candidate commit resolves to that same tree and the declared base-to-candidate patch. Do not apply recovery patches over the user's working tree.
 4. Compare the actual changed-path set, before/after blob bytes and modes with the binding. Check the reconstructed manifest digest/version, original source commits, page/Claim scope, and plan digest. A patch that applies cleanly is insufficient if the reconstructed tree or scope differs.
-5. Verify Lint/Review/Human Decision records all identify this same reference and digest plus matching candidate/source values. Record a verification result with checked timestamp, verifier/session identity, resolved locations, and limitations in the execution workspace. Reuse findings only for this verified snapshot; never infer completed gates from a filename or a new session.
+5. Verify Lint/Review/Human Decision records all identify this same reference and digest plus matching candidate/source values. Record a verification result with checked timestamp, verifier/execution identity, resolved locations, and limitations in the execution workspace. Reuse findings only for this verified snapshot; never infer completed gates from a filename or an unverified prior run.
 
 Missing registry/payload/commit, unsupported schema, digest mismatch, conflicting IDs, out-of-bundle paths, or scope/tree mismatch blocks continuation. Do not guess a replacement path/branch or update hashes to make altered content pass. Report `run_outcome: BLOCKED`; invalidate a returned mismatched Review as `INVALID` with null decision, and mark an existing approval `approval_stale` when its binding is violated. Keep the last valid workflow state otherwise. Recovery requires the exact original bundle or a new binding with the applicable gates rerun.
 

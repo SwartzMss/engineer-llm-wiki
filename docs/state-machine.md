@@ -210,7 +210,7 @@ Invariants:
 - Frozen candidate records are snapshots; live state progress and post-freeze reports use the external binding/execution record until archival. Publication metadata finalization follows docs/human-review.md and cannot change reviewed knowledge content.
 - Any material change after approval invalidates that approval.
 - No Skill may approve its own generated content or silently publish/merge it.
-- A missing, failed, or non-isolated automatic Review Subagent invocation sets Review execution status to `NOT_RUN` or `INVALID`, Review decision to null, and Run outcome to `BLOCKED`; Change Status remains `pending_llm_review`. There is no manual-session or same-context fallback.
+- A missing, failed, or non-isolated automatic Review Subagent invocation sets Review execution status to `NOT_RUN` or `INVALID`, Review decision to null, and Run outcome to `BLOCKED`; Change Status remains `pending_llm_review`. There is no manual second-agent or same-context fallback.
 - An explicitly scoped stop follows docs/skill-contracts.md rather than the capability-failure rule: candidate-only stays draft before Lint; a scoped Lint PASS with Review omitted stays pending_llm_review, execution NOT_RUN, decision null, and overall workflow PARTIAL with the requested stage completion described separately.
 
 ## 8. Approval binding and invalidation

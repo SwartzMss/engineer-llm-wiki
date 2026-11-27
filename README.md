@@ -14,9 +14,9 @@
 - **源码证据**：重要结论拆分为 Claim，并关联 Evidence、repository、full commit 和 locator。
 - **增量更新**：通过 Page-Source Map 反向定位受源码变化影响的页面和 Claim。
 - **构建关系**：可选使用 CMake Graphviz DOT 辅助分析 Target 级依赖。
-- **代码分析**：Skill 源码分析是默认路径，C/C++ 也不例外。Tree-sitter 是可选的语法索引增强，仅在需要批量提取符号、include 和调用点候选时启用；不负责 C++ 语义解析，也不替代源码验证。
-- **Ingest**：复用 Init Report 中按源码版本绑定的 Repository Discovery Snapshot → Manifest-driven Process Inventory → 默认每个 Process 一个基础分析任务 → Claims / Evidence → Process Wiki。Ingest 不要求用户先提问；AI 自主梳理 Process 职责、边界、实现仓库、入口和未知项。只有确有必要时才增加深度分析任务；多任务、长任务或中断恢复时才启用 Checkpoint / Session Handoff。Process 覆盖仍由 Manifest 与 LINT-015 严格检查。
-- **上下文管理**：按任务边界控制源码读取和报告；短任务不强制创建 Checkpoint / Context Pack，只有多任务、长任务、中断或确需切换上下文时才启用恢复机制。
+- **代码分析**：使用 Skill 对源码进行定向分析；C/C++ 同样不需要额外 Parser 或 AST 工具。Code Analysis 仅在需要模块、符号、调用关系或实现细节时按需调用。
+- **Ingest**：复用 Init Report 中按源码版本绑定的 Repository Discovery Snapshot → Manifest-driven Process Inventory → 默认每个 Process 一个基础分析任务 → Claims / Evidence → Process Wiki。Ingest 不要求用户先提问；AI 自主梳理 Process 职责、边界、实现仓库、入口和未知项。只有确有必要时才增加深度分析任务；中断后从 Task Report 继续。Process 覆盖仍由 Manifest 与 LINT-015 严格检查。
+- **Ingest 上下文管理**：按任务边界控制源码读取；Task Report 记录完成情况、证据、未知项和后续任务，不维护 Ingest Session / Checkpoint / Handoff 生命周期。
 - **质量门禁**：Process Coverage Completeness（LINT-015）+ Referential Integrity → 自动委派独立 Review Subagent → 风险分级的批量 Human Review → 显式授权发布；人工只处理关键决策，不逐条确认代码实体。
 - **状态管理**：Claim、Evidence、Change Set、Review、Human Decision 和 Publication 状态分开管理。
 - **输出语言**：Skill 指令以英文维护；Wiki 和报告默认简体中文。
@@ -53,7 +53,7 @@ Integrate 不是每次必经步骤：只有需要把多个 Process 的知识整�
 - `query`：查询已发布知识，明确区分事实、推断、未知和过期内容；需要保存答案时转入 `update`。
 - `update`：根据源码变化和 Page-Source Map，或明确要求保存的查询发现，生成候选增量更新。
 - `review`：质量门禁中的独立 Review，由入口 Skill 自动委派隔离的 Subagent。
-- `code-analysis`：Ingest 内按需调用的 Repository 内部代码分析子流程；默认使用定向源码检查，Tree-sitter 仅在确有收益时启用。
+- `code-analysis`：Ingest 内按需调用的 Repository 内部代码分析子流程，使用定向源码检查，不依赖 Parser / AST。
 - `lint`：质量门禁，检查结构、链接、证据、映射、状态和一致性。
 
 ## 仓库结构
@@ -63,28 +63,7 @@ Integrate 不是每次必经步骤：只有需要把多个 Process 的知识整�
 - `docs/`：架构、Schema、Claim/Evidence、状态机、失败处理、质量门禁、人工审批和 Skill 合约。
 - `references/`：知识模板、Manifest、Page-Source Map、各类报告和决策记录模板。
 - `examples/`：合成示例材料。
-- `scripts/code_analysis/tree_sitter_extract.py`：可选 Tree-sitter C/C++ 语法提取器，由 Code Analysis Skill 在需要时调用；不编译目标工程。
-- `scripts/code_analysis/requirements-tree-sitter.txt`：可选 Tree-sitter 语法索引的固定版本依赖清单。
-- `scripts/code_analysis/wheelhouse/`：由 CI 从 PyPI 固定版本构建并校验 SHA256 的离线 Wheelhouse，随仓库分发。
-- `scripts/code_analysis/install_tree_sitter.py`：校验平台、版本和 SHA256，并通过 `--no-index` 从仓库内安装；默认绝不联网。
-- `scripts/code_analysis/assemble_tree_sitter_wheelhouse.py`：CI 专用 Wheelhouse 组装器，验证 PyPI 发布的 SHA256。
-- `tests/test_tree_sitter_wheelhouse.py`：离线安装、平台识别、Wheelhouse 完整性与篡改检测测试。
-- `tests/test_tree_sitter_extract.py`：Tree-sitter 提取器的解析、产物和失败安全测试。
 - `tests/recovery_fixture.py`：生成和检查恢复演练的数据，不执行 Wiki 工作流；见 [合成恢复验证](examples/recovery-validation.md)。
-
-## 可选 Tree-sitter 离线安装
-
-普通 Ingest 和 C/C++ 源码分析不要求安装 Tree-sitter。只有在需要结构化提取大量 C/C++ 符号、include 或调用点候选时，才考虑启用它。
-
-如需启用，在 Code LLM Wiki 仓库根目录执行：
-
-```bash
-python scripts/code_analysis/install_tree_sitter.py
-```
-
-安装器校验仓库内 Wheelhouse 的 SHA256，并使用 `--no-index --find-links` 离线安装，不访问 PyPI。安装仍需用户明确授权。当前 Wheelhouse 覆盖 Linux / Windows x86_64、CPython 3.10 / 3.12；其它平台或 Python 版本暂不支持。
-
-Tree-sitter 未安装、版本不兼容或初始化失败时，继续使用 Skill 定向源码分析；只有明确依赖解析器产物的局部任务才报告相应能力缺口，不阻塞普通 Ingest。
 
 ## 核心约束
 
@@ -126,11 +105,11 @@ wiki/
 ## 设计规范索引
 
 - [Architecture](docs/architecture.md)
-- [Context-Bounded Ingestion and Session Handoff](docs/context-management.md)
+- [Bounded Ingest Context](docs/context-management.md)
 - [Wiki Schema](docs/wiki-schema.md)
 - [Question-Driven Knowledge Extraction](docs/question-driven-extraction.md)
 - [Wiki Navigation, Logging, and Query Capture](docs/wiki-maintenance.md)
-- [Snapshot Binding and Cross-session Recovery](docs/snapshot-binding.md)
+- [Snapshot Binding and Independent Gate Verification](docs/snapshot-binding.md)
 - [Publication Progress and Safe Retry](docs/publication-recovery.md)
 - [Repository-Scoped Code Analysis Model](docs/code-analysis-model.md)
 - [Code Analysis Provider Contract](docs/code-analysis-provider.md)
@@ -154,9 +133,6 @@ wiki/
 - Analysis Task: `references/analysis-task-template.md`
 - Process Coverage Report: `references/process-coverage-report-template.md`
 - Process Omission Decision: `references/process-omission-decision-template.md`
-- Ingestion Checkpoint: `references/checkpoint-template.md`
-- Session Handoff: `references/session-handoff-template.md`
-- Session Context Pack: `references/context-pack-template.md`
 - Change Set: `references/change-set-template.md`
 - Platform Profile: `references/platform-profile-template.md`
 - Architecture Decision: `references/architecture-decision-template.md`
@@ -176,4 +152,4 @@ wiki/
 - Snapshot Binding: `references/snapshot-binding-template.md`
 - Publication Plan / Progress and Authorization: `references/publication-plan-template.md`, `references/publication-progress-template.md`
 
-The current design defines a context-bounded, resumable Skill workflow. Bounded Skill source inspection is the default for all supported source languages, including C/C++; Tree-sitter is an optional syntax-index enhancement. Clang AST and compiler-backed semantic analysis remain deferred. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.
+The current design uses bounded, source-first Skill analysis. No Tree-sitter extractor, AST pipeline, or parser dependency is included; Clang AST and compiler-backed semantic analysis remain deferred. This repository does not yet claim a real business repository has passed an end-to-end Code Analysis POC.

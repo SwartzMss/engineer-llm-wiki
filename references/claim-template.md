@@ -34,14 +34,9 @@ evidence:
     # checked_at: "<ISO-8601 timestamp>"
     # Optional short excerpt; redact secrets and sensitive values:
     # excerpt: "<redacted excerpt>"
-    # Optional analyzer provenance; include only when actually used:
+    # Optional external-analyzer provenance; include only when actually used:
     # analysis_snapshot_ref: "<candidate-relative snapshot path>"
-    # analysis_method: "<analyzer method>"
-    # parser_id: "<parser>"
-    # parser_version: "<exact version>"
-    # grammar_id: "<grammar>"
-    # grammar_version: "<exact version>"
-    # extractor_version: "<exact version>"
+    # analysis_method: external_provider_assisted
     # analysis_artifact_ref: "<artifact path + exact record locator>"
     # provider_id: "<external provider>"
     # provider_version: "<exact version>"

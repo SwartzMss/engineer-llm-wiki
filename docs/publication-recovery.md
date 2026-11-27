@@ -32,7 +32,7 @@ Keep `completed: false` until the observed finalization commit and all planned t
 
 ## 4. Resume and visibility
 
-Every retry or new session loads progress from its stable registry-relative `publication_record_ref`, then revalidates binding, plan, human approval, authorization, target identity/history, and the current target's relevant content. Checkpoints guide inspection; Git and artifact bytes prove which actions completed. Missing/corrupt progress or conflicting prepared/observed SHAs blocks automatic retry; reconstruct only from verifiable records, never create a new publication ID to bypass uncertainty.
+Every retry or new execution loads progress from its stable registry-relative `publication_record_ref`, then revalidates binding, plan, human approval, authorization, target identity/history, and the current target's relevant content. Checkpoints guide inspection; Git and artifact bytes prove which actions completed. Missing/corrupt progress or conflicting prepared/observed SHAs blocks automatic retry; reconstruct only from verifiable records, never create a new publication ID to bypass uncertainty.
 
 - If neither prepared commit is present, perform only the still-authorized missing action from its expected base.
 - If the content commit is present but finalization is not, finish metadata only.
