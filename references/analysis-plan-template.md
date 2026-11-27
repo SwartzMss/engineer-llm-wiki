@@ -23,7 +23,6 @@ Task status is one of `pending`, `in_progress`, `complete`, `partial`, or `block
 
 ## Run summary
 
-- Outcome: PASS / PARTIAL / BLOCKED / FAIL
 - Started / completed:
 - Repositories inspected / skipped:
 - Targeted discovery refreshes and reasons:
@@ -37,7 +36,7 @@ Task status is one of `pending`, `in_progress`, `complete`, `partial`, or `block
 
 ### Proposed next action
 
-Keep this summary concise. Derive task counts from the registry; do not maintain duplicate counts. The Analysis Plan owns task definitions, statuses, gaps, and continuation actions. The Source Manifest owns Process inventory and `wiki_coverage`; Process/Module pages and Claim/Evidence records own findings; the Lint Report owns LINT-015 and gate results.
+Keep this summary concise. The Change Set is authoritative for the run outcome; do not duplicate it here. Derive task counts from the registry; do not maintain duplicate counts. The Analysis Plan owns task definitions, statuses, gaps, and continuation actions. The Source Manifest owns Process inventory and `wiki_coverage`; Process/Module pages and Claim/Evidence records own findings; the Lint Report owns LINT-015 and gate results.
 
 ## Rules
 
