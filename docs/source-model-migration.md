@@ -27,13 +27,13 @@ Before starting:
 
 ### Source Manifest v3 -> v4
 
+The legacy Manifest identifies repositories with `repositories[].id`; legacy Evidence and Page-Source Map records refer to that same identifier using `repository_id`. Validate this join before migration; do not expect a `repositories[].repository_id` field.
+
 For every legacy `repositories[]` entry:
 
 | Legacy field | v4 field |
 |---|---|
 | `id` | `sources[].id` (preserve exact value) |
-
-The legacy Manifest identifies repositories with `repositories[].id`; legacy Evidence and Page-Source Map records refer to that same identifier using `repository_id`. Validate this join before migration; do not expect a `repositories[].repository_id` field.
 | `name` | `sources[].name` |
 | canonical `remote` | `sources[].reference` |
 | `commit` | `sources[].revisions[].id` (preserve exact full SHA) |
