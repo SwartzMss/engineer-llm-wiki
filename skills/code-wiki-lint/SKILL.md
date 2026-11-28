@@ -33,7 +33,7 @@ Missing required inputs make affected checks FAIL or NOT RUN/PARTIAL according t
 - Source Manifest exists and conforms to the current schema.
 - Every referenced repository ID resolves.
 - Every source revision is a full commit SHA and matches the inspected revision.
-- Submodule paths and pins match the inspected superproject state when submodules are used.
+- Declared Git submodule paths and pins match the inspected parent repository state when submodules are used.
 - Dirty, mismatched, uninitialized, or inaccessible source states are disclosed.
 - Applicable AGENTS.md inventory is recorded where Init performed it.
 - No credentials, tokens, private keys, or sensitive payloads are copied.
@@ -42,7 +42,7 @@ Missing required inputs make affected checks FAIL or NOT RUN/PARTIAL according t
 
 - Every substantive page has stable ID, title, type, content status, owning Change Set, and source revisions as required by docs/wiki-schema.md.
 - Optional entity types are validated only when present.
-- Do not require Process, System, Profile, Module, Interface, Workflow, or Diagram pages.
+- Do not require any domain-specific entity or page type.
 - No empty placeholder sections or unsupported entity references.
 - IDs are unique and all declared references resolve.
 
@@ -69,7 +69,7 @@ Missing required inputs make affected checks FAIL or NOT RUN/PARTIAL according t
 
 - Every relationship has resolvable endpoints, explicit type/direction, evidence, and status.
 - Relationship semantics are not conflated (for example build dependency vs runtime dependency).
-- Optional Module, Component, Process, System, Interface, Workflow, Profile, and Diagram artifacts are validated when present, but their absence is never a failure.
+- Optional Module, Component, Interface, Workflow, Configuration Variant, and Diagram artifacts are validated when present, but their absence is never a failure.
 - No runtime behavior is inferred from directory names, build graphs, or symbol names alone.
 
 ### 6. Links, navigation, and state
