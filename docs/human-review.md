@@ -69,7 +69,7 @@ A rejected candidate is immutable audit history. Do not silently reopen or rewri
 
 ## 5. Approval binding
 
-The canonical format, durable registry, references, independent gate validation, and archival rules are in docs/snapshot-binding.md and references/snapshot-binding-template.md. They apply to both commit-backed and patch-backed candidates. Resolve and verify the exact binding before accepting Review, human approval, or publication; missing/damaged bindings block those gates.
+The canonical format, durable registry, references, per-gate validation, and archival rules are in docs/snapshot-binding.md and references/snapshot-binding-template.md. They apply to both commit-backed and patch-backed candidates. Resolve and verify the exact binding before accepting Review, human approval, or publication; missing/damaged bindings block those gates.
 
 A human approval record MUST include:
 
