@@ -10,7 +10,7 @@
 - **证据优先**：重要事实关联精确源码位置、仓库身份和完整 commit SHA；区分事实、推断、未知、过期和冲突。
 - **渐进式深入**：先理解仓库目的、主要结构、关键入口和核心执行路径；只有问题需要时才分析函数、调用关系、时序、并发或安全细节。
 - **增量维护**：通过 Page-Source Map 将源码变化映射到受影响的 Claim 和 Wiki 页面。
-- **安全发布**：候选知识经过 Lint、独立 Review、人工批准和显式发布后，才能成为正式知识。
+- **安全发布**：候选知识经过 Lint、AI Review、人工批准和显式发布后，才能成为正式知识。
 
 ## 工作流
 
@@ -73,7 +73,7 @@ wiki/
 - **Wiki 工作区**：用于保存生成知识的独立目录或仓库。不要把 Wiki 输出直接写回源码仓库，除非你明确选择这种布局。
 - **Coding Agent**：能够读取根目录 `SKILL.md`，并具备所需目录的读写和 Git 操作能力。
 
-完整自动质量流程还要求 Coding Agent 宿主支持 **原生 Subagent / 独立 Agent 委托**，能够启动一个全新上下文、读取指定源码和候选 Wiki，并将审核报告返回给主 Agent。具体能力要求见 `docs/independent-review-execution.md`。
+完整质量流程不依赖 Subagent 或第二个对话。当前 Coding Agent 在生成完成后，直接在同一上下文执行 AI Review，并重新检查候选 Wiki 和固定版本源码。该 Review 属于 AI 自检，不是独立审核；具体规则见 `docs/independent-review-execution.md`。
 
 ### 2. 开始使用
 
@@ -97,17 +97,17 @@ wiki/
 默认候选变更按以下顺序处理：
 
 1. **Lint**：检查结构、Schema、引用、源码版本和证据映射。
-2. **Independent Review**：Lint PASS 后，由主 Agent 自动委托独立 Reviewer。
+2. **Independent Review**：Lint PASS 后，由主 Agent 自动委托AI Reviewer。
 3. **Human Approval**：人工检查候选差异和审核报告，决定是否批准。
 4. **Explicit Publication**：只有获得明确授权后，才发布 Wiki 变更。
 
-Review 不是主 Agent 在原对话里重新检查自己的答案。Reviewer 必须使用新的隔离上下文，独立检查候选 Wiki、Claim/Evidence 和固定版本源码，并返回 `PASS`、`REVISE` 或 `REJECT`：
+AI Review 由当前 Agent 在原对话/上下文中执行。Agent 必须重新打开候选 Wiki、Claim/Evidence 和固定版本源码进行检查，并明确承认这是自检，不是独立审核。审核结果为 `PASS`、`REVISE` 或 `REJECT`：
 
 - `PASS`：没有 BLOCKER / MAJOR 问题，可以进入人工审批。
 - `REVISE`：主 Agent 修复问题，重新执行 Lint，并对新的候选版本启动一次全新的 Review。
 - `REJECT`：当前 Change Set 终止，保留审核记录。
 
-**宿主能力限制：** Skill / Prompt 本身不能创建新的模型上下文。如果 IDE 或 Coding Agent 不支持原生 Subagent 委托，或无法证明 Reviewer 使用了独立上下文，Review 状态必须记为 `NOT_RUN`，整体结果为 `BLOCKED`。不得把同一上下文的自我检查冒充独立 Review，也不得在 Review 未通过时进入人工审批或发布。详见 `docs/independent-review-execution.md`。
+**Review 边界：** 当前版本不要求 Subagent、第二个对话或独立模型。AI Review 与生成共用同一上下文，因此只能视为 AI 自检，不能声称具备独立审核能力。未执行 Review 时必须标记 `NOT_RUN`，不得进入人工审批或发布。详见 `docs/independent-review-execution.md`。
 
 人工审批和发布授权始终由用户掌握；AI Review 的 PASS 不等于人工批准。
 
