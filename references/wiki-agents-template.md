@@ -36,7 +36,7 @@ For source changes, use Update with the previous manifest/map and the new pinned
 
 Before a knowledge mutation, load the package's applicable schema, maintenance, state, evidence, and quality rules. If they cannot be located, explain the missing dependency; do not invent the workflow. These local instructions still support read-only navigation and answers.
 
-For frozen candidates, load docs/snapshot-binding.md and verify the stable registry reference, expected digest, payloads, and reconstructed tree at each independent gate and whenever execution resumes. For publication/retry, load docs/publication-recovery.md, inspect durable progress plus actual target history, and perform only missing authorized actions. Preserve bundle IDs and bytes when moving records to a verified archive.
+For frozen candidates, load docs/snapshot-binding.md and verify the stable registry reference, expected digest, payloads, and reconstructed tree at each required gate and whenever execution resumes. For publication/retry, load docs/publication-recovery.md, inspect durable progress plus actual target history, and perform only missing authorized actions. Preserve bundle IDs and bytes when moving records to a verified archive.
 
 ### Checks and publication
 
