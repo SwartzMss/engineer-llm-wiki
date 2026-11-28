@@ -34,7 +34,7 @@ Support CMake Graphviz DOT as optional build-target dependency evidence when CMa
 
 ## ADR-006: Strict knowledge quality gate
 
-**Status:** Accepted for v0.1.0
+**Status:** Superseded by ADR-029 for Review execution mode; source-evidence, Lint, and human-approval requirements remain accepted
 
 Require source evidence, structural/provenance Lint, independent LLM review in a separate context, and human approval. BLOCKER or MAJOR findings prevent PASS. A numeric score cannot override critical factual/evidence failures. A missing required check is NOT RUN and blocks progression.
 
@@ -66,7 +66,7 @@ Maintain a reverse map from Wiki page to Claim IDs, source repositories/revision
 
 **Status:** Accepted for v0.1.0
 
-Human approval binds to the exact candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, Lint report, and independent Review report. Any material change invalidates approval. Publication is a separate explicitly authorized action.
+Human approval binds to the exact candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, Lint report, and AI Review report. Any material change invalidates approval. Publication is a separate explicitly authorized action.
 
 ## ADR-012: Preserve human edits and immutable audit history
 
@@ -274,3 +274,22 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - If an external analysis tool is explicitly used, record its name/version and artifact locator as optional derived-tool provenance in the Evidence record; original source remains authoritative.
 
 **Consequences:** Source investigation and knowledge production form one continuous workflow. The core remains repository-first and question-driven, while deeper code understanding is available without a separate Skill or additional runtime infrastructure.
+
+
+## ADR-029: Same-context AI Review with explicit human approval
+
+**Status:** Accepted
+
+**Context:** The earlier Review contract required a fresh isolated Subagent invocation. The current implementation is Skill/Prompt-first and does not assume that an IDE host can create another conversation or prove context isolation. The mandatory Subagent requirement therefore contradicted the current entry Skill and Review Skill, while the same-context AI Review mode had already become the documented default.
+
+**Decision:**
+- After a required Lint PASS, the current Coding Agent performs a deliberate AI Review phase in the same conversation/context used for generation.
+- Do not require or automatically delegate a Subagent, second conversation, separate model invocation, external orchestration service, or context-isolation capability.
+- The AI Review must re-open the exact candidate, pinned source evidence, relevant accepted pages, and prior findings. It must challenge generation conclusions rather than repeat the generation summary.
+- Every AI Review report records `review_mode: same_context_self_review`, `same_context_as_generation: true`, and `independent_verification: false`. It must disclose that it is a self-review and must not claim independent verification.
+- If AI Review is requested but not performed or its report fails scope/snapshot validation, record execution as `NOT_RUN` or `INVALID`, leave the decision null, keep the Change Set at `pending_llm_review`, and block progression.
+- Human Review/Approval remains a separate mandatory decision on the exact bound Change Set. AI Review PASS never approves or authorizes publication.
+- Snapshot Binding remains mandatory for exact candidate/source identity across Lint, AI Review, Human Approval, and Publication. Snapshot integrity does not imply reviewer independence.
+- Retain earlier ADR text as decision history. This ADR is authoritative for the current Review execution mode.
+
+**Consequences:** The default workflow is portable across IDE hosts and does not depend on multi-agent orchestration. It preserves deliberate semantic challenge, evidence reopening, immutable snapshot binding, and human governance while accurately disclosing the limits of same-context review.
