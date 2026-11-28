@@ -99,7 +99,7 @@ A version-2 Evidence record contains:
 
 A Locator contains `type` (Adapter-defined locator type) and `value` (Adapter-defined scalar or structured payload).
 
-For the Git Adapter, a line-range locator may look like:
+For the Git Adapter, `git.line_range` uses the following canonical payload:
 
 ```yaml
 locator:
@@ -109,6 +109,8 @@ locator:
     start_line: 12
     end_line: 24
 ```
+
+Its required fields are `path` (a non-empty repository-relative path), `start_line`, and `end_line` (integers, not strings or booleans). Line numbers are 1-based and both endpoints are inclusive: `1 <= start_line <= end_line <=` the number of lines in the exact revision's text blob. A final unterminated line counts as a line. Reject absolute paths, parent-directory traversal, missing files, unreadable/non-text content, and out-of-bounds ranges; do not clamp ranges or follow a locator to another revision. The string field `range` is not an alias and must not be silently converted. Invalid payloads fail structural validation; unavailable access to an otherwise valid source is reported separately as PARTIAL.
 
 The Git Adapter may define other locator types for symbols, configuration keys, or generated artifacts. Other Adapters define their own locator types and payloads. The Core stores and binds the payload but does not reinterpret it.
 

@@ -45,4 +45,12 @@ A separate read-only contract review found consistent candidate-only, determinis
 
 ## Scope
 
+### Additional manual publication regression cases
+
+These cases require full Page-Source Map fixtures beyond the existing recovery generator; they have not been executed by the historical run above.
+
+- Publish a candidate page with a matching v2 Map entry. The bound plan must transition both statuses from candidate to accepted in one finalization commit; assert all other Map fields and unrelated entries are unchanged.
+- Omit the Map transition from the plan, supply duplicate/missing page-ID matches, or alter its before-value: block finalization/receipt completion rather than adding an unreviewed transition.
+- Resume after that finalization commit but before receipt completion: verify page, Map, Change Set, and index consistency before completing the receipt; retry must not create another commit.
+
 The exercise covers a fresh session resolving relative handoff paths, patch-backed reconstruction, automatic Case B corruption/no-publication checks, Case A publication interruption, and completed-operation retry. Fresh-session recovery does not require an independent Review context; the AI Review phase runs inside the Lint Skill. Real remote concurrency, crash injection at every checkpoint, credential expiry/revocation, and a real repository's full generation/review/publication workflow remain outside this exercise. Temporary storage is appropriate for this test only; production records require the durable registry and archive contract.

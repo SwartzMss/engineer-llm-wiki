@@ -26,13 +26,21 @@ This is a manual acceptance matrix for `skills/wiki-query/SKILL.md` and `skills/
 | QUP-010 | User explicitly asks to save a query finding | Relevant domain Profile(s) | Route to Query Capture in `wiki-update`; create a new candidate Change Set and capture record, reuse original Evidence, then run ordinary Lint / AI Review and approval gates. |
 | QUP-011 | A Source revision changes and affected Pages contain Code and Spec / Design perspectives | `code` + `spec-design`; add `architecture-synthesis` only if affected relationships require it | Map changed locators through Evidence and Page-Source Map, revalidate each perspective independently, and do not relabel existing Claims. |
 | QUP-012 | Source changes but Adapter revision comparison is unavailable or incomplete | Profiles of affected knowledge | Treat impact as unknown; broaden the smallest safe revalidation scope or report PARTIAL / BLOCKED. Never claim no impact. |
-| QUP-013 | Page-Source Map is missing or incomplete | Profiles of affected knowledge | Report impact analysis PARTIAL; do not assume unlisted Pages are unaffected. |
+| QUP-013 | Page-Source Map exists and is structurally valid but dependency/page coverage is incomplete | Profiles of affected knowledge | Report impact analysis PARTIAL and broaden inspection; reconstruct only inspected coverage in the candidate. Unresolved required coverage blocks full Lint PASS and human approval. |
 | QUP-014 | Existing knowledge has no recoverable Profile attribution and its semantics are materially ambiguous during Update | No guessed Profile | Leave affected semantic Claims stale and report PARTIAL / BLOCKED pending clarification. Do not silently reclassify. |
 | QUP-015 | Human edits overlap semantically with proposed Update | Profiles of affected knowledge | Stop affected Page writes and report conflict; preserve both versions. |
 | QUP-016 | Run Update on supported Git-backed Sources containing readable Spec / Design material | `spec-design` or combined set as required | Generic Update can revalidate and update the Profile-appropriate knowledge; no external non-Git capability is implied. |
 | QUP-017 | Run unified Lint after Update | IDs recorded in Update Report | `wiki-lint` loads only the Profile guidance actually applied and checks the Change Set's Source / Page scope against the Update Report. |
 
 ## Pass criteria
+
+Additional regression cases:
+
+| ID | Scenario | Expected behavior |
+|---|---|---|
+| QUP-018 | Map file is absent, malformed, or uses an unsupported version | Update reports INVALID before any write. Restore/reconstruct through a separately authorized workflow before retrying. An empty replacement map is not proof of coverage. |
+| QUP-019 | C1 published A and B; C2 publishes a replacement of A only | A belongs to C2; B retains C1 ownership and its valid receipt. C1 stays published. Query can still serve B without transferring it into C2. |
+| QUP-020 | Later published replacements remove the last current accepted/stale page owned by C1 | C1 may become superseded; retain its receipts. A historical query resolves the earlier snapshot's ownership and publication state. |
 
 - Query selects Profiles by the question's knowledge objective, not by Source type, extension, path, or repository presence.
 - Query reads accepted / published Wiki knowledge first and remains read-only by default.

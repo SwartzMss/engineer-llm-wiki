@@ -15,6 +15,10 @@ transitions:
     selector: frontmatter.content_status
     before: candidate
     after: accepted
+  - path: wiki/_meta/page-source-map.yaml
+    selector: pages[page_id=<page-id>].content_status # declarative unique-ID selector, not executable code
+    before: candidate
+    after: accepted
   - path: wiki/_meta/changes/<change-id>/change-set.yaml
     selector: status
     before: <actual-frozen-change-status>
@@ -39,6 +43,6 @@ artifacts:
     destination_path: <exact-wiki-archive-path>
 ```
 
-Enumerate every additional required field transition, record-reference insertion, and artifact copy. An omitted path/field is not authorized by this template. For `publication_record_ref`, bind a stable locator allocated before side effects; `after_from` may resolve only `observed_content_commit` or named prebound IDs/locators. No arbitrary executable expressions or broad path wildcards. Index transitions preserve summaries and unrelated rows. Record any expected missing destination as such; conflicting existing bytes stop the operation.
+Enumerate every additional required field transition, record-reference insertion, and artifact copy. For each page status transition, include the matching Map status transition by unique page ID; preserve all other Map bytes and reject missing/duplicate matches or unexpected before-values. The selector denotes exact matching of the `page_id` field, not evaluation of an expression. An omitted path/field is not authorized by this template. For `publication_record_ref`, bind a stable locator allocated before side effects; `after_from` may resolve only `observed_content_commit` or named prebound IDs/locators. No arbitrary executable expressions or broad path wildcards. Index transitions preserve summaries and unrelated rows. Record any expected missing destination as such; conflicting existing bytes stop the operation.
 
 Gate/approval artifacts created after candidate freeze are stored outside it. The plan may declare their exact destination and bound role/ID before bytes exist; resolve their digests in the separate immutable publication authorization record before publication. A null digest is permitted only for the declared lint_report or human_decision role, never for immutable_payload. Never use this provision for page bodies, claims, evidence, arbitrary file additions, the authorization's own digest, or mutable progress. Those later execution records remain external and may be mirrored in a subsequent audit operation. A changed destination/role or knowledge scope needs renewed review/approval.

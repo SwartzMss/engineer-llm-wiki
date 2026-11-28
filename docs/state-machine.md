@@ -116,7 +116,9 @@ Canonical values:
 | approved → published | Human explicitly authorizes publication; the exact approved candidate is published; its durable publication receipt is completed and verified against the target history |
 | approved → approval_stale | A bound revision, diff, scope, or relevant source changes |
 | approval_stale → draft | Impact is re-evaluated and a new candidate is prepared |
-| published → superseded | A later accepted revision replaces it |
+| published → superseded | Published replacements cover all remaining page versions owned by this Change Set; no current accepted or stale page still names it as owner |
+
+Supersession is evaluated at page-version granularity before changing a batch's state. If C1 publishes pages A and B and C2 later replaces only A, A belongs to C2 while B still belongs to C1; C1 remains published. Do not transfer B's ownership or invalidate its receipt merely to retire C1. Only retire C1 after no current accepted or stale page version depends on its ownership. Historical queries resolve states and receipts at the requested Wiki snapshot.
 
 ### Review execution status and run outcome
 

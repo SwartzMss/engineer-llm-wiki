@@ -20,6 +20,12 @@ The repository supports exactly one storage generation: Source Manifest v4, Evid
 
 ## Assertions
 
+Git line-range regression cases (manual, not recorded execution):
+
+- A three-line text blob with an unterminated final line accepts integer `start_line: 1` / `end_line: 3` and returns all three lines.
+- Reject zero/negative, reversed, out-of-bounds, string, or boolean line numbers, absolute/traversing paths, and the unsupported `range: "1-3"` alias. Do not clamp or convert.
+- Reopening uses the pinned revision even if the current checkout has different line contents/counts. Unavailable access reports PARTIAL; malformed payloads fail validation.
+
 - Source Manifest has exactly `schema_version: 4`; Evidence records have exactly `schema_version: 2`; Page-Source Map has exactly `schema_version: 2`.
 - Source IDs are unique; Revision IDs are unique within each Source.
 - An accessible, inspected Source has at least one selected revision.
