@@ -153,7 +153,7 @@ Every Wiki workspace MUST use this single storage contract:
 - Evidence: `schema_version: 2`;
 - Page-Source Map: `schema_version: 2`.
 
-Init, Ingest, Query, Update, and Lint validate the complete contract before relying on these records. A missing, unsupported, or mismatched schema version is INVALID: stop, identify the offending record, and do not guess, auto-repair, convert, or fall back to another generation. This repository provides no legacy reader or V3-to-V4 migration workflow.
+Init, Ingest, Query, Update, and Lint validate the required artifacts before relying on them. The Source Manifest and Page-Source Map must exist and use their exact versions. The Evidence collection may contain zero records; when records exist, every Evidence record must use schema version 2. A missing required artifact, missing version field on an existing record, unsupported version, or mismatched record is INVALID: stop, identify the offending artifact, and do not guess, auto-repair, convert, or fall back to another generation. This repository provides no legacy reader or V3-to-V4 migration workflow.
 
 Future schema changes may increment these identifiers when the format actually changes. Supporting an older generation is a separate product decision, not an automatic requirement.
 

@@ -113,7 +113,7 @@ Canonical values:
 | pending_human_review → approved | Human records approve for the exact snapshot |
 | pending_human_review → rejected | Human records reject |
 | human_changes_requested → draft | Requested changes are accepted for implementation |
-| approved → published | Human explicitly authorizes publication and the exact approved candidate is published |
+| approved → published | Human explicitly authorizes publication; the exact approved candidate is published; its durable publication receipt is completed and verified against the target history |
 | approved → approval_stale | A bound revision, diff, scope, or relevant source changes |
 | approval_stale → draft | Impact is re-evaluated and a new candidate is prepared |
 | published → superseded | A later accepted revision replaces it |
@@ -180,7 +180,7 @@ Only an authorized human can create a human decision. AI Review PASS is a recomm
 
 Invariants:
 - No candidate content is treated as accepted knowledge before publication.
-- For new publications carrying publication_record_ref, even accepted/published labels remain unexposed until the matching external receipt is completed and verified against actual Git state. Publication progress uses booleans/commit observations, not new canonical states; see docs/publication-recovery.md.
+- Every published change must carry a `publication_record_ref`. Accepted/published labels alone never make knowledge queryable: Query verifies the matching binding, completed receipt, and observed finalization commit against actual target history. Withhold a change whose receipt is missing, incomplete, or invalid; unrelated verified published knowledge remains queryable. Publication progress uses booleans/commit observations, not new canonical states; see docs/publication-recovery.md.
 - Query defaults to accepted/published knowledge only.
 - Query capture is a new draft Change Set using the same gates, including when source revisions are unchanged. Index visibility reflects page/change state; a log event never grants approval or publication. See docs/wiki-maintenance.md for read-only query logging and frozen-snapshot handling.
 - Rejected candidates and prior reports are retained as immutable audit history.

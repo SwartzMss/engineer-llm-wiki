@@ -330,7 +330,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-032: Adopt a source-neutral Core record model
 
-**Status:** Accepted
+**Status:** Partially superseded by ADR-033
 
 **Context:** ADR-027 and ADR-030 made Repository the default analysis boundary for the then Code-only product. The project is now being generalized to support multiple kinds of engineering sources and Knowledge Profiles. Keeping `repository_id`, `commit`, and `path` as mandatory Core fields would make every future Adapter inherit Git semantics. Replacing them without a compatibility plan would also invalidate existing Wiki workspaces, Evidence, Page-Source Maps, and approval bindings.
 
@@ -342,12 +342,12 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
   - **Knowledge Profiles** own domain questions, optional concepts, relationships, and extraction guidance.
 - Use `source_id`, `revision_id`, and Adapter-defined `locator` as the shared provenance envelope. The Core does not impose a fixed source-kind list, file-format allowlist, parser, or locator enum.
 - New Wiki workspaces use Source Manifest schema v4, Evidence schema v2, and Page-Source Map schema v2.
-- Preserve the current repository-oriented Manifest v3, unversioned legacy Evidence shape, and Page-Source Map v1 as a supported legacy mode. Do not silently rewrite existing workspaces or mix schema generations.
+- Original legacy compatibility decision (superseded by ADR-033): preserve the repository-oriented Manifest v3, unversioned legacy Evidence shape, and Page-Source Map v1 as a supported mode. This is historical context only; it is not current supported behavior.
 - Original migration decision (superseded by ADR-033): migrate a legacy workspace through a candidate Change Set while preserving Source IDs, Revision IDs, Claim IDs, Evidence IDs, accepted history, and human edits.
 - The currently executable Adapter remains Git. Git full commit SHAs and repository-relative paths are Git Adapter semantics, not universal Core fields. Non-Git Adapters are not implied by this schema change.
 - Existing Code Profile concepts such as Repository, Module, Component, and `scope_type: repository` remain valid domain concepts. They do not define the shared Core provenance schema.
 
-**Consequences:** New workspaces can use a common provenance contract without changing the current Git-only runtime boundary. Existing v3 workspaces remain usable and can be migrated deliberately. The source model is extensible without prematurely selecting concrete source formats, parsers, or a large universal domain schema. This ADR supersedes the default Core data-model choice in ADR-030; ADR-030's Code Profile guidance remains valid within the Code Profile.
+**Consequences:** The source-neutral Core can support multiple source types without changing the current Git-only runtime boundary or prematurely selecting concrete source formats, parsers, or a large universal domain schema. Only Manifest v4 / Evidence v2 / Page-Source Map v2 are supported; V3 legacy workspaces are unsupported and no migration path is provided, as decided by ADR-033. This ADR supersedes the default Core data-model choice in ADR-030; ADR-030's Code Profile guidance remains valid within the Code Profile.
 
 
 ## ADR-033: Use one canonical Source Model before first Wiki rollout
