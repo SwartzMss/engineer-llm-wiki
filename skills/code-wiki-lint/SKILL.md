@@ -1,19 +1,29 @@
 ---
 name: code-wiki-lint
-description: Validate Code Wiki structure, repository provenance, Claim-Evidence records, Page-Source Map, links, relationships, and workflow state.
+description: Run the complete Code Wiki quality gate: deterministic structure/provenance checks followed by same-context AI semantic review.
 ---
 
 # code-wiki-lint
 
 ## Goal
 
-Perform a deterministic structural and provenance audit of a candidate Code Wiki. Validate what the candidate declares and references; do not require a fixed set of entity types or pages.
+Run the complete quality gate for a candidate Code Wiki through one entry point.
+
+Lint consists of two ordered internal phases:
+1. **Deterministic Lint** — validate structure, schema, provenance, evidence references, mappings, links, and workflow state.
+2. **AI Review** — after Deterministic Lint PASS, critically re-open the exact candidate and pinned source evidence to challenge factual correctness, evidence fit, omissions, scope, and contradictions.
+
+Both phases run by default in one invocation of this Skill and produce one unified Lint Report. AI Review is a same-context self-review by the current Agent, not independent verification.
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, and docs/language-policy.md. Use references/lint-report-template.md.
+Follow docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md.
 
-Follow docs/wiki-maintenance.md for administrative-file validation.
+Use:
+- references/lint-report-template.md for the single combined report;
+- references/ai-review-checklist.md for the internal AI Review phase.
+
+Follow docs/snapshot-binding.md to verify the exact candidate before relying on frozen-snapshot data.
 
 ## Inputs
 
@@ -21,14 +31,27 @@ Follow docs/wiki-maintenance.md for administrative-file validation.
 - Source Manifest with repository IDs and pinned commits.
 - Claim-Evidence records.
 - Page-Source Map.
-- Change Set and declared repository scope.
+- Change Set and declared repository/page scope.
 - Pinned source repositories or source locator access when available.
+- Snapshot binding reference and expected digest when the candidate is frozen.
 
-Missing required inputs make affected checks FAIL or NOT RUN/PARTIAL according to whether the missing input is a schema violation or an unavailable capability.
+Missing required inputs make affected deterministic checks FAIL or PARTIAL according to whether the missing input is a schema violation or an unavailable capability. A missing/corrupt/mismatched snapshot binding blocks any phase that relies on that frozen candidate.
 
-## Checks
+## Execution
 
-### 1. Repository provenance
+### 0. Establish scope and snapshot
+
+1. Confirm the requested candidate, Change Set, repository/page scope, and any explicit stop boundary.
+2. Freeze or resolve the candidate snapshot. Verify its binding and exact source revisions under docs/snapshot-binding.md before using frozen records.
+3. Keep the candidate and source repositories read-only. Do not repair files, change branches, or modify Git metadata during this Skill.
+
+A candidate-only request stops before this Skill. If the user explicitly requests **deterministic-only Lint**, run Phase 1 only, mark AI Review execution NOT_RUN, and clearly state that the complete quality gate did not pass and the candidate is not ready for human approval or publication.
+
+### Phase 1. Deterministic Lint
+
+Run the full required deterministic checks for the declared scope.
+
+#### 1. Repository provenance
 
 - Source Manifest exists and conforms to the current schema.
 - Every referenced repository ID resolves.
@@ -38,7 +61,7 @@ Missing required inputs make affected checks FAIL or NOT RUN/PARTIAL according t
 - Applicable AGENTS.md inventory is recorded where Init performed it.
 - No credentials, tokens, private keys, or sensitive payloads are copied.
 
-### 2. Page and metadata integrity
+#### 2. Page and metadata integrity
 
 - Every substantive page has stable ID, title, type, content status, owning Change Set, and source revisions as required by docs/wiki-schema.md.
 - Optional entity types are validated only when present.
@@ -46,7 +69,7 @@ Missing required inputs make affected checks FAIL or NOT RUN/PARTIAL according t
 - No empty placeholder sections or unsupported entity references.
 - IDs are unique and all declared references resolve.
 
-### 3. Claim-Evidence integrity
+#### 3. Claim-Evidence integrity
 
 - Every material factual Claim is atomic, scoped, and has a valid status.
 - Every non-unknown material Claim has one or more Evidence references.
@@ -56,7 +79,7 @@ Missing required inputs make affected checks FAIL or NOT RUN/PARTIAL according t
 - Unknown Claims identify the missing evidence or unresolved question.
 - Stale or contradicted Claims are not presented as current facts.
 
-### 4. Page-Source Map and incremental update
+#### 4. Page-Source Map and incremental update
 
 - Every substantive page has one matching Page-Source Map entry.
 - Page ID/path/type/content status and Claim IDs match.
@@ -65,14 +88,14 @@ Missing required inputs make affected checks FAIL or NOT RUN/PARTIAL according t
 - Stale evidence propagates to affected Claims and pages.
 - Approval binding matches the candidate diff, Wiki revision, Manifest, and relevant source revisions.
 
-### 5. Relationships and optional entities
+#### 5. Relationships and optional entities
 
 - Every relationship has resolvable endpoints, explicit type/direction, evidence, and status.
 - Relationship semantics are not conflated (for example build dependency vs runtime dependency).
 - Optional Module, Component, Interface, Workflow, Configuration Variant, and Diagram artifacts are validated when present, but their absence is never a failure.
 - No runtime behavior is inferred from directory names, build graphs, or symbol names alone.
 
-### 6. Links, navigation, and state
+#### 6. Links, navigation, and state
 
 - Internal Markdown links resolve.
 - Index covers substantive pages once with working links, summaries, and accurate candidate/accepted/published status.
@@ -81,24 +104,88 @@ Missing required inputs make affected checks FAIL or NOT RUN/PARTIAL according t
 - Wiki-local AGENTS.md, index, log, package provenance, and snapshot-isolation rules follow docs/wiki-maintenance.md.
 - Query-capture scope and evidence are validated when applicable.
 
-### 7. Sensitive data
+#### 7. Sensitive data
 
 - Scan candidate content and excerpts for credentials, private keys, tokens, personal data, and sensitive payloads.
 - Redacted evidence keeps the locator but not the secret value.
 
-## Result semantics
+#### Phase 1 result and stop conditions
 
-- PASS: all required checks ran and passed for the declared repository/change scope.
-- FAIL: a deterministic check found a schema, provenance, evidence, link, or state violation.
-- PARTIAL: required source or validation capability was unavailable, or the declared scope was only partially inspected.
-- NOT RUN: a check was not executed; explain why and whether it blocks progression.
+- **PASS:** all required deterministic checks ran and passed. Continue automatically to Phase 2 in this same Skill invocation.
+- **FAIL:** a deterministic check found a required structural, schema, provenance, evidence, link, or state violation. Record findings and stop; do not run AI Review against a candidate that has not passed deterministic validation. The candidate must be corrected and the complete Lint Skill rerun.
+- **PARTIAL:** a required source or validation capability was unavailable or scope was only partially inspected. Record exact limitations and stop; do not claim overall PASS.
+- **NOT RUN:** a required deterministic check was not executed. Explain why; it blocks progression.
 
-Do not infer repository completeness from the number of pages or entities. Completeness is relative to the declared task and acceptance criteria, not exhaustive enumeration of all code.
+### Phase 2. AI Review
 
-## Outputs
+Run this phase automatically after Phase 1 PASS. Do not ask the user to invoke another Skill.
 
-- Lint Report with check-by-check results and exact findings.
-- Explicit NOT RUN / PARTIAL checks and their impact.
-- Recommendation: PASS / FAIL / PARTIAL.
+#### Review mode
 
-Lint is read-only and does not approve or publish the candidate.
+- Record review_mode: same_context_self_review.
+- Record same_context_as_generation: true and independent_verification: false.
+- This is the same Agent context that generated or updated the candidate. Do not claim independent verification.
+- Switch to a critical reviewer stance. Treat all generator-authored descriptions and claims as untrusted hypotheses.
+- Remain read-only. Do not fix candidate files, approve, publish, merge, or modify Git state.
+
+#### Review package
+
+Use the exact candidate Wiki snapshot/diff and base commit, verified snapshot binding, Source Manifest and full source revisions, Claim-Evidence mapping, Page-Source Map, relevant source excerpts/locators, related accepted pages, and previous findings/dispositions.
+
+Re-open the actual candidate and source locations at the pinned revisions. Do not rely only on generation summaries, prior answers, comments, filenames, or directory names.
+
+#### Review procedure
+
+Use references/ai-review-checklist.md and review completeness against the declared repository/question scope and task-specific acceptance criteria. Do not flag absent optional entities or pages unless required by the declared scope or their omission leaves a material claim unsupported.
+
+1. Enumerate material Claims and relationships in the changed scope.
+2. Resolve each cited source against the exact pinned commit.
+3. Verify that evidence supports the exact wording, scope, relationship type, and direction.
+4. Challenge broad terms such as always, never, all configurations, required, and guaranteed.
+5. Inspect relevant implementations, callers/callees, feature guards, build options, runtime configuration, error paths, tests, and variants when applicable.
+6. Check lifecycle, interfaces, dependencies, communication paths, and execution ordering only where relevant to the declared scope.
+7. Check Claim status against Evidence status and source freshness.
+8. Check Page-Source Map coverage and whether affected dependent pages are included.
+9. Check that human edits, accepted content, approval records, and Change Set state have not been overwritten or reused for another snapshot.
+10. Compare related pages for contradictions, duplicate concepts, stale claims, and unsupported generalizations.
+11. Check index summaries and page/change visibility against the candidate snapshot. For Query Capture, verify new findings against original evidence; the generator's prior answer is not evidence.
+12. Return concise, verifiable findings with exact Claim ID, page/locator, source evidence, problem, severity, and required correction.
+
+#### Severity and decision
+
+- **BLOCKER:** fabricated evidence, major false architecture, unsupported security assertion, or false material runtime relationship.
+- **MAJOR:** material claim without adequate evidence, incorrect configuration/variant scope, major lifecycle/interface omission, broken provenance, or approval/state integrity failure.
+- **MINOR:** weak locator, small inconsistency, or missing non-critical detail.
+- **INFO:** optional improvement or follow-up investigation.
+
+Decision:
+- **PASS:** no BLOCKER or MAJOR findings; material claims are supported and correctly scoped.
+- **REVISE:** fixable issues remain. Return findings to the generation/update workflow; fix them and rerun the complete Lint Skill against the new candidate.
+- **REJECT:** fundamental reliability problems exist. Preserve the report and terminate the current Change Set.
+
+A numeric score cannot override a BLOCKER or MAJOR finding. A required scope that could not be inspected prevents PASS and must be disclosed.
+
+#### AI Review execution failure
+
+If this phase is not performed, interrupted, or its output fails scope/snapshot validation:
+- execution status is NOT_RUN or INVALID;
+- AI Review decision is null;
+- Change Status remains pending_llm_review;
+- run outcome is BLOCKED;
+- the unified Lint Report must explain the failure;
+- do not proceed to human approval.
+
+### Unified output
+
+Use references/lint-report-template.md. The single Lint Report must contain:
+- deterministic check-by-check results and findings;
+- AI Review execution metadata, same-context limitation, reviewed scope, findings, triage, and PASS / REVISE / REJECT decision;
+- exact candidate/source snapshot binding and source revisions;
+- explicit NOT RUN / PARTIAL checks and their impact;
+- overall quality-gate recommendation and next safe action.
+
+The overall quality gate is PASS only when Phase 1 is PASS and Phase 2 execution is COMPLETED with AI Review decision PASS. A deterministic-only result, AI Review NOT_RUN/INVALID, PARTIAL scope, REVISE, or REJECT is not an overall PASS.
+
+## Authority boundary
+
+Lint and its AI Review phase are read-only. The Skill does not approve, merge, publish, or modify the candidate. Human approval is a separate mandatory gate, and publication requires separate explicit authorization.
