@@ -140,12 +140,12 @@ claims:
     scope_id: sample-repo
     status: verified
     evidence_refs:
-      - evidence_id: ev.telemetry.init.001
+      - evidence_id: ev.sample.config.001
         relation: supports
     limitations: "仅适用于记录的 source revision。"
 
 evidence:
-  - evidence_id: ev.telemetry.init.001
+  - evidence_id: ev.sample.config.001
     repository_id: sample-repo
     commit: "<40-character-full-commit-sha>"
     path: "config/service.yaml"
