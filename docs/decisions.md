@@ -40,50 +40,35 @@ Claim status、Evidence status、Change Set status、LLM Review decision、Human
 
 Every material factual statement is an atomic Claim with explicit scope and links to specific Evidence records. Page-level bibliographies alone are insufficient. Evidence is pinned to repository, full commit SHA, path, locator, evidence type, and profile scope.
 
-## ADR-010: Page-Source Map for incremental updates
+## ADR-010：通过 Page-Source Map 支持增量更新
 
-**Status:** Accepted for v0.1.0
+**状态：** v0.1.0 已接受
 
-Maintain a reverse map from Wiki page to Claim IDs, source repositories/revisions/paths, and dependent pages. Source changes invalidate only affected claims/pages when impact can be demonstrated; otherwise broaden review conservatively.
+维护从 Wiki 页面到 Claim ID、来源仓库 / Revision / 路径以及下游依赖页面的反向映射。当能够证明影响范围时，来源变化只使受影响的 Claims / 页面失效；否则应保守地扩大审核范围。## ADR-011：批准必须绑定精确候选快照
 
-## ADR-011: Approval binds to exact candidate snapshot
+**状态：** v0.1.0 已接受
 
-**Status:** Accepted for v0.1.0
+人工批准必须绑定精确的候选 Wiki commit 或 Diff 摘要、基础 commit、变更页面范围、Source Manifest 版本 / 摘要、相关来源 Revision、Lint 报告和 AI Review 报告。任何实质性变化都会使批准失效。发布是需要单独明确授权的操作。## ADR-012：保留人工编辑和不可变审计历史
 
-Human approval binds to the exact candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, Lint report, and AI Review report. Any material change invalidates approval. Publication is a separate explicitly authorized action.
+**状态：** v0.1.0 已接受
 
-## ADR-012: Preserve human edits and immutable audit history
+AI 更新不得覆盖人工编辑。语义上存在重叠的变更必须停止，并交由人工解决冲突。被拒绝的候选和此前的 Review / 决策记录必须保留在审计历史中。修正已发布内容时，应创建新变更或 revert commit，不得改写历史。## ADR-013：明确表示部分失败
 
-**Status:** Accepted for v0.1.0
+**状态：** 通用部分失败处理已接受；可选 CMake DOT 的行为已由 ADR-027 替代
 
-AI updates must not overwrite human edits. Overlapping semantic changes stop for human conflict resolution. Rejected candidates and prior review/decision records remain in audit history. Correct published content through a new change or revert commit, not history rewriting.
+可以分别处理相互独立的仓库，但必须报告无法访问或执行失败的范围。PARTIAL / BLOCKED 运行不得视为完整的 System 知识，也不得发布。仅仅可选 CMake DOT 失败，不应阻塞无关工作。## ADR-014：有界且可续接的仓库 Ingest
 
-## ADR-013: Partial failure is explicit
+**状态：** Process 专属任务规划部分已由 ADR-027 替代；Task Record 频率已由 ADR-025 替代；Checkpoint / resume 细节已由 ADR-023 替代
 
-**Status:** Accepted for general partial-failure handling; optional CMake DOT behavior superseded by ADR-027
+Ingest 验证来源身份，围绕工程关注点规划有界 Analysis Task，只读取任务相关的来源范围，并为每个已完成或部分完成的任务持久化 Task Report。Checkpoint 仅用于多任务 / 长时间运行、执行中断或恢复场景，不作为每次短任务都必须执行的记账步骤。不得机械地按文件拆分任务。恢复时，先验证固定的来源 Revision 和 Wiki 候选 / 基础版本，再复用结果。Process Integration 优先使用持久化报告，仅在需要时定向重新读取来源。宿主原生隔离 Subagent 可以执行相互独立的 Ingest 任务；可移植默认方式仍为顺序执行。ADR-022 进一步将初始仓库发现交给 Init，并定义 Snapshot 复用。本工作流不引入自建运行时、Token 服务、数据库或 AST 依赖。## ADR-015：有界 Ingest 的顺序 Session 交接
 
-Independent repositories may be processed separately, but inaccessible or failed scopes must be reported. PARTIAL/BLOCKED runs cannot be treated as complete System knowledge or published. Optional CMake DOT failure alone does not block unrelated work.
+**状态：** 已由 ADR-023 替代
 
-## ADR-014: Bounded and resumable repository ingestion
+大型 Ingest 运行可能超过单个模型上下文的持续时间。因此，工作流支持由新的模型上下文顺序执行多个 Session，并使用持久化 Task Report、带版本的 Checkpoint、Handoff Note 和最小 Context Pack。Skill 不假设自己能够创建新的 IDE / 聊天对话；当宿主不具备该能力时，Skill 写入交接产物、输出恢复指令，并停止等待用户开启新对话。Session Handoff 不等于 Subagent 委派，也不能作为强制独立 Review 门禁的替代方案。自动上下文压缩仍可能发生；正确性必须依赖持久化产物，而不是聊天历史。## ADR-016：可移植的 Wiki 维护与 Query Capture
 
-**Status:** Partially superseded by ADR-027 for Process-specific task planning; Task Record frequency superseded by ADR-025; Checkpoint/resume details superseded by ADR-023
+**状态：** 已接受；根据 ADR-027，Process / System 页面类型为可选项
 
-Ingest validates source identity, plans bounded Analysis Tasks by engineering concern, reads only task-relevant source ranges, and persists a Task Report for every completed or partial task. A compact Checkpoint is used for multi-task/long-running work, interruption, or resume rather than as mandatory bookkeeping for every short run. Tasks are not split mechanically by file. Resume verifies pinned source revisions and the Wiki candidate/base before reusing results. Process Integration consumes durable reports first and performs targeted source re-reads only when needed. Host-native isolated Subagents may execute independent Ingest tasks; sequential execution remains the portable default. ADR-022 further assigns initial repository discovery to Init and defines Snapshot reuse. This workflow does not introduce a custom runtime, token service, database, or AST dependency.
-
-
-## ADR-015: Sequential Session Handoff for bounded Ingest
-
-**Status:** Superseded by ADR-023
-
-Large Ingest runs may outlive a single model context. The workflow therefore supports sequential Sessions backed by fresh model contexts, with durable Task Reports, a versioned Checkpoint, a Handoff Note, and a minimal Context Pack. The Skill does not assume it can create a new IDE/chat conversation; when the host lacks that capability, it writes the handoff artifacts, prints a resume instruction, and stops for the user to open a fresh conversation. Session Handoff is not Subagent delegation and is not a fallback for the mandatory independent Review gate. Automatic context compaction may still occur; correctness must rely on persisted artifacts rather than chat history.
-
-## ADR-016: Portable Wiki maintenance and query capture
-
-**Status:** Accepted; Process/System page types are optional under ADR-027
-
-Adapt the configurable LLM Wiki pattern with a destination-root AGENTS.md, a synchronized content index, contextual page links, an append-only operation log, and explicit query-to-Update capture. Keep Process/System entities and source-evidence gates. Source repositories at pinned commits serve as raw sources. Query remains read-only by default; opt-in logging permits log-only writes, and requested answer retention creates a reviewed candidate even when source commits are unchanged. Preserve existing human instructions and history. Operational events never establish knowledge validity and must not mutate frozen review/approval snapshots. See docs/wiki-maintenance.md.
-
-## ADR-017: Repository-scoped Module and Code Knowledge Layer
+采用可配置的 LLM Wiki 模式，包含目标根目录 AGENTS.md、同步内容索引、上下文页面链接、只追加操作日志，以及明确的 Query-to-Update capture 流程。保留 Process / System 实体和来源证据门禁。固定 commit 的来源仓库作为原始来源。Query 默认只读；选择启用日志时只允许写日志；用户要求保留答案时，即使来源 commit 未变化，也要创建经过审核的候选。保留现有人工指令和历史。操作事件不能证明知识有效，也不得修改冻结的审核 / 批准快照。参见 docs/wiki-maintenance.md。## ADR-017: Repository-scoped Module and Code Knowledge Layer
 
 **Status:** Historical; standalone workflow and snapshot portions superseded by ADR-028; optional code-knowledge concepts retained by ADR-027
 
