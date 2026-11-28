@@ -80,7 +80,7 @@ Derived artifacts supplement source evidence; they do not replace it. Verify mat
 - The evidence must support the exact wording, not merely the general topic.
 - Behavior claims should prefer implementation, configuration, and tests over comments or README text.
 - A declaration proves that an interface is declared, not that it is invoked at runtime.
-- Runtime dependency, IPC, and startup-order claims need evidence appropriate to those relationships.
+- Runtime interactions, communication paths, and execution-order claims need evidence appropriate to those relationships.
 - A claim limited to a build, runtime, or deployment variant must state that exact scope and cite evidence inspected for that variant.
 - Do not generalize a finding across variants that were not inspected.
 - Negative claims require a bounded search scope and method. Prefer "No handler was found in the inspected paths at commit X" over a system-wide assertion.
