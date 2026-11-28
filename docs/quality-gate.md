@@ -92,7 +92,7 @@ Human decisions are approve / request_changes / reject. Prepare the review packa
 
 The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, the unified Lint Report (including its deterministic and AI Review sections), the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, code symbol, or relation that passed deterministic checks and AI Review.
 
-Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and report IDs. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
+Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and the unified Lint Report ID/digest. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
 
 ## 10. Publication
 
