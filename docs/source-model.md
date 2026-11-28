@@ -99,7 +99,7 @@ Evidence v2 记录包含：
 
 Locator 包含 \`type\`（由 Adapter 定义的定位类型）和 \`value\`（由 Adapter 定义的标量或结构化载荷）。
 
-Git Adapter 的行范围定位示例：
+对于 Git Adapter，`git.line_range` 使用以下规范载荷：
 
 \`\`\`yaml
 locator:
