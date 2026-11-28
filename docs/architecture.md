@@ -91,7 +91,7 @@ Core does not require a fixed entity taxonomy. One-off findings remain on releva
 
 ## 4. Source Adapters
 
-A Source Adapter encapsulates how one source family is identified, versioned, read, and located.
+A Source Adapter encapsulates how one source family is identified, versioned, read, and located. Its required and optional logical operations, locator-resolution rules, and Skill lifecycle mapping are defined in [Source Model and Adapter Contract](source-model.md#9-source-adapter-operation-contract). These are conceptual responsibilities, not a required API or runtime.
 
 Its responsibilities are:
 
