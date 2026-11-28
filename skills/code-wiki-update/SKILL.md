@@ -31,7 +31,7 @@ Respect an explicit candidate-only or deterministic-only request under docs/skil
 - Current revisions of the selected Sources can be resolved by their Adapter. The currently executable Code workflow uses Git; inspect submodule pins only when Git submodules contribute to the selected scope.
 - Accepted Wiki base and human-edited working state are available.
 - No unresolved user changes will be overwritten.
-- Determine the storage compatibility mode from the Source Manifest before creating candidate changes. In v3 legacy mode, preserve legacy Evidence / Page-Source Map shapes. In v4 mode, write only Evidence v2 / Page-Source Map v2. If the existing Manifest, Evidence, and Page-Source Map disagree, stop without writing and route to explicit migration.
+- Validate the canonical storage contract before creating candidate changes: Manifest v4, Evidence v2, and Page-Source Map v2. If any artifact is missing, unsupported, or mismatched, stop without writing and report INVALID; do not fall back or migrate.
 
 If the previous mapping is missing or incomplete, report impact analysis as PARTIAL and broaden the review scope.
 
@@ -48,7 +48,7 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 9. Compare candidate output with current Wiki and last accepted base. Preserve human changes.
 10. If AI and human edits overlap semantically, stop and report a conflict; do not overwrite either side.
 11. Update only affected Wiki pages and their relevant optional entities. Do not regenerate unrelated pages. If component boundaries materially change or the affected scope is uncertain, broaden review and preserve the prior mapping as history.
-12. Update Source Manifest and Page-Source Map only for Source revisions and pages actually inspected. In v4, add newly inspected revisions as selected and mark prior revisions historical unless they remain selected for an explicit comparison. Retain every historical revision still referenced by Evidence. In v3 legacy mode, preserve the existing record shape.
+12. Update Source Manifest and Page-Source Map only for Source revisions and pages actually inspected. Add newly inspected revisions as selected and mark prior revisions historical unless they remain selected for an explicit comparison. Retain every historical revision still referenced by Evidence.
 13. Assess whether prior approvals are invalidated. Any relevant source, diff, manifest mapping, or scope change makes the approval stale.
 14. Continue through the shared finish.
 
