@@ -168,7 +168,8 @@ evidence:
       type: git.line_range
       value:
         path: "config/service.yaml"
-        range: "12-24"
+        start_line: 12
+        end_line: 24
     evidence_type: configuration
     status: valid
     checked_at: "YYYY-MM-DDThh:mm:ssZ"
