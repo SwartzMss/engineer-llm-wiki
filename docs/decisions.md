@@ -142,7 +142,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-021: Use a minimal core Schema with question-driven extraction
 
-**Status:** Partially superseded by ADR-027 (repository-first core) and ADR-028 (retirement of the Code Analysis Snapshot)
+**Status:** Partially superseded by ADR-027 for Process-specific coverage and ADR-028 for retirement of the Code Analysis Snapshot; its Repository-first Core assumption was later superseded by ADR-032 and ADR-034.
 
 **Context:** The previous Schema catalogued many valid knowledge and workflow entities and supplied detailed templates. Although templates said to omit unsupported sections, the overall model could still be interpreted as a checklist that Init / Ingest should populate comprehensively. This encourages premature extraction, unnecessary fields, empty sections, and one-off schema growth before the actual engineering question is known.
 
@@ -172,7 +172,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Ingest produces the candidate Process knowledge and returns it to the workflow orchestrator. The orchestrator generates the Process Coverage Report when a downstream stage requires it; Lint validates or refreshes the report before evaluating LINT-015. The orchestrator applies Lint, independent Review, Human Approval, and Publication according to the requested execution boundary.
 - Claim/Evidence requirements, Manifest `wiki_coverage`, LINT-015, source pinning, and publication gates remain unchanged.
 
-**Consequences:** Initial knowledge generation is cheaper and more predictable. Init discovery is reused rather than repeated, the first Ingest remains possible without a user prompt, and deeper code understanding grows only when a real Process concern justifies it. See `skills/code-wiki-init/SKILL.md`, `skills/code-wiki-ingest/SKILL.md`, `docs/context-management.md`, and `references/init-report-template.md`.
+**Consequences:** Initial knowledge generation is cheaper and more predictable. Init discovery is reused rather than repeated, the first Ingest remains possible without a user prompt, and deeper code understanding grows only when a real Process concern justifies it. See `skills/wiki-init/SKILL.md`, `skills/wiki-ingest/SKILL.md`, `docs/context-management.md`, and `references/init-report-template.md`.
 
 ## ADR-023: Keep Ingest task state report-based; remove Session lifecycle
 
@@ -230,11 +230,11 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 **Decision:**
 - Make the Analysis Plan the sole Ingest task registry, run-level summary, and normal continuation record.
-- Add execution timing, repository/discovery summary, generated page and Claim/Evidence counts, gaps, and proposed next action to the Analysis Plan. Keep run outcome in the Change Set as its single source of truth.
+- Add execution timing, Source/discovery summary, generated page and Claim/Evidence counts, gaps, and proposed next action to the Analysis Plan. Keep run outcome in the Change Set as its single source of truth.
 - Derive task counts from the task registry; do not store duplicate counts.
 - Keep Detailed Task Records optional and limited to task-specific extraction contracts or partial/blocked/interrupted findings that cannot be preserved in canonical pages and the Analysis Plan.
 - Remove the standalone Ingestion Report template, Change Set report references, and all Skill/documentation requirements to create or consume an Ingestion Report.
-- Keep Init, Ingest, Update, Lint, Review, Human Decision, and Publication records separate where they have distinct lifecycle or authority. Cross-repository synthesis is recorded within Ingest rather than as a separate operation.
+- Keep Init, Ingest, Update, Lint, Review, Human Decision, and Publication records separate where they have distinct lifecycle or authority. Cross-source synthesis is recorded within Ingest rather than as a separate operation.
 - Preserve the Change Set as the authority for source revisions, Wiki base, and Process coverage scope; preserve the Source Manifest as the authority for Process inventory and delivery disposition.
 
 **Consequences:** A normal Ingest run produces one Analysis Plan plus canonical knowledge outputs. Continuation requires reading the Plan and only those optional Task Records it references. Run-level reporting no longer duplicates task state, gaps, or next actions. Claim/Evidence, LINT-015, independent Review, human approval, and publication safeguards are unchanged.
@@ -242,7 +242,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-027: Adopt a repository-first Code Wiki model
 
-**Status:** Accepted; supersedes ADR-002, ADR-003, ADR-005, and the Process-specific coverage portions of ADR-017 for the current workflow.
+**Status:** Partially superseded by ADR-032 and ADR-034: Repository-first is no longer the shared Core / product boundary; removal of mandatory Process coverage and Process-specific schema requirements remains current.
 
 **Context:** The original design assumed a process-oriented embedded/system project, with a fixed platform set, Repository-to-Process mappings, Process coverage dispositions, and System synthesis as the primary knowledge model. That specialization adds mandatory discovery, schemas, tasks, and Lint gates that are unnecessary for an ordinary code repository and makes the Wiki less portable.
 
@@ -260,7 +260,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-028: Fold code investigation into Ingest and Query
 
-**Status:** Accepted
+**Status:** Accepted for Code Profile source investigation; the shared Source / Profile workflow boundary is governed by ADR-032 and ADR-034.
 
 **Context:** A separate Code Analysis Skill, model, provider contract, snapshot, and report duplicated capabilities already required by ordinary repository understanding and engineering Q&A. It also introduced an unnecessary handoff between source investigation and Wiki generation.
 
@@ -273,7 +273,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Remove the standalone Code Analysis Skill, model/provider contracts, and dedicated snapshot/report templates. Do not require AST, parser, compiler, or external analyzer infrastructure.
 - If an external analysis tool is explicitly used, record its name/version and artifact locator as optional derived-tool provenance in the Evidence record; original source remains authoritative.
 
-**Consequences:** Source investigation and knowledge production form one continuous workflow. The core remains repository-first and question-driven, while deeper code understanding is available without a separate Skill or additional runtime infrastructure.
+**Consequences:** Code investigation remains part of the Code Profile's Ingest, Query, and Update work. This does not make Repository the shared Core boundary; the Core remains source-neutral under ADR-032 and ADR-034.
 
 
 ## ADR-029: Same-context AI Review with explicit human approval
@@ -296,7 +296,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-030: General-purpose repository-first product scope
 
-**Status:** Accepted
+**Status:** Superseded by ADR-032 and ADR-034 for shared Core and product scope; its Code Profile-specific repository analysis guidance remains within the Code Profile.
 
 **Context:** The initial project was shaped around a particular embedded/automotive engineering environment. Its fixed operating-system set, Process/System architecture, platform profiles, multi-repository expectations, and build-system examples are not representative requirements for a reusable Code Wiki Skill. ADR-027 already established Repository-first knowledge; this ADR makes the general-purpose product and validation scope explicit.
 
@@ -307,13 +307,13 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Keep Repository, Page, Claim, Evidence, and Page-Source Map as the default knowledge model. Do not require Process, System, Platform Profile, or any other domain-specific taxonomy. Optional concepts may be introduced only when the code and question justify durable value.
 - Do not require a fixed number of repositories, a complete architecture/System Wiki, exhaustive module inventories, or predefined domain-specific questions in POC acceptance criteria.
 - Validate usefulness against the selected repository's real purpose and main code paths, evidence traceability, query usefulness, and the existing Lint / same-context AI Review / human approval / publication boundaries.
-- Preserve prior specialized ADRs and Changelog entries as historical design records. They do not impose current requirements; ADR-027 through ADR-030 define the current general-purpose direction.
+- Preserve prior specialized ADRs and Changelog entries as historical design records. They do not impose current requirements; ADR-027 through ADR-030 describe the historical Code Wiki direction, while ADR-032 through ADR-034 define the current shared Core / Source / Profile direction.
 
 **Consequences:** A representative single-repository POC can validate the core workflow without manufacturing cross-repository architecture or platform metadata. Additional scope is introduced only when a concrete use case demonstrates its value.
 
 ## ADR-031: Make code-wiki-lint the single quality-check entry point
 
-**Status:** Accepted
+**Status:** Superseded by ADR-034 for user-facing Skill naming; the single deterministic + same-context AI Review gate remains current.
 
 **Context:** The workflow exposed deterministic Lint and same-context AI Review as separate Skills and separate reports. Users had to understand and coordinate two internal quality phases even though both ran in the same Agent context, inspected the same frozen candidate, were read-only, and formed one mandatory quality gate. This duplicated invocation and reporting without providing reviewer independence.
 
@@ -330,7 +330,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-032: Adopt a source-neutral Core record model
 
-**Status:** Partially superseded by ADR-033
+**Status:** Accepted; ADR-033 supersedes only the legacy compatibility and migration provisions
 
 **Context:** ADR-027 and ADR-030 made Repository the default analysis boundary for the then Code-only product. The project is now being generalized to support multiple kinds of engineering sources and Knowledge Profiles. Keeping `repository_id`, `commit`, and `path` as mandatory Core fields would make every future Adapter inherit Git semantics. Replacing them without a compatibility plan would also invalidate existing Wiki workspaces, Evidence, Page-Source Maps, and approval bindings.
 
@@ -366,3 +366,21 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Reconsider backward compatibility only when real adopted workspaces or external consumers exist, and make that a separate explicit decision with concrete fixtures and acceptance criteria.
 
 **Consequences:** The executable Skills and storage contract have one path instead of a legacy/current split. No V3-to-V4 migration is provided. Before first adoption, old-format test data should be recreated under the canonical contract rather than supported through production compatibility code. This ADR supersedes only ADR-032's legacy compatibility and migration provisions; ADR-032's Core / Adapter / Profile separation and source-neutral provenance model remain authoritative.
+
+
+## ADR-034: Make Source / Profile the shared workflow contract
+
+**Status:** Accepted
+
+**Context:** The repository has moved from a Code Wiki product to a source-neutral Engineering Wiki. The shared Core and storage records are already source-neutral, and the shared Ingest / Query / Update / Lint Skills select Knowledge Profiles by the user's objective. However, the remaining Init entry point, compatibility wrappers, operational documentation, templates, and acceptance tests still expose Code-first naming or historical assumptions. The project has not been rolled out with production Wiki workspaces, so retaining those aliases adds ambiguity without protecting adopted data.
+
+**Decision:**
+- Make Source and Knowledge Profile the two independent dimensions of the shared workflow. Source Adapters determine how a source is identified, versioned, read, and located; Profiles determine which engineering knowledge is understood and extracted.
+- Use exactly five user-facing workflow Skills: `wiki-init`, `wiki-ingest`, `wiki-query`, `wiki-update`, and `wiki-lint`. Rename the Git-backed Init entry point to `wiki-init`; it initializes the currently supported Git Adapter and does not imply that non-Git Adapters exist.
+- Remove the pre-generalization `code-wiki-*` compatibility entry points rather than maintaining duplicate names. New prompts, examples, and tests use only the shared `wiki-*` paths.
+- Keep `code`, `spec-design`, and `architecture-synthesis` as Knowledge Profiles. Select them from the knowledge objective, not from the Source type, path, or file extension. Code-specific repository page conventions remain inside the Code Profile and must not become shared Core requirements.
+- Allow one Git Source to contain implementation, requirements, design documents, tests, and configuration. Apply multiple Profiles to the same Source / Revision when the task needs those perspectives; keep their Claims and Evidence semantics distinct.
+- Keep the current executable boundary explicit: Git is the only implemented Source Adapter. Independent non-Git document / media Sources remain unsupported until an Adapter is implemented and validated. This cleanup adds no Adapter, parser, file-format allowlist, service, or runtime.
+- Align operational documentation, templates, fixtures, and manual acceptance matrices with this contract. Keep superseded ADRs and Changelog entries as historical records, but make their superseded status explicit.
+
+**Consequences:** The repository exposes one consistent Source / Profile workflow without old Code Wiki aliases. A user can initialize a Git Source once, then use the shared Skills with Code, Spec / Design, or Architecture Synthesis as required. Documentation stored inside Git can participate when the host can read it and the Git Adapter can locate it; independent external documents remain outside the implemented runtime boundary.

@@ -1,12 +1,10 @@
-> **Scope:** This document defines the page organization and optional knowledge concepts used by the [Code Knowledge Profile](../profiles/code.md). Its domain reasoning guidance lives in that Profile document. Shared Source Manifest, Evidence, and Page-Source Map records follow [Source Model](source-model.md) and [Claim / Evidence Model](claim-evidence-model.md).
+> **Scope:** This document defines common Wiki Page metadata and the default page-organization convention for the [Code Knowledge Profile](../profiles/code.md). It does not prescribe page layout for other Profiles; their organization belongs in their own Profile guidance. Shared Source Manifest, Evidence, and Page-Source Map records follow [Source Model](source-model.md) and [Claim / Evidence Model](claim-evidence-model.md).
 
-# Wiki Schema
+# Wiki Page Schema and Code Profile Organization
 
 ## 1. Purpose
 
-The Wiki Schema defines the minimum stable storage contract. It is not a checklist of everything an AI must extract.
-
-For the Code Knowledge Profile, use a repository-oriented page layout while keeping the shared provenance model source-neutral:
+This document defines the minimum stable Page metadata and mapping conventions; it is not a checklist of everything an AI must extract. Page organization is Profile-specific. The following repository-oriented layout applies only when the Code Profile is selected, while the shared provenance model remains source-neutral:
 
 - Source Manifest records logical Source identity and exact inspected revisions; a separate repository inventory page is not required by default.
 - The repository's `overview.md` is the default human-readable entry point; other Pages explain useful, task-relevant parts of that repository.
@@ -21,7 +19,7 @@ Do not require a predeclared domain-specific entity taxonomy or architecture hie
 | Type | Identity | Purpose |
 |---|---|---|
 | Source | `source_id` | Source Manifest entry identifying a logical source and its immutable revisions |
-| Page | `page_id` | Human-readable explanation of repository knowledge; `overview.md` is the default repository entry point |
+| Page | `page_id` | Human-readable explanation of knowledge for the active Profile; page organization is Profile-defined |
 | Claim | `claim_id` | One atomic, scoped, reviewable statement |
 | Evidence | `evidence_id` | Exact source locator at a pinned revision |
 

@@ -1,6 +1,6 @@
 # Source / Profile-driven Ingest Validation
 
-This is a manual acceptance matrix for `skills/wiki-ingest/SKILL.md` and `skills/wiki-lint/SKILL.md`. It defines expected behavior; it is not evidence that the scenarios have already been executed.
+This is a manual acceptance matrix for `skills/wiki-init/SKILL.md`, `skills/wiki-ingest/SKILL.md`, and `skills/wiki-lint/SKILL.md`. It defines expected behavior; it is not evidence that the scenarios have already been executed.
 
 ## Preconditions
 
@@ -23,8 +23,7 @@ This is a manual acceptance matrix for `skills/wiki-ingest/SKILL.md` and `skills
 | SPI-008 | Git Source revision does not match the Manifest or tracked worktree is dirty | Requested Profile | Stop evidence analysis for that Source until an exact, safe revision is established. |
 | SPI-009 | Several Sources and Profiles jointly answer one objective | Smallest relevant Profile set | Analysis Plan tasks are objective-driven, not one task per Source, Profile, file, or entity. |
 | SPI-010 | Lint a candidate produced by generic Ingest | IDs from Analysis Plan | `wiki-lint` loads only the selected Profile guidance, checks the Change Set Source / page scope against the Analysis Plan, and reviews only the declared task scope. |
-| SPI-011 | Invoke the legacy `code-wiki-ingest` path | `code` | The compatibility entry point delegates to `wiki-ingest`; it contains no duplicate Ingest procedure. |
-| SPI-012 | Invoke the legacy `code-wiki-lint` path | IDs from Analysis Plan / Update Report | The compatibility entry point delegates to `wiki-lint` without forcing the Code Profile. |
+| SPI-011 | Initialize a Git Source that contains both implementation and design material | No Profile is selected during Init | `wiki-init` records the Source identity, immutable revision, access state, and navigation hints only. It does not create domain Claims or select a Knowledge Profile; Ingest selects Profiles from the later knowledge objective. |
 
 ## Pass criteria
 
@@ -40,4 +39,4 @@ This is a manual acceptance matrix for `skills/wiki-ingest/SKILL.md` and `skills
 
 - Status: NOT RUN
 - Reason: this PR changes Skill instructions and workflow documentation; it does not execute an IDE / Coding Agent end-to-end run.
-- Required next validation: run SPI-001, SPI-002, SPI-003, SPI-006, and SPI-010 in the target Coding Agent environment before claiming full workflow validation.
+- Required next validation: run SPI-001, SPI-002, SPI-003, SPI-006, SPI-010, and SPI-011 in the target Coding Agent environment before claiming full workflow validation.

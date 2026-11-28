@@ -23,10 +23,10 @@ Do not duplicate Claims, Evidence, or page content already persisted in canonica
 
 - Verified findings not yet promoted to canonical pages:
 - Claim IDs / Evidence IDs already created:
-- Inspected paths / source ranges:
+- Inspected source locators / ranges:
 - Unknowns / contradictions:
 - Remaining acceptance criteria:
 - Exact next action:
 - Tool/output limitations:
 
-Task status is workflow metadata only. `complete` means this task's stated acceptance criteria are met; it does not imply exhaustive repository coverage.
+Task status is workflow metadata only. `complete` means this task's stated acceptance criteria are met; it does not imply exhaustive Source, Profile, or Wiki coverage.

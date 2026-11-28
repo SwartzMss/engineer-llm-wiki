@@ -1,9 +1,9 @@
 ---
-name: code-wiki-init
-description: Initialize the currently supported Git Source Adapter and destination Wiki by recording source identity, exact revision, applicable instructions, and lightweight navigation hints.
+name: wiki-init
+description: Initialize a Git-backed Source and destination Wiki by recording source identity, exact revision, applicable instructions, and lightweight navigation hints.
 ---
 
-# code-wiki-init
+# wiki-init
 
 ## Goal
 
@@ -66,7 +66,7 @@ Optional:
 
 ## Failure behavior
 
-Continue independent repositories where safe. Return PARTIAL when an in-scope repository is inaccessible or skipped. Return BLOCKED for an unsafe or inconsistent source snapshot. Never report incomplete source inventory as PASS.
+Continue independent Source scopes where safe. Return PARTIAL when an in-scope Source is inaccessible or skipped. Return BLOCKED for an unsafe or inconsistent Source snapshot. Never report incomplete source inventory as PASS.
 
 ## Safety
 

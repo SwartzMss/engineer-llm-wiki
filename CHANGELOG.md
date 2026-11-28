@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- 统一 Init 入口为 `wiki-init`，移除旧 `code-wiki-*` 兼容 Skill；五个日常工作流统一使用 `wiki-*` 命名。
+- 校正文档、模板和验收测试中的 Code-only / Repository-first 遗留表述；Code 专属页面组织保留在 Code Profile 内。
+- 将 Git Adapter 证据规范明确为适用于所有 Knowledge Profiles；同一 Git Source 可分别承载实现、规范和设计资料。
+- 修正 Quality Gate 的报告要求：Ingest 以 Analysis Plan 作为唯一任务登记、运行摘要和续作记录，不再要求独立 Ingestion Report。
+- 将恢复测试夹具中的 Process 专属页面路径改为普通知识页面路径，并同步调整测试 ID / 索引引用。
+- 保留历史 ADR 与 Changelog，不删除设计历史；为已被取代的 ADR 明确标注状态。未增加 Adapter、解析器、Schema 或运行时功能。
+
 - 统一 Source Model 存储契约为 Manifest v4 / Evidence v2 / Page-Source Map v2，移除尚未投入使用的 V3 兼容、双模式读写和 V3 → V4 迁移流程；不支持或不匹配的 Schema 统一报 INVALID。保留 schema_version 标识及不可变 Source Revision 追溯。
 
 - 将 AI Review 合并为 `code-wiki-lint` 内部的默认第二阶段：确定性 Lint PASS 后自动执行同上下文语义复核；统一输出一份包含两个阶段结果的 Lint Report。删除独立 `code-wiki-review` Skill、AI Review Task Template 和独立 Review Report Template；保留内部 AI Review Checklist、审核决策状态，以及人工批准和显式发布边界。

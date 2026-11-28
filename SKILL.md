@@ -65,13 +65,13 @@ Unless requested otherwise, generated Wiki pages, reports, query answers, and us
 ## Route the task
 
 For the current implementation:
-- Initialize a supported Git repository / Wiki pair: use `skills/code-wiki-init/SKILL.md`.
+- Initialize a supported Git Source and destination Wiki: use `skills/wiki-init/SKILL.md`.
 - Ingest a supported Source scope using the smallest applicable Profile set: use `skills/wiki-ingest/SKILL.md`.
 - Answer an engineering question across supported knowledge perspectives: use `skills/wiki-query/SKILL.md`. Query is read-only by default and selects the smallest applicable Profile set.
 - Refresh affected knowledge after Source changes or save an explicitly requested finding: use `skills/wiki-update/SKILL.md`. Update preserves the Profile scope of affected knowledge and creates a candidate change.
 - Run the complete candidate quality gate (deterministic checks + same-context AI semantic review): use `skills/wiki-lint/SKILL.md`.
 
-The legacy `code-wiki-ingest`, `code-wiki-query`, `code-wiki-update`, and `code-wiki-lint` paths remain compatibility entry points that delegate to the shared Skills. Use the generic paths for new workflows; `code-wiki-init` remains the current Init entry point.
+Use only the shared `wiki-*` entry points. Code-specific reasoning is selected through the `code` Knowledge Profile, not through a separate Code Wiki workflow.
 
 If the task requires a non-Git Source, report that its Adapter is not implemented. Do not silently substitute the Code Profile or pretend that the Git Adapter can inspect an unsupported source unit.
 
@@ -83,7 +83,7 @@ Init is a one-time lightweight bootstrap. Ingest is the first substantive knowle
 
 Honor an explicitly requested stage boundary, such as Init-only or candidate-only. Complete that scope and report later gates as not run because they were not requested. Candidate-only output remains unpublished. Without a stop boundary, run applicable gates.
 
-The `wiki-lint` Skill is the shared quality-check entry point; `code-wiki-lint` remains a compatibility alias. It first runs deterministic structural / provenance checks. Only after those checks PASS, the same invocation MUST perform the AI Review phase in the current Agent context, re-opening the exact candidate and pinned source evidence rather than trusting generation conclusions. Record `same_context_self_review`; this is not independent verification. The unified Lint Report contains both phase results. If the AI Review phase is not performed or its result is invalid, record NOT_RUN / INVALID; do not claim overall PASS or proceed to human approval. A missing required phase is NOT RUN, not PASS.
+The `wiki-lint` Skill is the single user-facing quality-check entry point. It first runs deterministic structural / provenance checks. Only after those checks PASS, the same invocation MUST perform the AI Review phase in the current Agent context, re-opening the exact candidate and pinned source evidence rather than trusting generation conclusions. Record `same_context_self_review`; this is not independent verification. The unified Lint Report contains both phase results. If the AI Review phase is not performed or its result is invalid, record NOT_RUN / INVALID; do not claim overall PASS or proceed to human approval. A missing required phase is NOT RUN, not PASS.
 
 ## Wiki-local maintenance
 

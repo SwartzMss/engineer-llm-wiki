@@ -18,7 +18,7 @@ human_decision_sha256: <decision-bytes-digest>
 publication_authorization_ref: <registry-relative-authorization-path>
 publication_authorization_sha256: <authorization-bytes-digest>
 target:
-  repository_id: <wiki-repository-id>
+  repository_id: <wiki-git-repository-id> # publication target; not a Source ID
   branch: <target-branch>
   expected_start_commit: <full-commit-sha>
 prepared_content_commit: null
@@ -64,7 +64,7 @@ snapshot_binding_ref:
 snapshot_binding_sha256: <binding-digest>
 plan_sha256: <reviewed-plan-digest>
 target:
-  repository_id: <wiki-repository-id>
+  repository_id: <wiki-git-repository-id> # publication target; not a Source ID
   branch: <target-branch>
   expected_commit: <approved-target-base>
 resolved_artifacts:
