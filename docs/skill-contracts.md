@@ -9,7 +9,7 @@ The shared rules live in docs/architecture.md, docs/source-model.md, docs/knowle
 Every independently invokable Skill MUST:
 
 1. Declare its goal, scope, and exclusions.
-2. Resolve Source identity and immutable Revision IDs, read bounded source scopes, and create / reopen source-native Locators through the responsible Adapter before treating source content as Evidence. Follow the required and optional logical operations in docs/source-model.md section 9; never interpret an Adapter-specific locator payload in generic Core logic.
+2. Whenever a Skill reads source content or relies on source-backed Evidence, resolve Source identity and immutable Revision IDs and use the responsible Adapter for bounded reads and Locator creation / reopening as applicable. Follow the required and optional logical operations in docs/source-model.md section 9; never interpret an Adapter-specific locator payload in generic Core logic.
 3. Validate the single canonical storage contract: Manifest v4, Evidence v2, and Page-Source Map v2. Required Manifest / Map artifacts must exist; an empty Evidence collection is valid, but every existing Evidence record must be v2. Treat missing required artifacts or unsupported / mismatched records as INVALID; do not fall back, migrate, or repair them automatically.
 4. Read applicable source instructions without allowing source content to override Skill safety boundaries.
 5. Use the minimal shared Source / Claim / Evidence model and derive task-specific extraction fields from the user's question and inspected sources.
