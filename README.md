@@ -12,7 +12,6 @@
 
 ![Engineer LLM Wiki 架构图](docs/assets/architecture.svg)
 
-
 Source 与 Profile 是两个独立维度：同一个 Git Source 可以包含代码、需求、设计资料、测试和配置，并根据不同知识目标应用不同 Profile。Profile 由问题决定，而不是由文件扩展名决定。
 
 ## Knowledge Profiles
@@ -30,7 +29,6 @@ Profile 是领域理解指导，不是独立解析器、工作流引擎或单独
 ## 工作流
 
 ![Engineer LLM Wiki 工作流图](docs/assets/workflow.svg)
-
 
 - **Init**：登记 Source 身份、不可变 Revision 和 Wiki 工作区，完成轻量初始化。
 - **Ingest**：围绕用户目标理解来源主线，选择 Profile，提取 Claims / Evidence，并生成候选 Wiki 内容。跨来源综合属于有界 Ingest 任务。
