@@ -1,6 +1,6 @@
 # Publication Progress Record
 
-Mutable execution metadata outside the candidate, stored at `publications/<publication-id>/progress.yaml` in the durable registry. Persist before side effects and update atomically. It does not add a canonical workflow status. Follow docs/publication-recovery.md; never treat booleans or a prior command response as proof without inspecting Git/artifacts.
+Create this record only after the exact snapshot and publication plan are approved and publication is explicitly authorized, immediately before target-side effects. Do not create it for routine workflow or review-only runs; reuse the same publication ID and record on retries. This is mutable execution metadata outside the candidate, stored at `publications/<publication-id>/progress.yaml` in the durable registry. Persist before side effects and update atomically. It does not add a canonical workflow status. Follow docs/publication-recovery.md; never treat booleans or a prior command response as proof without inspecting Git/artifacts.
 
 ```yaml
 schema_version: 1
