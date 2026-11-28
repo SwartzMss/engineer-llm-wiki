@@ -116,7 +116,9 @@ Evidence 状态与 Claim 状态相互独立。例如，Claim 可以是 \`unknown
 | approved → published | 人工明确授权发布；发布精确的已批准候选；其持久化发布回执已完成，并且已根据目标历史验证 |
 | approved → approval_stale | 绑定的 Revision、Diff、范围或相关来源发生变化 |
 | approval_stale → draft | 重新评估影响并准备新的候选 |
-| published → superseded | 后续已接受的 Revision 替代当前版本 |
+| published → superseded | 已发布的替代版本覆盖该 Change Set 仍拥有的全部页面版本；没有当前 accepted 或 stale 页面仍将其作为 owner |
+
+Superseded 必须在页面版本粒度上评估后，才能改变 Change Set 状态。例如，C1 发布页面 A 和 B，之后 C2 只替代 A：A 的 owner 变为 C2，B 仍属于 C1；因此 C1 仍保持 published。不得仅为了退役 C1 就转移 B 的 owner 或使其发布回执失效。只有当没有当前 accepted 或 stale 页面版本仍依赖 C1 的 owner 关系时，才将 C1 标记为 superseded。历史 Query 应根据请求的 Wiki 快照解析当时的状态和回执。
 
 ### Review 执行状态与 Run outcome
 
