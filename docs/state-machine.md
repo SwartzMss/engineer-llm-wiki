@@ -210,7 +210,7 @@ Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page
 
 After a change request or stale approval:
 - rerun Lint over the complete candidate Wiki structure and all affected references;
-- rerun AI Review over changed claims/pages plus dependent pages, interfaces, workflows, and System relationships;
+- rerun AI Review over changed claims/pages plus any dependent pages and explicitly modeled relationships;
 - include prior findings and their disposition;
 - obtain a new human decision for the new exact snapshot.
 
