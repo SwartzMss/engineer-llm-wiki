@@ -38,7 +38,7 @@
 - [ ] Any material post-approval change invalidates approval.
 - [ ] AI updates preserve human edits and stop on overlapping conflicts.
 
-## E. Quality and independence
+## E. AI Review quality and limitations
 
 - [ ] Lint checks and NOT RUN checks are explicitly reported.
 - [ ] Review mode is recorded as `same_context_self_review`; the report does not claim independence.
@@ -54,9 +54,9 @@ Check completed steps only; before human review, approval/publication items belo
 
 - [ ] Human reviewer inspected the exact bound Wiki Diff and changed-page scope.
 - [ ] Source Manifest and relevant source revisions are available and the reviewer inspected the scope relevant to any escalated decision.
-- [ ] Lint and independent Review reports were inspected.
+- [ ] Lint and AI Review reports were inspected.
 - [ ] Genuine human decisions are consolidated with impact, evidence, and safe fallback; non-blocking Unknowns are explicitly listed.
-- [ ] The reviewer did not need to manually re-validate every optional entity, symbol, relationship, or locator that passed deterministic checks and independent Review.
+- [ ] The reviewer did not need to manually re-validate every optional entity, symbol, relationship, or locator that passed deterministic checks and AI Review.
 - [ ] One human decision applies to the exact Change Set: approve / request_changes / reject.
 - [ ] Decision record binds reviewer, timestamp, diff/Wiki commit, source snapshot, reports, comments, and waivers.
 - [ ] Publication waits for explicit human authorization.
