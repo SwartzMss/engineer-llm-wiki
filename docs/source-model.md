@@ -125,7 +125,7 @@ The Claim envelope remains intentionally small and does not require a source-spe
 - `status`;
 - `evidence_refs` with `supports`, `contradicts`, or `qualifies`.
 
-The meaning of `scope_type` is open and may be `source`, `page`, or a justified Profile-defined concept. Existing Code Wiki Claims with `scope_type: repository` remain valid and do not need to be renamed during Source Model migration. Claim IDs and Evidence IDs remain stable.
+The meaning of `scope_type` is open and may be `source`, `page`, or a justified Profile-defined concept. The Code Profile may use `repository` when that scope is meaningful; this is a domain-level scope, not a source-provenance alias. Claim IDs and Evidence IDs remain stable.
 
 See [Claim and Evidence Template](../references/claim-template.md).
 
