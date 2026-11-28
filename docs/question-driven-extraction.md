@@ -11,7 +11,7 @@ This contract is local to one task. It is not a new global entity schema and doe
 ## 2. Operating loop
 
 1. **Interpret the question.** Identify the engineering concern and what a useful, verifiable answer must contain.
-2. **Resolve scope.** Identify the relevant Repository, pinned source revision, and existing Wiki pages. Add other scope only when the question requires it.
+2. **Resolve scope.** Identify the relevant Sources, immutable revisions, and existing Wiki pages. Add other Sources or knowledge perspectives only when the question requires them.
 3. **Derive task fields.** Select only the attributes and relationships required to answer the question.
 4. **Inspect sources.** Search first, then read bounded source ranges, configuration, tests, and counterpart implementations as needed.
 5. **Record findings.** Create atomic Claims and exact Evidence. Mark inference, unknowns, conflicts, and limits explicitly.
@@ -33,7 +33,7 @@ Create this contract inside an Analysis Task when the task needs multiple attrib
 | Exclusions | Similar-looking concerns that are explicitly out of scope |
 | Acceptance criteria | Observable conditions that make this task complete |
 
-Example task-local field set for a startup question:
+Example task-local field set for a Code Profile startup question:
 
 | Field | Meaning | Type | Evidence required |
 |---|---|---|---|
@@ -72,7 +72,7 @@ Do not silently change the global schema during Query or Ingest. Record a schema
 ## 6. Stage responsibilities
 
 - **Init:** build the pinned source inventory, mappings, and Wiki skeleton. Do not derive deep domain fields or populate every extension.
-- **Ingest:** create a useful repository-level baseline and execute bounded tasks. A user question is not required: the AI derives initial questions from the selected code—purpose, major responsibilities, important entry points, main execution/data paths, dependencies, configuration, tests, and material unknowns. Add deeper questions only when the task requires them; do not automatically expand into exhaustive startup, concurrency, IPC, security, deployment, or data-flow analysis. For a question spanning repositories, add a bounded synthesis task to the same Analysis Plan. Each task derives its own extraction contract where useful.
+- **Ingest:** apply the selected Profile to the declared Source scope and execute bounded tasks. A user question is not required when the selected Profile defines a useful first-pass understanding goal; derive only the initial questions that Profile calls for, then deepen according to the user's objective and inspected evidence. Do not import one Profile's default questions or concepts into another. For a question spanning Sources or Profiles, add a bounded synthesis task to the same Analysis Plan. Each task derives its own extraction contract where useful.
 - **Query:** use accepted Wiki knowledge first. If it is insufficient and the pinned source is available, perform bounded read-only source inspection guided by a task-local contract; do not write Wiki files.
 - **Update / Query Capture:** persist only explicitly requested findings, using the existing Claim/Evidence and review workflow. Reuse existing schema; propose an extension separately if needed.
 

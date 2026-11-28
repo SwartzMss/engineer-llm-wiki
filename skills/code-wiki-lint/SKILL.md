@@ -17,7 +17,7 @@ Both phases run by default in one invocation of this Skill and produce one unifi
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md.
+Follow docs/skill-contracts.md, docs/knowledge-profiles.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md. Load `profiles/code.md`; this Skill currently reviews Code Profile candidates only.
 
 Use:
 - references/lint-report-template.md for the single combined report;
@@ -31,7 +31,7 @@ Follow docs/snapshot-binding.md to verify the exact candidate before relying on 
 - Source Manifest schema v4 (source-neutral), with valid Source IDs and immutable Revision IDs.
 - Claim-Evidence records.
 - Page-Source Map.
-- Change Set and declared Source / page scope.
+- Change Set and declared Source / Profile / page scope, using the Profile IDs recorded by the Ingest / Update run.
 - Source Adapter access or source locator access when available.
 - Snapshot binding reference and expected digest when the candidate is frozen.
 
@@ -141,7 +141,7 @@ Re-open the actual candidate and source locations at the pinned revisions. Do no
 
 #### Review procedure
 
-Use references/ai-review-checklist.md and review completeness against the declared Source / Profile / question scope and task-specific acceptance criteria. Do not flag absent optional entities or pages unless required by the declared scope or their omission leaves a material claim unsupported.
+Use references/ai-review-checklist.md and `profiles/code.md` to review completeness against the declared Code Profile / Source / question scope and task-specific acceptance criteria. Do not require concepts from inactive Profiles. Do not flag absent optional entities or pages unless required by the declared scope or their omission leaves a material claim unsupported.
 
 1. Enumerate material Claims and relationships in the changed scope.
 2. Resolve each cited Source / Revision pair and locator through its responsible Adapter.

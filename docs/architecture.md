@@ -138,17 +138,19 @@ A Knowledge Profile defines how to reason about a class of engineering questions
 
 A Profile is not a mandatory checklist. It must not require every listed entity, field, or page on every run. The actual question and source evidence determine what is created.
 
-### Initial profiles
+### Profile guidance and execution status
 
-| Profile | Primary concern | Example concepts (all optional) |
-|---|---|---|
-| Code | What the software repository does and how the important paths are implemented | Repository, Module, Component, Interface, Runtime Flow, Build / Deployment, Test |
-| Spec / Design | What the system is required or intended to do and under which constraints | Requirement, Design, Component, Interface, Workflow, Constraint, Verification, Diagram |
-| Architecture synthesis | How evidence from multiple sources describes system boundaries and interactions | System view, responsibility, dependency, interface, lifecycle, conflict |
+Each Profile has its own reusable instruction document under `profiles/`. The shared selection, composition, activation, and lifecycle rules live in [Knowledge Profile Contract](knowledge-profiles.md).
+
+| Profile ID | Guidance | Primary concern | Current status |
+|---|---|---|---|
+| `code` | [Code Knowledge Profile](../profiles/code.md) | What software does and how important paths are implemented | Executable through the current Code Skills with Git Adapter |
+| `spec-design` | [Spec / Design Knowledge Profile](../profiles/spec-design.md) | What a system is required or intended to do and under which constraints | Guidance documented; no executable Profile route |
+| `architecture-synthesis` | [Architecture Synthesis Profile](../profiles/architecture-synthesis.md) | How evidence from different sources and perspectives relates | Guidance documented; no independent cross-Profile execution route |
+
+A Profile document is a reasoning instruction, not a Skill, parser, schema, or runtime. A task selects the smallest applicable Profile set based on its knowledge objective. Source type does not select the Profile, and Profile selection does not provide missing Adapter capability.
 
 Profiles share the same Core Claim / Evidence and lifecycle model. They do not create separate Wiki engines, manifests, review systems, or publication workflows.
-
-A task may use one Profile or combine several when its question requires it. Do not activate every Profile by default.
 
 ## 6. Unified Ingest and cross-source synthesis
 
@@ -228,16 +230,17 @@ The architecture does not require:
 
 ## 10. Current implementation boundary
 
-This architecture defines one canonical source-neutral storage contract. It does not claim that non-Git Source Adapters or additional Knowledge Profiles have already been implemented.
+This architecture defines one canonical source-neutral storage contract. It does not claim that non-Git Source Adapters or additional executable Knowledge Profile routes have already been implemented.
 
 | Area | Current state |
 |---|---|
 | Wiki Core lifecycle and quality governance | Implemented for the current Git-backed workflow |
 | Source-neutral Source Manifest v4 / Evidence v2 / Page-Source Map v2 | Implemented as the only supported storage generation |
 | Git Source Adapter | Implemented |
-| Code Knowledge Profile | Implemented |
+| Code Knowledge Profile | Implemented through the current Code Skills; Git Adapter is the only executable source path |
 | Independent non-Git Source Adapters | Not implemented |
-| Spec / Design Profile runtime | Not implemented; target model is documented |
+| Spec / Design Profile | Guidance documented; no executable Profile route |
+| Architecture Synthesis Profile | Guidance documented; no independent cross-Profile execution route |
 | Cross-source Ingest involving non-Git sources | Not implemented |
 
 Implementation roadmap:

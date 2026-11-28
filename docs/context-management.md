@@ -7,7 +7,7 @@ Bound source reading to a concrete engineering question and the smallest useful 
 ## 2. Sources of truth
 
 - **Init Discovery Snapshot:** Adapter-provided navigation hints tied to immutable Source revisions. It is not behavioral evidence.
-- **Analysis Plan:** the single task registry for one Ingest run, including task scope, acceptance criteria, status, output references, and next action.
+- **Analysis Plan:** the single task registry for one Ingest run, including selected Profile IDs, task scope, acceptance criteria, status, output references, and next action. Profile IDs describe run scope; they are not canonical Wiki Schema fields.
 - **Canonical knowledge:** completed findings live in Profile-appropriate knowledge pages and Claim / Evidence records. The Code Profile normally uses Source / Repository overview pages and justified optional entity pages.
 - **Detailed Task Record:** optional. Create it only for partial / blocked / interrupted work or when a complex task needs a task-specific extraction contract or supplemental analysis record.
 
@@ -45,7 +45,7 @@ Do not impose a universal file-count or token-count limit. Split tasks when thei
 
 Create one compact Analysis Plan before deep source reading. It lists only tasks in the declared Source / Profile scope; the Source Manifest remains the authoritative Source identity and revision record.
 
-Each task records an objective, Source scope, immutable revisions, dependencies, exclusions, acceptance criteria, one status (`pending`, `in_progress`, `complete`, `partial`, or `blocked`), and output references / next action. Add a task-specific extraction contract only when several fields, a comparison, or relationship tracing genuinely needs one.
+Each task records its applicable Profile ID(s), objective, Source scope, immutable revisions, dependencies, exclusions, acceptance criteria, one status (`pending`, `in_progress`, `complete`, `partial`, or `blocked`), and output references / next action. Add a task-specific extraction contract only when several fields, a comparison, or relationship tracing genuinely needs one.
 
 A task is `complete` only when its acceptance criteria are met and its findings are persisted in canonical Profile-appropriate pages and Claim / Evidence records. A completed task does not require a separate Task Record. Update the Analysis Plan with the output references.
 

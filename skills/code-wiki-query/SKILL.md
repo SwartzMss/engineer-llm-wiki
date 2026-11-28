@@ -11,7 +11,7 @@ Answer engineering questions by combining accepted Wiki knowledge with direct, b
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, and docs/language-policy.md.
+Follow docs/skill-contracts.md, docs/knowledge-profiles.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, and docs/language-policy.md. Load `profiles/code.md` as the active Profile.
 
 Follow docs/wiki-maintenance.md for index-first navigation, optional query logging, and requested knowledge capture.
 
@@ -20,6 +20,10 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 - User's engineering question and the accepted Wiki snapshot / index.
 - Relevant Source / Code Profile scope and source references.
 - Optional pinned Git Adapter checkout with full commit SHA when bounded read-only source inspection is needed because Wiki knowledge is insufficient. The current executable Code Query supports Git Sources only.
+
+## Active Profile boundary
+
+This Skill answers through the Code Knowledge Profile (`code`) only. Use it for questions about observed software behavior and implementation. If a question requires Spec / Design interpretation or cross-Profile synthesis, state that the corresponding Profile route is not currently executable; do not silently treat Code Profile findings as a complete answer to the design question.
 
 ## Default trust policy
 
@@ -35,10 +39,10 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 ## Procedure
 
 1. Read the destination Wiki's AGENTS.md and wiki/index.md at the selected accepted snapshot. Use the index to locate relevant knowledge, then classify the question by the concepts actually present in the repository; do not force it into a predefined entity taxonomy. If the index is missing or incomplete, use scoped page discovery and disclose the navigation gap without editing it.
-2. Identify relevant Source IDs / revisions, pages, and Code Profile concepts.
+2. Identify relevant Source IDs / revisions, pages, and concepts defined by `profiles/code.md`.
 3. Read the relevant published Wiki pages, Claim-Evidence records, and source references.
 4. Check page/change publication status, Claim status, Evidence status, and source revision freshness.
-5. Determine whether the Wiki evidence is sufficient for the actual question. If not, inspect the pinned source directly. Search for relevant symbols, entry points, callers/callees, types, configuration, and tests; read the smallest useful source ranges and follow only the call/data paths needed to verify the answer. This may include module boundaries, function behavior, call relationships, state transitions, concurrency, resource lifetime, or error paths when relevant. No separate Code Analysis Skill or precomputed code index is required.
+5. Determine whether the Wiki evidence is sufficient for the actual question. If not, inspect the pinned source directly using the source-unit discovery, read-depth, and interpretation guidance in `profiles/code.md`. Follow only the code paths needed to verify the answer; no separate Code Analysis Skill or precomputed code index is required.
 6. Answer with applicable scope and distinguish facts from inference.
 7. Cite Source ID, immutable Revision ID, and Adapter-defined locator for material claims. For Git Sources, include repository, full commit, path, and line / symbol / configuration locator.
 8. If Wiki and source evidence are insufficient or unavailable, say exactly what is unknown and identify the additional source or configuration that must be inspected.
@@ -49,7 +53,7 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 ## Output format
 
 - Direct answer.
-- Relevant Source / Code Profile scope.
+- Relevant Source scope and active Profile: `code`.
 - Verified evidence and source locators.
 - Inferences and assumptions.
 - Constraints, exceptions, conflicts, and unknowns.

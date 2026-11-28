@@ -1,6 +1,6 @@
 # Source Evidence and Provenance
 
-> **Scope:** This document defines the Git Adapter's evidence conventions for the current Code Knowledge Profile. The source-neutral record contract is defined in [Source Model](source-model.md) and [Claim / Evidence Model](claim-evidence-model.md). New v4 Evidence stores Git paths inside the Adapter-defined locator payload; this document does not define a global locator schema.
+> **Scope:** This document defines the Git Adapter's evidence conventions for the [Code Knowledge Profile](../profiles/code.md). The source-neutral record contract is defined in [Source Model](source-model.md) and [Claim / Evidence Model](claim-evidence-model.md). New v4 Evidence stores Git paths inside the Adapter-defined locator payload; this document does not define a global locator schema.
 
 ## 1. Purpose
 

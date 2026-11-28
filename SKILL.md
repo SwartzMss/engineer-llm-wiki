@@ -11,7 +11,7 @@ Build and maintain a source-grounded Engineering Wiki. Keep the workflow Skill-f
 
 1. **Wiki Core** owns the shared knowledge lifecycle and governance: Pages, Claims, Evidence, source provenance, Page-Source Map, Change Sets, quality gates, human decisions, and publication.
 2. **Source Adapters** own source-specific identity, immutable revision resolution, structural extraction, and exact source locators. An Adapter does not decide which domain concepts the Wiki must contain.
-3. **Knowledge Profiles** own domain interpretation: the questions to ask, optional concepts and relationships, and task-specific extraction guidance. A Profile does not parse files or depend on a particular parser.
+3. **Knowledge Profiles** own domain interpretation: the questions to ask, optional concepts and relationships, and task-specific extraction guidance. Reusable Profile instructions live under `profiles/`; the root Skill selects and loads only the Profile guidance required by the task. A Profile does not parse files or depend on a particular parser.
 4. Source Adapters and Knowledge Profiles are independent dimensions. One Profile may use multiple source types; one source may support multiple Profiles.
 5. Derive a small task-specific extraction contract from the user's question and inspected sources. Do not require a large universal schema or exhaustive entity inventory.
 6. Material Claims must map to exact Evidence at an immutable source revision. Preserve verified, inferred, unknown, stale, and contradicted states.
@@ -26,10 +26,11 @@ Build and maintain a source-grounded Engineering Wiki. Keep the workflow Skill-f
 
 The target architecture is source-neutral, but the current executable workflow is not yet fully generalized:
 
-- The **Git Source Adapter** and **Code Knowledge Profile** are implemented through the existing `code-wiki-*` Skills.
+- The **Git Source Adapter** and **Code Knowledge Profile** are executable through the existing `code-wiki-*` Skills.
+- The **Spec / Design** and **Architecture Synthesis** Profiles have independent guidance documents under `profiles/`, but no executable Profile route yet.
 - Non-Git sources do not yet have an executable Source Adapter in this repository. No file-format allowlist or preferred parser is defined at this stage.
-- The Spec / Design Profile is an architectural target, not an implemented runtime capability.
-- Files and other materials tracked inside a selected Git repository may be inspected as repository content under the current Code workflow. This does not mean external non-Git sources have independent source identity, revision history, or source-native locators.
+- Files and other materials tracked inside a selected Git repository may be inspected as content of that same Git Source. The current Code Skills still apply the Code Profile; they do not thereby execute the Spec / Design Profile.
+- Do not route a document- or design-intent task to the Code Profile merely because the Git Adapter can read the file. Report the missing Profile / Skill capability when the requested knowledge objective is unsupported.
 - Do not claim to have ingested any non-Git source through this workflow until a corresponding Adapter and its validation path exist.
 
 All Wiki workspaces use one canonical storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2. Unsupported or mismatched schema generations are rejected; there is no legacy read mode or migration workflow. The current child Skills still execute only the Git Adapter and Code Profile.
@@ -40,6 +41,7 @@ All Skills must respect:
 - `docs/architecture.md`
 - `docs/source-model.md`
 - `docs/knowledge-profiles.md`
+- The selected Profile guidance under `profiles/` (do not load unrelated Profiles)
 - `docs/question-driven-extraction.md`
 - `docs/claim-evidence-model.md`
 - `docs/state-machine.md`
@@ -65,11 +67,11 @@ Unless requested otherwise, generated Wiki pages, reports, query answers, and us
 For the current implementation:
 - Initialize a supported Git repository / Wiki pair: use `skills/code-wiki-init/SKILL.md`.
 - Understand one or more repositories or a bounded code scope: use `skills/code-wiki-ingest/SKILL.md`.
-- Answer an engineering question: use `skills/code-wiki-query/SKILL.md`. Query is read-only by default.
+- Answer a code / implementation engineering question: use `skills/code-wiki-query/SKILL.md`. Query is read-only by default. A Spec / Design-only question has no executable route yet.
 - Refresh knowledge after repository changes or save a requested query result: use `skills/code-wiki-update/SKILL.md`.
 - Run the complete candidate quality gate (deterministic checks + same-context AI semantic review): use `skills/code-wiki-lint/SKILL.md`.
 
-If the task depends on a non-Git source that is not available inside the selected Git repository, report that the corresponding Source Adapter is not yet implemented. Do not pretend the current Code Skills provide independent source ingestion or revision tracking.
+If the task requires a Profile without an executable Skill route, or a non-Git source without an implemented Adapter, report the exact missing capability. Do not silently substitute the Code Profile or pretend the current Code Skills provide independent source ingestion or revision tracking.
 
 ## Required quality workflow
 

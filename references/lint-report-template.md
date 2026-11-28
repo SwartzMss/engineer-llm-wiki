@@ -10,7 +10,8 @@
 - Binding verification and reconstructed candidate result:
 - Wiki base commit / candidate commit or exact diff digest:
 - Source Manifest version/digest:
-- Source and page scope:
+- Source / Profile / page scope:
+- Profile IDs applied:
 - Run outcome: PASS / PARTIAL / BLOCKED / FAIL
 - Overall quality gate: PASS / FAIL / PARTIAL / BLOCKED
 

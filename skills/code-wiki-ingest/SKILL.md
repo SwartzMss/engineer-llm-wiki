@@ -13,14 +13,15 @@ Start by understanding what each selected repository is for, how it is organized
 
 ## Normative references
 
-Follow docs/context-management.md, docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/source-evidence.md, docs/state-machine.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md.
+Follow docs/context-management.md, docs/skill-contracts.md, docs/knowledge-profiles.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/source-evidence.md, docs/state-machine.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md. Load and apply `profiles/code.md` as this Skill's active Profile.
 
 Use references/claim-template.md, references/evidence-template.md, and references/analysis-plan-template.md for every normal Ingest. `references/analysis-task-template.md` is optional: do not create a Task Record by default. Create one only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical Wiki outputs. Create optional entity pages only when justified.
 
 ## Required inputs
 
 - Source Manifest schema v4 with Source IDs and immutable Revision IDs.
-- Selected Source ID(s) or bounded source scope. The currently implemented Code Profile accepts Git Adapter sources only.
+- Selected Source ID(s) or bounded source scope. This Skill's current execution path supports Git Adapter sources only; its active reasoning Profile is `code`.
+- Active Profile: `code` (`profiles/code.md`). This Code-specific Skill does not execute the Spec / Design or Architecture Synthesis Profiles.
 - Applicable AGENTS.md instructions.
 - Authorized Wiki destination and base revision.
 - Existing accepted Wiki knowledge.
@@ -32,6 +33,12 @@ Before writing, require a valid Manifest v4 and Page-Source Map v2, and validate
 If a selected source revision does not match the Manifest, stop analysis for that Source. If the working tree contains tracked modifications, do not cite them as evidence for the pinned commit; either use a clean pinned checkout or explicitly establish a separate authorized source snapshot.
 
 ## Procedure
+
+### 0. Activate the Code Profile
+
+1. Load `profiles/code.md` and `docs/knowledge-profiles.md` before deriving analysis questions.
+2. Record `code` as the active Profile in the Analysis Plan.
+3. Keep this Skill's scope to code / implementation understanding. Repository documents may be supporting evidence, but a document-only or normative design question must not be silently treated as a Spec / Design task.
 
 ### 1. Validate and reuse source discovery
 
@@ -45,41 +52,30 @@ If a selected source revision does not match the Manifest, stop analysis for tha
 
 ### 2. Build a small Analysis Plan
 
-Create one baseline task for each selected repository. If the user's objective spans repositories, add a bounded synthesis task to the same Analysis Plan, scoped only to the relevant repositories and relationships. Split further only when concerns are materially independent or a task becomes too large.
+Create only the tasks required by the declared Source and Code Profile scope. Follow `profiles/code.md` for first-pass task granularity and the initial repository-understanding questions. If the objective genuinely spans repositories, add one bounded synthesis task to the same Analysis Plan. Split further only when concerns are materially independent or a task becomes too large.
 
-The first pass should usually establish:
-- repository purpose and intended users/runtime context when evidenced;
-- major subsystems or directories and their responsibilities;
-- main entry points and the primary execution/data paths;
-- important dependencies, interfaces, configuration, and external integrations;
-- build/test structure and practical constraints;
-- explicit unknowns, conflicts, and uninspected areas.
-
-These are guiding questions, not required headings. Omit irrelevant items. Do not create one task per directory, file, function, or possible engineering dimension.
-
-The Analysis Plan records each task's objective, Source IDs and immutable Revision IDs, relevant source areas, exclusions, acceptance criteria, status, output references, and next action. A cross-source synthesis task must name every participating Source and exact Revision ID. Derive task-specific extraction fields only when multiple attributes or relationship tracing need a structured contract.
+The Analysis Plan records the active Profile ID(s) and each task's Profile ID(s), objective, Source IDs and immutable Revision IDs, relevant source areas, exclusions, acceptance criteria, status, output references, and next action. A cross-source synthesis task must name every participating Source and exact Revision ID. Derive task-specific extraction fields only when multiple attributes or relationship tracing need a structured contract.
 
 ### 3. Execute bounded source analysis
 
 For each task:
 
 1. Build a minimal working context from applicable instructions, valid Init Snapshot entries, accepted Wiki knowledge, task objective, and only required source inputs.
-2. Search for relevant symbols, APIs, configuration keys, entry points, callers, and tests before opening implementation files.
-3. Read the smallest useful logical source units: implementation, declarations/types, necessary caller/callee context, configuration, docs, and tests as needed. Follow relevant state transitions, resource ownership, concurrency, and error paths only when they materially explain the behavior or satisfy acceptance criteria.
-4. Expand only when current evidence shows additional files are needed to satisfy acceptance criteria.
-5. Bound tool output. If truncated, inspect the missing range; never treat truncated output as complete evidence.
-6. Record exact Adapter-defined source locators tied to the exact Source Revision.
-7. For a multi-repository task, verify each material cross-repository relationship against evidence from both sides where available. Keep build dependencies, runtime behavior, interfaces, and ownership distinct; mark inaccessible counterparts or unresolved direction explicitly.
-8. Stop when the repository-level explanation or task acceptance criteria are met. Create a focused follow-up task for a genuinely separate concern.
-9. Persist completed findings directly in canonical Wiki pages and Claim/Evidence records. Create an optional Task Record only when its task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical outputs.
+2. Use the source-unit discovery and read-depth guidance in `profiles/code.md`; do not broaden the inspection beyond the task's acceptance criteria.
+3. Expand only when current evidence shows additional source units are needed to satisfy acceptance criteria.
+4. Bound tool output. If truncated, inspect the missing range; never treat truncated output as complete evidence.
+5. Record exact Adapter-defined source locators tied to the exact Source Revision.
+6. Verify material cross-repository relationships against evidence from both sides where available, following the relationship distinctions in `profiles/code.md`.
+7. Stop when the repository-level explanation or task acceptance criteria are met. Create a focused follow-up task for a genuinely separate concern.
+8. Persist completed findings directly in canonical Wiki pages and Claim/Evidence records. Create an optional Task Record only when its task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical outputs.
 
 Use atomic Claims for material factual statements, not every sentence or navigation hint. Inferred Claims require explicit reasoning; unknowns require a concrete gap. Do not promote every observed symbol or relation into a global schema entity.
 
 ### 4. Write the repository Wiki
 
-1. Create or update one `overview.md` page for each selected repository as its default human-readable entry point. Cover only supported knowledge: purpose, boundaries, major areas, entry points, main paths, important dependencies/interfaces, build/test conventions, constraints, and unknowns as relevant. Keep structured Git Source identity and provenance (canonical reference, workspace path, full commit Revision IDs, checkout state, and relevant submodule pins) in the Source Manifest; do not duplicate that inventory in the overview. Do not create a separate Repository Inventory Page by default; add one only when an explicit user requirement or a concrete navigation need cannot be served by the Manifest and overview.
+1. Follow `profiles/code.md` and `docs/wiki-schema.md` for repository overview and optional page organization. Keep structured Git Source identity and provenance in the Source Manifest; do not duplicate that inventory in knowledge pages.
 2. When a multi-repository task needs a durable shared explanation, add one higher-level page describing only the evidenced relationships and boundaries. Do not create it merely because multiple repositories were selected.
-3. Add Module, Component, Interface, Workflow, Code Relation, Configuration Variant, or Diagram pages only when the task and evidence justify durable value.
+3. Add optional Module, Component, Interface, Workflow, Code Relation, Configuration Variant, or Diagram pages only when the Code Profile guidance and source evidence justify durable value.
 4. Split material factual statements into atomic Claims and map them to Evidence v2 records with Source ID, Revision ID, Adapter-defined locator, evidence type, and supports / contradicts / qualifies relation.
 5. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and existing content state.
 6. Synchronize index and contextual links. Complete the Analysis Plan run summary and observed operation event before freezing the candidate.
