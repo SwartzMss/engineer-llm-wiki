@@ -40,10 +40,10 @@ Review completeness against the declared repository/question scope, task-specifi
 3. Enumerate material Claims and relationships in the changed scope.
 4. Resolve each cited source against the exact pinned commit.
 5. Verify that evidence supports the exact wording, relationship type, direction, and any explicitly declared variant or optional entity scope.
-6. Challenge broad terms such as always, never, all platforms, required, and guaranteed.
+6. Challenge broad terms such as always, never, all configurations, required, and guaranteed.
 7. Inspect relevant feature guards, compile options, runtime configuration, error paths, and variant-specific branches when applicable.
 8. Check optional cross-repository or domain-specific mappings only when the candidate declares them and the task requires them.
-9. Check that build dependencies, runtime dependencies, IPC relationships, and startup ordering are not conflated.
+9. Check that build dependencies, runtime dependencies, communication paths, and execution ordering are not conflated.
 10. Check lifecycle, security, deployment, failure handling, and interface completeness only where applicable to the declared scope.
 11. Check Claim status against Evidence status and source freshness.
 12. Check Page-Source Map coverage and whether affected dependent pages are included.
