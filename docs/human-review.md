@@ -144,4 +144,4 @@ Approval and publication are separate events.
 
 ## 9. Audit retention
 
-Keep rejected candidates, review reports, request-change decisions, approvals, waivers, and publication records. Do not delete failed history to make the current Wiki appear clean. Apply the repository's Private visibility and secret-redaction rules to all audit artifacts.
+Keep rejected candidates and unified Lint Reports (including AI Review findings), request-change decisions, approvals, waivers, and publication records. Do not delete failed history to make the current Wiki appear clean. Apply the repository's Private visibility and secret-redaction rules to all audit artifacts.
