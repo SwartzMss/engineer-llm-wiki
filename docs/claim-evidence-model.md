@@ -29,7 +29,7 @@ Minimum required fields:
 |---|---|---|
 | `claim_id` | yes | Stable ID, unique within the Wiki |
 | `statement` | yes | One atomic factual statement, in Simplified Chinese by default |
-| `scope_type` | yes | Stable scope kind, such as `system`, `repository`, `page`, `process`, `module`, `interface`, `workflow`, `profile`, or `code_component` |
+| `scope_type` | yes | Stable scope kind, normally `repository` or `page`; use another kind only for a justified optional entity |
 | `scope_id` | yes | Stable ID of the scoped entity |
 | `status` | yes | Claim status from docs/state-machine.md |
 | `evidence_refs` | yes | Evidence IDs with `supports` / `contradicts` / `qualifies`; empty only for an explicitly Unknown claim with a gap description |
@@ -38,7 +38,6 @@ Conditional / recommended fields:
 
 | Field | When to include | Meaning |
 |---|---|---|
-| `profile_ids` | Only when the Claim is profile-specific | Profiles actually covered by the statement; omit for platform-neutral claims |
 | `reasoning` | Required when status is `inferred` | Explicit reasoning chain |
 | `assumptions` | When an inference depends on assumptions | Assumptions that could change the conclusion |
 | `limitations` | When evidence is partial, indirect, or bounded | Scope and confidence limits |
@@ -60,7 +59,6 @@ Core and conditional fields:
 | `locator` | yes | Exact line range, symbol, key, heading, or artifact locator |
 | `evidence_type` | yes | `implementation`, `declaration`, `configuration`, `static_analysis`, `documentation`, `test`, or `history` |
 | `status` | yes | Evidence status from docs/state-machine.md |
-| `profile_ids` | conditional | Include only when the Evidence is profile-specific |
 | `checked_at` | recommended | When the locator was last resolved |
 | `excerpt` | optional | Short supporting excerpt; omit or redact sensitive content |
 
@@ -83,8 +81,8 @@ Derived artifacts supplement source evidence; they do not replace it. Verify mat
 - Behavior claims should prefer implementation, configuration, and tests over comments or README text.
 - A declaration proves that an interface is declared, not that it is invoked at runtime.
 - Runtime dependency, IPC, and startup-order claims need evidence appropriate to those relationships.
-- Profile-specific claims must be supported by evidence inspected for that profile.
-- A common claim must be supported across every profile declared applicable to that claim.
+- A claim limited to a build, runtime, or deployment variant must state that exact scope and cite evidence inspected for that variant.
+- Do not generalize a finding across variants that were not inspected.
 - Negative claims require a bounded search scope and method. Prefer "No handler was found in the inspected paths at commit X" over a system-wide assertion.
 - Inferred claims must expose the reasoning chain and assumptions.
 - External-analyzer evidence must identify the provider and exact version, pinned source commit, analyzed scope, artifact locator, and known resolution limitations. Do not treat unresolved or heuristic matches as verified edges.
@@ -94,9 +92,9 @@ Derived artifacts supplement source evidence; they do not replace it. Verify mat
 
 ## 6. Optional entity scope
 
-Claims normally use `scope_type: repository` or `scope_type: page`. Use another scope type only when a corresponding optional entity page/record exists and improves traceability. Do not create Repository-to-Process, Process-to-Profile, or other mapping records by default.
+Claims normally use `scope_type: repository` or `scope_type: page`. Use another scope type only when a corresponding optional entity page/record exists and improves traceability. Do not create cross-entity mapping records by default.
 
-If platform/configuration variants matter to a specific finding, record the exact variant as conditional scope metadata and cite evidence for each inspected variant. Do not create a global Platform Profile taxonomy merely to store a one-off distinction.
+If configuration or runtime variants matter to a finding, state the exact variant in the Claim statement or its limitations and cite evidence inspected for that variant. Do not create a global variant taxonomy merely to store a one-off distinction.
 
 ## 7. Page-source map
 
@@ -123,7 +121,7 @@ When a source repository changes:
 2. Identify changed paths.
 3. Find evidence records and claims referencing those paths.
 4. Mark affected evidence stale and affected claims stale until revalidated.
-5. Traverse Page-Source Map dependencies to identify affected Interface, Workflow, and System pages.
+5. Traverse Page-Source Map dependencies to identify all affected dependent pages.
 6. Reinspect the changed source and surrounding context.
 7. Revalidate both ends of affected interfaces and relationships where possible.
 8. Update only affected pages; preserve unrelated human edits.
@@ -136,10 +134,10 @@ If changed paths cannot be mapped reliably, mark the impact scope unknown and br
 
 ```yaml
 claims:
-  - claim_id: process.telemetry.startup.qnx.001
-    statement: "该模块通过配置文件注册指定的服务入口。"
+  - claim_id: repo.sample.startup.001
+    statement: "该仓库通过配置文件注册指定的服务入口。"
     scope_type: repository
-    scope_id: telemetry-repo
+    scope_id: sample-repo
     status: verified
     evidence_refs:
       - evidence_id: ev.telemetry.init.001
@@ -150,7 +148,7 @@ evidence:
   - evidence_id: ev.telemetry.init.001
     repository_id: telemetry-repo
     commit: "<40-character-full-commit-sha>"
-    path: "etc/service.conf"
+    path: "config/service.yaml"
     locator_type: line_range
     locator: "12-24"
     evidence_type: configuration
