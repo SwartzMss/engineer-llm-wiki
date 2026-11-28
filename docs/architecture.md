@@ -240,12 +240,11 @@ This architecture defines one canonical source-neutral storage contract. It does
 | Spec / Design Profile runtime | Not implemented; target model is documented |
 | Cross-source Ingest involving non-Git sources | Not implemented |
 
-Migration sequence:
+Implementation roadmap:
 
-1. **Architecture baseline** — completed: Core / Adapter / Profile boundaries are defined.
-2. **Source model baseline** — completed: one canonical source-neutral contract (Manifest v4 / Evidence v2 / Page-Source Map v2), with no legacy reader or migration procedure.
-3. **Non-Git Source Adapter POC** — select representative source material from actual use cases only when this phase begins; validate source identity, revision binding, extraction coverage, exact locators, partial-result reporting, and change detection. Do not preselect file formats or parsers.
-4. **Profile migration and joint validation** — migrate the useful Spec / Design concepts and validate analysis across code and other supported sources in one Wiki.
-5. **Spec repository retirement** — archive the separate Spec repository only after migration and joint validation are complete.
+1. **Validate the current Git workflow** — use one real repository to record reproducible Init, Ingest, Wiki-only Query, source-assisted Query, Lint / AI Review, human approval, and explicit publication results. Documents tracked inside that repository are content of the same Git Source; this does not provide independent external-document source tracking.
+2. **Validate incremental maintenance** — use a later source revision to verify changed-path impact mapping, Evidence / Claim / Page staleness and revalidation, human-edit preservation, approval invalidation, and safe publication recovery.
+3. **Add external document support when justified by real use cases** — implement a format-agnostic Document Source Adapter and decide whether to extend the Spec / Design Profile or add a broader Engineering Document Profile. Do not preselect a file-format allowlist or parser before representative sources are available.
+4. **Validate cross-source understanding** — once the required Adapters and Profiles are executable, validate bounded Ingest across code and independent document Sources while keeping design intent and observed implementation as distinct evidence perspectives.
 
-The Source / Revision / Locator records are shared by the Core. Current executable Skills still implement only the Git Adapter and Code Profile; non-Git ingestion remains unavailable.
+This is a capability sequence, not a commitment to migrate or retire a separate Spec repository. The current executable Skills still implement only the Git Adapter and Code Profile; independent non-Git document ingestion remains unavailable.
