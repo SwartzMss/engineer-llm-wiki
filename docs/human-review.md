@@ -83,7 +83,7 @@ A human approval record MUST include:
 - `changed_page_ids`;
 - `source_manifest_version` and `source_manifest_digest`;
 - relevant `source_revisions` (repository IDs and full commit SHAs);
-- `lint_report_id` (the unified report containing both deterministic and AI Review results);
+- `lint_report_id` and `lint_report_digest` for the unified report containing both deterministic and AI Review results;
 - `comments`;
 - `waivers` with explicit reason, scope, and expiry/revalidation condition where applicable.
 
