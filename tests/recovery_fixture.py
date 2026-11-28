@@ -153,7 +153,6 @@ def setup():
     # Case B has its own target repository and no prepared publication commit.
     case_b_progress_path = case_b_registry / "publications/publish-001/progress.yaml"
     case_b_progress = json.loads(case_b_progress_path.read_text())
-    case_b_progress["target"]["repository_id"] = "wiki-case-b"
     case_b_progress["prepared_content_commit"] = None
     write(case_b_progress_path, case_b_progress)
     baseline = {"root": str(root), "base": base, "source_commit": source_commit, "content_commit": content_commit,
