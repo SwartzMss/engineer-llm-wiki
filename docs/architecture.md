@@ -54,7 +54,7 @@ Module, Component, Interface, Workflow, Relation, Diagram, and other domain-spec
 
 The first useful Wiki pass should explain the repository's purpose, major areas, important entry points, main execution/data paths, dependencies, configuration, build/test conventions, and known limitations where evidence supports them.
 
-This is a reasoning guide, not a mandatory checklist. Do not enumerate every directory, file, function, process, or relationship. Use the level of detail that makes the repository understandable and useful.
+This is a reasoning guide, not a mandatory checklist. Do not enumerate every directory, file, function, runtime component, or relationship. Use the level of detail that makes the repository understandable and useful.
 
 ## 5. Evidence and relationships
 
@@ -64,7 +64,7 @@ Create relationships only when their endpoints, semantics, direction, and eviden
 
 ## 6. Cross-repository knowledge
 
-When multiple repositories participate in a larger system, an Ingest synthesis task may connect their documented responsibilities and evidence-backed relationships. Create a higher-level page only when it adds durable value. Verify relationships against the relevant pinned repositories, and do not require a Process inventory or predeclared repository mapping.
+When multiple repositories participate in a larger codebase or product, an Ingest synthesis task may connect their documented responsibilities and evidence-backed relationships. Create a higher-level architecture page only when it adds durable value. Verify relationships against the relevant pinned repositories; do not require a domain-specific entity inventory or predeclared repository mapping.
 
 ## 7. Quality and governance
 
