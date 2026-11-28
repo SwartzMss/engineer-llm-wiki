@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Generalize the active product scope for arbitrary software repositories: no fixed language, framework, OS, platform, deployment topology, repository count, Process taxonomy, or complete System Wiki requirement. Keep multi-repository, submodule, and configuration-variant handling conditional on the actual source scope; retain earlier domain-specific ADRs only as history.
+
 - Standardize the current quality workflow on same-context AI Review; remove active requirements for isolated Subagent review, fresh reviewer contexts, and second conversations. Human approval and explicit publication authorization remain separate.
 - Rename the Review execution contract and task template to AI Review terminology; align Skills, gates, escalation policy, report templates, and Wiki-local instructions.
 - Keep snapshot binding mandatory, prefer commit-backed candidates when available, and retain patch-backed recovery as a fallback.

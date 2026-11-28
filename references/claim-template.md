@@ -6,13 +6,12 @@ Use one Claim per independently verifiable statement. This template shows the mi
 claims:
   - claim_id: <stable-claim-id>
     statement: "<one atomic statement>"
-    scope_type: repository # system | repository | page | process | module | interface | workflow | profile | code_component
+    scope_type: repository # repository | page | module | component | interface | workflow | code_component
     scope_id: <stable-entity-id>
     status: verified # verified | inferred | unknown | stale | contradicted
     evidence_refs:
       - evidence_id: <evidence-id>
         relation: supports # supports | contradicts | qualifies
-    # profile_ids: [qnx] # include only when the Claim is profile-specific
     # Required for inferred claims:
     # reasoning: "<explicit reasoning chain>"
     # assumptions: []
@@ -29,7 +28,6 @@ evidence:
     locator: "<exact source locator>"
     evidence_type: implementation # implementation | declaration | configuration | static_analysis | documentation | test | history
     status: valid # valid | unverified | stale | inaccessible | conflicting | redacted
-    # profile_ids: [qnx] # include only when the Evidence is profile-specific
     # Recommended after resolving the locator:
     # checked_at: "<ISO-8601 timestamp>"
     # Optional short excerpt; redact secrets and sensitive values:
@@ -46,7 +44,6 @@ evidence:
 - A non-Unknown Claim must have one or more Evidence references.
 - An Unknown Claim may have no Evidence only when its missing evidence / unresolved question is stated.
 - An inferred Claim must include reasoning; include assumptions when they affect the conclusion.
-- Include `profile_ids` only for profile-specific Claims or Evidence. Do not emit empty arrays for platform-neutral records.
 - Add analyzer provenance only when an analyzer actually supplied the observation. Keep the original source path and locator distinct from the derived artifact locator.
 - Never invent values to fill the template.
 
@@ -56,5 +53,5 @@ evidence:
 - Does every material claim link to evidence?
 - Does the evidence prove the exact statement and relationship type?
 - Is the commit pinned and locator resolvable?
-- Is platform scope justified?
+- Is configuration or variant scope justified?
 - Are inference, assumptions, limitations, and unknowns explicit?

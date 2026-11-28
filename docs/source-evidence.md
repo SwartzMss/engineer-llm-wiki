@@ -10,7 +10,7 @@ The normative Claim, Evidence, and Page-Source Map data model is defined in docs
 
 Record for each source repository:
 - stable repository_id;
-- submodule path or source path in the superproject;
+- source path in the selected workspace; record a Git submodule path and pin only when that submodule contributes to the inspected scope;
 - canonical repository identity when available;
 - pinned full commit SHA;
 - branch/tag as informational metadata only;
@@ -18,7 +18,7 @@ Record for each source repository:
 - repository identity and the exact source revision used;
 - ingestion timestamp.
 
-Record platform-specific observations only when the repository and task require them. Do not assume one inspected variant represents all variants.
+Record build, runtime, or deployment-variant observations only when the repository and task require them. Do not assume one inspected variant represents all variants.
 
 Never store credentials, access tokens, private keys, or secret values in the manifest or Wiki.
 
@@ -90,7 +90,7 @@ When a repository commit changes:
 - identify changed paths;
 - mark evidence sourced from changed paths stale until revalidated;
 - mark dependent claims and pages stale;
-- use Page-Source Map to identify downstream Interface, Workflow, and System pages;
+- use Page-Source Map to identify all dependent pages;
 - revalidate both sides of affected interfaces/relationships where possible;
 - preserve previous reviewed Wiki history.
 
@@ -98,4 +98,4 @@ Do not silently update the recorded source commit while leaving old evidence loc
 
 ## 9. Evidence quality
 
-A strong evidence record is specific, reproducible, profile-scoped, and sufficient to support the exact claim. If evidence is indirect, mark the claim inferred and explain the reasoning. If the source cannot be inspected, mark unknown or inaccessible; never fabricate a locator.
+A strong evidence record is specific, reproducible, scoped to the exact source revision and relevant configuration, and sufficient to support the exact claim. If evidence is indirect, mark the claim inferred and explain the reasoning. If the source cannot be inspected, mark unknown or inaccessible; never fabricate a locator.

@@ -10,7 +10,7 @@ Build and maintain a source-grounded Wiki for code repositories. Keep the workfl
 ## Core principles
 
 1. A source Repository at an exact commit is the default analysis boundary. A single repository must be independently understandable and documentable.
-2. Do not require System, Process, Platform Profile, Module, Interface, Workflow, or Diagram entities in advance. Create a concept only when source evidence and the user's question justify it.
+2. Do not require any domain-specific entity taxonomy in advance. Create a concept (such as a module, component, interface, workflow, or architecture view) only when source evidence and the user's question justify it.
 3. Begin with repository purpose, major structure, important entry points, and the main execution/data paths that explain what the repository does. Do not turn this into an exhaustive file or symbol inventory.
 4. Derive deeper questions from the code and user intent. Stop when the repository or requested scope is adequately explained; investigate details only where they materially improve understanding.
 5. Material factual Claims must map to exact source Evidence at pinned repository commits. Preserve verified, inferred, unknown, stale, and contradicted states.

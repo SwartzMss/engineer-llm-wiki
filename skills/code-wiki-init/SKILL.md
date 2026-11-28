@@ -59,7 +59,7 @@ Optional:
 - Submodule expected and actual commits are compared when applicable.
 - Applicable AGENTS.md files are read or explicitly marked inaccessible/not found.
 - Discovery hints are concise, useful, and bound to the inspected revision; they are not treated as implementation evidence.
-- No Process, System, Profile, Module, or relationship inventory is required.
+- No domain-specific architecture, platform, process, or relationship inventory is required.
 - No unsupported architecture Claim is created during Init.
 - No secrets are copied into the Wiki.
 - Existing Wiki history, human instructions, and accepted knowledge are preserved.

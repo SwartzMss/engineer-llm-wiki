@@ -52,7 +52,7 @@ A field marked required in this contract is required **for this task only**. If 
 - Prefer extending the most relevant repository or module page.
 - Use ordinary prose, tables, or a small structured block for one-off attributes. Do not create a new global entity or canonical field for every question.
 - Use Claims for material factual statements and Evidence for exact source provenance.
-- Create an Interface, Workflow, Module, Code Relation, Diagram, Platform Profile, or ADR structure only when its reuse, scope, or downstream consumers justify it.
+- Create an Interface, Workflow, Module, Code Relation, Diagram, Configuration Variant, or Architecture Decision structure only when its reuse, scope, or downstream consumers justify it.
 - Do not create empty pages, empty sections, null-valued placeholders, or exhaustive inventories merely because a template contains those headings.
 - Preserve unknowns and unresolved relationships. A field absent because it is irrelevant is not the same as a field that was investigated and found Unknown.
 

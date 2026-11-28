@@ -24,8 +24,8 @@
 
 - [ ] Claims are scoped to the inspected repository revision and relevant build/configuration variants.
 - [ ] Uninspected variants are not treated as equivalent to inspected variants.
-- [ ] Optional Process, System, Interface, Workflow, or Platform Profile concepts are created only when the task requires them and evidence supports them.
-- [ ] Cross-repository relationships identify endpoints, direction, semantics, and source evidence.
+- [ ] Optional domain-specific entities and architecture concepts are created only when the task requires them and evidence supports them.
+- [ ] Cross-repository relationships, when explicitly in scope, identify endpoints, direction, semantics, and source evidence.
 - [ ] Runtime dependencies, communication, build configuration, and source-level calls are not conflated.
 - [ ] Diagrams are omitted or explicitly qualified when their material edges cannot be supported.
 

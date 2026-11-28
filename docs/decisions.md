@@ -293,3 +293,20 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Retain earlier ADR text as decision history. This ADR is authoritative for the current Review execution mode.
 
 **Consequences:** The default workflow is portable across IDE hosts and does not depend on multi-agent orchestration. It preserves deliberate semantic challenge, evidence reopening, immutable snapshot binding, and human governance while accurately disclosing the limits of same-context review.
+
+## ADR-030: General-purpose repository-first product scope
+
+**Status:** Accepted
+
+**Context:** The initial project was shaped around a particular embedded/automotive engineering environment. Its fixed operating-system set, Process/System architecture, platform profiles, multi-repository expectations, and build-system examples are not representative requirements for a reusable Code Wiki Skill. ADR-027 already established Repository-first knowledge; this ADR makes the general-purpose product and validation scope explicit.
+
+**Decision:**
+- Design the current workflow for arbitrary software repositories, regardless of programming language, framework, build system, operating system, runtime model, deployment topology, or industry.
+- A single source repository at a pinned commit is the default and is sufficient for Init, Ingest, Query, Update, and a first end-to-end POC.
+- Multiple repositories, Git submodules, generated artifacts, configuration variants, and cross-repository synthesis are conditional capabilities. Use them only when the selected repository and task actually require them; never make them prerequisites.
+- Keep Repository, Page, Claim, Evidence, and Page-Source Map as the default knowledge model. Do not require Process, System, Platform Profile, or any other domain-specific taxonomy. Optional concepts may be introduced only when the code and question justify durable value.
+- Do not require a fixed number of repositories, a complete architecture/System Wiki, exhaustive module inventories, or predefined domain-specific questions in POC acceptance criteria.
+- Validate usefulness against the selected repository's real purpose and main code paths, evidence traceability, query usefulness, and the existing Lint / same-context AI Review / human approval / publication boundaries.
+- Preserve prior specialized ADRs and Changelog entries as historical design records. They do not impose current requirements; ADR-027 through ADR-030 define the current general-purpose direction.
+
+**Consequences:** A representative single-repository POC can validate the core workflow without manufacturing cross-repository architecture or platform metadata. Additional scope is introduced only when a concrete use case demonstrates its value.

@@ -28,8 +28,8 @@ repositories:
 ## Rules
 
 - Pin every inspected source repository to its exact full commit SHA.
-- Record the superproject and relevant submodules when they contribute source or configuration evidence.
-- A submodule mismatch blocks analysis of that submodule; independent repositories may continue.
+- Record the selected source repositories and any Git submodules that contribute source or configuration evidence.
+- A declared submodule mismatch blocks analysis of that submodule scope; independent source scopes may continue.
 - Record AGENTS.md paths and whether they were read, absent, or inaccessible.
 - Keep the remote URL canonical and free of credentials.
 - Keep secrets and environment-specific credentials out of the Manifest.

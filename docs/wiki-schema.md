@@ -12,7 +12,7 @@ Default to a repository-first model:
 - Evidence identifies the exact source location supporting or challenging a Claim.
 - Page-Source Map connects knowledge pages to source paths and revisions for incremental updates.
 
-Do not require a Process, System, Platform Profile, Module, Interface, Workflow, or Diagram. These are optional concepts, created only when the repository and question make them useful. Optional pages use the common page metadata and evidence model; derive their content structure from the actual question and source material. Dedicated templates are not required.
+Do not require a predeclared domain-specific entity taxonomy or architecture hierarchy. Optional concepts are created only when the repository and question make them useful. Optional pages use the common page metadata and evidence model; derive their content structure from the actual question and source material. Dedicated templates are not required.
 
 ## 2. Core knowledge records
 
@@ -28,11 +28,9 @@ Optional extensions:
 | Type | Create when |
 |---|---|
 | Module / Component | A stable code boundary helps explain or navigate the repository |
-| Process | The code demonstrably implements a distinct long-running process or service and that distinction matters |
-| System | Several repositories or components must be synthesized into a larger architecture |
 | Interface | A reusable contract between components or external systems matters |
 | Workflow | A multi-step lifecycle or execution sequence is relevant and evidenced |
-| Platform Profile | Different platform implementations materially affect the answer |
+| Configuration Variant | A build, runtime, or deployment configuration materially changes the behavior or answer |
 | Code Relation | A code relationship is worth reusing or querying |
 | Diagram | A visual explanation materially improves understanding and every important edge has evidence |
 | Architecture Decision | An actual engineering decision and rationale are known |
@@ -41,7 +39,7 @@ A directory, build target, executable, or repository name does not automatically
 
 ## 3. Initialization and analysis
 
-Init records source repository identity, working-tree state, full commit SHA, submodule pins where applicable, and useful navigation hints. It does not need to identify all processes, services, modules, functions, or relationships.
+Init records source repository identity, working-tree state, full commit SHA, submodule pins where applicable, and useful navigation hints. It does not need to identify all runtime components, modules, functions, or relationships.
 
 Ingest builds a useful first explanation of the selected repository or requested scope. It should answer, as applicable:
 
@@ -55,7 +53,7 @@ Ingest builds a useful first explanation of the selected repository or requested
 
 These are guiding questions, not mandatory headings. Skip any question that is irrelevant or unsupported. The AI may derive better questions from the actual repository and user intent.
 
-Completeness is relative to the declared repository/task scope and acceptance criteria. There is no requirement to enumerate every Process, directory, file, function, or engineering topic.
+Completeness is relative to the declared repository/task scope and acceptance criteria. There is no requirement to enumerate every component, directory, file, function, or engineering topic.
 
 ## 4. Task-specific extraction
 
@@ -75,7 +73,7 @@ Represent a relationship only when it matters to the question or must be reused.
 
 Examples include code-level `calls`, `contains`, `depends_on`, `implements`, data `reads` / `writes`, runtime `communicates_with`, and build `build_depends_on`. Use distinct relationship types where semantics differ. Do not infer runtime behavior from build graphs or directory layout.
 
-Optional scope fields such as repository, module, profile, or revision are included only when relevant.
+Optional scope details such as repository, module, configuration, or revision are included only when relevant.
 
 ## 6. Page metadata
 
