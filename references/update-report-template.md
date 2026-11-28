@@ -59,7 +59,7 @@ For query capture, source revisions may be unchanged. Record that explicitly and
 
 - Lint: PASS / FAIL / PARTIAL / NOT RUN
 - Review execution: NOT_RUN / RUNNING / COMPLETED / INVALID
-- Independent Review decision: PASS / REVISE / REJECT, or null without a valid completed report
+- AI Review decision: PASS / REVISE / REJECT, or null without a valid completed report
 - Human decision: pending / approve / request_changes / reject
 
 ## Gaps and recovery
