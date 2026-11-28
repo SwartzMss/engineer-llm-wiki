@@ -30,7 +30,7 @@ Optional:
 - Confirm source and Wiki workspaces are distinct authorized locations.
 - Inspect Git status before any write; do not overwrite uncommitted user changes.
 - If a prior Manifest exists, preserve it and compare rather than silently replacing it.
-- Before any write, validate the canonical storage contract: Manifest v4, Evidence v2, and Page-Source Map v2. If an existing record is missing or uses another schema version, stop without mutating the Wiki and report the offending artifact. No legacy mode or migration is supported.
+- Before any write, validate every existing schema-bearing artifact against the canonical contract: Manifest v4, Evidence v2, and Page-Source Map v2. An artifact that Init is responsible for creating may be absent; do not fabricate Evidence or placeholder map entries. If a present artifact is malformed or uses another schema version, stop without mutation and report it. No legacy mode or migration is supported.
 - Confirm the source revision to inspect.
 
 ## Procedure
