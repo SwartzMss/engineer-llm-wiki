@@ -21,8 +21,8 @@ source_manifest_digest: <digest>
 source_revisions:
   - repository_id: <repository-id>
     commit: <full-40-character-commit-sha>
-lint_report_id: <report-id>
-ai_review_decision: <PASS-REVISE-REJECT-from-unified-lint-report>
+lint_report_id: <unified-report-id>
+lint_report_digest: <sha256-of-unified-report>
 comments: "<decision rationale>"
 requested_changes: []
 waivers:
