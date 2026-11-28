@@ -8,11 +8,11 @@ No generated Wiki content becomes accepted knowledge until it passes:
 3. human Review and approval of the exact candidate snapshot;
 4. explicit publication authorization/action.
 
-A high aggregate score cannot override a critical factual error or missing evidence. An LLM PASS is not human approval. Approval is not publication.
+A high aggregate score cannot override a critical factual error or missing evidence. An AI Review PASS is not human approval. Approval is not publication.
 
 ## 2. Separate state domains
 
-Do not mix Claim status, Evidence status, Change status, LLM Review decision, Human decision, and Publication status. Their canonical values and transitions are defined in docs/state-machine.md.
+Do not mix Claim status, Evidence status, Change status, AI Review decision, Human decision, and Publication status. Their canonical values and transitions are defined in docs/state-machine.md.
 
 ## 3. Gate states
 
