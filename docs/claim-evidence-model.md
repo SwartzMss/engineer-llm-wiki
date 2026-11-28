@@ -146,7 +146,7 @@ claims:
 
 evidence:
   - evidence_id: ev.telemetry.init.001
-    repository_id: telemetry-repo
+    repository_id: sample-repo
     commit: "<40-character-full-commit-sha>"
     path: "config/service.yaml"
     locator_type: line_range
