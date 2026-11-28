@@ -9,7 +9,7 @@ This applies to:
 - architecture descriptions and platform comparisons;
 - repository analysis and cross-repository synthesis findings;
 - update summaries and change-impact reports;
-- independent LLM review reports and quality-gate findings;
+- AI Review reports and quality-gate findings;
 - query answers derived from the Wiki.
 - generated destination AGENTS.md prose, index summaries, operation logs, and query-capture records.
 
