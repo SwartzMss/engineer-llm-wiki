@@ -2,8 +2,7 @@
 
 ## Unreleased
 
-- 将 Source Manifest 泛化为 schema v4，并新增 Evidence v2 / Page-Source Map v2：统一使用 Source ID、不可变 Revision ID 和 Adapter-defined Locator；新建 Wiki 使用 v4，旧 v3 工作区保持兼容并通过显式迁移升级。
-- 增加 v3 → v4 显式迁移契约，定义 Manifest、Evidence、Page-Source Map 的字段映射、历史版本保留、稳定 ID 保留和原子化 Lint 验收；更新 Init / Ingest / Update / Lint、审批绑定和报告模板以支持双轨兼容。当前实际执行的 Adapter 仍仅为 Git，不代表已实现非 Git 来源接入。
+- 统一 Source Model 存储契约为 Manifest v4 / Evidence v2 / Page-Source Map v2，移除尚未投入使用的 V3 兼容、双模式读写和 V3 → V4 迁移流程；不支持或不匹配的 Schema 统一报 INVALID。保留 schema_version 标识及不可变 Source Revision 追溯。
 
 - 将 AI Review 合并为 `code-wiki-lint` 内部的默认第二阶段：确定性 Lint PASS 后自动执行同上下文语义复核；统一输出一份包含两个阶段结果的 Lint Report。删除独立 `code-wiki-review` Skill、AI Review Task Template 和独立 Review Report Template；保留内部 AI Review Checklist、审核决策状态，以及人工批准和显式发布边界。
 
