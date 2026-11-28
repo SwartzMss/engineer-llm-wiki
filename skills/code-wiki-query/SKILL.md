@@ -28,9 +28,9 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 - Do not treat a verified Claim as proof that its page/change is approved; check page/change publication status separately.
 - If the user explicitly asks to inspect candidate or historical content, label its state and revision clearly.
 - Distinguish verified facts, inferences, unknowns, and conflicts.
-- Determine the workspace mode from the Source Manifest. In v4, read Evidence v2 and Page-Source Map v2 using Source / Revision / Adapter Locator fields. In legacy v3, interpret `repository_id` as the Git Source ID, `commit` as its Revision ID, and `path` / `locator_type` / `locator` using the Git Adapter's legacy locator contract. If Manifest, Evidence, and Page-Source Map generations disagree, report the workspace as INVALID and do not use the affected records as accepted evidence. Never mix generations or silently rewrite records.
+- Validate the single canonical storage contract before querying: Manifest v4, Evidence v2, and Page-Source Map v2. Read Source / Revision / Adapter Locator fields only. If any artifact is missing or uses an unsupported or mismatched schema version, report INVALID and do not use the affected records as accepted evidence. Do not fall back to legacy field aliases, migrate, or rewrite records.
 - Derive a task-specific extraction contract from the question when multiple fields or relationships are needed. Do not require or invent a global schema extension for a one-off question.
-- For a new publication with publication_record_ref, verify its completed receipt, binding, and observed finalization commit under docs/publication-recovery.md before exposing that change's new knowledge. Accepted/published labels alone cannot bypass an incomplete or corrupt receipt. Legacy changes without this mechanism retain their prior checks.
+- For every published change, verify its completed receipt, binding, and observed finalization commit under docs/publication-recovery.md before exposing its new knowledge. Accepted/published labels alone cannot bypass a missing, incomplete, or corrupt receipt.
 
 ## Procedure
 
