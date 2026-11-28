@@ -1,74 +1,76 @@
-# Bounded Ingest Context
+# 有界 Ingest 上下文管理
 
-## 1. Purpose
+## 1. 目的
 
-Bound source reading to a concrete knowledge objective and the smallest useful Source scope, applying only the selected Knowledge Profiles. This document defines discovery reuse, task execution, and continuation; it does not define a Session lifecycle or recovery runtime.
+将来源读取限制在具体知识目标和最小有效 Source 范围内，并且只应用选定的 Knowledge Profile。本文定义发现信息复用、任务执行和续接方式；不定义 Session 生命周期或恢复运行时。
 
-## 2. Sources of truth
+## 2. 信息来源与权威记录
 
-- **Init Discovery Snapshot:** Adapter-provided navigation hints tied to immutable Source revisions. It is not behavioral evidence.
-- **Analysis Plan:** the single task registry for one Ingest run, including selected Profile IDs, task scope, acceptance criteria, status, output references, and next action. Profile IDs describe run scope; they are not canonical Wiki Schema fields.
-- **Canonical knowledge:** completed findings live in Profile-appropriate knowledge pages and Claim / Evidence records. Page organization and optional concepts come from the selected Profile, not from a universal entity inventory.
-- **Detailed Task Record:** optional. Create it only for partial / blocked / interrupted work or when a complex task needs a task-specific extraction contract or supplemental analysis record.
+- **Init Discovery Snapshot（初始化发现快照）**：由 Adapter 提供、绑定到不可变 Source Revision 的导航提示。它不是行为证据。
+- **Analysis Plan（分析计划）**：一次 Ingest 运行唯一的任务登记表，其中包括选定的 Profile ID、任务范围、验收标准、状态、输出引用和下一步操作。Profile ID 仅描述运行范围，不是规范 Wiki Schema 字段。
+- **Canonical knowledge（规范知识）**：已完成的发现保存在符合 Profile 的知识页面和 Claim / Evidence 记录中。页面组织和可选概念由选定 Profile 决定，不由通用实体清单决定。
+- **Detailed Task Record（详细任务记录）**：可选记录。仅在工作部分完成 / 受阻 / 中断，或者复杂任务需要任务级抽取约定或补充分析记录时创建。
 
-Tasks are bounded knowledge objectives, not one file, class, Source, or Profile each. A task may cover multiple Sources and Profiles when they jointly answer one objective. A first-pass Ingest normally uses one task for the requested understanding scope; split only for independent objectives, materially different acceptance criteria, or an unmanageable scope. Cross-Source / cross-Profile synthesis stays inside Ingest.
+Task 是有界的知识目标，不等同于一个文件、类、Source 或 Profile。一个 Task 可以覆盖多个 Source 和 Profile，只要它们共同回答一个目标。首轮 Ingest 通常使用一个 Task 覆盖请求的理解范围；只有在目标相互独立、验收标准有实质差异或范围难以管理时才拆分。跨 Source / 跨 Profile 综合仍然属于 Ingest。
 
-## 3. Discovery ownership and reuse
+## 3. 发现信息的归属与复用
 
-Init owns initial discovery through the responsible Source Adapter and records a concise Source Discovery Snapshot in the Initialization Report. Ingest reuses that Snapshot:
+Init 通过对应 Source Adapter 负责初始发现，并在 Initialization Report 中记录精简的 Source Discovery Snapshot。Ingest 应复用该 Snapshot：
 
-1. Verify Source identity, Adapter, access state, and exact immutable Revision IDs against the Source Manifest and Init Report.
-2. Reuse candidate locators only when Source identity, revision, and relevant access / checkout state still match.
-3. Read applicable source instructions through the Adapter. For Git Sources, this includes applicable `AGENTS.md` files at the recorded paths; do not assume that convention applies to other Adapters.
-4. If the Snapshot is missing, incomplete, or stale, refresh only the affected Source / scope and record why.
-5. Do not rebuild a source-wide inventory when valid Init data exists.
-6. For a Git Source, a dirty tracked worktree blocks evidence analysis against the pinned commit. Untracked files must be excluded or confirmed irrelevant. Apply the corresponding Adapter-specific consistency checks for other Source types.
+1. 对照 Source Manifest 和 Init Report，验证 Source 身份、Adapter、访问状态和精确不可变 Revision ID。
+2. 只有在 Source 身份、Revision 以及相关访问 / 检出状态仍然一致时，才复用候选 Locator。
+3. 通过 Adapter 读取适用的来源指令。对于 Git Source，这包括记录路径下适用的 \`AGENTS.md\` 文件；不得假设其他 Adapter 也采用这一约定。
+4. 如果 Snapshot 缺失、不完整或已过期，只刷新受影响的 Source / 范围，并记录原因。
+5. 已存在有效 Init 数据时，不要重新构建全来源清单。
+6. 对于 Git Source，受跟踪工作区存在未提交修改时，禁止基于固定 commit 进行证据分析。未跟踪文件必须排除，或确认其与当前范围无关。其他来源类型执行对应 Adapter 的一致性检查。
 
-Snapshot entries, filenames, directory names, build targets, titles, and comments are navigation hints, not proof of behavior or domain meaning.
+Snapshot 条目、文件名、目录名、构建目标、标题和注释都只是导航提示，不是行为或领域含义的证明。
 
-## 4. Source-reading policy
+## 4. 来源读取策略
 
-For each task:
+每个 Task 都遵循以下步骤：
 
-1. Start from the task objective and acceptance criteria; use the selected Profile to identify the source units, concepts, and relationships that matter.
-2. Use Adapter-provided search / discovery when available, then read the smallest useful original source units. Depending on the task, these may be sections, requirements, tables, diagrams, code declarations / implementations, configurations, or tests.
-3. Treat search results, titles, filenames, symbols, and structural hints as navigation aids until the original source unit is read.
-4. Expand only when current evidence shows another source unit is required to satisfy the task. Follow call paths, lifecycle, or cross-source relationships only as far as the task requires.
-5. Use targeted locators or logical sections for large sources. If output is truncated, inspect the exact missing range; never cite truncated output as complete evidence.
-6. Record exact Adapter-defined locators, Source IDs, and immutable Revision IDs while inspecting. Preserve Adapter / extraction provenance when transformed content is used.
-7. Avoid rereading the same range unless a contradiction, missing context, or revision change requires it.
-8. Stop when acceptance criteria are met. Create a follow-up task rather than silently broadening scope.
+1. 从任务目标和验收标准出发；使用选定 Profile 确定重要的来源单元、概念和关系。
+2. 在可用时使用 Adapter 提供的搜索 / 发现能力，然后读取最小且有用的原始来源单元。根据任务，这些单元可以是章节、需求、表格、图示、代码声明 / 实现、配置或测试。
+3. 在读取原始来源单元并形成证据前，搜索结果、标题、文件名、符号和结构提示都只能作为导航辅助。
+4. 只有当当前证据表明还需要其他来源单元才能满足任务时，才扩大读取范围。按任务所需程度跟进调用路径、生命周期或跨来源关系。
+5. 对大型来源使用定向 Locator 或逻辑章节。如果输出被截断，应检查精确缺失范围；绝不能把截断输出作为完整证据引用。
+6. 检查时记录精确的 Adapter 定义 Locator、Source ID 和不可变 Revision ID。使用转换内容时保留 Adapter / 抽取来源信息。
+7. 除非存在矛盾、上下文缺失或版本变化，否则避免重复读取相同范围。
+8. 满足验收标准后停止。需要继续时创建后续 Task，不要静默扩大范围。
 
-Do not impose a universal file-count or token-count limit. Split tasks when their scope becomes unmanageable.
+不得强制设置通用文件数量或 Token 数量上限。任务范围变得难以管理时，应拆分任务。
 
-## 5. Planning and task completion
+## 5. 规划与任务完成
 
-Create one compact Analysis Plan before deep source reading. It lists only tasks in the declared Source / Profile scope; the Source Manifest remains the authoritative Source identity and revision record.
+在深入读取来源前，创建一份精简的 Analysis Plan。它只列出声明的 Source / Profile 范围内的任务；Source Manifest 仍然是 Source 身份和版本的权威记录。
 
-Each task records its applicable Profile ID(s), objective, participating Source scope, immutable revisions, dependencies, exclusions, acceptance criteria, one status (`pending`, `in_progress`, `complete`, `partial`, or `blocked`), and output references / next action. Add a task-specific extraction contract only when several fields, a comparison, or relationship tracing genuinely needs one.
+每个 Task 记录其适用的 Profile ID、目标、参与的 Source 范围、不可变版本、依赖、排除项、验收标准、一个状态（\`pending\`、\`in_progress\`、\`complete\`、\`partial\` 或 \`blocked\`），以及输出引用 / 下一步操作。只有在多个字段、比较或关系追踪确实需要时，才添加任务级抽取约定。
 
-A task is `complete` only when its acceptance criteria are met and its findings are persisted in canonical Profile-appropriate pages and Claim / Evidence records. A completed task does not require a separate Task Record. Update the Analysis Plan with the output references.
+只有当验收标准已经满足，且发现已持久化到符合 Profile 的规范页面和 Claim / Evidence 记录中，Task 才能标记为 \`complete\`。任务完成不要求额外创建 Task Record。更新 Analysis Plan 中的输出引用即可。
 
-Create a Detailed Task Record only when verified findings or unresolved work are not yet represented in canonical outputs, the task is partial / blocked / interrupted, or supplemental task detail is genuinely useful. Do not create a Task Record merely to repeat Claim / Evidence or page content.
+只有在已验证发现或未解决工作尚未体现在规范输出中、任务为 partial / blocked / interrupted，或者补充任务细节确实有用时，才创建 Detailed Task Record。不得仅为重复 Claim / Evidence 或页面内容而创建 Task Record。
 
-## 6. Interruption and continuation
+## 6. 中断与续接
 
-If execution stops before completion:
+如果执行在完成前停止：
 
-1. Update the task's Plan status to `partial` or `blocked` and record the exact next action.
-2. Save a partial Task Record only when the Plan and canonical outputs cannot preserve the verified findings, inspected scope, or unresolved details needed to continue safely.
-3. Record incomplete task IDs, gaps, and the next action in the Analysis Plan run summary.
-4. On a later invocation, revalidate Source Manifest revisions and the Wiki base / candidate revision, then read the Analysis Plan and only the relevant optional Task Records.
-5. Reuse completed tasks only when their Source revisions and output references remain valid.
+1. 将 Plan 中任务状态更新为 \`partial\` 或 \`blocked\`，并记录精确的下一步操作。
+2. 只有当 Plan 和规范输出无法保留安全续接所需的已验证发现、已检查范围或未解决细节时，才保存部分 Task Record。
+3. 在 Analysis Plan 运行摘要中记录未完成 Task ID、缺口和下一步操作。
+4. 后续调用时，先重新验证 Source Manifest Revision 和 Wiki 基础 / 候选 Revision，然后读取 Analysis Plan 和仅与当前任务相关的可选 Task Record。
+5. 只有当来源 Revision 和输出引用仍然有效时，才复用已完成任务。
 
-The Analysis Plan is the sole normal continuation record and run summary. Optional Task Records supplement it only when necessary; no Session IDs, Checkpoints, Context Packs, Handoff Notes, or separate resume protocol are used.
+Analysis Plan 是正常情况下唯一的续接记录和运行摘要。可选 Task Record 仅在必要时补充它；不使用 Session ID、Checkpoint、Context Pack、Handoff Note 或独立恢复协议。
 
-## 7. Multi-source tasks
+## 7. 多来源任务
 
-Cross-source analysis is part of Ingest, not a separate Skill or workflow stage. Add a synthesis task to the existing Analysis Plan only when the user's objective requires it. The task names the participating Sources, immutable revisions, relevant Profile perspectives, pages, and specific relationships or questions to verify. Reuse canonical Source / Profile pages and Claim / Evidence; re-read only the source ranges needed to validate cross-boundary findings. Verify both sides of a relationship where possible and preserve unresolved endpoints, conflicts, and inaccessible Sources as explicit limitations. Read optional Task Records only when they contain partial or supplemental findings not yet represented in canonical knowledge.
+跨来源分析是 Ingest 的一部分，不是独立 Skill 或工作流阶段。只有当用户目标确实需要时，才在现有 Analysis Plan 中增加综合任务。该任务需要列明参与的 Source、不可变 Revision、相关 Profile 视角、页面，以及需要验证的具体关系或问题。
 
-## 8. Coverage and state boundaries
+复用规范 Source / Profile 页面和 Claim / Evidence；只重新读取验证跨边界发现所需的来源范围。尽可能验证关系两端，并将未解决端点、冲突和无法访问的 Source 作为明确限制保留。只有当可选 Task Record 包含尚未体现在规范知识中的部分发现或补充发现时，才读取它。
 
-Task status is workflow metadata. It is not Claim, Evidence, Change Set, Review, Human Decision, or Publication status.
+## 8. 覆盖范围与状态边界
 
-A completed task means its declared acceptance criteria were met; it does not claim exhaustive coverage of a Source, Profile, or workspace.
+Task 状态属于工作流元数据，不是 Claim、Evidence、Change Set、Review、Human Decision 或 Publication 状态。
+
+Task 完成表示其声明的验收标准已经满足；它不意味着已经穷举覆盖某个 Source、Profile 或整个工作区。
