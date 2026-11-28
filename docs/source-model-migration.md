@@ -19,7 +19,7 @@ Before starting:
 1. Read the exact accepted Wiki base and current Source Manifest, Evidence records, Page-Source Map, and Change Sets.
 2. Confirm the Wiki working tree has no unrelated uncommitted edits.
 3. Record the old Manifest digest and the counts of Claims, Evidence records, pages, and source references.
-4. Confirm every legacy `repository_id` is unique and every referenced commit is a full SHA.
+4. Confirm every legacy `repositories[].id` is unique; every Evidence / Page-Source Map `repository_id` resolves to exactly one `repositories[].id`; and every referenced commit is a full SHA.
 5. Confirm every Evidence and Page-Source Map reference resolves. Missing or ambiguous references make migration BLOCKED until reconciled.
 6. Create a new migration Change Set and candidate branch/worktree. Never mutate the accepted base.
 
@@ -31,7 +31,9 @@ For every legacy `repositories[]` entry:
 
 | Legacy field | v4 field |
 |---|---|
-| `repository_id` / `id` | `sources[].id` (preserve exact value) |
+| `id` | `sources[].id` (preserve exact value) |
+
+The legacy Manifest identifies repositories with `repositories[].id`; legacy Evidence and Page-Source Map records refer to that same identifier using `repository_id`. Validate this join before migration; do not expect a `repositories[].repository_id` field.
 | `name` | `sources[].name` |
 | canonical `remote` | `sources[].reference` |
 | `commit` | `sources[].revisions[].id` (preserve exact full SHA) |
