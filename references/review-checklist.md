@@ -1,4 +1,4 @@
-# Independent Review Checklist
+# AI Review Checklist
 
 ## A. Provenance and Claim-Evidence
 
@@ -41,8 +41,8 @@
 ## E. Quality and independence
 
 - [ ] Lint checks and NOT RUN checks are explicitly reported.
-- [ ] Independent LLM review used a separate invocation and fresh context.
-- [ ] Reviewer independently inspected source evidence.
+- [ ] Review mode is recorded as `same_context_self_review`; the report does not claim independence.
+- [ ] The current Agent re-opened and inspected source evidence directly.
 - [ ] No unsupported certainty, invented rationale, or material contradiction.
 - [ ] Findings are classified BLOCKER, MAJOR, MINOR, or INFO.
 - [ ] BLOCKER/MAJOR findings prevent PASS.
@@ -50,7 +50,7 @@
 
 ## F. Human approval and publication
 
-Check completed steps only; before human review, approval/publication items below are pending rather than prerequisites for the independent reviewer's PASS. Follow docs/human-escalation-policy.md: human review is decision-focused and batch-level, not per-record confirmation.
+Check completed steps only; before human review, approval/publication items below are pending rather than prerequisites for the AI Review PASS. Follow docs/human-escalation-policy.md: human review is decision-focused and batch-level, not per-record confirmation.
 
 - [ ] Human reviewer inspected the exact bound Wiki Diff and changed-page scope.
 - [ ] Source Manifest and relevant source revisions are available and the reviewer inspected the scope relevant to any escalated decision.

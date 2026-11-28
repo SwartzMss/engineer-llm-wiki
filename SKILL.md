@@ -17,7 +17,7 @@ Build and maintain a source-grounded Wiki for code repositories. Keep the workfl
 6. Claim status, Evidence status, Change status, Review decision, Human decision, and Publication status are separate domains.
 7. Never infer runtime behavior, ownership, call flow, or architecture from names, directory layout, build dependencies, or comments alone.
 8. Source-code investigation is a built-in capability of Ingest and Query. Read declarations, implementations, callers/callees, tests, configuration, and relevant data paths directly when needed; do not route ordinary work through a separate Code Analysis Skill or require AST, parser, compiler, or external analyzer infrastructure.
-9. No generated knowledge becomes accepted/published without Lint, independent LLM Review through a host-native Subagent, human approval, and explicit publication.
+9. No generated knowledge becomes accepted/published without Lint, AI Review in the current Agent context, human approval, and explicit publication.
 10. Approval binds to the exact Wiki candidate and relevant source revisions. Material changes invalidate approval.
 11. Preserve human edits and accepted history. Stop on unresolved conflicts.
 12. The Wiki Schema is a minimal storage contract, not an extraction checklist. One-off findings remain on relevant pages; promote reusable concepts to shared schema only when justified.
@@ -51,17 +51,17 @@ Unless requested otherwise, generated Wiki pages, reports, query answers, and us
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md. Query is read-only by default.
 - Refresh knowledge after source changes or save a requested query result: use skills/code-wiki-update/SKILL.md.
 - Check structure, links, evidence, mappings, and state consistency: use skills/code-wiki-lint/SKILL.md.
-- Perform semantic review: automatically delegate skills/code-wiki-review/SKILL.md to a fresh isolated Subagent after Lint PASS.
+- Perform semantic review: run skills/code-wiki-review/SKILL.md in the current context after Lint PASS.
 
 ## Required quality workflow
 
-Init -> Ingest (single- or multi-repository scope) -> Lint -> Independent Review -> Human Approval -> Explicit Publication.
+Init -> Ingest (single- or multi-repository scope) -> Lint -> AI Review -> Human Approval -> Explicit Publication.
 
 Init is a one-time lightweight bootstrap. Ingest is the first substantive repository-understanding and knowledge-production operation. It handles both repository-level understanding and question-driven synthesis across repositories when the selected task requires it. Cross-repository synthesis is a task within Ingest, not a separate Skill or mandatory stage.
 
 Honor an explicitly requested stage boundary, such as Init-only or candidate-only. Complete that scope and report later gates as not run because they were not requested. Candidate-only output remains unpublished. Without a stop boundary, run applicable gates.
 
-After Lint PASS, the orchestrator MUST automatically delegate a fresh Subagent invocation using references/review-agent-task-template.md and skills/code-wiki-review/SKILL.md. If the host cannot prove isolation, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED. No manual-session or same-context fallback is allowed. A missing check is NOT RUN, not PASS.
+After Lint PASS, the current Agent MUST perform an explicit AI Review pass using skills/code-wiki-review/SKILL.md in the same conversation/context. Re-open the candidate and pinned source evidence; do not rely only on generation conclusions. Record that this is same-context self-review, not independent verification. If Review is not performed, record it as NOT RUN; do not claim PASS or proceed to human approval. A missing check is NOT RUN, not PASS.
 
 ## Wiki-local maintenance
 

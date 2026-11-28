@@ -1,25 +1,25 @@
 ---
 name: code-wiki-review
-description: Independently audit Code LLM Wiki claims against pinned source code and configuration, checking factual accuracy, Claim-Evidence fit, applicable scope, optional relationships, completeness, state consistency, and contradictions.
+description: Review Code LLM Wiki claims against pinned source code and configuration, checking factual accuracy, Claim-Evidence fit, applicable scope, optional relationships, completeness, state consistency, and contradictions.
 ---
 
 # code-wiki-review
 
 ## Goal
 
-Act as an adversarial, independent reviewer invoked automatically as a fresh host-native Subagent by the Code LLM Wiki orchestrator. Find unsupported, incorrect, incomplete, or overgeneralized claims; do not defend the generation output.
+Act as a critical AI reviewer in the current Agent context after Lint PASS. This is a same-context self-review, not independent verification. Find unsupported, incorrect, incomplete, or overgeneralized claims; do not defend the generation output.
 
 ## Normative references
 
 Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/review-report-template.md and references/review-checklist.md.
 
-Follow docs/wiki-maintenance.md when checking navigation, captured findings, and operation history. Return a review event to the orchestrator; do not append the log yourself.
+Follow docs/wiki-maintenance.md when checking navigation, captured findings, and operation history. Return the review report to the current Agent workflow; follow the normal report persistence and log rules.
 
-## Invocation and independence requirement
+## Invocation and review mode
 
-This Skill MUST run only inside a host-native Subagent / Agent delegation launched automatically by the orchestrator after Lint PASS. Use a separate model invocation and fresh context from generation. Prefer a different model when available.
+Run this Skill in the current Agent context after Lint PASS. Do not launch or require a Subagent, second conversation, or separate model invocation.
 
-Do not ask the user to manually create another IDE conversation or copy a prompt. Do not run as a second role in the generator's existing context. If the host cannot provide an isolated Subagent invocation, return execution status NOT_RUN with no Review decision. The orchestrator keeps Change Status at pending_llm_review and sets Run outcome to BLOCKED. There is no manual reviewer-handoff or same-context fallback.
+The reviewer is the same Agent that generated the candidate. Be explicit about this limitation; never describe the result as independent review or claim context isolation.
 
 Provide the reviewer with:
 - exact candidate Wiki snapshot/diff and base commit;
@@ -29,13 +29,13 @@ Provide the reviewer with:
 - prior accepted pages and previous findings;
 - this review procedure and checklist.
 
-Do not treat the generator's conclusions as trusted facts. The orchestrator must pass a bounded package using references/review-agent-task-template.md. If an independent context cannot be established, report execution status NOT_RUN and no Review decision; the orchestrator keeps Change Status at pending_llm_review and sets Run outcome to BLOCKED. A second pass in the same context is not independent.
+Do not treat the generator's conclusions as trusted facts. Use the candidate diff, Source Manifest, Claim-Evidence mapping, Page-Source Map, pinned source revisions, related accepted pages, and previous findings as the review scope. Re-open source evidence rather than trusting generation conclusions.
 
 ## Procedure
 
 Review completeness against the declared repository/question scope, task-specific extraction contract when present, acceptance criteria, and evidence. Do not flag an absent optional entity page, field, or template section unless it is required by that scope or its omission leaves a material claim unsupported.
 
-1. Declare host-provided Subagent invocation ID, reviewer context/model, fresh_context=true, generator_transcript_inherited=false, read_only=true, and independence limitations.
+1. Declare review mode=same_context_self_review, read_only=true, and explicitly state that this is not independent verification.
 2. Resolve and verify the immutable binding reference/digest under docs/snapshot-binding.md, reconstruct its exact candidate, then read the Source Manifest, Page-Source Map, changed Wiki pages, related accepted pages, and diff. Do not rely on the generator's prior verification or replace an upstream expected digest.
 3. Enumerate material Claims and relationships in the changed scope.
 4. Resolve each cited source against the exact pinned commit.

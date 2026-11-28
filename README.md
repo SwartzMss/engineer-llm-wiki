@@ -10,7 +10,7 @@
 - **证据优先**：重要事实关联精确源码位置、仓库身份和完整 commit SHA；区分事实、推断、未知、过期和冲突。
 - **渐进式深入**：先理解仓库目的、主要结构、关键入口和核心执行路径；只有问题需要时才分析函数、调用关系、时序、并发或安全细节。
 - **增量维护**：通过 Page-Source Map 将源码变化映射到受影响的 Claim 和 Wiki 页面。
-- **安全发布**：候选知识经过 Lint、独立 Review、人工批准和显式发布后，才能成为正式知识。
+- **安全发布**：候选知识经过 Lint、AI Review、人工批准和显式发布后，才能成为正式知识。
 
 ## 工作流
 
@@ -18,7 +18,7 @@
 Init（确认仓库、版本与 Wiki 工作区）
   -> Ingest（理解仓库并生成第一版知识）
   -> Lint
-  -> Independent Review
+  -> AI Review
   -> Human Approval
   -> Explicit Publication
 ```
@@ -61,11 +61,55 @@ wiki/
 - 不因知识结构需要而臆造任何实体、架构层级或关系。
 - 保留未知项、证据冲突和分析范围限制。
 - 不覆盖人工修改；遇到冲突先停止并报告。
-- 不通过 Lint、独立 Review、人工批准和显式授权，不发布候选知识。
+- 不通过 Lint、AI Review、人工批准和显式授权，不发布候选知识。
 
 ## 使用方式
 
-让具备文件读写、Git 和隔离 Subagent 能力的 Coding Agent 读取根目录 `SKILL.md`，提供源码仓库工作区和独立 Wiki 工作区，并说明希望理解的范围。可以从整个仓库开始，也可以指定模块或具体问题。
+### 1. 准备工作区
+
+准备以下内容：
+
+- **源码仓库**：需要分析的 Git 仓库。开始前确认工作区干净，并记录希望分析的 commit。
+- **Wiki 工作区**：用于保存生成知识的独立目录或仓库。不要把 Wiki 输出直接写回源码仓库，除非你明确选择这种布局。
+- **Coding Agent**：能够读取根目录 `SKILL.md`，并具备所需目录的读写和 Git 操作能力。
+
+完整质量流程不依赖 Subagent 或第二个对话。当前 Coding Agent 在生成完成后，直接在同一上下文执行 AI Review，并重新检查候选 Wiki 和固定版本源码。该 Review 属于 AI 自检，不是独立审核；具体规则见 `docs/independent-review-execution.md`。
+
+### 2. 开始使用
+
+让 Coding Agent 先读取项目根目录的 `SKILL.md`。它是统一入口，会根据任务选择对应 Skill；通常不需要用户手动拼接所有 Prompt。
+
+常见任务可以直接用自然语言提出：
+
+| 任务 | 示例 |
+|---|---|
+| 初始化 | “对源码目录 `<source-path>` 初始化 Code Wiki，Wiki 保存到 `<wiki-path>`。先完成 Init，不要开始 Ingest。” |
+| 首次理解 | “基于已初始化的 Source Manifest，对指定仓库执行 Ingest。先解释仓库目的、主要模块、关键入口和核心执行路径。” |
+| 指定问题 | “重点理解这个模块的职责、它与其他模块的边界，以及主流程如何运行；只在必要时深入源码细节。” |
+| 查询 | “基于已发布 Wiki 回答这个问题；如果 Wiki 证据不足，再检查固定 commit 的源码。保持只读。” |
+| 增量更新 | “根据源码从旧 commit 到新 commit 的变化，分析受影响的 Wiki 页面并提出更新。” |
+| 质量检查 | “对当前候选 Wiki 执行 Lint 和 AI Review，报告问题；不要自行批准或发布。” |
+
+路径、仓库 ID、commit 和分析范围应以实际工作区为准，不要使用示例占位符作为真实输入。
+
+### 3. 质量审核与发布
+
+默认候选变更按以下顺序处理：
+
+1. **Lint**：检查结构、Schema、引用、源码版本和证据映射。
+2. **AI Review**：Lint PASS 后，由当前 Agent 在同一上下文执行 Review。
+3. **Human Approval**：人工检查候选差异和审核报告，决定是否批准。
+4. **Explicit Publication**：只有获得明确授权后，才发布 Wiki 变更。
+
+AI Review 由当前 Agent 在原对话/上下文中执行。Agent 必须重新打开候选 Wiki、Claim/Evidence 和固定版本源码进行检查，并明确承认这是自检，不是独立审核。审核结果为 `PASS`、`REVISE` 或 `REJECT`：
+
+- `PASS`：没有 BLOCKER / MAJOR 问题，可以进入人工审批。
+- `REVISE`：主 Agent 修复问题，重新执行 Lint，并对新的候选版本启动一次全新的 Review。
+- `REJECT`：当前 Change Set 终止，保留审核记录。
+
+**Review 边界：** 当前版本不要求 Subagent、第二个对话或独立模型。AI Review 与生成共用同一上下文，因此只能视为 AI 自检，不能声称具备独立审核能力。未执行 Review 时必须标记 `NOT_RUN`，不得进入人工审批或发布。详见 `docs/independent-review-execution.md`。
+
+人工审批和发布授权始终由用户掌握；AI Review 的 PASS 不等于人工批准。
 
 当前项目以 Skills / Prompts 作为工作流入口，不提供独立 CLI 或后台服务。Skill 指令和可复用 Prompt 使用英文维护；生成的 Wiki 和面向用户的报告默认使用简体中文。
 

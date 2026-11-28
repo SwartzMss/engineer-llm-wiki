@@ -1,4 +1,4 @@
-# Independent LLM Review Report
+# AI Review Report
 
 ## Review metadata
 
@@ -15,18 +15,18 @@
 - Base Wiki commit:
 - Source Manifest version/digest:
 - Relevant source revisions:
-- Reviewer Subagent invocation/run ID:
+- Review execution ID (if available):
 - Reviewer Skill revision:
 - Reviewer model identifier (when available):
-- Host-native delegation capability:
-- Fresh context: true / false:
-- Generator transcript inherited: true / false:
+- Review mode: `same_context_self_review`
+- Same context as generation: true / false:
+- Independent verification: true / false:
 - Read-only: true / false:
 - Review decision: PASS / REVISE / REJECT / null
 
-## Independence declaration
+## Review mode and limitation
 
-Record whether the reviewer was launched by a host-native Subagent delegation in a fresh context, without inheriting the generator transcript, and with read-only access. If no valid isolated invocation completed, execution status is NOT_RUN. If a report was returned but any mandatory condition is false or cannot be verified, execution status is INVALID. Neither status permits a Review decision.
+Record Review mode as `same_context_self_review`, confirm read-only inspection, and state explicitly that generation and review used the same Agent context. The report must bind to the exact candidate/source snapshot. If the review was not performed, execution status is NOT_RUN. If the report is incomplete or bound to the wrong snapshot, execution status is INVALID.
 
 Follow docs/snapshot-binding.md before reusing any candidate. Repeat the resolved reference/digest in the report; do not replace an upstream digest with the digest of altered payloads. Missing, corrupted, or mismatched binding data prevents a valid PASS.
 
@@ -71,13 +71,13 @@ List each claim that cannot be verified, with the source inspection needed to re
 
 ## Review decision
 
-Set a decision only when execution status is `COMPLETED` and the orchestrator has validated isolation and exact snapshot binding:
+Set a decision only when execution status is `COMPLETED` and the current Agent has checked required scope and exact snapshot binding:
 
 - `PASS`: no BLOCKER or MAJOR findings.
 - `REVISE`: fixable issues remain.
 - `REJECT`: fundamental reliability problems exist.
 
-For `NOT_RUN` or `INVALID`, leave the review decision null. If review is blocked after Lint PASS, keep Change Status at `pending_llm_review` and set Run outcome to `BLOCKED`. `BLOCKED` is a run outcome, not a review decision. The Subagent supplies its findings and recommendation; the orchestrator owns the validated execution status and overall run outcome.
+For `NOT_RUN` or `INVALID`, leave the review decision null. If review is blocked after Lint PASS, keep Change Status at `pending_llm_review` and set Run outcome to `BLOCKED`. `BLOCKED` is a run outcome, not a review decision. The current Agent supplies its findings and recommendation and records the execution status and overall run outcome.
 
 ## Reviewer limitations
 
