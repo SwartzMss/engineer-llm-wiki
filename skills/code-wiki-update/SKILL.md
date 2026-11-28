@@ -31,7 +31,7 @@ Respect an explicit candidate-only or deterministic-only request under docs/skil
 - Current revisions of the selected Sources can be resolved by their Adapter. The currently executable Code workflow uses Git; inspect submodule pins only when Git submodules contribute to the selected scope.
 - Accepted Wiki base and human-edited working state are available.
 - No unresolved user changes will be overwritten.
-- Validate the canonical storage contract before creating candidate changes: Manifest v4, Evidence v2, and Page-Source Map v2. If any artifact is missing, unsupported, or mismatched, stop without writing and report INVALID; do not fall back or migrate.
+- Require Manifest v4 and Page-Source Map v2, and validate every existing Evidence record as schema v2 before creating candidate changes. If a required artifact is missing or any existing record is malformed, unsupported, or mismatched, stop without writing and report INVALID; do not fall back or migrate.
 
 If the previous mapping is missing or incomplete, report impact analysis as PARTIAL and broaden the review scope.
 
