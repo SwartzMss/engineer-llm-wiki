@@ -1,6 +1,6 @@
 # Source / Profile-driven Ingest Validation
 
-This is a manual acceptance matrix for `skills/wiki-ingest/SKILL.md` and `skills/wiki-lint/SKILL.md`. It defines expected behavior; it is not evidence that the scenarios have already been executed.
+This is a manual acceptance matrix for `skills/wiki-init/SKILL.md`, `skills/wiki-ingest/SKILL.md`, and `skills/wiki-lint/SKILL.md`. It defines expected behavior; it is not evidence that the scenarios have already been executed.
 
 ## Preconditions
 
@@ -39,4 +39,4 @@ This is a manual acceptance matrix for `skills/wiki-ingest/SKILL.md` and `skills
 
 - Status: NOT RUN
 - Reason: this PR changes Skill instructions and workflow documentation; it does not execute an IDE / Coding Agent end-to-end run.
-- Required next validation: run SPI-001, SPI-002, SPI-003, SPI-006, and SPI-010 in the target Coding Agent environment before claiming full workflow validation.
+- Required next validation: run SPI-001, SPI-002, SPI-003, SPI-006, SPI-010, and SPI-011 in the target Coding Agent environment before claiming full workflow validation.
