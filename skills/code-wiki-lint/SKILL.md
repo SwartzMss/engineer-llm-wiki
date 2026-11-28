@@ -184,7 +184,7 @@ Use references/lint-report-template.md. The single Lint Report must contain:
 - explicit NOT RUN / PARTIAL checks and their impact;
 - overall quality-gate recommendation and next safe action.
 
-The overall quality gate is PASS only when Phase 1 is PASS and Phase 2 execution is COMPLETED with AI Review decision PASS. A deterministic-only result, AI Review NOT_RUN/INVALID, PARTIAL scope, REVISE, or REJECT is not an overall PASS.
+The overall quality gate is PASS only when Phase 1 is PASS and Phase 2 execution is COMPLETED with AI Review decision PASS. Map deterministic-only diagnostics or incomplete scope to PARTIAL; map an unexpectedly missing or invalid required AI Review phase to BLOCKED; map unresolved deterministic failures or AI Review REVISE / REJECT to FAIL. None of these outcomes is an overall PASS.
 
 ## Authority boundary
 
