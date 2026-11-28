@@ -1,6 +1,6 @@
 # Publication Plan Template
 
-Store this immutable YAML as `publication-plan.yaml` in the binding bundle and bind its digest before approval. It describes permitted effects, not human authorization. Follow docs/publication-recovery.md. Render narrative values in Simplified Chinese by default.
+Create this plan only when publication is explicitly in scope; do not generate it for routine Init, Ingest, Query, Update, Lint, candidate-only, or review-only work with no publication intent. Store this immutable YAML as `publication-plan.yaml` in the binding bundle and bind its digest before human approval so it is part of the reviewed snapshot. It describes permitted effects, not human authorization. Follow docs/publication-recovery.md. Render narrative values in Simplified Chinese by default.
 
 ```yaml
 schema_version: 1
