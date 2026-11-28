@@ -5,9 +5,9 @@
 Unless the user explicitly requests another language, all generated engineering knowledge and user-facing deliverables must use **Simplified Chinese**.
 
 This applies to:
-- Wiki pages at System, Process, Interface, and Workflow levels;
-- architecture descriptions and platform comparisons;
-- repository analysis and cross-repository synthesis findings;
+- repository, module, component, interface, and workflow pages when applicable;
+- architecture descriptions and build/runtime/configuration comparisons;
+- repository analysis and optional cross-repository synthesis findings;
 - update summaries and change-impact reports;
 - AI Review reports and quality-gate findings;
 - query answers derived from the Wiki.
@@ -44,13 +44,13 @@ Avoid awkward word-for-word translation and unnecessary Chinese/English duplicat
 
 ## 5. Machine-readable metadata
 
-Keep schema keys, stable IDs, profile IDs, relationship types, status enums, and other machine-readable values in their canonical English form. Human-readable titles, descriptions, findings, and explanatory text should be Simplified Chinese by default.
+Keep schema keys, stable IDs, variant identifiers, relationship types, status enums, and other machine-readable values in their canonical English form. Human-readable titles, descriptions, findings, and explanatory text should be Simplified Chinese by default.
 
 Examples:
-- `profile_id: linux-tbox`
+- `build_configuration: release`
 - `status: verified`
 - `relationship: runtime_depends_on`
-- `title: TBOX 进程启动流程`
+- `title: Release 构建启动流程`
 
 ## 6. Diagrams and tables
 
