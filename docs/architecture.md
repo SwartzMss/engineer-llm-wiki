@@ -48,7 +48,7 @@ Cross-repository synthesis is performed as a bounded task within Ingest when the
 - **Evidence**: exact source locator supporting, qualifying, or contradicting a Claim.
 - **Page-Source Map**: reverse index for incremental invalidation.
 
-Module, Component, Process, System, Interface, Workflow, Platform Profile, Relation, and Diagram are optional extensions. Their existence and shape follow the source code and questions; they are not prerequisites or mandatory outputs.
+Module, Component, Interface, Workflow, Relation, Diagram, and other domain-specific concepts are optional extensions. Their existence and shape follow the source code and questions; they are not prerequisites or mandatory outputs.
 
 ## 4. Repository understanding
 
