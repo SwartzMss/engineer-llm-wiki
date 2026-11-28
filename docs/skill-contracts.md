@@ -36,7 +36,7 @@ Optional entity types are not mandatory deliverables. No Skill may require any o
 - **Init** is a one-time lightweight bootstrap. It records repository identity, revisions, applicable instructions, and navigation hints. It does not enumerate every code entity or make substantive architecture claims.
 - **Ingest** is the first substantive knowledge-production operation. It understands the repository at a useful level and writes evidence-backed pages. It is not a mandatory per-Process pipeline.
 - **Ingest** handles both single-repository understanding and bounded cross-repository synthesis when the task requires it; no separate Integrate stage exists.
-- **Lint, independent Review, Human Approval, and Publication** are the quality gates for candidate changes.
+- **Lint, AI Review, Human Approval, and Publication** are the quality gates for candidate changes.
 - **Query** is read-only by default.
 - **Update** handles source changes and explicitly requested knowledge capture.
 
@@ -48,4 +48,4 @@ The Source Manifest is the source-repository identity/revision record. It is not
 
 ## 5. Execution boundary
 
-Respect user-requested stop boundaries. Candidate-only output remains unpublished. After Lint PASS, automatically delegate a fresh isolated Review Subagent. If the host cannot prove isolation, Review is NOT_RUN and the run is BLOCKED; no same-context fallback is allowed.
+Respect user-requested stop boundaries. Candidate-only output remains unpublished. After Lint PASS, automatically delegate a fresh AI Review Subagent. If the host cannot prove isolation, Review is NOT_RUN and the run is BLOCKED; no same-context fallback is allowed.
