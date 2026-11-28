@@ -27,9 +27,10 @@ Source Repository + pinned revision
           |
           v
          Lint
+  deterministic checks
           |
           v
- AI Review
+  AI Review (internal)
           |
           v
  Human Approval
@@ -68,4 +69,4 @@ When multiple repositories participate in a larger codebase or product, an Inges
 
 ## 7. Quality and governance
 
-The unified Lint Skill validates schema, IDs, references, evidence, links, source provenance, and state consistency, then challenges semantic correctness through its internal AI Review phase. Human approval and explicit publication remain separate. None of these gates require exhaustive entity/page coverage.
+The unified Lint Skill validates schema, IDs, references, evidence, links, source provenance, and state consistency, then challenges semantic correctness through its internal AI Review phase. It emits one report containing both phase results. Human approval and explicit publication remain separate. None of these gates require exhaustive entity/page coverage.
