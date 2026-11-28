@@ -2,15 +2,15 @@
 
 ## 1. Responsibility boundary
 
-The three quality gates have different responsibilities. Independent LLM Review is automatically delegated to a read-only Subagent by the orchestrator; it is not a manual second-agent workflow:
+The quality gates have different responsibilities. AI Review is performed by the current Agent in the same conversation/context; it is a self-review, not independent verification:
 
 | Gate | Owner | Responsibility | Can approve publication? |
 |---|---|---|---|
 | Source-evidence / Lint | Workflow Skill / available deterministic checks | Structure, provenance, locator, schema, link, and consistency checks | No |
-| Independent LLM Review | Automatically delegated host-native Subagent with fresh context | Challenge factual claims, evidence fit, scope, omissions, and contradictions | No |
+| AI Review | Current Agent, same context as generation | Challenge factual claims, evidence fit, scope, omissions, and contradictions | No |
 | Human Review | Authorized human reviewer | Judge engineering correctness, usefulness, unresolved risk, and exact proposed diff | Yes, for the reviewed snapshot |
 
-An LLM PASS is not a human approval. A human approval does not excuse missing required evidence or a skipped independent review. The orchestrator must automatically launch and await the Subagent; the user is not asked to manually open another conversation. If the host cannot delegate an isolated Subagent, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED; do not present the candidate for human approval.
+An AI Review PASS is not a human approval. A human approval does not excuse missing required evidence or a skipped AI Review. The current Agent must complete the review pass and disclose that it shares context with generation. If AI Review is not performed, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED; do not present the candidate for human approval.
 
 ## 2. Required review package
 
