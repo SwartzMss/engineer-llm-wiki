@@ -13,7 +13,7 @@ Start by understanding what each selected repository is for, how it is organized
 
 ## Normative references
 
-Follow docs/context-management.md, docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/source-evidence.md, docs/state-machine.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md.
+Follow docs/context-management.md, docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/source-evidence.md, docs/state-machine.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md.
 
 Use references/repository-template.md, references/claim-template.md, references/analysis-plan-template.md, and references/analysis-task-template.md. Create optional entity pages only when justified.
 
