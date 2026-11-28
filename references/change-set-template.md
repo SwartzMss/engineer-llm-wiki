@@ -1,6 +1,6 @@
 # Change Set Record Template
 
-A Change Set groups one proposed Wiki update through the unified Lint gate (deterministic checks plus AI Review), human decision, and publication. This template uses the shared Source ID / Revision ID reference shape. Set `source_manifest.version` to the actual Manifest generation (3 for legacy, 4 for v4); in a legacy workspace, Source ID / Revision ID are aliases for repository_id / full commit SHA. Historical Change Sets retain their original field names and are not rewritten.
+A Change Set groups one proposed Wiki update through the unified Lint gate (deterministic checks plus AI Review), human decision, and publication. All Change Sets use the canonical Source ID / Revision ID reference shape and bind Source Manifest schema version 4.
 
 ```yaml
 change_id: <stable-change-id>
@@ -28,7 +28,7 @@ changed_pages:
     path: <wiki-relative-page-path>
 changed_claim_ids: []
 source_manifest:
-  version: <3-or-4> # actual Source Manifest schema_version
+  version: 4 # Source Manifest schema_version
   digest: <manifest-digest>
 relevant_source_revisions:
   - source_id: <source-id>

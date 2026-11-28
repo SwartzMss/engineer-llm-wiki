@@ -32,14 +32,13 @@ The target architecture is source-neutral, but the current executable workflow i
 - Files and other materials tracked inside a selected Git repository may be inspected as repository content under the current Code workflow. This does not mean external non-Git sources have independent source identity, revision history, or source-native locators.
 - Do not claim to have ingested any non-Git source through this workflow until a corresponding Adapter and its validation path exist.
 
-New Wiki workspaces use the source-neutral Manifest v4 / Evidence v2 / Page-Source Map v2 contract. Existing schema-v3 workspaces remain in legacy mode until explicitly migrated; see `docs/source-model-migration.md`. The current child Skills still execute only the Git Adapter and Code Profile.
+All Wiki workspaces use one canonical storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2. Unsupported or mismatched schema generations are rejected; there is no legacy read mode or migration workflow. The current child Skills still execute only the Git Adapter and Code Profile.
 
 ## Normative architecture documents
 
 All Skills must respect:
 - `docs/architecture.md`
 - `docs/source-model.md`
-- `docs/source-model-migration.md`
 - `docs/knowledge-profiles.md`
 - `docs/question-driven-extraction.md`
 - `docs/claim-evidence-model.md`
@@ -53,7 +52,7 @@ All Skills must respect:
 - `docs/language-policy.md`
 - `docs/wiki-maintenance.md`
 
-New workspaces use the source-neutral Manifest v4, Evidence v2, and Page-Source Map v2 records. Existing v3 workspaces retain their legacy record shape until explicit migration. The Code Profile page organization and current Git Adapter execution rules remain defined by the existing child Skill contracts.
+All Wiki workspaces use the source-neutral Manifest v4, Evidence v2, and Page-Source Map v2 records. The Code Profile page organization and current Git Adapter execution rules remain defined by the existing child Skill contracts.
 
 Ingest additionally follows `docs/context-management.md`. The Analysis Plan is the normal task registry, run summary, and continuation record. Detailed Task Records are not default outputs; create one only when a complex task-specific extraction contract or partial / blocked / interrupted findings cannot be represented adequately in the Analysis Plan and canonical Wiki outputs.
 

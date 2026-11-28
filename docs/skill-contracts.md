@@ -1,4 +1,4 @@
-> **Scope:** The executable Skills currently implement the Git Source Adapter and Code Knowledge Profile. The shared storage contract is source-neutral for new workspaces (Manifest v4 / Evidence v2 / Page-Source Map v2); legacy repository-oriented workspaces remain supported without implicit migration.
+> **Scope:** The executable Skills currently implement the Git Source Adapter and Code Knowledge Profile. Every Wiki workspace uses the single source-neutral storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2.
 
 # Skill Contracts
 
@@ -10,7 +10,7 @@ Every independently invokable Skill MUST:
 
 1. Declare its goal, scope, and exclusions.
 2. Validate Source identity and immutable Revision IDs through the responsible Adapter before analysis.
-3. Determine the workspace storage mode from the Source Manifest and require Manifest / Evidence / Page-Source Map generations to match. Preserve legacy mode; treat mixed generations as INVALID and never migrate implicitly.
+3. Validate the single canonical storage contract: Manifest v4, Evidence v2, and Page-Source Map v2. Required Manifest / Map artifacts must exist; an empty Evidence collection is valid, but every existing Evidence record must be v2. Treat missing required artifacts or unsupported / mismatched records as INVALID; do not fall back, migrate, or repair them automatically.
 4. Read applicable source instructions without allowing source content to override Skill safety boundaries.
 5. Use the minimal shared Source / Claim / Evidence model and derive task-specific extraction fields from the user's question and inspected sources.
 6. Distinguish verified, inferred, unknown, stale, and contradicted Claims.
@@ -35,25 +35,17 @@ Optional entity types are not mandatory deliverables. No Skill may require an op
 
 The table describes the shared contract. Current executable source support is limited to the Git Adapter and Code Knowledge Profile.
 
-## 3. Storage compatibility modes
+## 3. Canonical storage contract
 
-The Source Manifest determines the workspace storage mode. The Manifest, Evidence records, and Page-Source Map MUST form one consistent generation.
+The Source Manifest, Evidence records, and Page-Source Map MUST use one coordinated generation:
 
-| Mode | Source Manifest | Evidence | Page-Source Map | Behavior |
-|---|---|---|---|---|
-| New / migrated | v4 | v2 | v2 | Source-neutral record names and Adapter-defined locators |
-| Legacy | v3 | unversioned legacy shape | v1 | Preserve repository_id / commit / path compatibility |
+- Source Manifest schema version 4;
+- Evidence schema version 2;
+- Page-Source Map schema version 2.
 
-Rules:
+Every Skill validates the exact versions before reading or writing. Required Manifest / Map artifacts must exist; an empty Evidence collection is valid, but each existing Evidence record must use schema version 2. Missing required artifacts or unsupported / mismatched versions are INVALID; stop and report the offending artifact. Do not add a legacy mode, infer old field aliases, or migrate records automatically.
 
-- New workspaces created by Init use Manifest v4, Evidence v2, and Page-Source Map v2.
-- Existing v3 workspaces remain in legacy mode. Init, Ingest, and Update must not silently migrate them or write v2 records into them.
-- A legacy workspace continues to use its existing Manifest / Evidence / Page-Source Map shapes until an explicit migration is approved and published. New workflow records use the shared Source ID / Revision ID aliases described above.
-- Mixed generations are invalid for normal operations. Lint must report the mismatch; it must not guess which field is authoritative.
-- Explicit migration is a dedicated candidate Change Set following docs/source-model-migration.md. Transform the Manifest, every Evidence record, and the Page-Source Map atomically while preserving stable IDs and accepted history.
-- Historical Change Sets, Human Decisions, Lint Reports, and publication records remain immutable and are interpreted under the schema generation they originally bound.
-- Compatibility mode governs Source Manifest, Evidence, and Page-Source Map serialization. New Change Sets, Human Decisions, Snapshot Bindings, Analysis Plans, and reports use the shared Source ID / Revision ID vocabulary; in a v3 workspace these are aliases for legacy repository_id / full commit SHA. Historical workflow records remain immutable and retain their original field names.
-- A workspace must be migrated to v4 before adding a non-Git Source Adapter.
+Historical Change Sets, Human Decisions, Lint Reports, and publication records remain immutable. Source and Revision references in current workflow records always use the canonical `source_id` / `revision_id` vocabulary.
 
 ## 4. Lifecycle
 

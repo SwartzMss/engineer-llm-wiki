@@ -192,7 +192,7 @@ The locator payload is interpreted by its Adapter. Examples include Git line ran
 
 A filename, title, page number alone, branch name, parser-generated block ID outside its extraction snapshot, or unpinned URL is not sufficient provenance. Use the exact source revision and preserve uncertainty where locator continuity cannot be proven.
 
-New Wiki workspaces now serialize Source Manifest v4, Evidence v2, and Page-Source Map v2 using source-neutral Source IDs, Revision IDs, and Adapter-defined Locators. The Git Adapter supplies full commit SHAs and Git-native locator payloads. Existing v3 workspaces remain in explicit legacy compatibility mode until migrated.
+Wiki workspaces serialize Source Manifest v4, Evidence v2, and Page-Source Map v2 using source-neutral Source IDs, Revision IDs, and Adapter-defined Locators. The Git Adapter supplies full commit SHAs and Git-native locator payloads. This is the only supported storage generation; older or mismatched generations are rejected rather than migrated.
 
 ## 8. Unified workflow and state boundaries
 
@@ -226,15 +226,14 @@ The architecture does not require:
 - A separate Integrate Skill or mandatory multi-source workflow.
 - Automatic conflict resolution, human approval, or publication.
 
-## 10. Current implementation and migration boundary
+## 10. Current implementation boundary
 
-This architecture and storage baseline defines the shared v4 records and compatibility behavior. It does not claim that non-Git Source Adapters or additional Knowledge Profiles have already been implemented.
+This architecture defines one canonical source-neutral storage contract. It does not claim that non-Git Source Adapters or additional Knowledge Profiles have already been implemented.
 
 | Area | Current state |
 |---|---|
 | Wiki Core lifecycle and quality governance | Implemented for the current Git-backed workflow |
-| Source-neutral Source Manifest v4 / Evidence v2 / Page-Source Map v2 | Implemented for new workspaces |
-| Legacy Manifest v3 / legacy Evidence shape / Map-v1 compatibility | Implemented; explicit migration required to move a workspace to v4 |
+| Source-neutral Source Manifest v4 / Evidence v2 / Page-Source Map v2 | Implemented as the only supported storage generation |
 | Git Source Adapter | Implemented |
 | Code Knowledge Profile | Implemented |
 | Independent non-Git Source Adapters | Not implemented |
@@ -244,9 +243,9 @@ This architecture and storage baseline defines the shared v4 records and compati
 Migration sequence:
 
 1. **Architecture baseline** — completed: Core / Adapter / Profile boundaries are defined.
-2. **Source model v4** — completed for new workspaces, with v3 legacy compatibility and an explicit migration procedure.
+2. **Source model baseline** — completed: one canonical source-neutral contract (Manifest v4 / Evidence v2 / Page-Source Map v2), with no legacy reader or migration procedure.
 3. **Non-Git Source Adapter POC** — select representative source material from actual use cases only when this phase begins; validate source identity, revision binding, extraction coverage, exact locators, partial-result reporting, and change detection. Do not preselect file formats or parsers.
 4. **Profile migration and joint validation** — migrate the useful Spec / Design concepts and validate analysis across code and other supported sources in one Wiki.
 5. **Spec repository retirement** — archive the separate Spec repository only after migration and joint validation are complete.
 
-The v4 Source / Revision / Locator records are shared by the Core. Current executable Skills still implement only the Git Adapter and Code Profile; non-Git ingestion remains unavailable. Existing v3 workspaces keep their original records until explicit migration.
+The Source / Revision / Locator records are shared by the Core. Current executable Skills still implement only the Git Adapter and Code Profile; non-Git ingestion remains unavailable.

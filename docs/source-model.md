@@ -125,7 +125,7 @@ The Claim envelope remains intentionally small and does not require a source-spe
 - `status`;
 - `evidence_refs` with `supports`, `contradicts`, or `qualifies`.
 
-The meaning of `scope_type` is open and may be `source`, `page`, or a justified Profile-defined concept. Existing Code Wiki Claims with `scope_type: repository` remain valid and do not need to be renamed during Source Model migration. Claim IDs and Evidence IDs remain stable.
+The meaning of `scope_type` is open and may be `source`, `page`, or a justified Profile-defined concept. The Code Profile may use `repository` when that scope is meaningful; this is a domain-level scope, not a source-provenance alias. Claim IDs and Evidence IDs remain stable.
 
 See [Claim and Evidence Template](../references/claim-template.md).
 
@@ -145,25 +145,19 @@ The Page-Source Map is a reverse index, not the canonical Evidence store. Eviden
 
 See [Page-Source Map Template](../references/page-source-map-template.md).
 
-## 8. Compatibility and migration
+## 8. Schema validation
 
-The current legacy format is:
+Every Wiki workspace MUST use this single storage contract:
 
-- Source Manifest schema version 3 with `repositories[]`;
-- Evidence records with `repository_id`, `commit`, `path`, `locator_type`, and scalar `locator`;
-- Page-Source Map schema version 1 with `repository_id`, `commit`, `paths`, and `evidence_ids`.
+- Source Manifest: `schema_version: 4`;
+- Evidence: `schema_version: 2`;
+- Page-Source Map: `schema_version: 2`.
 
-Compatibility rules:
+Init, Ingest, Query, Update, and Lint validate the complete contract before relying on these records. A missing, unsupported, or mismatched schema version is INVALID: stop, identify the offending record, and do not guess, auto-repair, convert, or fall back to another generation. This repository provides no legacy reader or V3-to-V4 migration workflow.
 
-1. Readers and Lint MUST support a complete legacy v3 / legacy Evidence-shape / Map-v1 workspace.
-2. New workspaces write Manifest v4, Evidence v2, and Page-Source Map v2.
-3. An existing legacy workspace remains in legacy mode. Init, Ingest, and Update MUST NOT silently rewrite its Manifest or mix new and legacy record shapes.
-4. A legacy workspace may continue Code-only work in its existing schema. To add a non-Git Adapter, explicitly migrate the workspace first.
-5. Explicit migration converts the Manifest, every Evidence record, and the Page-Source Map in one candidate Change Set. Preserve Source IDs (repository IDs), Revision IDs (commit SHAs), Claim IDs, and Evidence IDs.
-6. Lint validates the candidate entirely as legacy or entirely as v4. Mixed schema generations are INVALID unless they are explicitly isolated as a migration candidate and all records are transformed before the final Lint run.
-7. Never delete historical revision references merely because they are no longer selected.
+Future schema changes may increment these identifiers when the format actually changes. Supporting an older generation is a separate product decision, not an automatic requirement.
 
-See [Source Model Migration](source-model-migration.md) for deterministic field mapping and acceptance checks.
+Historical Source Revisions remain in the Manifest while referenced by Evidence or accepted Wiki history; this is source provenance, not schema compatibility.
 
 ## 9. Source Adapter responsibilities
 

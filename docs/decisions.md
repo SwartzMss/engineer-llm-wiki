@@ -343,8 +343,26 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Use `source_id`, `revision_id`, and Adapter-defined `locator` as the shared provenance envelope. The Core does not impose a fixed source-kind list, file-format allowlist, parser, or locator enum.
 - New Wiki workspaces use Source Manifest schema v4, Evidence schema v2, and Page-Source Map schema v2.
 - Preserve the current repository-oriented Manifest v3, unversioned legacy Evidence shape, and Page-Source Map v1 as a supported legacy mode. Do not silently rewrite existing workspaces or mix schema generations.
-- Upgrade a legacy workspace only through an explicit candidate migration following `docs/source-model-migration.md`. Preserve Source IDs (legacy repository IDs), Revision IDs (legacy commit SHAs), Claim IDs, Evidence IDs, accepted history, and human edits.
+- Original migration decision (superseded by ADR-033): migrate a legacy workspace through a candidate Change Set while preserving Source IDs, Revision IDs, Claim IDs, Evidence IDs, accepted history, and human edits.
 - The currently executable Adapter remains Git. Git full commit SHAs and repository-relative paths are Git Adapter semantics, not universal Core fields. Non-Git Adapters are not implied by this schema change.
 - Existing Code Profile concepts such as Repository, Module, Component, and `scope_type: repository` remain valid domain concepts. They do not define the shared Core provenance schema.
 
 **Consequences:** New workspaces can use a common provenance contract without changing the current Git-only runtime boundary. Existing v3 workspaces remain usable and can be migrated deliberately. The source model is extensible without prematurely selecting concrete source formats, parsers, or a large universal domain schema. This ADR supersedes the default Core data-model choice in ADR-030; ADR-030's Code Profile guidance remains valid within the Code Profile.
+
+
+## ADR-033: Use one canonical Source Model before first Wiki rollout
+
+**Status:** Accepted
+
+**Context:** ADR-032 correctly separated the source-neutral Core from Source Adapters and Knowledge Profiles, but also introduced a V3 legacy read mode and an explicit V3-to-V4 migration path to protect hypothetical existing Wiki workspaces. The generalized `llm-wiki` workflow has not been adopted to create production Wiki workspaces. Maintaining an unused compatibility path adds branches to Init, Ingest, Query, Update, Lint, templates, and tests without protecting real user data.
+
+**Decision:**
+
+- Use one canonical storage generation: Source Manifest schema v4, Evidence schema v2, and Page-Source Map schema v2.
+- Remove V3 legacy readers, legacy field aliases, dual-mode workflow branches, V3-to-V4 migration instructions, and compatibility-only tests.
+- Treat missing, unsupported, or mismatched schema generations as INVALID. Skills stop and report the offending artifact; they do not guess, repair, convert, or fall back to another generation.
+- Keep the current `schema_version` fields and values (4 / 2 / 2). They identify the canonical record formats; they do not imply support for earlier generations.
+- Keep immutable Source Revision IDs and historical revision references while Evidence or accepted Wiki history depends on them. Source revision provenance is not legacy schema compatibility.
+- Reconsider backward compatibility only when real adopted workspaces or external consumers exist, and make that a separate explicit decision with concrete fixtures and acceptance criteria.
+
+**Consequences:** The executable Skills and storage contract have one path instead of a legacy/current split. No V3-to-V4 migration is provided. Before first adoption, old-format test data should be recreated under the canonical contract rather than supported through production compatibility code. This ADR supersedes only ADR-032's legacy compatibility and migration provisions; ADR-032's Core / Adapter / Profile separation and source-neutral provenance model remain authoritative.

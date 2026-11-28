@@ -2,7 +2,7 @@
 
 The Page-Source Map is the reverse index for incremental updates. It links each substantive Wiki page to the Claims and source revisions it depends on. Source-native locators are interpreted by the corresponding Adapter; the Core does not require a generic path field.
 
-New workspaces use schema version 2. Existing schema-version-1 repository maps remain supported in legacy mode until explicitly migrated; see [Source Model Migration](../docs/source-model-migration.md).
+All Wiki workspaces use Page-Source Map schema version 2. Other schema generations are unsupported.
 
 ```yaml
 schema_version: 2

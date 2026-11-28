@@ -11,7 +11,7 @@ The normative Claim, Evidence, and Page-Source Map data model is defined in docs
 ## 2. Required provenance
 
 For the Git Adapter, record for each repository Source:
-- stable Source ID (legacy records may use repository_id);
+- stable Source ID;
 - source path in the selected workspace; record a Git submodule path and pin only when that submodule contributes to the inspected scope;
 - canonical repository identity when available;
 - pinned full commit SHA as the immutable Revision ID;

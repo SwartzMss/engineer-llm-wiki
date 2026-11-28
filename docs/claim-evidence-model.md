@@ -1,4 +1,4 @@
-> **Scope:** This document defines the shared Claim / Evidence / Page-Source Map contract. New records use Evidence v2 and Page-Source Map v2. Complete legacy v3 / unversioned legacy Evidence / Map-v1 workspaces remain supported until explicit migration.
+> **Scope:** This document defines the shared Claim / Evidence / Page-Source Map contract. Every Wiki workspace uses Evidence v2 and Page-Source Map v2 alongside Source Manifest v4.
 
 # Claim, Evidence, and Page-Source Mapping
 
@@ -94,7 +94,7 @@ Derived artifacts supplement source evidence; they do not replace it. Verify mat
 
 ## 6. Optional entity scope
 
-Claims normally use `scope_type: source` or `scope_type: page`; existing Code Profile Claims using `repository` remain valid in legacy and migrated workspaces and do not need to be renamed. Use another scope type only when a corresponding optional Profile-defined entity page/record exists and improves traceability. Do not create cross-entity mapping records by default.
+Claims normally use `scope_type: source` or `scope_type: page`; the Code Profile may use `repository` when that scope is meaningful. Use another scope type only when a corresponding optional Profile-defined entity page/record exists and improves traceability. Do not create cross-entity mapping records by default.
 
 If configuration or runtime variants matter to a finding, state the exact variant in the Claim statement or its limitations and cite evidence inspected for that variant. Do not create a global variant taxonomy merely to store a one-off distinction.
 
@@ -132,12 +132,12 @@ When a source changes:
 
 If changed paths cannot be mapped reliably, mark the impact scope unknown and broaden review conservatively.
 
-## 9. Compatibility
+## 9. Schema validation
 
-- A v4 workspace uses Manifest v4, Evidence v2, and Page-Source Map v2 together.
-- A legacy workspace uses Manifest v3, the legacy Evidence shape, and Page-Source Map v1 together.
-- Do not silently mix the two generations. Existing legacy records remain valid until explicit migration under [Source Model Migration](source-model-migration.md).
-- Evidence IDs and Claim IDs remain stable across migration; the source / revision / locator envelope changes, not the underlying knowledge statement.
+- A valid workspace uses Manifest v4, Evidence v2, and Page-Source Map v2 together.
+- Every Evidence record uses `source_id`, `revision_id`, and an Adapter-defined `locator`; source-specific top-level aliases such as `repository_id`, `commit`, or `path` are not part of the Core Evidence envelope.
+- Every Page-Source Map source reference uses `source_id` and `revision_id` and resolves to the corresponding Evidence records.
+- Unsupported or mismatched schema generations are INVALID; Skills do not fall back to legacy field aliases or perform automatic migration.
 
 ## 10. Example
 

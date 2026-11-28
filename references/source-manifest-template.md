@@ -2,7 +2,7 @@
 
 The Source Manifest records logical sources and the immutable revisions used by this Wiki. It is source-neutral: the Core does not impose a fixed source-kind or file-format list. Each Source Adapter owns its revision semantics and optional adapter metadata.
 
-New workspaces use schema version 4. Existing schema-version-3 repository manifests remain supported in legacy mode until explicitly migrated; see [Source Model Migration](../docs/source-model-migration.md).
+All Wiki workspaces use Source Manifest schema version 4. Other schema generations are unsupported.
 
 ```yaml
 schema_version: 4
@@ -50,4 +50,4 @@ sources:
 - Do not infer architecture, behavior, module boundaries, or relationships from source metadata alone.
 - Preserve historical revisions while any Claim, Evidence, Page-Source Map, Change Set, or accepted Wiki history references them.
 - For Git submodules, retain the parent pin and actual checkout state in Git Adapter metadata. If a submodule is independently analyzed, give it its own Source entry and Source ID.
-- Legacy Process-oriented records may be retained as historical provenance. New manifests do not require Process inventory or coverage fields.
+- Do not turn the Source Manifest into a Process inventory or coverage checklist.

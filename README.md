@@ -4,7 +4,7 @@
 
 项目的目标不是把所有来源压进同一种领域模型，而是统一知识生产流程和证据治理方式，同时允许不同来源类型、不同工程知识领域保留各自需要的结构。
 
-> **当前实现状态：** 新 Wiki 工作区已采用通用 Source Manifest v4、Evidence v2 和 Page-Source Map v2；旧 v3 工作区保留兼容模式。当前实际可执行的来源接入仍只有 Git Adapter，非 Git Adapter 与 Spec / Design Profile 尚未实现。
+> **当前实现状态：** Wiki 工作区统一采用 Source Manifest v4、Evidence v2 和 Page-Source Map v2；不提供旧版 Schema 兼容或自动迁移。当前实际可执行的来源接入仍只有 Git Adapter，非 Git Adapter 与 Spec / Design Profile 尚未实现。
 
 ## 架构概览
 
@@ -74,13 +74,13 @@ Update : 识别来源变化，更新受影响知识并进入相同质量门禁
 | 范围 | 当前状态 | 说明 |
 |---|---|---|
 | Git Source Adapter | <strong>已实现</strong> | 当前代码仓库 Init / Ingest / Query / Update / Lint 工作流 |
-| Source-neutral Core records | <strong>已实现</strong> | 新工作区使用 Manifest v4 / Evidence v2 / Page-Source Map v2；旧 v3 工作区兼容保留 |
+| Source-neutral Core records | <strong>已实现</strong> | 统一使用 Manifest v4 / Evidence v2 / Page-Source Map v2；不支持旧版 Schema 兼容 |
 | Code Knowledge Profile | <strong>已实现</strong> | Repository-first 的代码理解，其他代码实体按需创建 |
 | Non-Git Source Adapters | 设计阶段 | 尚未接入其他来源的运行时读取、版本解析和定位能力 |
 | Spec / Design Profile | 设计阶段 | Requirement、Design、Constraint、Diagram 等按需提取 |
 | Cross-source synthesis | 架构已定义 | 未来由同一次 Ingest 任务组合不同 Adapter 和 Profile；当前不代表已具备非 Git 来源接入能力 |
 
-新工作区的 Core 存储已使用 Source ID、Revision ID 和 Adapter-defined Locator；Git Adapter 仍使用 Git commit 与路径作为自身的版本和定位语义。已有 v3 工作区不会自动重写，必须通过显式迁移转为 v4。
+Wiki Core 统一使用 Source ID、Revision ID 和 Adapter-defined Locator；Git Adapter 使用 Git commit 与路径作为自身的版本和定位语义。当前只接受 Manifest v4 / Evidence v2 / Page-Source Map v2，不提供旧版读取或迁移。
 
 ## 当前使用方式
 

@@ -19,7 +19,7 @@ Use references/claim-template.md, references/evidence-template.md, and reference
 
 ## Required inputs
 
-- Source Manifest with Source IDs and immutable Revision IDs. A legacy schema-v3 Manifest may be read in compatibility mode.
+- Source Manifest schema v4 with Source IDs and immutable Revision IDs.
 - Selected Source ID(s) or bounded source scope. The currently implemented Code Profile accepts Git Adapter sources only.
 - Applicable AGENTS.md instructions.
 - Authorized Wiki destination and base revision.
@@ -27,7 +27,7 @@ Use references/claim-template.md, references/evidence-template.md, and reference
 - Matching Init Report / Source Discovery Snapshot when available.
 - Prior Analysis Plan and referenced optional Task Records only when continuing interrupted work.
 
-Determine the workspace storage mode from the Source Manifest before writing. Manifest, Evidence, and Page-Source Map must all use the same generation: v4 / v2 / v2 or legacy v3 / legacy Evidence / v1. If they disagree, stop and route to explicit migration; do not guess or repair the records during Ingest. In v3 mode, treat legacy repository_id / commit as the Source ID / Revision ID aliases in task planning while retaining the legacy Evidence and Page-Source Map shapes; in v4 mode, write only v2 records.
+Before writing, require a valid Manifest v4 and Page-Source Map v2, and validate every existing Evidence record as schema v2. An empty Evidence collection is valid; new records must use Evidence v2. If a required Manifest / Map artifact is absent or any existing record is malformed, unsupported, or mismatched, stop and report INVALID; do not infer aliases, repair records, or migrate another generation.
 
 If a selected source revision does not match the Manifest, stop analysis for that Source. If the working tree contains tracked modifications, do not cite them as evidence for the pinned commit; either use a clean pinned checkout or explicitly establish a separate authorized source snapshot.
 
@@ -80,7 +80,7 @@ Use atomic Claims for material factual statements, not every sentence or navigat
 1. Create or update one `overview.md` page for each selected repository as its default human-readable entry point. Cover only supported knowledge: purpose, boundaries, major areas, entry points, main paths, important dependencies/interfaces, build/test conventions, constraints, and unknowns as relevant. Keep structured Git Source identity and provenance (canonical reference, workspace path, full commit Revision IDs, checkout state, and relevant submodule pins) in the Source Manifest; do not duplicate that inventory in the overview. Do not create a separate Repository Inventory Page by default; add one only when an explicit user requirement or a concrete navigation need cannot be served by the Manifest and overview.
 2. When a multi-repository task needs a durable shared explanation, add one higher-level page describing only the evidenced relationships and boundaries. Do not create it merely because multiple repositories were selected.
 3. Add Module, Component, Interface, Workflow, Code Relation, Configuration Variant, or Diagram pages only when the task and evidence justify durable value.
-4. Split material factual statements into atomic Claims and map them to Evidence v2 records with Source ID, Revision ID, Adapter-defined locator, evidence type, and supports / contradicts / qualifies relation. In a legacy v3 workspace, retain the legacy Evidence shape.
+4. Split material factual statements into atomic Claims and map them to Evidence v2 records with Source ID, Revision ID, Adapter-defined locator, evidence type, and supports / contradicts / qualifies relation.
 5. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and existing content state.
 6. Synchronize index and contextual links. Complete the Analysis Plan run summary and observed operation event before freezing the candidate.
 7. Return the candidate Wiki diff and evidence package to the orchestrator. Ingest does not self-run or bypass required gates.
@@ -94,7 +94,7 @@ If interrupted, update incomplete task status and next action in the Analysis Pl
 - Reused Init Snapshot reference or concise targeted discovery refresh.
 - Analysis Plan with bounded tasks and status.
 - Repository overview pages and only-when-needed cross-repository synthesis / supporting pages.
-- Atomic Claims and exact Evidence records for material facts (Evidence v2 in a v4 workspace; legacy shape in a v3 workspace).
+- Atomic Claims and exact Evidence v2 records for material facts.
 - Page-Source Map entries for pages and sources actually inspected.
 - Updated index and contextual links.
 - Completed Analysis Plan run summary, gaps/next actions, and proposed Wiki diff.

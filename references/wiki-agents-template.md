@@ -24,7 +24,7 @@ Render this section in the destination Wiki repository's root `AGENTS.md`. Prese
 
 Read the index of the selected accepted Wiki revision first, then relevant pages and their Claim/Evidence records. Use pages marked accepted only when the owning Change Set is published. Verify the underlying Source / Revision pair and Adapter-defined locator; identify stale, inferred, unknown, or conflicting information. Cite Source ID, immutable Revision ID, and exact source-native locator. For Git Sources, this includes repository, full commit, path, and line / symbol / configuration locator.
 
-For changes carrying publication_record_ref, also resolve their durable receipt and require a verified completed publication matching the selected Wiki history. Withhold new knowledge from incomplete or mismatched publications. Read docs/publication-recovery.md in the full package when that check is needed; never invent receipts for legacy changes.
+For every published change, resolve its durable receipt and require a verified completed publication matching the selected Wiki history. Withhold new knowledge from changes with a missing, incomplete, or mismatched receipt. Read docs/publication-recovery.md in the full package when that check is needed.
 
 Query is read-only by default, including index and log. If navigation is incomplete, search relevant pages and disclose the gap without repairing files. An explicit read-only request overrides any logging policy. With query logging explicitly enabled, append only a redacted operation event; this grants no authority to edit knowledge, commit, or publish.
 
