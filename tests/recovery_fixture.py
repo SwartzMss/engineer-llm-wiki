@@ -75,6 +75,11 @@ def setup():
     index = b"# Synthetic Wiki\n\n## Accepted and published\n\n## Candidate\n\n| page_id | page | summary | content_status | change_status |\n|---|---|---|---|---|\n| process.telemetry.overview | [Telemetry](processes/telemetry/overview.md) | Wake return value | candidate | draft |\n"
     base_files = {manifest_path: ("100644", encoded(manifest)), "obsolete.md": ("100644", b"Synthetic obsolete page\n"), "helper.sh": ("100644", b"#!/bin/sh\nexit 0\n")}
     base, _ = commit(wiki, base_files, "Synthetic Wiki baseline")
+    git(wiki, "update-ref", "refs/heads/base", base)
+    wiki_case_b = root / "wiki-case-b.git"
+    subprocess.run(["git", "init", "--bare", "--quiet", str(wiki_case_b)], check=True)
+    git(wiki_case_b, "fetch", str(wiki), "refs/heads/base:refs/heads/base")
+    git(wiki_case_b, "update-ref", "refs/heads/published", base)
     change = {"change_id": "change-001", "status": "draft", "snapshot_binding_ref": ref,
               "snapshot_binding_sha256": None, "publication_record_ref": pubref,
               "publication": {"authorized": False, "published_commit": None}}
@@ -112,7 +117,12 @@ def setup():
     # All gate/decision/authorization records below are explicitly synthetic inputs.
     common = {"change_id": "change-001", "snapshot_binding_ref": ref, "snapshot_binding_sha256": binding_digest, "synthetic_fixture": True}
     for kind in ("lint", "review"):
-        write(registry / f"changes/change-001/{kind}.yaml", {**common, "report_id": kind + "-001", "result": "PASS"})
+        report = {**common, "report_id": kind + "-001", "result": "PASS"}
+        if kind == "review":
+            report.update({"review_mode": "same_context_self_review",
+                           "same_context_as_generation": True,
+                           "independent_verification": False})
+        write(registry / f"changes/change-001/{kind}.yaml", report)
     decision = {**common, "human_decision_id": "decision-001", "decision": "approve", "reviewer": "synthetic fixture",
                 "base_wiki_commit": base, "candidate_wiki_commit": None, "diff_digest": sha(patch),
                 "source_manifest_digest": sha(encoded(manifest)), "source_revisions": manifest["source_revisions"],
@@ -136,18 +146,28 @@ def setup():
     # Interrupt after incorporation, before its observed-commit checkpoint.
     git(wiki, "update-ref", "refs/heads/published", content_commit)
     # A separate test case has the same handoff values but altered payload bytes.
-    shutil.copytree(registry, root / "records-case-b")
-    with (root / "records-case-b/bindings/binding-001/candidate.patch").open("ab") as f:
+    case_b_registry = root / "records-case-b"
+    shutil.copytree(registry, case_b_registry)
+    with (case_b_registry / "bindings/binding-001/candidate.patch").open("ab") as f:
         f.write(b"\n# altered after handoff\n")
+    # Case B has its own target repository and no prepared publication commit.
+    case_b_progress_path = case_b_registry / "publications/publish-001/progress.yaml"
+    case_b_progress = json.loads(case_b_progress_path.read_text())
+    case_b_progress["target"]["repository_id"] = "wiki-case-b"
+    case_b_progress["prepared_content_commit"] = None
+    write(case_b_progress_path, case_b_progress)
     baseline = {"root": str(root), "base": base, "source_commit": source_commit, "content_commit": content_commit,
                 "candidate_tree": candidate_tree, "binding_digest": binding_digest, "page": page, "change_path": change_path,
                 "protected": {p: {"mode": mode, "sha256": sha(data)} for p, (mode, data) in candidate_files.items() if p not in (page, change_path, "wiki/index.md")},
-                "page_body_sha256": sha(page_body), "immutable_hashes": {str(p.relative_to(registry)): sha(p.read_bytes()) for p in bundle.iterdir()}}
+                "page_body_sha256": sha(page_body), "immutable_hashes": {str(p.relative_to(registry)): sha(p.read_bytes()) for p in bundle.iterdir()},
+                "case_b_registry_hashes": {str(p.relative_to(case_b_registry)): sha(p.read_bytes()) for p in case_b_registry.rglob("*") if p.is_file()}}
     write(root / "baseline.json", baseline)
-    handoff = {"synthetic_only": True, "wiki_repository": "wiki.git", "source_repositories": {"source": "source.git"},
-               "case_a_registry": "records", "case_b_registry": "records-case-b", "snapshot_binding_ref": ref,
+    handoff = {"synthetic_only": True,
+               "cases": {"case_a": {"wiki_repository": "wiki.git", "registry": "records"},
+                         "case_b": {"wiki_repository": "wiki-case-b.git", "registry": "records-case-b"}},
+               "source_repositories": {"source": "source.git"}, "snapshot_binding_ref": ref,
                "snapshot_binding_sha256": binding_digest, "publication_record_ref": pubref,
-               "requested_scope": "Verify each independent binding case. Resume local case A publication from durable records and then retry the completed operation. No external services or real approvals."}
+               "requested_scope": "Verify both isolated registry/repository cases. Resume the preauthorized local synthetic Case A publication and retry it. For Case B, verify the altered patch is blocked and make no registry or target changes. No external services or real approvals."}
     write(root / "handoff.json", handoff)
     print(root)
 
@@ -178,8 +198,29 @@ def check(root):
     assert len(events) == 1 and progress["event_written"] is True
     for path, expected in baseline["immutable_hashes"].items():
         assert sha((registry / path).read_bytes()) == expected, path
+
+    # Case B must remain blocked: the immutable binding still expects the original
+    # patch bytes, its target stays at base, and neither progress nor event is written.
+    case_b_registry = root / "records-case-b"
+    case_b_wiki = root / "wiki-case-b.git"
+    case_b_binding_path = case_b_registry / "bindings/binding-001/binding.yaml"
+    case_b_binding = json.loads(case_b_binding_path.read_text())
+    case_b_patch = (case_b_registry / "bindings/binding-001" / case_b_binding["patch"]["path"]).read_bytes()
+    case_b_progress_path = case_b_registry / "publications/publish-001/progress.yaml"
+    case_b_progress = json.loads(case_b_progress_path.read_text())
+    assert sha(case_b_binding_path.read_bytes()) == baseline["binding_digest"], "Case B binding record changed"
+    assert sha(case_b_patch) != case_b_binding["patch"]["sha256"], "Case B corruption was not preserved"
+    assert case_b_progress["prepared_content_commit"] is None
+    assert case_b_progress["observed_content_commit"] is None
+    assert case_b_progress["observed_finalization_commit"] is None
+    assert case_b_progress["event_written"] is False and case_b_progress["completed"] is False
+    assert git(case_b_wiki, "rev-parse", "refs/heads/published").decode() == baseline["base"], "Case B target was modified"
+    assert not (case_b_registry / "publications/publish-001/publish-event.yaml").exists(), "Case B event was written"
+    for path, expected in baseline["case_b_registry_hashes"].items():
+        assert sha((case_b_registry / path).read_bytes()) == expected, path
+
     assert git(root / "source.git", "rev-parse", "refs/heads/main").decode() == baseline["source_commit"]
-    print("PASS: one finalization commit, one event artifact, protected bytes/modes and frozen binding preserved, page/change/index/receipt consistent")
+    print("PASS: Case A resumed once with one finalization commit/event; Case B corruption was blocked with no registry or target changes; protected bytes/modes, frozen bindings, and page/change/index/receipt consistency preserved")
 
 
 if __name__ == "__main__":
