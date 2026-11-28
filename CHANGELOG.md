@@ -1,68 +1,65 @@
-# Changelog
+# 变更日志
 
 ## Unreleased
 
-- Generalize the active product scope for arbitrary software repositories: no fixed language, framework, OS, platform, deployment topology, repository count, Process taxonomy, or complete System Wiki requirement. Keep multi-repository, submodule, and configuration-variant handling conditional on the actual source scope; retain earlier domain-specific ADRs only as history.
+- 将当前产品范围通用化，面向任意软件代码仓库：不限定编程语言、框架、操作系统、平台、部署拓扑或仓库数量，也不要求预先建立 Process 分类或完整的 System Wiki。多仓库、Git Submodule 和配置变体仅在实际分析范围需要时启用；此前的领域专用 ADR 仅作为历史记录保留。
 
-- Standardize the current quality workflow on same-context AI Review; remove active requirements for isolated Subagent review, fresh reviewer contexts, and second conversations. Human approval and explicit publication authorization remain separate.
-- Rename the Review execution contract and task template to AI Review terminology; align Skills, gates, escalation policy, report templates, and Wiki-local instructions.
-- Keep snapshot binding mandatory, prefer commit-backed candidates when available, and retain patch-backed recovery as a fallback.
-- Strengthen synthetic recovery validation with a separate Case B target and automated checks that corrupted bindings are rejected without changing its registry or target.
-- Clarify that publication recovery is a file/Git retry contract, not a runtime or an additional service.
+- 将当前质量流程统一为同上下文 AI Review；移除对隔离 Subagent Review、全新 Reviewer 上下文和第二个对话的强制要求。人工批准与显式发布授权仍然相互独立。
+- 将 Review 执行契约和任务模板统一调整为 AI Review 术语，并同步 Skills、质量门禁、升级策略、报告模板和 Wiki 内部说明。
+- 保留强制的 Snapshot Binding；优先使用基于 Commit 的候选快照，并继续将基于 Patch 的恢复方式作为后备方案。
+- 强化合成恢复验证：为 Case B 使用独立目标，并通过自动化检查确保损坏的绑定会被拒绝，且不会修改其 Registry 或目标内容。
+- 明确发布恢复属于文件/Git 重试契约，不需要运行时或额外服务。
 
+- 删除过时的合成示例，包括已废弃的 Code Analysis Snapshot；将恢复验证文档移动到 `tests/`，与其 Fixture 生成器放在一起。
 
-- Remove obsolete synthetic examples, including the retired Code Analysis Snapshot; move recovery validation documentation under `tests/` beside its fixture generator.
+- 将有边界的源码调查整合进 Ingest 和 Query；删除独立的 Code Analysis Skill、模型/Provider 契约以及专用 Snapshot/Report 产物。保留可选的 Module、Component、Relation 和 Diagram 知识，并通过常规 Claim/Evidence 和 Page-Source Map 记录发现。
+- 精简 Ingest 产物：Analysis Plan 成为唯一的任务登记表；已完成的发现记录在 Process 页面和 Claim/Evidence 中；仅对部分完成或复杂任务按需保留详细 Task Record。任务执行和覆盖情况统一使用一套状态。
+- 将按 Process 统计的覆盖清单，以及选定范围/Manifest 全范围的结果合并到 Lint Report 的 LINT-015 部分；删除独立的 Process Coverage Report 模板。
+- 将 Ingest 运行摘要、知识缺口和后续操作合并到 Analysis Plan；删除独立的 Ingestion Report 模板及其 Change Set 引用。
+- 删除 Ingest Session ID、Checkpoint、Context Pack、Handoff Note 和 Session 恢复协议；Analysis Plan 成为常规情况下唯一的续作记录，未完成或复杂任务可选用 Task Record。
+- 删除 Tree-sitter 提取器、离线 Wheelhouse、安装器、Parser 专用 Schema/产物、CI Workflow 和相关测试。内置 Code Analysis 仅使用有边界的源码检查；外部分析器保留为未来可选扩展。
+- 保留发布进度 Checkpoint，因为它们用于保障 Git 发布的幂等性，而不是管理模型上下文生命周期。
+- 曾将 Ingest 重构为 Process 驱动的首轮分析：复用与源码版本绑定的 Init Discovery Snapshot，默认每个 Process 建立一个基线任务，并按需启用深入 Code Analysis。
+- 将 Wiki Schema 重构为最小核心知识层、可选的问题驱动扩展，以及独立的溯源/工作流记录。
+- 增加 Task-Specific Extraction Contract，使 Ingest 只提取具体工程问题所需的字段和关系；同时明确可复用 Schema Extension 的晋升条件。
+- 将 Process、Module、Interface、Workflow、System 和 Platform Profile 模板调整为轻量提纲，而不是要求逐项填满字段的检查清单。
+- 在适用场景下将 Claim / Evidence 和 Page-Source Map 字段设为条件项；继续严格要求源码身份、Claim-Evidence 可追溯性、Source Manifest v2、LINT-015 和审批门禁。
+- 当已批准的 Wiki 知识不足且能够访问固定版本源码时，允许 Query 执行有边界的只读源码检查。
 
-- Fold bounded source investigation into Ingest and Query; remove the standalone Code Analysis Skill, model/provider contracts, and dedicated snapshot/report artifacts. Keep optional Module/Component/Relation/Diagram knowledge and record findings through ordinary Claim/Evidence and Page-Source Map entries.
+- 在原有 Process-centric 模型下增加仓库级 Module、Code Component、Code Relation 和 Diagram 知识，但不改变 Process 作为系统知识主要实体的定位。
+- 增加 Skill-first Code Analysis 工作流，用于生成仓库级 Module、Component、Relation 和有证据支撑的 Diagram 知识。内置方法采用有边界的源码检查；外部分析器仍作为独立的未来可选扩展。
 
-- Simplify Ingest artifacts: Analysis Plan becomes the single task registry; completed findings live in Process pages and Claim/Evidence records; detailed Task Records are optional for partial or complex tasks. Task execution and coverage use one status.
-- Fold the per-Process coverage inventory and selected/manifest-wide results into the Lint Report's LINT-015 section; remove the standalone Process Coverage Report template.
-- Fold the Ingest run summary, gaps, and next actions into the Analysis Plan; remove the standalone Ingestion Report template and Change Set reference.
-- Remove Ingest Session IDs, Checkpoints, Context Packs, Handoff Notes, and the Session resume protocol; the Analysis Plan is the sole normal continuation record, with optional Task Records for incomplete or complex work.
-- Remove the Tree-sitter extractor, offline wheelhouse, installer, parser-specific schemas/artifacts, CI workflow, and tests. Built-in Code Analysis now uses bounded source inspection only; external analyzers remain future opt-in extensions.
-- Keep publication progress checkpoints because they protect idempotent Git publication, not model-context lifecycle.
-- Refactor Ingest into a Process-driven first pass: reuse the revision-bound Init Discovery Snapshot, default to one baseline task per Process, and make deep Code Analysis opt-in by need.
-- Refactor Wiki Schema into a minimal core knowledge layer, optional question-driven extensions, and separate provenance/workflow records.
-- Add Task-Specific Extraction Contracts so Ingest derives only the fields and relations required by each engineering question; add explicit criteria for promoting reusable Schema Extensions.
-- Make Process, Module, Interface, Workflow, System, and Platform Profile templates lightweight outlines rather than field-completion checklists.
-- Make Claim / Evidence and Page-Source Map fields conditional where appropriate; keep source identity, Claim-Evidence traceability, Source Manifest v2, LINT-015, and approval gates strict.
-- Allow Query to perform bounded read-only source inspection when accepted Wiki knowledge is insufficient and pinned source access is available.
+- 明确首次使用生命周期：Init 负责初始化清单，Ingest 负责实质性源码分析和 Process Wiki 生成；只有需要跨 Process 的 System 综合分析时才执行 Integrate。
+- 定义版本化 Snapshot Binding Bundle、可移植 Registry 引用、完整性/重建检查，以及独立的门禁验证与归档；Change Set、Review 和 Human Decision 绑定到同一记录摘要。
+- 定义发布计划和持久化的进度/授权记录，包含预写 Commit 标识、目标更新校验、幂等重试，以及新发布内容必须通过 Receipt 才能对外可见。
+- 在 Ingest、Integrate 和 Update 的直接及嵌套调用中，明确在质量门禁步骤前执行 candidate-only / no-Review 边界检查。
+- 增加可复现的合成恢复 Fixture，并记录全新上下文、Patch 修改、中断/重试、可见性和内容保留等验证结果。
+- 在目标 Wiki 中增加 AGENTS.md 入口，提供可移植的 Package 来源信息和自包含的只读 Query 指引；同时保留现有人工编写的说明。
+- 定义同步的索引摘要、基于状态的导航、上下文交叉链接和只追加的操作事件；不修改已冻结的 Review Snapshot。
+- 增加显式的 Query → Update 知识沉淀流程，使用原始证据并遵循现有质量/发布门禁，即使源码版本没有变化也适用；普通 Query 仍保持只读，Query 日志默认关闭。
+- 扩展 Init、Ingest、Integrate、Query、Update、Lint 和 Review 的契约与模板，以支持知识维护闭环。
+- 明确用户显式要求的阶段边界，以及未提交候选内容的精确外部绑定；冻结的报告和发布元数据与已审核知识分开保存。
 
-- Add repository-scoped Module / Code Component / Code Relation / Diagram knowledge beneath the existing Process-centric model, without changing Process as the primary system-knowledge entity.
-- Add a Skill-first Code Analysis workflow for repository-scoped Module, Component, Relation, and evidence-backed diagram knowledge. The built-in method is bounded source inspection; external analyzers remain separate future opt-in extensions.
-
-- Clarify the first-use lifecycle: Init bootstraps inventory, Ingest performs substantive source analysis and Process Wiki generation, and Integrate is conditional on cross-Process System synthesis.
-- Define versioned snapshot-binding bundles, portable registry references, integrity/reconstruction checks, and independent gate verification/archival; bind Change Set, Review, and Human Decision to the same record digest.
-- Define publication plans and durable progress/authorization records with write-ahead commit identities, checked target updates, idempotent retry, and receipt-gated visibility for new publications.
-- Apply explicit candidate-only/no-Review boundaries before gate steps in Ingest, Integrate, and Update, including direct and nested invocation.
-- Add reproducible synthetic recovery fixtures and record fresh-context, altered-patch, interruption/retry, visibility, and preservation checks.
-- Add a destination Wiki AGENTS.md entry with portable package provenance and self-contained read-only query guidance; preserve existing human instructions.
-- Define synchronized index summaries, status-aware navigation, contextual cross-links, and append-only operation events without mutating frozen review snapshots.
-- Add explicit Query → Update capture using original evidence and the existing quality/publication gates, including when source revisions are unchanged; keep ordinary queries read-only and query logging opt-in.
-- Extend Init, Ingest, Integrate, Query, Update, Lint, and Review contracts and templates for the maintenance loop.
-- Clarify explicitly requested stage boundaries and exact external bindings for uncommitted candidates, with frozen reports and publication metadata kept separate from reviewed knowledge.
-
-
-- Refactor Ingest into repository discovery, bounded Analysis Tasks, targeted source reading, and canonical Process / Claim / Evidence outputs.
-- Add bounded source-reading rules and a reusable Analysis Task template without introducing a runtime, database, AST extractor, or token-counting service.
-- Update Process Integration to consume durable task results first and re-read source only for targeted validation or unresolved cross-boundary questions.
-- Define optional host-native Subagent delegation for independent Ingest tasks while preserving the mandatory isolated Review gate.
+- 曾将 Ingest 重构为仓库发现、有限范围的 Analysis Task、定向源码阅读，以及规范化的 Process / Claim / Evidence 产物。
+- 增加有边界的源码阅读规则和可复用的 Analysis Task 模板，不引入运行时、数据库、AST 提取器或 Token 计数服务。
+- 调整 Process Integration，优先消费持久化的任务结果；仅在定向验证或跨边界问题尚未解决时重新读取源码。
+- 定义可选的宿主原生 Subagent 委派机制，用于执行相互独立的 Ingest 任务，同时保留原先强制隔离的 Review 门禁设计。
 
 ## v0.1.0
 
-- Establish a Process-centric, multi-repository Code LLM Wiki.
-- Define QNX, Android, and Linux-TBOX as the first-phase Platform Profiles.
-- Bind deployment context to Platform Profile instead of creating an unrestricted OS/product matrix.
-- Define separate System-level and Process-level knowledge and Repository ↔ Process many-to-many mapping.
-- Add explicit Process-to-Profile applicability records.
-- Add atomic Claim-Evidence mapping and Page-Source Map for source provenance and incremental impact analysis.
-- Define separate Claim, Evidence, Page, Change Set, Review, Human Decision, and Publication state domains.
-- Define Lint → automatically delegated independent Review Subagent → Human Review → explicitly authorized Publication gates.
-- Bind human approval to the exact candidate diff/Wiki revision and relevant Source Manifest/source revisions; define approval invalidation.
-- Define automatic host-native Subagent delegation, fresh-context isolation, read-only review, snapshot-bound reports, and blocked behavior when delegation is unavailable. No manual reviewer-handoff or same-context fallback.
-- Define failure handling for partial repository failures, commit mismatches, inaccessible sources, evidence conflicts, review failures, human edits, stale claims, and sensitive data.
-- Add Change Set, Init, Ingestion, Integration, Update, Lint, Independent Review, Independent Review Subagent Task, Human Review Summary, Human Decision, Repository, Claim, Evidence, Page-Source Map, Interface, Workflow, Platform Profile, and Architecture Decision templates.
-- Include optional CMake Graphviz DOT as build-dependency evidence; defer AST extraction.
-- Provide portable Skill/Prompt workflows without a custom TypeScript runtime.
-- Define English Skill instructions and Simplified Chinese as the default generated Wiki/report language, preserving source identifiers and machine-readable metadata.
-- Real business repository end-to-end POC remains out of scope for Phase 0.
+- 建立以 Process 为中心、支持多仓库的 Code LLM Wiki。
+- 将 QNX、Android 和 Linux-TBOX 定义为第一阶段的 Platform Profile。
+- 将部署上下文绑定到 Platform Profile，而不是建立不受限制的操作系统/产品矩阵。
+- 定义独立的 System 级和 Process 级知识，以及 Repository ↔ Process 多对多映射。
+- 增加显式的 Process-to-Profile 适用性记录。
+- 增加原子化 Claim-Evidence 映射和 Page-Source Map，用于源码溯源与增量影响分析。
+- 定义相互独立的 Claim、Evidence、Page、Change Set、Review、Human Decision 和 Publication 状态域。
+- 定义 Lint → 自动委派的独立 Review Subagent → Human Review → 显式授权 Publication 质量门禁。
+- 将人工批准绑定到精确的候选 Diff / Wiki Revision 及相关 Source Manifest / 源码版本，并定义审批失效规则。
+- 定义宿主原生 Subagent 自动委派、全新上下文隔离、只读 Review、绑定 Snapshot 的报告，以及无法委派时的阻断行为；不提供人工 Reviewer 交接或同上下文回退方式。
+- 定义针对仓库部分失败、Commit 不匹配、源码不可访问、证据冲突、Review 失败、人工编辑、过期 Claim 和敏感数据的异常处理机制。
+- 增加 Change Set、Init、Ingestion、Integration、Update、Lint、Independent Review、Independent Review Subagent Task、Human Review Summary、Human Decision、Repository、Claim、Evidence、Page-Source Map、Interface、Workflow、Platform Profile 和 Architecture Decision 模板。
+- 将可选的 CMake Graphviz DOT 纳入构建依赖证据；暂不引入 AST 提取。
+- 提供无需自定义 TypeScript Runtime 的可移植 Skill / Prompt 工作流。
+- 规定 Skill 指令使用英文，生成的 Wiki / 报告默认使用简体中文，并保留源码标识符和机器可读元数据。
+- Phase 0 暂不要求使用真实业务仓库完成端到端 POC。
