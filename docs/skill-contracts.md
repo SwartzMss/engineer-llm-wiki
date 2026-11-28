@@ -41,7 +41,7 @@ Optional entity types are not mandatory deliverables. No Skill may require any o
 
 ## 4. Context and records
 
-The Analysis Plan is the normal task registry, run summary, and continuation record. Detailed Task Records are optional. Do not create one report per directory, module, function, or relationship. Completed findings live in canonical Wiki pages and Claim/Evidence records.
+The Analysis Plan is the normal task registry, run summary, and continuation record. Detailed Task Records are not default outputs: do not create one per task or run. Create one only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical Wiki outputs. Do not create one report per directory, module, function, or relationship. Completed findings live in canonical Wiki pages and Claim/Evidence records.
 
 The Source Manifest is the source-repository identity/revision record. It is not a business architecture inventory. Repository discovery hints are navigation aids, not behavioral evidence.
 
