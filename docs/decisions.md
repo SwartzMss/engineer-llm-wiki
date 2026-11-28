@@ -307,7 +307,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Keep Repository, Page, Claim, Evidence, and Page-Source Map as the default knowledge model. Do not require Process, System, Platform Profile, or any other domain-specific taxonomy. Optional concepts may be introduced only when the code and question justify durable value.
 - Do not require a fixed number of repositories, a complete architecture/System Wiki, exhaustive module inventories, or predefined domain-specific questions in POC acceptance criteria.
 - Validate usefulness against the selected repository's real purpose and main code paths, evidence traceability, query usefulness, and the existing Lint / same-context AI Review / human approval / publication boundaries.
-- Preserve prior specialized ADRs and Changelog entries as historical design records. They do not impose current requirements; ADR-027 through ADR-030 define the current general-purpose direction.
+- Preserve prior specialized ADRs and Changelog entries as historical design records. They do not impose current requirements; ADR-027 through ADR-030 describe the historical Code Wiki direction, while ADR-032 through ADR-034 define the current shared Core / Source / Profile direction.
 
 **Consequences:** A representative single-repository POC can validate the core workflow without manufacturing cross-repository architecture or platform metadata. Additional scope is introduced only when a concrete use case demonstrates its value.
 
