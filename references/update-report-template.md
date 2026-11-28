@@ -55,11 +55,12 @@ For query capture, source revisions may be unchanged. Record that explicitly and
 - Administrative artifact paths:
 - Capture/update event ID, persistence location, and deferred events:
 
-## Quality gates
+## Quality gate
 
-- Lint: PASS / FAIL / PARTIAL / NOT RUN
-- Review execution: NOT_RUN / RUNNING / COMPLETED / INVALID
-- AI Review decision: PASS / REVISE / REJECT, or null without a valid completed report
+- Unified Lint result: PASS / FAIL / PARTIAL / NOT RUN
+- Deterministic Lint: PASS / FAIL / PARTIAL / NOT RUN
+- AI Review execution: NOT_RUN / RUNNING / COMPLETED / INVALID
+- AI Review decision: PASS / REVISE / REJECT, or null without a valid completed phase
 - Human decision: pending / approve / request_changes / reject
 
 ## Gaps and recovery
