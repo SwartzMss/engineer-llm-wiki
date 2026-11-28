@@ -1,17 +1,23 @@
 # Lint Report
 
-## Metadata
+## 1. Run metadata
 
-- Report ID:
+- Lint Report ID:
+- Run ID:
 - Timestamp:
 - Candidate Change ID:
-- Snapshot binding reference:
-- Wiki base/candidate commit:
+- Snapshot binding reference / expected digest:
+- Binding verification and reconstructed candidate result:
+- Wiki base commit / candidate commit or exact diff digest:
 - Source Manifest version/digest:
-- Repository scope:
-- Overall result: PASS / FAIL / PARTIAL
+- Repository and page scope:
+- Run outcome: PASS / PARTIAL / BLOCKED / FAIL
+- Overall quality gate: PASS / FAIL / PARTIAL / BLOCKED
 
-## Check results
+## 2. Phase 1 — Deterministic Lint
+
+- Execution: COMPLETED / NOT_RUN
+- Result: PASS / FAIL / PARTIAL / NOT_RUN
 
 | Check ID | Check | Result | Scope | Evidence / exact location | Finding |
 |---|---|---|---|---|---|
@@ -32,15 +38,59 @@
 
 For every NOT RUN check, state why and whether it blocks progression. Record not-applicable checks with their exact scope rationale.
 
-## Findings
+## 3. Phase 2 — AI Review
 
-| ID | Severity | File / locator | Problem | Required correction |
-|---|---|---|---|---|
+- Execution status: NOT_RUN / RUNNING / COMPLETED / INVALID
+- Decision: PASS / REVISE / REJECT / null
+- Review mode: same_context_self_review
+- Same context as generation: true / false
+- Independent verification: false
+- Read-only: true / false
+- Pages / Claims / relationships reviewed:
+- Relevant source revisions reopened:
+- Excluded or inaccessible scope:
+- Explicit limitation: this phase shares the generation Agent context and is not independent verification.
 
-## Recommendation
+### AI Review findings
 
-- PASS: all required checks ran and passed.
-- FAIL: a required deterministic check found an unresolved violation.
-- PARTIAL: one or more checks could not execute or repository scope is incomplete.
+| Finding ID | Severity | Page / Claim | Exact statement | Evidence inspected | Problem | Required correction | Remediation owner | Human decision required? |
+|---|---|---|---|---|---|---|---|---|
 
-A Lint PASS permits AI Review only when Review is within the requested scope. Lint is not semantic approval.
+Severity: BLOCKER / MAJOR / MINOR / INFO. Remediation owner: Generation Agent / Human / None.
+
+### Human-escalation triage
+
+- Generation remediation items:
+- Human decisions required (only irreducible material decisions):
+- Non-blocking Unknowns / limitations:
+- Items deliberately not escalated and why:
+
+A BLOCKER or MAJOR finding prohibits PASS until corrected. Its severity alone does not mean the user must resolve it. A required check that did not run remains blocking and cannot be waived.
+
+### Coverage and limitations
+
+- Factual correctness:
+- Evidence traceability:
+- Applicable scope and variants:
+- Repository/component boundaries:
+- Interface and relationship correctness:
+- Lifecycle / error-path completeness:
+- Cross-page consistency:
+- Unsupported / unknown claims:
+- Reviewer limitations and uninspected scope:
+
+## 4. Consolidated findings
+
+| Finding ID | Phase | Severity | File / Claim / locator | Problem | Required correction | Status |
+|---|---|---|---|---|---|---|
+
+## 5. Overall recommendation
+
+- PASS: Deterministic Lint is PASS and AI Review execution is COMPLETED with decision PASS; no BLOCKER / MAJOR findings remain.
+- FAIL: Deterministic Lint found an unresolved required violation.
+- PARTIAL: required checks or declared scope could not be fully inspected.
+- BLOCKED: a required phase did not run, its result is invalid, or a required prerequisite prevents safe continuation.
+- REVISE: AI Review found fixable issues; return the candidate to generation/update, then rerun the complete Lint Skill.
+- REJECT: AI Review found fundamental reliability problems; terminate this Change Set.
+
+A deterministic-only report or AI Review NOT_RUN / INVALID is never an overall PASS. Lint is read-only and does not approve or publish the candidate.
