@@ -103,7 +103,7 @@ Canonical values:
 | Transition | Required condition |
 |---|---|
 | draft → lint_failed | Lint reports an unresolved required failure |
-| draft → pending_llm_review | Deterministic Lint phase in the code-wiki-lint invocation returns PASS and the internal AI Review phase begins |
+| draft → pending_llm_review | Deterministic Lint phase in the wiki-lint invocation returns PASS and the internal AI Review phase begins |
 | lint_failed → draft | Blocking Lint findings have been corrected |
 | pending_llm_review → llm_changes_requested | Review execution status is COMPLETED; the report is valid and bound to the exact candidate/source snapshot; reviewer returns REVISE |
 | pending_llm_review → pending_human_review | AI Review execution status is COMPLETED; its section in the unified Lint Report is valid and bound to the exact candidate/source snapshot; reviewer returns PASS with no BLOCKER/MAJOR findings |
@@ -133,7 +133,7 @@ Review execution transitions:
 
 | From | To | Condition |
 |---|---|---|
-| `NOT_RUN` | `RUNNING` | The code-wiki-lint Skill starts its internal AI Review phase after deterministic Lint PASS. |
+| `NOT_RUN` | `RUNNING` | The wiki-lint Skill starts its internal AI Review phase after deterministic Lint PASS. |
 | `RUNNING` | `COMPLETED` | The current Agent completes the report and validates required scope and exact candidate/source snapshot binding. |
 | `RUNNING` | `NOT_RUN` | The review pass is interrupted or no completed report is produced. |
 | `RUNNING` | `INVALID` | A report is returned but fails scope, read-only, or snapshot validation. |
@@ -143,7 +143,7 @@ A materially changed candidate or source snapshot requires a new review attempt;
 
 Run outcome is execution-level and has exactly `PASS`, `PARTIAL`, `BLOCKED`, or `FAIL`, as defined in docs/failure-handling.md. `BLOCKED` means a required prerequisite or gate prevents safe continuation; it is never a Change Set status or an AI Review decision.
 
-If deterministic Lint has not returned a full required-scope PASS, do not transition the Change Set to `pending_llm_review`: keep it `draft` (or `lint_failed` when blocking deterministic findings exist) and set the run outcome to `PARTIAL` or `BLOCKED` as appropriate. After deterministic PASS, the Change Set enters `pending_llm_review` while the same code-wiki-lint invocation performs AI Review. If that phase is not performed or its result is invalid, keep Change Status at `pending_llm_review`, set Review execution status to `NOT_RUN` or `INVALID`, set Review decision to null, and set Run outcome to `BLOCKED`. Do not advance to human review.
+If deterministic Lint has not returned a full required-scope PASS, do not transition the Change Set to `pending_llm_review`: keep it `draft` (or `lint_failed` when blocking deterministic findings exist) and set the run outcome to `PARTIAL` or `BLOCKED` as appropriate. After deterministic PASS, the Change Set enters `pending_llm_review` while the same wiki-lint invocation performs AI Review. If that phase is not performed or its result is invalid, keep Change Status at `pending_llm_review`, set Review execution status to `NOT_RUN` or `INVALID`, set Review decision to null, and set Run outcome to `BLOCKED`. Do not advance to human review.
 
 A required check that is NOT RUN or PARTIAL cannot satisfy the Lint PASS guard. AI Review must run as a deliberate phase after generation; same-context execution is expected and must be disclosed. Human approval is never inferred from an LLM decision.
 
@@ -170,7 +170,7 @@ Only an authorized human can create a human decision. AI Review PASS is a recomm
 ## 7. Gate order and invariants
 
 1. Generate candidate pages and reports.
-2. Invoke code-wiki-lint once for the candidate.
+2. Invoke wiki-lint once for the candidate.
 3. Run structural/provenance checks as Phase 1 of that invocation; resolve blocking findings before proceeding.
 4. After deterministic PASS, the same invocation performs AI Review as Phase 2 and records it in the unified Lint Report.
 5. Resolve REVISE findings and rerun the complete Lint Skill (both phases) against the new candidate.

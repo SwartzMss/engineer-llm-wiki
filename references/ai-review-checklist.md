@@ -1,6 +1,6 @@
 # AI Review Checklist
 
-This checklist is an internal reference used by the AI Review phase inside skills/code-wiki-lint/SKILL.md. It is not a separately invoked Skill or a separate report. Use sections A-E for semantic review; deterministic checks are reported in the same Lint Report.
+This checklist is an internal reference used by the AI Review phase inside skills/wiki-lint/SKILL.md. It is not a separately invoked Skill or a separate report. Use sections A-E for semantic review; deterministic checks are reported in the same Lint Report.
 
 ## A. Provenance and Claim-Evidence
 
@@ -13,14 +13,14 @@ This checklist is an internal reference used by the AI Review phase inside skill
 - [ ] No fabricated source units, symbols, revisions, or locators.
 - [ ] Sensitive source excerpts are omitted or safely redacted.
 
-## B. Repository understanding
+## B. Profile and task understanding
 
-- [ ] The repository purpose, major responsibilities, and important boundaries are explained at the level required by the task.
-- [ ] Important entry points and main execution/data paths are supported by source evidence.
-- [ ] Dependencies, interfaces, configuration, build/test conventions, and constraints are described only when relevant and evidenced.
-- [ ] Optional Module / Component groupings are justified by implementation evidence, not directory names alone.
-- [ ] Important error paths, timeouts, resource ownership, and lifecycle behavior are not omitted when material to the requested scope.
-- [ ] The Wiki does not claim exhaustive file, symbol, or call-graph coverage without evidence.
+- [ ] For Ingest, selected Profile IDs match the Analysis Plan; for Update, they match the Update Report. The Change Set's affected Source / page scope is consistent with those tasks, and only the selected Profile guidance is applied.
+- [ ] The system, product, source set, or scope is explained at the level required by the task and active Profiles.
+- [ ] The main responsibilities, boundaries, workflows, interfaces, or behavior relevant to the objective are supported by source Evidence.
+- [ ] Requirements, rationale, design proposals, implementation observations, and test results remain distinct kinds of Claims.
+- [ ] Profile-specific concepts are included only when the task requires them and Evidence supports them; absent optional concepts are not treated as failures.
+- [ ] The Wiki does not claim exhaustive Source, document, symbol, diagram, or relationship coverage without evidence.
 
 ## C. Variants and optional architecture
 
@@ -28,8 +28,8 @@ This checklist is an internal reference used by the AI Review phase inside skill
 - [ ] Uninspected variants are not treated as equivalent to inspected variants.
 - [ ] Optional domain-specific entities and architecture concepts are created only when the task requires them and evidence supports them.
 - [ ] Cross-source relationships, when explicitly in scope, identify endpoints, direction, semantics, and source evidence.
-- [ ] Runtime dependencies, communication, build configuration, and source-level calls are not conflated.
-- [ ] Diagrams are omitted or explicitly qualified when their material edges cannot be supported.
+- [ ] Different relationship semantics (such as build dependency, runtime dependency, communication, ownership, conformance, and lifecycle order) are not conflated.
+- [ ] Diagrams and other derived / visual sources are interpreted according to their stated role and are qualified when their material elements cannot be supported.
 
 ## D. State and incremental update
 

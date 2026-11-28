@@ -10,9 +10,9 @@ Use one compact Analysis Plan per Ingest run. It is the task registry, run summa
 
 ## Task registry
 
-Create only tasks needed for the requested Source and Profile scope. Do not create one task per Source or Profile by default. A general first-pass Code Ingest normally uses one repository-understanding task; split only for independent concerns or when scope is too large.
+Create only tasks needed for the requested knowledge objectives and their Source / Profile scope. Do not create one task per Source or Profile by default. A first-pass Ingest normally uses one task for the requested knowledge objective; a task may cover multiple Sources and Profiles. Split only for independent objectives, materially different acceptance criteria, or when scope is too large.
 
-| Order | Task ID | Profile ID(s) | Source IDs / immutable Revision IDs | Objective | Source areas | Depends on | Acceptance criteria | Status | Output refs / next action |
+| Order | Task ID | Profile ID(s) | Source IDs / immutable Revision IDs | Objective | Source scope / candidate units | Depends on | Acceptance criteria | Status | Output refs / next action |
 |---|---|---|---|---|---|---|---|---|
 
 Task status: pending / in_progress / complete / partial / blocked.
@@ -36,7 +36,7 @@ Keep concise. Derive task counts from the registry. The Analysis Plan owns task 
 
 ## Rules
 
-- Do not create one task per directory, file, function, or optional topic.
+- Do not create one task per Source, Profile, directory, file, function, or optional topic.
 - Completed findings live in canonical Wiki pages and Claim/Evidence records; link those outputs here.
 - Do not create a Detailed Task Record for routine tasks or simply because the Analysis Plan contains multiple tasks. Use references/analysis-task-template.md only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in this Plan and canonical Wiki outputs.
 - Record the Profile IDs actually applied to the run and each task. Do not record Profiles merely considered and rejected.

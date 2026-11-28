@@ -26,14 +26,14 @@ Build and maintain a source-grounded Engineering Wiki. Keep the workflow Skill-f
 
 The target architecture is source-neutral, but the current executable workflow is not yet fully generalized:
 
-- The **Git Source Adapter** and **Code Knowledge Profile** are executable through the existing `code-wiki-*` Skills.
-- The **Spec / Design** and **Architecture Synthesis** Profiles have independent guidance documents under `profiles/`, but no executable Profile route yet.
-- Non-Git sources do not yet have an executable Source Adapter in this repository. No file-format allowlist or preferred parser is defined at this stage.
-- Files and other materials tracked inside a selected Git repository may be inspected as content of that same Git Source. The current Code Skills still apply the Code Profile; they do not thereby execute the Spec / Design Profile.
-- Do not route a document- or design-intent task to the Code Profile merely because the Git Adapter can read the file. Report the missing Profile / Skill capability when the requested knowledge objective is unsupported.
-- Do not claim to have ingested any non-Git source through this workflow until a corresponding Adapter and its validation path exist.
+- The **Git Source Adapter** is the only currently executable Source Adapter. External non-Git Sources do not yet have an executable Adapter.
+- The shared **`wiki-ingest`** Skill applies the `code`, `spec-design`, and `architecture-synthesis` Profiles to Git-backed Sources when the host can read the required source units and the Adapter can provide reproducible locators. It does not guarantee that every binary, embedded, or structured asset is readable.
+- The **`wiki-lint`** Skill loads Profile IDs from the Analysis Plan (Ingest) or Update Report (Update), then validates them against the Change Set's affected Source / page scope.
+- **Query and Update** remain Code-specific through their existing `code-wiki-*` Skills. Spec / Design knowledge can be ingested and reviewed, but its dedicated Query / Update routes are not yet generalized.
+- Do not infer Profile from a Source's file type. A design-intent task uses `spec-design` even when its source is stored in a Git repository; an implementation task uses `code`.
+- Do not claim to have ingested an external non-Git Source until a corresponding Adapter and its validation path exist. If a selected source unit cannot be read or located, report the exact unsupported scope.
 
-All Wiki workspaces use one canonical storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2. Unsupported or mismatched schema generations are rejected; there is no legacy read mode or migration workflow. The current child Skills still execute only the Git Adapter and Code Profile.
+All Wiki workspaces use one canonical storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2. Unsupported or mismatched schema generations are rejected; there is no legacy read mode or migration workflow.
 
 ## Normative architecture documents
 
@@ -54,7 +54,7 @@ All Skills must respect:
 - `docs/language-policy.md`
 - `docs/wiki-maintenance.md`
 
-All Wiki workspaces use the source-neutral Manifest v4, Evidence v2, and Page-Source Map v2 records. The Code Profile page organization and current Git Adapter execution rules remain defined by the existing child Skill contracts.
+All Wiki workspaces use the source-neutral Manifest v4, Evidence v2, and Page-Source Map v2 records. Profile-specific page organization lives in the selected `profiles/*.md` guidance. The Git Adapter's source access and revision rules remain defined by the Source Model and its Adapter contract.
 
 Ingest additionally follows `docs/context-management.md`. The Analysis Plan is the normal task registry, run summary, and continuation record. Detailed Task Records are not default outputs; create one only when a complex task-specific extraction contract or partial / blocked / interrupted findings cannot be represented adequately in the Analysis Plan and canonical Wiki outputs.
 
@@ -66,22 +66,22 @@ Unless requested otherwise, generated Wiki pages, reports, query answers, and us
 
 For the current implementation:
 - Initialize a supported Git repository / Wiki pair: use `skills/code-wiki-init/SKILL.md`.
-- Understand one or more repositories or a bounded code scope: use `skills/code-wiki-ingest/SKILL.md`.
-- Answer a code / implementation engineering question: use `skills/code-wiki-query/SKILL.md`. Query is read-only by default. A Spec / Design-only question has no executable route yet.
+- Ingest a supported Source scope using the smallest applicable Profile set: use `skills/wiki-ingest/SKILL.md`.
+- Answer a code / implementation engineering question: use `skills/code-wiki-query/SKILL.md`. Query is read-only by default and currently Code Profile-specific; Spec / Design Query is not yet generalized.
 - Refresh knowledge after repository changes or save a requested query result: use `skills/code-wiki-update/SKILL.md`.
-- Run the complete candidate quality gate (deterministic checks + same-context AI semantic review): use `skills/code-wiki-lint/SKILL.md`.
+- Run the complete candidate quality gate (deterministic checks + same-context AI semantic review): use `skills/wiki-lint/SKILL.md`.
 
-If the task requires a Profile without an executable Skill route, or a non-Git source without an implemented Adapter, report the exact missing capability. Do not silently substitute the Code Profile or pretend the current Code Skills provide independent source ingestion or revision tracking.
+If the task requires a non-Git Source, report that its Adapter is not implemented. If Query / Update is requested for a non-Code Profile, report that those routes remain Code-specific. Do not silently substitute the Code Profile or pretend that the Git Adapter can inspect an unsupported source unit.
 
 ## Required quality workflow
 
 Init -> Ingest -> Lint (Deterministic Checks -> AI Review) -> Human Approval -> Explicit Publication.
 
-Init is a one-time lightweight bootstrap. Ingest is the first substantive knowledge-production operation. The currently executable Skills understand Git repositories and bounded synthesis across selected Git Sources. Cross-source synthesis involving non-Git sources uses the same Ingest stage after the required Adapters and Profiles are implemented.
+Init is a one-time lightweight bootstrap. Ingest is the first substantive knowledge-production operation. The shared Ingest / Lint Skills support bounded Source / Profile analysis and synthesis across selected Git-backed Sources; external non-Git Sources remain unavailable. Cross-source synthesis involving non-Git sources uses the same Ingest stage after the required Adapters and Profiles are implemented.
 
 Honor an explicitly requested stage boundary, such as Init-only or candidate-only. Complete that scope and report later gates as not run because they were not requested. Candidate-only output remains unpublished. Without a stop boundary, run applicable gates.
 
-The `code-wiki-lint` Skill is the current single quality-check entry point. It first runs deterministic structural / provenance checks. Only after those checks PASS, the same invocation MUST perform the AI Review phase in the current Agent context, re-opening the exact candidate and pinned source evidence rather than trusting generation conclusions. Record `same_context_self_review`; this is not independent verification. The unified Lint Report contains both phase results. If the AI Review phase is not performed or its result is invalid, record NOT_RUN / INVALID; do not claim overall PASS or proceed to human approval. A missing required phase is NOT RUN, not PASS.
+The `wiki-lint` Skill is the shared quality-check entry point; `code-wiki-lint` remains a compatibility alias. It first runs deterministic structural / provenance checks. Only after those checks PASS, the same invocation MUST perform the AI Review phase in the current Agent context, re-opening the exact candidate and pinned source evidence rather than trusting generation conclusions. Record `same_context_self_review`; this is not independent verification. The unified Lint Report contains both phase results. If the AI Review phase is not performed or its result is invalid, record NOT_RUN / INVALID; do not claim overall PASS or proceed to human approval. A missing required phase is NOT RUN, not PASS.
 
 ## Wiki-local maintenance
 

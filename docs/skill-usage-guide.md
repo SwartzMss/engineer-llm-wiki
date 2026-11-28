@@ -1,6 +1,6 @@
 # Skill 使用指南
 
-本文介绍如何在 Coding Agent / IDE 中使用 Code LLM Wiki。根目录 `SKILL.md` 是统一入口，子 Skill 负责具体工作流。日常任务可以直接用自然语言提出；需要控制阶段、范围或执行方式时，再显式指定 Skill。
+本文介绍如何在 Coding Agent / IDE 中使用 Engineering LLM Wiki。根目录 `SKILL.md` 是统一入口，子 Skill 负责具体工作流。日常任务可以直接用自然语言提出；需要控制阶段、范围或执行方式时，再显式指定 Skill。
 
 ## 1. 使用前准备
 
@@ -20,12 +20,13 @@
 
 | Skill | 职责 | 什么时候使用 |
 |---|---|---|
-| `code-llm-wiki`（根入口） | 识别任务、路由到具体 Skill、执行公共约束 | 默认入口；不确定选哪个 Skill 时 |
-| `code-wiki-init` | 初始化源码身份、commit、Submodule、说明文件和 Wiki 工作区 | 首次接入仓库，或重新核对源码基线 |
-| `code-wiki-ingest` | 理解一个或多个仓库，生成有源码证据的 Wiki | 首次建立知识、理解新仓库或深入特定模块 |
-| `code-wiki-query` | 检索已发布 Wiki，必要时检查固定版本源码并回答问题 | 日常工程问答；默认只读 |
-| `code-wiki-update` | 根据源码变化更新知识，或保存用户明确要求沉淀的查询结果 | 源码升级、接口变化、补充 Wiki 知识 |
-| `code-wiki-lint` | 完整质量检查：先做确定性结构/来源检查，再做同上下文 AI Review，输出统一报告 | 所有候选知识变更的默认质量门禁 |
+| `llm-wiki`（根入口） | 识别任务、路由到具体 Skill、执行公共约束 | 默认入口；不确定选哪个 Skill 时 |
+| `code-wiki-init` | 初始化当前支持的 Git Source、版本和 Wiki 工作区 | 首次接入 Git 来源，或重新核对源码基线 |
+| `wiki-ingest` | 按知识目标选择 Source / Profile，生成证据驱动的 Wiki | 首次建立知识、理解代码、分析设计资料或跨来源问题 |
+| `code-wiki-query` | 检索已发布的 Code Profile 知识，必要时检查固定版本源码 | 日常代码工程问答；默认只读 |
+| `code-wiki-update` | 更新 Code Profile 知识或保存明确要求沉淀的查询结果 | 代码变更、接口变化、补充代码知识 |
+| `wiki-lint` | 对声明的 Source / Profile 范围执行确定性检查和同上下文 AI Review | 所有候选知识变更的默认质量门禁 |
+| `code-wiki-ingest` / `code-wiki-lint` | 兼容旧调用路径，分别委托给通用 Ingest / Lint | 兼容已有 Prompt / 工作流 |
 
 根入口负责选择和协调流程。通常不需要用户逐个拼接子 Skill；显式调用子 Skill 主要用于阶段控制、专项执行和调试。
 
@@ -47,7 +48,7 @@
 ```text
 请使用 skills/code-wiki-init/SKILL.md。
 
-源码目录：<source-path>
+Git Source 目录：<source-path>
 Wiki 目录：<wiki-path>
 
 本次只执行 Init。确认仓库身份、当前 commit、Submodule 状态和
@@ -55,11 +56,13 @@ Wiki 工作区；不要开始 Ingest，不要提交或发布。
 ```
 
 ```text
-请使用 skills/code-wiki-ingest/SKILL.md。
+请使用 skills/wiki-ingest/SKILL.md。
 
-基于当前 Source Manifest，对 <repository-id> 执行 Ingest。
-先解释仓库目的、主要模块、关键入口和核心执行路径。
-只在理解主线确实需要时深入函数和调用关系。
+Source IDs：<source-id-or-ids>
+Profile：code
+
+基于当前 Source Manifest 执行 Ingest。
+先解释软件的目的、主要职责、关键入口和核心执行路径；只在理解主线确实需要时深入函数和调用关系。
 ```
 
 显式指定 Skill 不会绕过该 Skill 的前置条件、证据要求、质量门禁或权限边界。
@@ -69,7 +72,7 @@ Wiki 工作区；不要开始 Ingest，不要提交或发布。
 当目标是完成一次端到端知识生产，可以描述完整目标，让根入口按工作流调用所需 Skill：
 
 ```text
-对 <repository-id> 完成一次 Code Wiki 知识构建：
+对 <source-id> 完成一次 Code Profile 知识构建：
 
 1. 检查现有 Init 结果、Source Manifest 和源码 commit。
 2. 如果初始化信息缺失或过期，先完成必要的 Init。
@@ -87,7 +90,7 @@ Wiki 工作区；不要开始 Ingest，不要提交或发布。
 ### 首次初始化
 
 ```text
-初始化 Code Wiki。
+初始化 Engineering Wiki。
 Source: <source-path>
 Wiki: <wiki-path>
 
@@ -98,10 +101,10 @@ Wiki: <wiki-path>
 
 Init 是轻量准备，不负责解释完整架构，也不应批量生成模块页面。
 
-### 首次理解仓库
+### 首次理解仓库（Code Profile）
 
 ```text
-对当前仓库执行 Ingest。
+对当前 Git Source 执行 Ingest，使用 code Profile。
 
 我第一次接触这个项目。请先回答：
 - 这个项目是做什么的，主要解决什么问题？
@@ -114,6 +117,21 @@ Init 是轻量准备，不负责解释完整架构，也不应批量生成模块
 ```
 
 不需要先设计一套完整问题清单。Ingest 应从仓库主线和用户目标出发，逐步形成必要的问题。
+
+### 理解设计资料（Spec / Design Profile）
+
+```text
+请使用 skills/wiki-ingest/SKILL.md。
+
+Source IDs：<source-id-or-ids>
+Profile：spec-design
+
+从第一次接触这些资料的读者视角，先说明它们描述的系统、要解决的问题、核心方案、主要职责边界、关键接口和工作流程。
+区分强制要求、建议、设计意图、假设和验证要求；不要把文档中的要求当成已经实现或验证的事实。
+只在理解主线需要时展开细节，并为重要结论保留精确来源证据。
+```
+
+该示例要求 Source Adapter 能读取所选资料并提供可复核 locator。当前只支持 Git Adapter；外部非 Git 来源或宿主无法读取的文件格式会被报告为不可用，不会自动转换或猜测。
 
 ### 理解指定模块
 
@@ -158,13 +176,13 @@ Init 是轻量准备，不负责解释完整架构，也不应批量生成模块
 ### 质量检查
 
 ```text
-对当前候选 Wiki 执行完整 Lint。
+对当前候选 Wiki 执行完整 `wiki-lint`。
 
 默认包含确定性检查和 AI Review 两个阶段。检查 Schema、引用、源码版本、Claim-Evidence 对应关系、页面来源映射，以及重要事实是否被源码支持。
 输出一份包含两个阶段结果的报告，列出问题、证据和修复建议。不要批准或发布。
 ```
 
-Lint 是统一质量检查入口，内部依次执行确定性结构/来源检查和 AI Review。AI Review 是当前 Agent 在同一上下文执行的语义自检，不是独立审核。统一报告通过后仍需人工批准。
+`wiki-lint` 是通用质量检查入口，按 Analysis Plan / Change Set 中声明的 Profile 范围执行确定性结构/来源检查和 AI Review。AI Review 是当前 Agent 在同一上下文执行的语义自检，不是独立审核。统一报告通过后仍需人工批准。
 
 ## 5. 控制分析范围和深度
 
@@ -204,7 +222,7 @@ Lint 是统一质量检查入口，内部依次执行确定性结构/来源检�
 - Skill 指令和可复用 Prompt 使用英文维护。
 - Wiki 页面、分析报告、Query 回答和面向用户的说明默认使用简体中文。
 - 函数名、类型名、路径、配置键、命令、commit SHA 和源码片段保持原样。
-- 重要事实必须能追溯到固定 commit 的源码证据。
+- 重要事实必须能追溯到不可变来源版本和可复核的 source locator。
 - 明确区分事实、推断、未知、过期和矛盾，不为填满页面而臆造内容。
 - 不覆盖人工修改；发现冲突时停止相关写入并报告。
 - AI Review PASS 不等于人工批准；批准也不等于授权发布。
@@ -213,7 +231,7 @@ Lint 是统一质量检查入口，内部依次执行确定性结构/来源检�
 
 **AI Review 还需要单独调用吗？**
 
-不需要。它已经合并进 `code-wiki-lint`，确定性检查 PASS 后会在同一次调用中自动执行，并与确定性检查结果写入同一份 Lint Report。
+不需要。它已经合并进 `wiki-lint`，确定性检查 PASS 后会在同一次调用中自动执行，并与确定性检查结果写入同一份 Lint Report。
 
 **必须每次都手动指定 Skill 吗？**
 
@@ -229,7 +247,7 @@ Lint 是统一质量检查入口，内部依次执行确定性结构/来源检�
 
 **AI Review 是独立模型或 Subagent 吗？**
 
-不是。当前实现由生成内容的同一个 Coding Agent 在 `code-wiki-lint` 内部执行 AI Review，并重新打开候选 Wiki 和源码证据。它是自检，不具备独立审核保证。
+不是。当前实现由生成内容的同一个 Coding Agent 在 `wiki-lint` 内部执行 AI Review，并重新打开候选 Wiki 和源码证据。它是自检，不具备独立审核保证。
 
 **AI Review PASS 后会自动发布吗？**
 

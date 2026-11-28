@@ -78,11 +78,11 @@ Profile IDs may be recorded in existing run plans and reports as descriptive sco
 
 | Profile ID | Guidance | Purpose | Current execution status |
 |---|---|---|---|
-| `code` | [Code Knowledge Profile](../profiles/code.md) | Understand software purpose, boundaries, main paths, and implementation | Executable through the current `code-wiki-*` Skills with the Git Adapter |
-| `spec-design` | [Spec / Design Knowledge Profile](../profiles/spec-design.md) | Understand requirements, design intent, rationale, constraints, and verification intent | Documented guidance; no executable Profile route yet |
-| `architecture-synthesis` | [Architecture Synthesis Profile](../profiles/architecture-synthesis.md) | Compare and synthesize evidence across sources and domain perspectives | Documented guidance; no independent cross-Profile execution route yet |
+| `code` | [Code Knowledge Profile](../profiles/code.md) | Understand software purpose, boundaries, main paths, and implementation | Executable through `wiki-ingest`, Code Query / Update, and `wiki-lint` with the Git Adapter |
+| `spec-design` | [Spec / Design Knowledge Profile](../profiles/spec-design.md) | Understand requirements, design intent, rationale, constraints, and verification intent | Executable through `wiki-ingest` and `wiki-lint` when the Git Adapter / host can read and locate the selected source units; Query / Update remain Code-specific |
+| `architecture-synthesis` | [Architecture Synthesis Profile](../profiles/architecture-synthesis.md) | Compare and synthesize evidence across sources and domain perspectives | Executable within `wiki-ingest` and `wiki-lint` for supported Git-backed Sources and selected domain Profiles |
 
-A documented Profile is a reusable specification, not proof of runtime support. Current capability also depends on the selected Skill and Source Adapter. In particular, the current executable child Skills implement only the Code Profile and Git Adapter.
+A Profile is executable only within the workflow routes that explicitly load it and only when the selected Source Adapter can read and reopen the required source units. The current Adapter is Git; external non-Git Sources and unsupported binary / structured units remain unavailable. Query and Update are still Code-specific.
 
 ## 7. Shared knowledge model
 
