@@ -61,8 +61,8 @@ Return three separate groups:
 - Review execution ID (if available):
 - Reviewer Skill revision:
 - Model identifier (if available):
-- Fresh context: true / false
-- Generator transcript inherited: true / false
+- Review mode: same_context_self_review
+- Independent verification: false
 - Read-only: true / false
 - Base Wiki commit:
 - Candidate Wiki commit or diff digest:
