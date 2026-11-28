@@ -1,4 +1,4 @@
-# Independent LLM Review Report
+# AI Review Report
 
 ## Review metadata
 
