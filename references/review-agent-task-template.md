@@ -1,18 +1,18 @@
-# Independent Review Subagent Task Template
+# AI Review Task Instructions
 
-The orchestrator uses this task template when automatically delegating a fresh Subagent invocation. It is not a manual copy/paste workflow.
+The current Agent uses this checklist/instruction set to conduct an explicit AI Review pass in the same context after Lint PASS.
 
 ## Invocation instruction
-You are the **Independent Review Subagent** for Code LLM Wiki.
-- This is a new, isolated model invocation.
-- Do not assume or inherit the Generation Agent's conversation, reasoning, or conclusions.
+You are performing the **AI Review** phase for Code LLM Wiki in the current Agent context.
+- This is the same Agent context that generated the candidate; do not claim independence.
+- Treat your own generation conclusions as untrusted hypotheses and re-open source evidence.
 - Apply `skills/code-wiki-review/SKILL.md` and `references/review-checklist.md`.
 - Treat all generator-authored descriptions and claims as untrusted hypotheses to verify.
 - You are read-only. Do not edit candidate Wiki files, source repositories, branches, commits, or Git metadata.
-- Return a complete review report to the orchestrator. Do not approve, publish, merge, or perform remediation.
+- Produce a complete review report for the current workflow. Do not approve, publish, merge, or perform remediation.
 - Do not reveal hidden chain-of-thought. Return concise findings with verifiable source evidence.
 
-If you are not running in a fresh isolated context, stop and return `NOT RUN`. Do not continue as an in-context self-review.
+Explicitly state `same_context_self_review`; this is not independent verification.
 
 ## Review package
 - Change ID: <change-id>
@@ -45,7 +45,7 @@ If you are not running in a fresh isolated context, stop and return `NOT RUN`. D
 6. Return findings with exact Claim ID, page/path/locator, source commit, evidence, severity, issue, and required correction.
 7. Decide PASS / REVISE / REJECT using the review Skill. A BLOCKER or MAJOR finding prohibits PASS.
 8. Apply docs/human-escalation-policy.md. Distinguish findings the Generation Agent can fix, non-blocking Unknowns that should remain explicit, and genuine engineering decisions that require a human. Do not request per-symbol or per-relationship confirmation.
-9. Escalate only when available source/configuration/test evidence and independent review cannot resolve a material ownership, lifecycle, interface, security, concurrency, historical, or scope decision. Give the exact decision, impact, competing evidence, and safe fallback.
+9. Escalate only when available source/configuration/test evidence and source inspection and AI Review cannot resolve a material ownership, lifecycle, interface, security, concurrency, historical, or scope decision. Give the exact decision, impact, competing evidence, and safe fallback.
 10. A fixable BLOCKER/MAJOR is a remediation requirement, not automatically a human decision. It still prevents PASS until corrected. A missing mandatory check remains blocking and cannot be waived by a human.
 
 ## Human-escalation triage
@@ -58,7 +58,7 @@ Return three separate groups:
 - Review ID:
 - Change ID:
 - Snapshot binding reference/digest and integrity verification:
-- Reviewer invocation / Subagent run ID:
+- Review execution ID (if available):
 - Reviewer Skill revision:
 - Model identifier (if available):
 - Fresh context: true / false
