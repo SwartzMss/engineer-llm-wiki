@@ -184,165 +184,151 @@ This decision introduced repository-scoped implementation knowledge beneath the 
 **Consequences:** A normal Ingest run has one task registry and one concise run summary. Canonical knowledge records carry completed findings; optional Task Records preserve only work that cannot be represented there. LINT-015 remains strict while producing one authoritative coverage report inside Lint.
 
 
-## ADR-026: Consolidate Ingest run reporting into the Analysis Plan
+## ADR-026：将 Ingest 运行报告合并到 Analysis Plan
 
-**Status:** Accepted for the Analysis Plan as the run/task record; Process-specific details superseded by ADR-027
+**状态：** 已接受 Analysis Plan 作为运行 / 任务记录；Process 专属细节已由 ADR-027 替代
 
-**Context:** ADR-025 made the Analysis Plan the sole task registry and made detailed Task Records optional, but retained a separate Ingestion Report for run summaries and continuation. The Plan already owns task status, output references, gaps, and next actions. Maintaining a second file for run outcome and a second copy of gaps/next actions adds a write and read step without introducing a distinct source of truth.
+**背景：** ADR-025 已将 Analysis Plan 设为唯一任务登记表，并将详细 Task Record 设为可选，但仍保留单独的 Ingestion Report 用于运行摘要和续接。Plan 已经管理任务状态、输出引用、缺口和下一步操作。维护第二个文件来记录运行结果，并重复保存缺口 / 下一步操作，只会增加写入和读取步骤，并没有引入独立事实来源。
 
-**Decision:**
-- Make the Analysis Plan the sole Ingest task registry, run-level summary, and normal continuation record.
-- Add execution timing, Source/discovery summary, generated page and Claim/Evidence counts, gaps, and proposed next action to the Analysis Plan. Keep run outcome in the Change Set as its single source of truth.
-- Derive task counts from the task registry; do not store duplicate counts.
-- Keep Detailed Task Records optional and limited to task-specific extraction contracts or partial/blocked/interrupted findings that cannot be preserved in canonical pages and the Analysis Plan.
-- Remove the standalone Ingestion Report template, Change Set report references, and all Skill/documentation requirements to create or consume an Ingestion Report.
-- Keep Init, Ingest, Update, Lint, Review, Human Decision, and Publication records separate where they have distinct lifecycle or authority. Cross-source synthesis is recorded within Ingest rather than as a separate operation.
-- Preserve the Change Set as the authority for source revisions, Wiki base, and Process coverage scope; preserve the Source Manifest as the authority for Process inventory and delivery disposition.
+**决策：**
 
-**Consequences:** A normal Ingest run produces one Analysis Plan plus canonical knowledge outputs. Continuation requires reading the Plan and only those optional Task Records it references. Run-level reporting no longer duplicates task state, gaps, or next actions. Claim/Evidence, LINT-015, independent Review, human approval, and publication safeguards are unchanged.
+- 将 Analysis Plan 设为唯一的 Ingest 任务登记表、运行级摘要和常规续接记录。
+- 在 Analysis Plan 中增加执行耗时、Source / 发现摘要、生成页面和 Claim / Evidence 数量、缺口以及建议的下一步操作。Run outcome 在 Change Set 中保留为唯一事实来源。
+- 任务计数从任务登记表推导，不存储重复计数。
+- Detailed Task Record 保持可选，只用于任务级抽取约定，或无法保存在规范页面和 Analysis Plan 中的部分 / 阻塞 / 中断发现。
+- 删除独立 Ingestion Report 模板、Change Set 报告引用，以及所有要求创建或读取 Ingestion Report 的 Skill / 文档约定。
+- 当 Init、Ingest、Update、Lint、Review、Human Decision 和 Publication 具有不同生命周期或权限时，仍然保留各自独立记录。跨来源综合记录在 Ingest 内部，不作为独立操作。
+- Change Set 仍然是来源 Revision、Wiki 基础版本和 Process 覆盖范围的权威记录；Source Manifest 仍然是 Process 清单和交付处置的权威记录。
 
+**影响：** 正常 Ingest 运行只生成一份 Analysis Plan 和规范知识输出。续接时读取 Plan，以及它引用的可选 Task Record 即可。运行级报告不再重复任务状态、缺口或下一步操作。Claim / Evidence、LINT-015、独立 Review、人工批准和发布保护措施保持不变。## ADR-027：采用 Repository-first 的 Code Wiki 模型
 
-## ADR-027: Adopt a repository-first Code Wiki model
+**状态：** 已被 ADR-032 和 ADR-034 部分替代：Repository-first 不再是共享 Core / 产品边界；移除强制 Process 覆盖和 Process 专属 Schema 要求的决策仍然有效。
 
-**Status:** Partially superseded by ADR-032 and ADR-034: Repository-first is no longer the shared Core / product boundary; removal of mandatory Process coverage and Process-specific schema requirements remains current.
+**背景：** 原始设计假设项目属于以 Process 为中心的嵌入式 / 系统工程场景，采用固定平台集合、Repository-to-Process 映射、Process 覆盖处置，以及以 System 综合为主要知识模型。这种专门化引入了普通代码仓库并不需要的强制发现、Schema、任务和 Lint 门禁，降低了 Wiki 的可移植性。
 
-**Context:** The original design assumed a process-oriented embedded/system project, with a fixed platform set, Repository-to-Process mappings, Process coverage dispositions, and System synthesis as the primary knowledge model. That specialization adds mandatory discovery, schemas, tasks, and Lint gates that are unnecessary for an ordinary code repository and makes the Wiki less portable.
+**决策：**
 
-**Decision:**
-- Make a source Repository at a pinned commit the default analysis boundary and default unit of Init/Ingest.
-- Make Page, Claim, Evidence, and Page-Source Map the default knowledge records.
-- Treat Module, Component, Process, System, Interface, Workflow, Platform Profile, Relation, and Diagram as optional extensions created only when the code/question justifies them.
-- Remove mandatory Process discovery, Repository-to-Process and Process-to-Profile mappings, per-Process baseline tasks/pages, Process omission approvals, wiki_coverage, process_coverage_scope, and LINT-015.
-- Replace the schema-version-2 Process inventory Manifest with schema-version-3 repository identity/revision inventory for new work. Existing schema-version-2 manifests remain historical input and may be read for provenance; do not force-migrate them unless a user requests it.
-- Keep Claim/Evidence traceability, Page-Source Map, incremental invalidation, Lint, independent Review, human approval, and explicit publication.
-- Superseded on 2026-11-28: remove the separate Integrate Skill. Cross-repository synthesis is a bounded task within Ingest; deeper source inspection remains built into Ingest and Query. A higher-level architecture page is created only when a cross-repository question or architecture need justifies it.
+- 默认以固定 commit 的源 Repository 作为分析边界和 Init / Ingest 的默认单元。
+- 默认知识记录采用 Page、Claim、Evidence 和 Page-Source Map。
+- Module、Component、Process、System、Interface、Workflow、Platform Profile、Relation 和 Diagram 都是可选扩展，只有代码 / 问题证明其有用时才创建。
+- 移除强制 Process 发现、Repository-to-Process 和 Process-to-Profile 映射、逐 Process 基线任务 / 页面、Process 省略批准、\`wiki_coverage\`、\`process_coverage_scope\` 和 LINT-015。
+- 新工作使用 Schema v3 的仓库身份 / Revision 清单，替代 Schema v2 的 Process 清单 Manifest。现有 Schema v2 Manifest 保留为历史输入，可以用于溯源读取；除非用户要求，否则不强制迁移。
+- 保留 Claim / Evidence 可追溯性、Page-Source Map、增量失效、Lint、独立 Review、人工批准和显式发布。
+- **2026-11-28 已被后续决策替代：** 删除独立 Integrate Skill。跨仓库综合作为 Ingest 内部的有界任务；更深入的来源检查仍然内置于 Ingest 和 Query。只有跨仓库问题或架构需求确实有理由时，才创建高层架构页面。
 
-**Consequences:** A single ordinary repository can be initialized, understood, queried, and maintained without inventing a Process/System/platform taxonomy. Completeness is evaluated against the user's declared repository/task scope and acceptance criteria, not exhaustive entity enumeration. Existing Process-oriented Wiki content remains readable as optional historical/domain knowledge.
+**影响：** 普通单仓库无需虚构 Process / System / 平台分类体系，就可以完成初始化、理解、查询和维护。完整性根据用户声明的仓库 / 任务范围和验收标准评估，而不是穷举实体。现有 Process 导向 Wiki 内容仍可作为可选的历史 / 领域知识读取。## ADR-028：将代码调查整合到 Ingest 和 Query
 
+**状态：** 对 Code Profile 的来源调查已接受；共享 Source / Profile 工作流边界由 ADR-032 和 ADR-034 规定。
 
-## ADR-028: Fold code investigation into Ingest and Query
+**背景：** 独立的 Code Analysis Skill、模型、Provider 契约、Snapshot 和报告重复了普通仓库理解与工程问答本来就需要的能力，也在来源调查和 Wiki 生成之间引入了不必要的交接。
 
-**Status:** Accepted for Code Profile source investigation; the shared Source / Profile workflow boundary is governed by ADR-032 and ADR-034.
+**决策：**
 
-**Context:** A separate Code Analysis Skill, model, provider contract, snapshot, and report duplicated capabilities already required by ordinary repository understanding and engineering Q&A. It also introduced an unnecessary handoff between source investigation and Wiki generation.
+- 将有界来源检查作为 Ingest 和 Query 的内置能力；不再暴露独立 Code Analysis Skill 或路由。
+- Ingest 从仓库目的、主要结构、入口和主要执行 / 数据路径开始；只有在有帮助时，才跟进相关符号、调用者 / 被调用者、配置、测试、状态、资源、并发或错误路径。
+- Query 优先检索已接受的 Wiki 知识；如果 Wiki 不足，或问题要求实现级验证，则直接检查固定版本的来源。Query 默认只读。
+- Update 直接针对新的固定来源 Revision 重新验证受影响 Claims 和可选知识页面；不再需要单独的分析快照或交接。
+- Module、Component、Relation 和 Diagram 保留为可选 Wiki 概念。重要事实通过普通 Claims、Evidence 和 Page-Source Map 条目记录。
+- 删除独立 Code Analysis Skill、模型 / Provider 契约和专用 Snapshot / 报告模板。不要求 AST、解析器、编译器或外部分析器基础设施。
+- 如果明确使用外部分析工具，则在 Evidence 记录中将其名称 / 版本和产物 Locator 作为可选派生工具来源信息记录；原始来源仍然是权威依据。
 
-**Decision:**
-- Make bounded source inspection a built-in capability of Ingest and Query; do not expose a separate Code Analysis Skill or route.
-- Ingest starts with repository purpose, major structure, entry points, and main execution/data paths, then follows relevant symbols, callers/callees, configuration, tests, state, resource, concurrency, or error paths only when useful.
-- Query retrieves accepted Wiki knowledge first and inspects the pinned source directly when the Wiki is insufficient or the question requires implementation-level verification. Query remains read-only by default.
-- Update revalidates affected Claims and optional knowledge pages directly against the new pinned source revision; no separate analysis snapshot or handoff is required.
-- Keep Module, Component, Relation, and Diagram as optional Wiki concepts. Record material facts through ordinary Claims, Evidence, and Page-Source Map entries.
-- Remove the standalone Code Analysis Skill, model/provider contracts, and dedicated snapshot/report templates. Do not require AST, parser, compiler, or external analyzer infrastructure.
-- If an external analysis tool is explicitly used, record its name/version and artifact locator as optional derived-tool provenance in the Evidence record; original source remains authoritative.
+**影响：** 代码调查仍然属于 Code Profile 的 Ingest、Query 和 Update 工作。这并不意味着 Repository 成为共享 Core 边界；根据 ADR-032 和 ADR-034，Core 仍然与来源类型无关。## ADR-029：同上下文 AI Review 与明确的人工批准
 
-**Consequences:** Code investigation remains part of the Code Profile's Ingest, Query, and Update work. This does not make Repository the shared Core boundary; the Core remains source-neutral under ADR-032 and ADR-034.
+**状态：** 已接受
 
+**背景：** 早期 Review 契约要求通过全新且隔离的 Subagent 调用执行 Review。当前实现以 Skill / Prompt 为先，不假设 IDE 宿主能够创建另一个对话或证明上下文隔离。强制 Subagent 的要求因此与当前入口 Skill 和 Review Skill 相矛盾，而同上下文 AI Review 已经成为文档规定的默认模式。
 
-## ADR-029: Same-context AI Review with explicit human approval
+**决策：**
 
-**Status:** Accepted
+- 必需 Lint PASS 后，当前 Coding Agent 在生成时使用的同一个对话 / 上下文中，有意执行 AI Review 阶段。
+- 不要求或自动委派 Subagent、第二个对话、单独模型调用、外部编排服务或上下文隔离能力。
+- AI Review 必须重新打开精确候选、固定版本的来源证据、相关已接受页面和此前发现。它必须挑战生成结论，而不是重复生成摘要。
+- 每份 AI Review 报告记录 \`review_mode: same_context_self_review\`、\`same_context_as_generation: true\` 和 \`independent_verification: false\`。必须披露这是自我审核，不得声称独立验证。
+- 如果用户要求 AI Review 但未执行，或报告未通过范围 / 快照校验，则记录执行状态为 \`NOT_RUN\` 或 \`INVALID\`，决策保持 null，Change Set 保持 \`pending_llm_review\`，并阻止流程继续。
+- Human Review / Approval 仍然是针对精确绑定 Change Set 的独立必需决策。AI Review PASS 绝不代表批准或授权发布。
+- Lint、AI Review、Human Approval 和 Publication 之间仍然必须使用 Snapshot Binding 保证候选 / 来源身份精确一致。快照完整性不代表审核者独立。
+- 将此前 ADR 文本保留为决策历史。本 ADR 是当前 Review 执行模式的权威决策。
 
-**Context:** The earlier Review contract required a fresh isolated Subagent invocation. The current implementation is Skill/Prompt-first and does not assume that an IDE host can create another conversation or prove context isolation. The mandatory Subagent requirement therefore contradicted the current entry Skill and Review Skill, while the same-context AI Review mode had already become the documented default.
+**影响：** 默认工作流可以在不同 IDE 宿主中移植，不依赖多 Agent 编排。它保留有意的语义挑战、重新打开证据、不可变快照绑定和人工治理，同时准确披露同上下文 Review 的局限。## ADR-030：通用仓库优先的产品范围
 
-**Decision:**
-- After a required Lint PASS, the current Coding Agent performs a deliberate AI Review phase in the same conversation/context used for generation.
-- Do not require or automatically delegate a Subagent, second conversation, separate model invocation, external orchestration service, or context-isolation capability.
-- The AI Review must re-open the exact candidate, pinned source evidence, relevant accepted pages, and prior findings. It must challenge generation conclusions rather than repeat the generation summary.
-- Every AI Review report records `review_mode: same_context_self_review`, `same_context_as_generation: true`, and `independent_verification: false`. It must disclose that it is a self-review and must not claim independent verification.
-- If AI Review is requested but not performed or its report fails scope/snapshot validation, record execution as `NOT_RUN` or `INVALID`, leave the decision null, keep the Change Set at `pending_llm_review`, and block progression.
-- Human Review/Approval remains a separate mandatory decision on the exact bound Change Set. AI Review PASS never approves or authorizes publication.
-- Snapshot Binding remains mandatory for exact candidate/source identity across Lint, AI Review, Human Approval, and Publication. Snapshot integrity does not imply reviewer independence.
-- Retain earlier ADR text as decision history. This ADR is authoritative for the current Review execution mode.
+**状态：** 共享 Core 和产品范围已由 ADR-032 和 ADR-034 替代；其中 Code Profile 专属的仓库分析指导仍保留在 Code Profile 中。
 
-**Consequences:** The default workflow is portable across IDE hosts and does not depend on multi-agent orchestration. It preserves deliberate semantic challenge, evidence reopening, immutable snapshot binding, and human governance while accurately disclosing the limits of same-context review.
+**背景：** 初始项目围绕特定嵌入式 / 汽车工程环境设计。固定操作系统集合、Process / System 架构、平台 Profile、多仓库预期和构建系统示例，都不是可复用 Code Wiki Skill 的普遍要求。ADR-027 已经建立 Repository-first 知识模型；本 ADR 进一步明确通用产品和验证范围。
 
-## ADR-030: General-purpose repository-first product scope
+**决策：**
 
-**Status:** Superseded by ADR-032 and ADR-034 for shared Core and product scope; its Code Profile-specific repository analysis guidance remains within the Code Profile.
+- 当前工作流面向任意软件仓库，不受编程语言、框架、构建系统、操作系统、运行时模型、部署拓扑或行业限制。
+- 固定 commit 的单个源仓库是默认且足以支持 Init、Ingest、Query、Update 和首轮 POC 的范围。
+- 多仓库、Git submodule、生成产物、配置变体和跨仓库综合都是条件性能力。只有当选定仓库和任务确实需要时才使用；不得将它们设为前置条件。
+- 默认知识模型保留 Repository、Page、Claim、Evidence 和 Page-Source Map。不要求 Process、System、Platform Profile 或任何其他领域专属分类体系。只有代码和问题能够证明其长期价值时，才引入可选概念。
+- POC 验收标准不得要求固定仓库数量、完整架构 / System Wiki、穷举模块清单或预定义领域问题。
+- 根据选定仓库的真实目的和主要代码路径、证据可追溯性、Query 实用性，以及现有 Lint / 同上下文 AI Review / 人工批准 / 发布边界验证实用性。
+- 保留此前专门化 ADR 和 Changelog 条目作为历史设计记录。它们不构成当前要求；ADR-027 至 ADR-030 描述历史 Code Wiki 方向，ADR-032 至 ADR-034 定义当前共享 Core / Source / Profile 方向。
 
-**Context:** The initial project was shaped around a particular embedded/automotive engineering environment. Its fixed operating-system set, Process/System architecture, platform profiles, multi-repository expectations, and build-system examples are not representative requirements for a reusable Code Wiki Skill. ADR-027 already established Repository-first knowledge; this ADR makes the general-purpose product and validation scope explicit.
+**影响：** 有代表性的单仓库 POC 就可以验证核心工作流，无需人为制造跨仓库架构或平台元数据。只有具体用例证明有价值时，才引入额外范围。## ADR-031：将 code-wiki-lint 设为唯一质量检查入口
 
-**Decision:**
-- Design the current workflow for arbitrary software repositories, regardless of programming language, framework, build system, operating system, runtime model, deployment topology, or industry.
-- A single source repository at a pinned commit is the default and is sufficient for Init, Ingest, Query, Update, and a first end-to-end POC.
-- Multiple repositories, Git submodules, generated artifacts, configuration variants, and cross-repository synthesis are conditional capabilities. Use them only when the selected repository and task actually require them; never make them prerequisites.
-- Keep Repository, Page, Claim, Evidence, and Page-Source Map as the default knowledge model. Do not require Process, System, Platform Profile, or any other domain-specific taxonomy. Optional concepts may be introduced only when the code and question justify durable value.
-- Do not require a fixed number of repositories, a complete architecture/System Wiki, exhaustive module inventories, or predefined domain-specific questions in POC acceptance criteria.
-- Validate usefulness against the selected repository's real purpose and main code paths, evidence traceability, query usefulness, and the existing Lint / same-context AI Review / human approval / publication boundaries.
-- Preserve prior specialized ADRs and Changelog entries as historical design records. They do not impose current requirements; ADR-027 through ADR-030 describe the historical Code Wiki direction, while ADR-032 through ADR-034 define the current shared Core / Source / Profile direction.
+**状态：** 面向用户的 Skill 命名已由 ADR-034 替代；确定性检查 + 同上下文 AI Review 的单一门禁仍然有效。
 
-**Consequences:** A representative single-repository POC can validate the core workflow without manufacturing cross-repository architecture or platform metadata. Additional scope is introduced only when a concrete use case demonstrates its value.
+**背景：** 工作流将确定性 Lint 和同上下文 AI Review 暴露为独立 Skills 和独立报告。用户必须理解并协调两个内部质量阶段，尽管它们都在同一个 Agent 上下文中运行、检查同一个冻结候选、保持只读，并共同组成一个必需质量门禁。这种拆分增加了调用和报告重复，却没有提供审核者独立性。
 
-## ADR-031: Make code-wiki-lint the single quality-check entry point
+**决策：**
 
-**Status:** Superseded by ADR-034 for user-facing Skill naming; the single deterministic + same-context AI Review gate remains current.
+- 保留 code-wiki-lint 作为唯一面向用户的质量检查 Skill。
+- 先运行确定性结构 / 溯源检查。只有在它们 PASS 后，才在同一次调用中自动执行同上下文 AI Review 阶段。
+- 保留各阶段独立的结果，以及 AI Review 决策 / 执行状态，但将所有发现、元数据、范围、限制和建议合并到一份 Lint Report。
+- 将 AI Review 检查清单保留为 Lint Skill 内部使用的参考资料。删除独立 code-wiki-review Skill、AI Review 任务调用模板和独立 AI Review 报告模板。
+- 可以明确要求只执行确定性检查以进行诊断，但这不代表整体质量门禁 PASS，也不能进入人工批准或发布。
+- 候选 / 来源发生任何实质性变化，都必须重新执行一次完整 Lint 调用，包括两个阶段。
+- 人工批准和显式发布授权仍然是独立的必需操作。AI Review PASS 绝不代表批准或发布候选。
 
-**Context:** The workflow exposed deterministic Lint and same-context AI Review as separate Skills and separate reports. Users had to understand and coordinate two internal quality phases even though both ran in the same Agent context, inspected the same frozen candidate, were read-only, and formed one mandatory quality gate. This duplicated invocation and reporting without providing reviewer independence.
+**影响：** 用户只需调用一个 Skill，并收到一份报告。两种检查仍然在报告中逻辑区分且结果可见，但工作流不再暴露独立 Review Skill 或报告产物。ADR-029 仍然是同上下文 AI Review 行为的权威依据；本 ADR 只替代其独立调用 / 报告打包方式。## ADR-032：采用来源无关的 Core 记录模型
 
-**Decision:**
-- Keep code-wiki-lint as the only user-facing quality-check Skill.
-- Run deterministic structural/provenance checks first. Only after they PASS, automatically run the same-context AI Review phase in the same invocation.
-- Preserve separate phase results and the AI Review decision/execution states, but consolidate all findings, metadata, scope, limitations, and recommendations into one Lint Report.
-- Keep the AI Review checklist as an internal reference used by the Lint Skill. Remove the standalone code-wiki-review Skill, AI Review task-invocation template, and separate AI Review report template.
-- A deterministic-only diagnostic run may be explicitly requested, but it is not an overall quality-gate PASS and cannot proceed to human approval or publication.
-- Any material candidate/source change requires a new complete Lint invocation, including both phases.
-- Human approval and explicit publication authorization remain separate mandatory actions. AI Review PASS never approves or publishes a candidate.
+**状态：** 已接受；ADR-033 仅替代旧版本兼容和迁移条款
 
-**Consequences:** Users invoke one Skill and receive one report. The two kinds of checking remain logically distinct and independently visible in that report, while the workflow no longer exposes a separate Review Skill or report artifact. ADR-029 remains authoritative for same-context AI Review behavior; this ADR supersedes its separate invocation/report packaging only.
+**背景：** ADR-027 和 ADR-030 将 Repository 设为当时仅支持 Code 的产品默认分析边界。现在项目正在扩展为支持多种工程来源和 Knowledge Profile。如果将 \`repository_id\`、\`commit\` 和 \`path\` 保留为强制 Core 字段，就会让未来每个 Adapter 都继承 Git 语义。在没有兼容方案的情况下直接替换它们，也会使现有 Wiki 工作区、Evidence、Page-Source Map 和批准绑定失效。
 
-## ADR-032: Adopt a source-neutral Core record model
+**决策：**
 
-**Status:** Accepted; ADR-033 supersedes only the legacy compatibility and migration provisions
+- 将共享知识模型与来源专属的访问 / 解释分离：
+  - **Wiki Core** 负责 Pages、Claims、Evidence、Source Manifest、Page-Source Map、Change Sets、质量门禁、人工决策和发布。
+  - **Source Adapter** 负责逻辑 Source 身份、不可变 Revision 解析、抽取、来源原生 Locator 和变更检测。
+  - **Knowledge Profile** 负责领域问题、可选概念、关系和抽取指导。
+- 使用 \`source_id\`、\`revision_id\` 和 Adapter 定义的 \`locator\` 作为共享溯源结构。Core 不强制固定来源类型列表、文件格式白名单、解析器或 Locator 枚举。
+- 新 Wiki 工作区使用 Source Manifest Schema v4、Evidence Schema v2 和 Page-Source Map Schema v2。
+- 原始旧版本兼容决策（已由 ADR-033 替代）：将面向 Repository 的 Manifest v3、无版本的旧 Evidence 结构和 Page-Source Map v1 保留为受支持模式。此内容仅作为历史背景，不代表当前支持行为。
+- 原始迁移决策（已由 ADR-033 替代）：通过候选 Change Set 迁移旧工作区，并保留 Source ID、Revision ID、Claim ID、Evidence ID、已接受历史和人工编辑。
+- 当前可执行 Adapter 仍然只有 Git。Git 完整 commit SHA 和仓库相对路径属于 Git Adapter 语义，不是通用 Core 字段。该 Schema 变化不意味着非 Git Adapter 已经存在。
+- Repository、Module、Component 和 \`scope_type: repository\` 等现有 Code Profile 概念仍然有效。它们是领域概念，不定义共享 Core 溯源 Schema。
 
-**Context:** ADR-027 and ADR-030 made Repository the default analysis boundary for the then Code-only product. The project is now being generalized to support multiple kinds of engineering sources and Knowledge Profiles. Keeping `repository_id`, `commit`, and `path` as mandatory Core fields would make every future Adapter inherit Git semantics. Replacing them without a compatibility plan would also invalidate existing Wiki workspaces, Evidence, Page-Source Maps, and approval bindings.
+**影响：** 来源无关的 Core 可以支持多种来源类型，同时不改变当前仅支持 Git 的运行时边界，也不会过早选择具体来源格式、解析器或大型通用领域 Schema。当前只支持 Manifest v4 / Evidence v2 / Page-Source Map v2；根据 ADR-033，V3 旧工作区不受支持，也没有迁移路径。本 ADR 替代 ADR-030 中默认 Core 数据模型的选择；ADR-030 的 Code Profile 指导仍在 Code Profile 内有效。## ADR-033：在首次 Wiki 部署前采用唯一规范 Source Model
 
-**Decision:**
+**状态：** 已接受
 
-- Separate the shared knowledge model from source-specific access and interpretation:
-  - **Wiki Core** owns Pages, Claims, Evidence, Source Manifest, Page-Source Map, Change Sets, quality gates, human decisions, and publication.
-  - **Source Adapters** own logical Source identity, immutable Revision resolution, extraction, source-native Locators, and change detection.
-  - **Knowledge Profiles** own domain questions, optional concepts, relationships, and extraction guidance.
-- Use `source_id`, `revision_id`, and Adapter-defined `locator` as the shared provenance envelope. The Core does not impose a fixed source-kind list, file-format allowlist, parser, or locator enum.
-- New Wiki workspaces use Source Manifest schema v4, Evidence schema v2, and Page-Source Map schema v2.
-- Original legacy compatibility decision (superseded by ADR-033): preserve the repository-oriented Manifest v3, unversioned legacy Evidence shape, and Page-Source Map v1 as a supported mode. This is historical context only; it is not current supported behavior.
-- Original migration decision (superseded by ADR-033): migrate a legacy workspace through a candidate Change Set while preserving Source IDs, Revision IDs, Claim IDs, Evidence IDs, accepted history, and human edits.
-- The currently executable Adapter remains Git. Git full commit SHAs and repository-relative paths are Git Adapter semantics, not universal Core fields. Non-Git Adapters are not implied by this schema change.
-- Existing Code Profile concepts such as Repository, Module, Component, and `scope_type: repository` remain valid domain concepts. They do not define the shared Core provenance schema.
+**背景：** ADR-032 正确地将来源无关 Core 与 Source Adapter、Knowledge Profile 分离，但同时引入了 V3 旧版本读取模式和明确的 V3 到 V4 迁移路径，以保护假设中可能存在的 Wiki 工作区。通用 \`llm-wiki\` 工作流尚未被用于创建生产 Wiki 工作区。维护一条未使用的兼容路径，会给 Init、Ingest、Query、Update、Lint、模板和测试增加分支，却没有保护真实用户数据。
 
-**Consequences:** The source-neutral Core can support multiple source types without changing the current Git-only runtime boundary or prematurely selecting concrete source formats, parsers, or a large universal domain schema. Only Manifest v4 / Evidence v2 / Page-Source Map v2 are supported; V3 legacy workspaces are unsupported and no migration path is provided, as decided by ADR-033. This ADR supersedes the default Core data-model choice in ADR-030; ADR-030's Code Profile guidance remains valid within the Code Profile.
+**决策：**
 
+- 使用唯一规范存储代际：Source Manifest Schema v4、Evidence Schema v2 和 Page-Source Map Schema v2。
+- 删除 V3 旧版本读取器、旧字段别名、双模式工作流分支、V3 到 V4 迁移说明，以及仅用于兼容的测试。
+- 将缺失、不受支持或不匹配的 Schema 代际视为 INVALID。Skills 停止并报告有问题的产物；不得猜测、修复、转换或回退到其他代际。
+- 保留当前 \`schema_version\` 字段和值（4 / 2 / 2）。它们标识规范记录格式，不代表支持更早代际。
+- 只要 Evidence 或已接受 Wiki 历史仍依赖某个不可变 Source Revision ID 和历史 Revision 引用，就必须保留它们。来源 Revision 溯源不是旧 Schema 兼容。
+- 只有在真实工作区已被采用或存在外部消费者时，才重新考虑向后兼容；并且必须作为独立明确决策，提供具体 Fixture 和验收标准。
 
-## ADR-033: Use one canonical Source Model before first Wiki rollout
+**影响：** 可执行 Skills 和存储契约只有一条路径，不再区分旧版本 / 当前版本。不提供 V3 到 V4 迁移。首次正式采用前，旧格式测试数据应按规范契约重新创建，而不是通过生产兼容代码支持。本 ADR 仅替代 ADR-032 的旧版本兼容和迁移条款；ADR-032 的 Core / Adapter / Profile 分离及来源无关溯源模型仍然有效。## ADR-034：将 Source / Profile 作为共享工作流契约
 
-**Status:** Accepted
+**状态：** 已接受
 
-**Context:** ADR-032 correctly separated the source-neutral Core from Source Adapters and Knowledge Profiles, but also introduced a V3 legacy read mode and an explicit V3-to-V4 migration path to protect hypothetical existing Wiki workspaces. The generalized `llm-wiki` workflow has not been adopted to create production Wiki workspaces. Maintaining an unused compatibility path adds branches to Init, Ingest, Query, Update, Lint, templates, and tests without protecting real user data.
+**背景：** 仓库已从 Code Wiki 产品转变为来源无关的 Engineering Wiki。共享 Core 和存储记录已经与来源类型无关，共享 Ingest / Query / Update / Lint Skills 也会根据用户目标选择 Knowledge Profile。然而，剩余的 Init 入口、兼容包装、操作文档、模板和验收测试仍然暴露 Code-first 命名或历史假设。项目尚未部署生产 Wiki 工作区，因此保留这些别名只会增加歧义，并不能保护已采用的数据。
 
-**Decision:**
+**决策：**
 
-- Use one canonical storage generation: Source Manifest schema v4, Evidence schema v2, and Page-Source Map schema v2.
-- Remove V3 legacy readers, legacy field aliases, dual-mode workflow branches, V3-to-V4 migration instructions, and compatibility-only tests.
-- Treat missing, unsupported, or mismatched schema generations as INVALID. Skills stop and report the offending artifact; they do not guess, repair, convert, or fall back to another generation.
-- Keep the current `schema_version` fields and values (4 / 2 / 2). They identify the canonical record formats; they do not imply support for earlier generations.
-- Keep immutable Source Revision IDs and historical revision references while Evidence or accepted Wiki history depends on them. Source revision provenance is not legacy schema compatibility.
-- Reconsider backward compatibility only when real adopted workspaces or external consumers exist, and make that a separate explicit decision with concrete fixtures and acceptance criteria.
+- 将 Source 和 Knowledge Profile 作为共享工作流的两个独立维度。Source Adapter 决定如何识别、版本化、读取和定位来源；Profile 决定理解和抽取哪些工程知识。
+- 面向用户的工作流 Skill 固定为五个：\`wiki-init\`、\`wiki-ingest\`、\`wiki-query\`、\`wiki-update\` 和 \`wiki-lint\`。将基于 Git 的 Init 入口重命名为 \`wiki-init\`；它初始化当前支持的 Git Adapter，不代表非 Git Adapter 已存在。
+- 删除通用化之前的 \`code-wiki-*\` 兼容入口，不再维护重复名称。新的 Prompt、示例和测试只使用共享的 \`wiki-*\` 路径。
+- 保留 \`code\`、\`spec-design\` 和 \`architecture-synthesis\` 作为 Knowledge Profile。根据知识目标选择，而不是根据 Source 类型、路径或文件扩展名选择。Code 专属的仓库页面约定仍属于 Code Profile，不得成为共享 Core 要求。
+- 允许一个 Git Source 同时包含实现、需求、设计文档、测试和配置。任务需要多个视角时，可以对同一个 Source / Revision 应用多个 Profile；但必须保持各自 Claims 和 Evidence 的语义区别。
+- 明确当前可执行边界：Git 是唯一已实现的 Source Adapter。独立非 Git 文档 / 媒体 Source 在对应 Adapter 实现并验证前仍不受支持。本次清理不增加 Adapter、解析器、文件格式白名单、服务或运行时。
+- 让操作文档、模板、Fixture 和人工验收矩阵与本契约保持一致。保留已被替代的 ADR 和 Changelog 条目作为历史记录，但必须明确标记其已被替代。
 
-**Consequences:** The executable Skills and storage contract have one path instead of a legacy/current split. No V3-to-V4 migration is provided. Before first adoption, old-format test data should be recreated under the canonical contract rather than supported through production compatibility code. This ADR supersedes only ADR-032's legacy compatibility and migration provisions; ADR-032's Core / Adapter / Profile separation and source-neutral provenance model remain authoritative.
-
-
-## ADR-034: Make Source / Profile the shared workflow contract
-
-**Status:** Accepted
-
-**Context:** The repository has moved from a Code Wiki product to a source-neutral Engineering Wiki. The shared Core and storage records are already source-neutral, and the shared Ingest / Query / Update / Lint Skills select Knowledge Profiles by the user's objective. However, the remaining Init entry point, compatibility wrappers, operational documentation, templates, and acceptance tests still expose Code-first naming or historical assumptions. The project has not been rolled out with production Wiki workspaces, so retaining those aliases adds ambiguity without protecting adopted data.
-
-**Decision:**
-- Make Source and Knowledge Profile the two independent dimensions of the shared workflow. Source Adapters determine how a source is identified, versioned, read, and located; Profiles determine which engineering knowledge is understood and extracted.
-- Use exactly five user-facing workflow Skills: `wiki-init`, `wiki-ingest`, `wiki-query`, `wiki-update`, and `wiki-lint`. Rename the Git-backed Init entry point to `wiki-init`; it initializes the currently supported Git Adapter and does not imply that non-Git Adapters exist.
-- Remove the pre-generalization `code-wiki-*` compatibility entry points rather than maintaining duplicate names. New prompts, examples, and tests use only the shared `wiki-*` paths.
-- Keep `code`, `spec-design`, and `architecture-synthesis` as Knowledge Profiles. Select them from the knowledge objective, not from the Source type, path, or file extension. Code-specific repository page conventions remain inside the Code Profile and must not become shared Core requirements.
-- Allow one Git Source to contain implementation, requirements, design documents, tests, and configuration. Apply multiple Profiles to the same Source / Revision when the task needs those perspectives; keep their Claims and Evidence semantics distinct.
-- Keep the current executable boundary explicit: Git is the only implemented Source Adapter. Independent non-Git document / media Sources remain unsupported until an Adapter is implemented and validated. This cleanup adds no Adapter, parser, file-format allowlist, service, or runtime.
-- Align operational documentation, templates, fixtures, and manual acceptance matrices with this contract. Keep superseded ADRs and Changelog entries as historical records, but make their superseded status explicit.
-
-**Consequences:** The repository exposes one consistent Source / Profile workflow without old Code Wiki aliases. A user can initialize a Git Source once, then use the shared Skills with Code, Spec / Design, or Architecture Synthesis as required. Documentation stored inside Git can participate when the host can read it and the Git Adapter can locate it; independent external documents remain outside the implemented runtime boundary.
+**影响：** 仓库提供统一的 Source / Profile 工作流，不再保留旧 Code Wiki 别名。用户可以初始化一次 Git Source，再根据需要使用共享 Skills 和 Code、Spec / Design 或 Architecture Synthesis。只要宿主能够读取、Git Adapter 能够定位，Git 中存储的文档就可以参与分析；独立外部文档仍然超出当前已实现的运行时边界。
