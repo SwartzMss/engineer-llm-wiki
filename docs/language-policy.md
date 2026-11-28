@@ -25,7 +25,7 @@ Never translate or rewrite identifiers needed to locate or understand the source
 - function, class, type, variable, namespace, and symbol names;
 - API names, system calls, compiler flags, macros, and enum values;
 - file paths, repository names, commit SHAs, branch names, and URLs;
-- configuration keys, XML attributes, JSON/YAML keys, service names, and CMake targets;
+- configuration keys, XML attributes, JSON/YAML keys, service names, and build target names;
 - commands, log fragments, protocol fields, and source excerpts.
 
 Keep source evidence exact. Do not translate code excerpts or alter line references.
@@ -54,7 +54,7 @@ Examples:
 
 ## 6. Diagrams and tables
 
-Use Simplified Chinese for explanatory labels and descriptions. Preserve API names, process identifiers, service names, protocol fields, and other source identifiers verbatim.
+Use Simplified Chinese for explanatory labels and descriptions. Preserve API names, runtime component identifiers, service names, protocol fields, and other source identifiers verbatim.
 
 ## 7. Explicit user preference overrides
 
