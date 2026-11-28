@@ -1,143 +1,184 @@
-# Engineering LLM Wiki
+# Engineer LLM Wiki
 
-一套以 **Skill / Prompt** 驱动的工程知识构建与维护框架。它帮助 AI 从代码仓库、工程设计文档及其他工程资料中提取有证据支撑的知识，并将其沉淀为可追溯、可审查、可持续更新的 Wiki。
+面向软件与系统工程的知识构建和维护框架。通过 Skills / Prompts 驱动 Coding Agent，从工程来源中提取有证据支撑的知识，并将其组织为可追溯、可审查、可持续更新的 Wiki。
 
-项目的目标不是把所有来源压进同一种领域模型，而是统一知识生产流程和证据治理方式，同时允许不同来源类型、不同工程知识领域保留各自需要的结构。
+项目将来源读取、领域理解和知识治理分离：
 
-> **当前实现状态：** Wiki 工作区统一采用 Source Manifest v4、Evidence v2 和 Page-Source Map v2；不提供旧版 Schema 兼容或自动迁移。当前 Source Adapter 仅实现 Git。通用 `wiki-ingest` / `wiki-query` / `wiki-update` / `wiki-lint` 已支持 Code、Spec / Design、Architecture Synthesis 三种 Profile，但仅限宿主能够读取且 Git Adapter 能精确定位的 Git-backed 来源单元；外部非 Git 来源仍未接入。
+- **Source Adapter**：识别来源、绑定不可变版本、读取内容，并提供可复核的精确定位。
+- **Knowledge Profile**：根据工程目标确定分析视角、关键问题和知识表达方式。
+- **Wiki Core**：统一管理 Pages、Claims、Evidence、来源映射、候选变更、审核和发布。
 
-## 架构概览
+## 架构
 
-核心采用三个相互独立的部分：
+~~~text
+Git Source
+    |
+    v
+Git Source Adapter
+(identity / revision / read / locator)
+    |
+    +------------------------------+
+                                   |
+Question / Engineering Task       |
+    |                              |
+    v                              |
+Knowledge Profile                  |
+(code / spec-design /              |
+ architecture-synthesis)           |
+    |                              |
+    v                              v
+             Wiki Core
+  Pages / Claims / Evidence / Source Map
+  Change Sets / Review / Publication
+             |
+      +------+------+
+      |             |
+    Query         Update
+   read-only     candidate
+                    |
+                    v
+                  Lint
+       Deterministic Checks + AI Review
+                    |
+                    v
+             Human Approval
+                    |
+                    v
+          Explicit Publication
+~~~
 
-1. **Wiki Core**：负责统一的知识生命周期、Claim / Evidence、来源追溯、变更管理、质量门禁和发布治理。
-2. **Source Adapters**：负责识别和读取不同来源、绑定不可变版本、提取结构并提供精确来源定位。Adapter 不负责判断应该提取哪类领域知识。
-3. **Knowledge Profiles**：负责定义某类工程问题应该关注什么、如何解释知识以及何时需要领域概念。Profile 不负责解析文件格式，也不绑定某个解析器。
+Source 与 Profile 是两个独立维度：同一个 Git Source 可以包含代码、需求、设计资料、测试和配置，并根据不同知识目标应用不同 Profile。Profile 由问题决定，而不是由文件扩展名决定。
 
-```text
-Code Repository ──> Git Adapter ─────────────┐
-Files / Documents / Media ─> Source Adapters ─┤
-Connected / Structured Sources ─> Adapters ──┤
-                                        v
-Question / Task ──> Knowledge Profile -> Ingest
-                                        |
-                                        v
-                                    Wiki Core
-                       Pages / Claims / Evidence / Source Map
-                                        |
-                                        v
-                         Lint -> Human Approval -> Publish
+## Knowledge Profiles
 
-                  Query (read-only) / Update (incremental)
-```
+| Profile ID | 分析视角 | 典型问题 |
+|---|---|---|
+| **code** | 软件目的、模块职责、关键入口、实际实现和运行行为 | 系统如何工作？核心流程如何实现？ |
+| **spec-design** | 需求、设计意图、设计理由、约束和验证意图 | 系统应该如何工作？为什么这样设计？ |
+| **architecture-synthesis** | 跨来源、跨领域视角的证据比较与综合 | 设计与实现是否一致？不同资料之间有哪些关联或冲突？ |
 
-来源类型和知识领域是两个独立维度：同一个文档可以支持多个知识 Profile；同一个 Profile 也可以使用代码、文档和图表等多种来源。详细边界见：
+根据用户问题选择最小的 Profile 集合。只有确实需要跨视角比较或综合时，才组合多个 Profile。
 
-- [总体架构](docs/architecture.md)
-- [Source Model 与 Adapter 契约](docs/source-model.md)
-- [Knowledge Profile 契约](docs/knowledge-profiles.md)
-- [Code Profile](profiles/code.md) · [Spec / Design Profile](profiles/spec-design.md) · [Architecture Synthesis Profile](profiles/architecture-synthesis.md)
+Profile 是领域理解指导，不是独立解析器、工作流引擎或单独的 Wiki。
 
-## 核心原则
+## 工作流
 
-- **Source-neutral Core**：Core 不绑定 Git、任何特定文件格式或某一种解析工具；来源身份、版本和定位由 Adapter 提供。
-- **问题驱动**：从用户问题、工程目标和来源中发现关键问题。先建立整体理解，再按需深入，不机械穷举文件、实体或字段。
-- **轻量知识模型**：共享 Page、Claim、Evidence、Source Manifest、Page-Source Map 和 Change Set。领域实体与字段按任务需要创建，不预设庞大的 Universal Schema。
-- **证据优先**：重要结论必须关联到精确来源版本和可复核的 locator；明确区分事实、推断、未知、过期和冲突。
-- **渐进式深入**：先回答“这个系统 / 模块 / 文档集在讲什么、主线是什么”，只有问题需要时才深入函数、调用关系、接口细节、图表语义或约束。
-- **来源与语义解耦**：Adapter 解决“如何读取和定位来源”；Profile 解决“应该理解和提取什么”。两者不做一对一绑定。
-- **增量维护**：通过 Source Manifest、Evidence 和 Page-Source Map 定位来源变化影响的 Claims 与 Wiki 页面。
-- **严格质量门禁**：候选知识经过统一 Lint（确定性检查 + AI Review）、人工批准和显式发布后，才能成为正式知识。
-- **Skill-first**：工作流由 Skills / Prompts 驱动；不要求自建服务、MCP Server、RAG 或向量数据库。
-
-## 统一工作流
-
-```text
+~~~text
 Init
   -> Ingest
   -> Lint (Deterministic Checks -> AI Review)
   -> Human Approval
   -> Explicit Publication
 
-Query  : 默认只读，结合已发布 Wiki 与必要的来源核验
-Update : 识别来源变化，更新受影响知识并进入相同质量门禁
-```
+Query  : 默认只读，查询已发布知识，必要时核验来源
+Update : 定位受影响知识，重新验证并生成候选变更
+~~~
 
-- **Init**：登记来源身份、不可变版本和 Wiki 工作区，执行轻量初始化。
-- **Ingest**：读取 Adapter 提供的来源快照，按问题和 Profile 理解主线、提取 Claims / Evidence 并生成候选知识。跨来源整合属于 Ingest 中的有界任务，不设置独立的 Integrate 阶段。
-- **Lint**：统一入口，先执行确定性结构与来源检查；通过后由当前 Agent 在同一上下文执行 AI Review，并在同一份 Lint Report 中记录两个阶段的结果。
-- **Human Approval**：人工检查候选差异和审核结果，决定是否批准。
-- **Explicit Publication**：只有获得明确授权后才发布。AI Review PASS 不等于人工批准，人工批准也不等于发布授权。
-- **Query / Update**：分别负责只读查询和增量知识维护。
+- **Init**：登记 Source 身份、不可变 Revision 和 Wiki 工作区，完成轻量初始化。
+- **Ingest**：围绕用户目标理解来源主线，选择 Profile，提取 Claims / Evidence，并生成候选 Wiki 内容。跨来源综合属于有界 Ingest 任务。
+- **Query**：查询已发布知识；必要时通过可用 Adapter 核验固定版本的来源，默认不修改 Wiki。
+- **Update**：根据来源变化或明确的知识维护请求，重新验证受影响的 Evidence、Claims 和页面，生成候选变更。
+- **Lint**：统一质量门禁，先执行确定性结构与来源检查；通过后由当前 Agent 在同一上下文执行 AI Review，并在同一份报告中记录结果。该 AI Review 是同上下文自审，不是独立验证。
+- **Human Approval**：人工审核候选变更和质量报告。
+- **Explicit Publication**：获得明确授权后才发布。Lint PASS 或人工批准本身都不等于发布授权。
 
-## 当前能力与目标能力
+## Skills
 
-| 范围 | 当前状态 | 说明 |
-|---|---|---|
-| Git Source Adapter | <strong>已实现</strong> | 当前唯一可执行 Adapter；Init / Ingest / Query / Update / Lint 仍依赖 Git 来源 |
-| Source-neutral Core records | <strong>已实现</strong> | 统一使用 Manifest v4 / Evidence v2 / Page-Source Map v2；不支持旧版 Schema 兼容 |
-| Code Knowledge Profile | <strong>已实现</strong> | 通用 Ingest / Query / Update / Lint |
-| Spec / Design Profile | <strong>已实现</strong> | 支持 Git 来源中宿主可读取、Adapter 可定位的规范与设计资料；不承诺所有二进制格式 |
-| Architecture Synthesis Profile | <strong>已实现</strong> | 可在 Ingest / Query / Update 中进行有界跨 Source / Profile 综合，限当前可执行来源 |
-| Non-Git Source Adapters | 设计阶段 | 尚未接入其他来源的运行时读取、版本解析和定位能力 |
+| Skill | 职责 |
+|---|---|
+| 根入口（SKILL.md） | 识别任务、选择工作流和加载所需 Profile |
+| **wiki-init** | 初始化 Git Source 与目标 Wiki 工作区 |
+| **wiki-ingest** | 按问题和 Profile 生成证据驱动的候选知识 |
+| **wiki-query** | 查询已发布知识，必要时核验来源 |
+| **wiki-update** | 增量维护知识并生成候选变更 |
+| **wiki-lint** | 执行确定性检查与同上下文 AI Review |
 
-Wiki Core 统一使用 Source ID、Revision ID 和 Adapter-defined Locator；Git Adapter 使用 Git commit 与路径作为自身的版本和定位语义。当前只接受 Manifest v4 / Evidence v2 / Page-Source Map v2，不提供旧版读取或迁移。
+默认从仓库根目录的 SKILL.md 进入，由根 Skill 根据任务路由。需要控制执行阶段时，也可以显式调用 skills 目录下对应的 Skill。
 
-## 当前使用方式
+## 来源支持范围
 
-1. 准备一个当前支持的 Git Source 和独立 Wiki 工作区，确认目标 commit。代码与设计资料可以同属一个 Git Source。
-2. 让 Coding Agent 读取本项目根目录的 `SKILL.md`。
-3. 直接用自然语言描述任务；根 Skill 会根据目标选择当前已实现的 Skill。
+当前实现 Git Source Adapter。它使用 Git commit 绑定不可变 Revision，并通过 Git 路径、行范围及 Adapter 支持的 locator 精确定位来源内容。
+
+代码、设计文档、需求、测试和配置可以来自同一个 Git 仓库。一个来源单元只有在以下条件满足时，才能作为本次分析的有效来源：
+
+1. 当前宿主环境能够实际读取该内容；
+2. Git Adapter 能在指定 commit 上创建并重新解析精确 locator；
+3. 无法读取、无法定位或存在解析限制的范围得到明确说明。
+
+独立的非 Git 来源尚未接入可执行 Adapter。不能仅凭 Profile 指导文件的存在，就认为外部文档、文件或媒体来源已经受到支持；也不代表所有二进制、嵌入式或结构化内容都可读取。
+
+## 快速开始
+
+1. 准备一个 Git Source 和一个独立的 Wiki 工作区，并确认目标 commit。
+2. 让 Coding Agent 读取本仓库根目录的 SKILL.md。
+3. 直接描述希望理解或维护的工程问题。
 
 例如：
 
-```text
-帮我理解这个仓库。先说明项目目的、主要模块、关键入口和核心执行流程。
-先建立整体认识，不要逐文件罗列，也不要一开始就深入非关键细节。
-```
+~~~text
+帮我理解这个仓库。先说明项目解决什么问题、主要模块分别负责什么、
+关键入口在哪里，以及核心执行流程是什么。
 
-需要精确控制阶段时，可以显式指定对应的 Skill：
+从第一次接触这个项目的工程师视角梳理主线，不要逐文件罗列，
+也不要一开始就深入非关键细节。
 
-```text
-请使用 skills/wiki-init/SKILL.md。
 Git Source：<source-path>
+目标 commit：<commit-sha>
 Wiki 目录：<wiki-path>
+~~~
+
+如果只希望执行某个阶段，可以显式指定 Skill：
+
+~~~text
+请使用 skills/wiki-init/SKILL.md。
+
+Git Source：<source-path>
+目标 commit：<commit-sha>
+Wiki 目录：<wiki-path>
+
 本次只执行 Init，不要开始 Ingest。
-```
+~~~
 
-### 当前 Skill 导航
+## 设计原则
 
-| Skill | 用途 |
-|---|---|
-| 根入口 `SKILL.md` | 任务识别、自动路由和公共约束 |
-| `wiki-init` | 初始化当前支持的 Git Source 和 Wiki 工作区 |
-| `wiki-ingest` | 按用户目标选择 Source / Profile，生成证据驱动的知识 |
-| `wiki-query` | 按问题选择 Profile，查询已发布知识，默认只读 |
-| `wiki-update` | 按受影响知识的 Profile 更新内容或保存明确授权的查询结果 |
-| `wiki-lint` | 对声明的 Source / Profile 范围执行确定性检查 + 同上下文 AI Review |
+- **问题驱动**：从工程目标和关键问题出发，不机械穷举文件、实体或字段。
+- **先主线，后细节**：先理解系统目的、主要模块、入口和核心流程，再按问题需要深入。
+- **证据优先**：重要 Claims 必须关联到不可变来源版本和可复核 locator。
+- **语义与来源解耦**：Adapter 负责读取和定位，Profile 负责领域理解，Wiki Core 负责知识治理。
+- **轻量模型**：按实际问题提取必要知识，不预设庞大的通用 Schema。
+- **保留不同视角**：设计意图、实际实现和测试结果分别记录；冲突不被静默合并。
+- **渐进维护**：根据来源变化定位受影响知识，重新验证后再更新。
+- **保护人工决策**：保留人工修改；审核、批准和发布是不同的治理边界。
+- **明确未知与限制**：不把未读取、无法定位或证据不足的内容写成已验证事实。
+- **中文交付**：除非用户另有要求，Wiki 页面、报告和面向用户的回答默认使用简体中文；Skill 指令和可复用 Prompt 使用英文。
 
-完整的调用方式、可复制示例、Source / Profile 选择、分析范围控制和常见问题见 [Skill 使用指南](docs/skill-usage-guide.md)。
+## 项目结构
 
-## 质量与安全
+~~~text
+.
+├── SKILL.md
+├── skills/       # 工作流 Skills
+├── profiles/     # Knowledge Profiles
+├── docs/         # 架构、数据模型和治理规范
+├── references/   # 报告与记录模板
+└── tests/        # 验收矩阵与测试夹具
+~~~
 
-- 只把来源证据能够支持的内容写成事实；来源类型不同，不降低证据要求。
-- 不把文件名、目录名、标题、构建依赖或图表视觉相邻关系单独当作行为证据。
-- 设计意图与实际实现是不同来源、不同语义的 Claims；发生冲突时记录差异，不自动判定哪一方正确。
-- 不因知识结构需要而臆造实体、架构层级、关系或字段。
-- 保留未知项、证据冲突、解析警告和分析范围限制。
-- 不覆盖人工修改；遇到无法安全合并的冲突先停止并报告。
-- 不通过统一 Lint（包含 AI Review）、人工批准和显式授权，不发布候选知识。
-- 原始来源及其二进制资产不默认复制到 Wiki 仓库；遵守来源权限、保密和存储策略。
+## 文档
 
-## 后续路线
+- [总体架构](docs/architecture.md)
+- [Source Model 与 Adapter 契约](docs/source-model.md)
+- [Knowledge Profile 契约](docs/knowledge-profiles.md)
+- [Skill 使用指南](docs/skill-usage-guide.md)
+- [问题驱动抽取](docs/question-driven-extraction.md)
+- [Claim / Evidence 模型](docs/claim-evidence-model.md)
+- [Wiki 数据结构](docs/wiki-schema.md)
+- [质量门禁](docs/quality-gate.md)
+- [状态机](docs/state-machine.md)
+- [Wiki 维护规范](docs/wiki-maintenance.md)
 
-以下是能力建设顺序，不代表相关能力已经实现或完成验证：
+### Profile 指导
 
-1. **验证当前 Git 工作流**：选择一个真实代码仓库，形成可复现的 Init、Ingest、Wiki-only Query、源码辅助 Query、Lint / AI Review、人工批准和显式发布验证记录。仓库内受 Git 管理的工程文档可以作为同一 Git Source 的内容；这不等于已经支持独立的外部文档来源。
-2. **验证增量维护**：基于同一 Wiki 验证源码 Revision 变化、Evidence / Claim / Page 影响映射、Stale 与重新验证、人工编辑保护、审批失效和发布恢复。
-3. **接入外部文档来源**：出现明确的真实使用场景后，再实现格式无关的 Document Source Adapter，并根据实际文档类型决定扩展 Spec / Design Profile 或增加更通用的 Engineering Document Profile。不预设文件格式白名单或固定解析器。
-4. **验证代码与设计资料联合理解**：先用当前 Git Adapter 对同一仓库中的代码和设计资料执行跨 Profile Ingest；设计意图与代码实际行为必须保持为不同的证据视角。独立外部文档来源仍需等待非 Git Adapter。
-
-本项目保持单一 Wiki 仓库和统一 Core，不再把迁移或归档独立 Spec 仓库作为路线阶段。
-
-本项目参考 [Karpathy 的 LLM Wiki 思路](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)，并将其与工程来源追溯、版本管理、质量门禁和增量维护结合。
+- [Code](profiles/code.md)
+- [Spec / Design](profiles/spec-design.md)
+- [Architecture Synthesis](profiles/architecture-synthesis.md)
