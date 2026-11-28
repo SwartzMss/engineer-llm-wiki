@@ -47,8 +47,7 @@ Unless requested otherwise, generated Wiki pages, reports, query answers, and us
 ## Route the task
 
 - Initialize a source repository/Wiki pair: use skills/code-wiki-init/SKILL.md.
-- Understand a repository or bounded code scope: use skills/code-wiki-ingest/SKILL.md.
-- Synthesize knowledge across repositories or explain a larger system when explicitly useful: use skills/code-wiki-integrate/SKILL.md.
+- Understand one or more repositories or a bounded code scope: use skills/code-wiki-ingest/SKILL.md.
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md. Query is read-only by default.
 - Refresh knowledge after source changes or save a requested query result: use skills/code-wiki-update/SKILL.md.
 - Check structure, links, evidence, mappings, and state consistency: use skills/code-wiki-lint/SKILL.md.
@@ -56,9 +55,9 @@ Unless requested otherwise, generated Wiki pages, reports, query answers, and us
 
 ## Required quality workflow
 
-Init -> Ingest -> [Integrate only when needed] -> Lint -> Independent Review -> Human Approval -> Explicit Publication.
+Init -> Ingest (single- or multi-repository scope) -> Lint -> Independent Review -> Human Approval -> Explicit Publication.
 
-Init is a one-time lightweight bootstrap. Ingest is the first substantive repository-understanding and knowledge-production operation. Do not insert a mandatory Process-discovery stage between them. Integrate is optional and must not be run merely because the Wiki contains multiple pages or repositories.
+Init is a one-time lightweight bootstrap. Ingest is the first substantive repository-understanding and knowledge-production operation. It handles both repository-level understanding and question-driven synthesis across repositories when the selected task requires it. Cross-repository synthesis is a task within Ingest, not a separate Skill or mandatory stage.
 
 Honor an explicitly requested stage boundary, such as Init-only or candidate-only. Complete that scope and report later gates as not run because they were not requested. Candidate-only output remains unpublished. Without a stop boundary, run applicable gates.
 

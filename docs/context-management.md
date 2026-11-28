@@ -11,7 +11,7 @@ Bound source reading to a concrete engineering question and the smallest useful 
 - **Canonical knowledge:** completed findings live in Repository pages, justified optional entity pages, and Claim/Evidence records.
 - **Detailed Task Record:** optional. Create it only for partial/blocked/interrupted work or when a complex task needs a task-specific extraction contract or supplemental analysis record.
 
-Tasks are bounded engineering questions, not one file or one class each. A first-pass Ingest normally uses one baseline task per selected repository. Split only for independent concerns or when one task becomes too large.
+Tasks are bounded engineering questions, not one file or one class each. A first-pass Ingest normally uses one baseline task per selected repository. When a question spans repositories, add a bounded synthesis task to the same Analysis Plan; do not create a separate workflow stage. Split only for independent concerns or when one task becomes too large.
 
 ## 3. Discovery ownership and reuse
 
@@ -63,9 +63,9 @@ If execution stops before completion:
 
 The Analysis Plan is the sole normal continuation record and run summary. Optional Task Records supplement it only when necessary; no Session IDs, Checkpoints, Context Packs, Handoff Notes, or separate resume protocol are used.
 
-## 7. Optional cross-repository integration
+## 7. Multi-repository tasks
 
-Integration consumes repository pages, Claim/Evidence, the Analysis Plan, Init Discovery Snapshot, Source Manifest, and Page-Source Map. Read optional Task Records only when they contain partial or supplemental findings not yet represented in canonical knowledge. Re-read source only for targeted validation or unresolved cross-boundary questions.
+Cross-repository analysis is part of Ingest, not a separate Skill or workflow stage. Add a synthesis task to the existing Analysis Plan only when the user's objective requires it. The task names the participating repositories, pinned commits, relevant pages, and specific relationships or questions to verify. Reuse canonical repository pages and Claim/Evidence; re-read only the source ranges needed to validate cross-boundary findings. Verify both sides of a relationship where possible and preserve unresolved endpoints, conflicts, and missing repositories as explicit limitations. Read optional Task Records only when they contain partial or supplemental findings not yet represented in canonical knowledge.
 
 ## 8. Coverage and state boundaries
 

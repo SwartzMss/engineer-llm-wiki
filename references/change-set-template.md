@@ -5,7 +5,7 @@ A Change Set groups one proposed Wiki update through Lint, independent Review, h
 ```yaml
 change_id: <stable-change-id>
 purpose: "<bounded change description>"
-origin: source_update # init | ingest | integrate | source_update | query_capture | maintenance
+origin: source_update # init | ingest | source_update | query_capture | maintenance
 query_capture_path: null
 changed_artifact_paths: []
 status: draft
@@ -38,7 +38,6 @@ impact:
   impact_assessment: "<bounded impact summary>"
 reports:
   init_report_id: null
-  integration_report_ids: []
   update_report_id: null
   lint_report_id: null
   review_report_id: null

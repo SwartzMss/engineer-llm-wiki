@@ -27,7 +27,7 @@ Maintain `wiki/index.md` using references/wiki-index-template.md. Each substanti
 
 - Group entries by repository first. Add optional knowledge categories such as Module, Component, Process, System, Interface, Workflow, Platform Profile, or Architecture Decision only when those pages exist and improve navigation. Separate current accepted/published entries from candidate, stale, and historical entries. State explicitly when there is no published knowledge yet.
 - Derive summaries from the linked pages; do not introduce new engineering claims in the index. If a page and its Change Set disagree, flag the inconsistency instead of assigning a more trusted status.
-- Synchronize entries whenever Init, Ingest, Integrate, Update, or query capture adds, changes, moves, or supersedes pages. Put index edits in the same candidate diff as the page edits. Update publication visibility with the authorized publication state transition, and include the intended metadata transition in the review package.
+- Synchronize entries whenever Init, Ingest, Update, or query capture adds, changes, moves, or supersedes pages. Put index edits in the same candidate diff as the page edits. Update publication visibility with the authorized publication state transition, and include the intended metadata transition in the review package.
 - Query reads the index of the selected accepted snapshot first, then verifies page/change status and evidence. An index entry is navigation, not proof or an approval. If the index is missing/incomplete, fall back to scoped page discovery, disclose the limitation, and do not repair it during a read-only query.
 - Add contextual relative Markdown links between related knowledge pages. Repository pages should link to relevant optional knowledge pages when those pages exist. A bare ID in YAML is not a navigable page link. Standard Markdown links are sufficient; Obsidian-specific syntax is optional.
 
@@ -35,7 +35,7 @@ The index must reach every substantive page. Lint also reports pages with no mea
 
 ## 4. Operation log
 
-Maintain `wiki/log.md` with references/wiki-log-template.md. It is an append-only operation timeline, distinct from the detailed reports under `_meta/changes/`. Use a stable event ID, timestamp with timezone, operation, scope, actual outcome, relevant Wiki/source revisions, and links to pages/reports. Operations include `init`, `ingest`, `integrate`, `query`, `capture`, `update`, `lint`, `review`, and `publish`.
+Maintain `wiki/log.md` with references/wiki-log-template.md. It is an append-only operation timeline, distinct from the detailed reports under `_meta/changes/`. Use a stable event ID, timestamp with timezone, operation, scope, actual outcome, relevant Wiki/source revisions, and links to pages/reports. Operations include `init`, `ingest`, `query`, `capture`, `update`, `lint`, `review`, and `publish`. Existing historical `integrate` log entries remain unchanged under the append-only history rule.
 
 - Log completion, partial work, or failure after the outcome is observed. Never pre-record PASS, approval, or publication. A correction is a new event referencing the old event ID; retries use new event IDs, while retrying the same append must not duplicate an existing ID.
 - Logs summarize activity and link to findings; they are not engineering evidence or an alternative publication registry. Do not copy full conversations or sensitive inputs into them.

@@ -25,8 +25,7 @@ Optional entity types are not mandatory deliverables. No Skill may require any o
 | Skill | Required inputs | Primary outputs | Mutation boundary |
 |---|---|---|---|
 | init | Source repository/workspace, Wiki destination, Git state | Source Manifest, repository revision inventory, lightweight discovery snapshot, Wiki skeleton, Init Report | Authorized Wiki inventory artifacts only |
-| ingest | Manifest, selected repository/scope, pinned commits, instructions, existing Wiki | Analysis Plan, repository overview, relevant supporting pages, Claims/Evidence, Page-Source Map | Candidate Wiki only |
-| integrate | Relevant repository pages, source revisions, explicit cross-repository/system question | Optional higher-level architecture synthesis and evidence-backed relationships | Candidate Wiki only |
+| ingest | Manifest, selected repository/repositories or bounded scope, pinned commits, instructions, existing Wiki | Analysis Plan, repository overview pages, optional cross-repository synthesis, Claims/Evidence, Page-Source Map | Candidate Wiki only |
 | query | User question, accepted Wiki, pinned source checkout when available | Answer by combining Wiki retrieval and bounded source inspection, with evidence and uncertainty | Read-only by default |
 | update | Manifest, Page-Source Map, source changes or requested capture | Impact assessment, proposed Wiki diff, Update Report | Candidate Wiki only |
 | lint | Candidate Wiki, Manifest, Change Set, Claim/Evidence, Page-Source Map | Deterministic Lint Report | Read-only |
@@ -36,7 +35,7 @@ Optional entity types are not mandatory deliverables. No Skill may require any o
 
 - **Init** is a one-time lightweight bootstrap. It records repository identity, revisions, applicable instructions, and navigation hints. It does not enumerate every code entity or make substantive architecture claims.
 - **Ingest** is the first substantive knowledge-production operation. It understands the repository at a useful level and writes evidence-backed pages. It is not a mandatory per-Process pipeline.
-- **Integrate** is optional and used only when a question requires synthesis across repositories or a larger system.
+- **Ingest** handles both single-repository understanding and bounded cross-repository synthesis when the task requires it; no separate Integrate stage exists.
 - **Lint, independent Review, Human Approval, and Publication** are the quality gates for candidate changes.
 - **Query** is read-only by default.
 - **Update** handles source changes and explicitly requested knowledge capture.
