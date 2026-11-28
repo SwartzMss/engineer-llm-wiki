@@ -42,20 +42,20 @@ Review completeness against the declared repository/question scope, task-specifi
 5. Verify that evidence supports the exact wording, relationship type, direction, and any explicitly declared variant or optional entity scope.
 6. Challenge broad terms such as always, never, all platforms, required, and guaranteed.
 7. Inspect relevant feature guards, compile options, runtime configuration, error paths, and variant-specific branches when applicable.
-8. Check optional cross-repository, Process, or Profile mappings only when the candidate declares them and the task requires them.
+8. Check optional cross-repository or domain-specific mappings only when the candidate declares them and the task requires them.
 9. Check that build dependencies, runtime dependencies, IPC relationships, and startup ordering are not conflated.
 10. Check lifecycle, security, deployment, failure handling, and interface completeness only where applicable to the declared scope.
 11. Check Claim status against Evidence status and source freshness.
 12. Check Page-Source Map coverage and whether affected dependent pages are included.
 13. Check that human edits, accepted content, and approval records have not been overwritten or reused for a different snapshot.
-14. Compare related pages for contradictions, duplicate concepts, stale claims, and unsupported common/profile-specific statements.
+14. Compare related pages for contradictions, duplicate concepts, stale claims, and unsupported generalizations across configurations or variants.
 15. Check index summaries and page/change visibility against this snapshot. For query capture, independently verify the new findings against original evidence and check duplication, inference, and scope; the generator's prior answer is not evidence. Check that maintenance entry instructions preserve the same trust and publication boundaries.
 16. Return findings with exact Claim ID, page/locator, evidence, problem, severity, and required correction.
 
 ## Severity
 
 - BLOCKER: fabricated evidence, major false architecture, unsupported security assertion, or false runtime/IPC relationship.
-- MAJOR: material claim without adequate evidence, wrong profile scope, major lifecycle/interface omission, broken provenance, or approval/state integrity failure.
+- MAJOR: material claim without adequate evidence, incorrect configuration/variant scope, major lifecycle/interface omission, broken provenance, or approval/state integrity failure.
 - MINOR: weak locator, small inconsistency, or missing non-critical detail.
 - INFO: optional improvement or follow-up investigation.
 
