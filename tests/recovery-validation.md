@@ -39,6 +39,8 @@ An Agent in a fresh session followed the handoff and recovery contracts without 
 | Intermediate visibility | Withheld new knowledge after incorporation, after finalization but before receipt completion, and after event creation but before completion. |
 | Preservation | Page body/human note, binary content, executable mode, deletion, source history, and frozen bundles were preserved; final page/change/index/receipt agreed. |
 
+Note: this recorded run predates the separate Case B target and the additional no-side-effect assertions added to the fixture in this change. It is historical evidence for the earlier fixture, not a claim that the updated fixture has already been rerun. Re-run the current instructions to validate the added assertions.
+
 A separate read-only contract review found consistent candidate-only, Lint-without-Review, and full-workflow behavior across direct Ingest/Integrate/Update invocation. This was a textual consistency check, not execution of those three generation workflows. The exercise also prompted explicit wording for manifest schema version and attempt-report registration timing.
 
 ## Scope
