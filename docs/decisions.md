@@ -75,105 +75,100 @@ Ingest 验证来源身份，围绕工程关注点规划有界 Analysis Task，�
 This decision introduced repository-scoped implementation knowledge beneath the then-current Process model. Its source-inspection and evidence principles remain useful, but the dedicated Skill, model/provider contracts, and snapshot handoff are no longer part of the current workflow. The current rules are in ADR-027 and ADR-028.
 
 
-## ADR-018: Adopt first-party Tree-sitter syntax extraction (initially optional)
+## ADR-018：引入一方 Tree-sitter 语法抽取（初始为可选）
 
-**Status:** Superseded by ADR-024; retained as implementation history
+**状态：** 已由 ADR-024 替代；作为实现历史保留
 
-Keep the Code Analysis Skill as the orchestrator and semantic authority, and add an optional first-party Tree-sitter helper for C/C++ syntax extraction. Use pinned Python bindings and prebuilt C/C++ grammar wheels with binary-only installation; do not compile the target project, introduce Clang AST, add MCP, or create a parser service. Persist normalized Component, Relation, Evidence, diagnostics, parser/grammar/extractor versions, checksums, scope, and source commit in the candidate Change Set; do not persist raw CST by default. Syntactic call sites remain unresolved until the Skill verifies their targets from source context. At the time of this initial decision, if compatible wheels were unavailable, the workflow fell back to bounded Skill source inspection. ADR-019 supersedes that fallback policy and makes the parser mandatory for C/C++ scope. This superseded ADR-004 only for introducing Tree-sitter syntax extraction.
+保留 Code Analysis Skill 作为编排者和语义权威，并增加可选的一方 Tree-sitter 辅助工具，用于 C / C++ 语法抽取。使用固定版本的 Python 绑定和预构建 C / C++ Grammar wheel，仅允许二进制安装；不得编译目标项目，不引入 Clang AST、MCP 或解析器服务。
 
-## ADR-019: Require Tree-sitter preflight for C/C++ Code Analysis
+在候选 Change Set 中持久化规范化的 Component、Relation、Evidence、诊断信息、解析器 / Grammar / Extractor 版本、校验和、范围和来源 commit；默认不持久化原始 CST。语法调用点在 Skill 根据来源上下文验证目标前，必须保持 unresolved。
 
-**Status:** Superseded by ADR-020 and ADR-024
+该初始决策当时规定：如果没有兼容的 wheel，工作流回退到有界 Skill 来源检查。ADR-019 替代了该回退策略，并将解析器设为 C / C++ 范围的必需条件。本 ADR 仅在引入 Tree-sitter 语法抽取这一点上替代 ADR-004。## ADR-019：C / C++ Code Analysis 必须通过 Tree-sitter 预检查
 
-**Context:** The initial ADR-018 allowed C/C++ Code Analysis to continue with Skill-only source inspection when Tree-sitter wheels were unavailable. This made the structural inventory dependent on host setup and allowed two nominally identical Code Analysis runs to produce materially different levels of code structure without a clear gate.
+**状态：** 已由 ADR-020 和 ADR-024 替代
 
-**Decision:** Whenever the declared Code Analysis scope contains C/C++ source, the pinned Tree-sitter Runtime, C Grammar, and C++ Grammar are mandatory preconditions. The helper must verify exact package versions and initialize both grammars before file discovery. Missing, incompatible, or uninitializable dependencies block the affected Repository's Code Analysis and produce a user-visible installation instruction. The workflow must not silently install dependencies or fall back to Skill-only source inspection. Scopes containing no C/C++ source may continue with Skill source inspection. Installation remains user-authorized and uses prebuilt wheels only.
+**背景：** 最初的 ADR-018 允许在 Tree-sitter wheel 不可用时，继续仅使用 Skill 进行 C / C++ 来源检查。这使结构清单依赖宿主环境设置，并允许名义上相同的 Code Analysis 运行产生明显不同的代码结构覆盖程度，却没有明确门禁。
 
-**Consequences:** This decision established a consistent parser baseline but introduced setup friction for source-only tasks. ADR-020 supersedes its mandatory-preflight and no-fallback policy; the extraction format, source pinning, and provenance requirements remain in force when the parser is used.
+**决策：** 只要声明的 Code Analysis 范围包含 C / C++ 源码，固定版本的 Tree-sitter Runtime、C Grammar 和 C++ Grammar 就是必需前置条件。辅助工具必须在发现文件前验证精确包版本，并初始化两种 Grammar。依赖缺失、不兼容或无法初始化时，阻止受影响 Repository 的 Code Analysis，并向用户输出安装指引。工作流不得静默安装依赖，也不得回退到仅使用 Skill 检查来源。范围内不包含 C / C++ 源码时，可以继续使用 Skill 检查来源。安装仍需用户授权，并且只使用预构建 wheel。
 
-## ADR-020: Keep Tree-sitter optional and source-first
+**影响：** 该决策建立了一致的解析器基线，但也给纯源码任务增加了环境配置成本。ADR-020 替代了强制预检查和禁止回退策略；当解析器实际被使用时，抽取格式、来源固定和溯源要求仍然有效。## ADR-020：Tree-sitter 保持可选，并坚持来源优先
 
-**Status:** Superseded by ADR-024; retained as implementation history
+**状态：** 已由 ADR-024 替代；作为实现历史保留
 
-**Context:** Making Tree-sitter mandatory for every C/C++ Code Analysis run blocks simple, focused source investigations when the optional parser is absent or incompatible. Tree-sitter supplies syntax observations, not compiler-backed C++ semantics; its setup cost is not justified for every Process or function-level task.
+**背景：** 对每次 C / C++ Code Analysis 都强制要求 Tree-sitter，会在可选解析器缺失或不兼容时阻塞简单、聚焦的来源调查。Tree-sitter 提供语法观察结果，而不是基于编译器的 C++ 语义；对于每个 Process 或函数级任务，其配置成本并不合理。
 
-**Decision:**
-- Bounded Skill source inspection is the default analysis method for every language, including C/C++.
-- Tree-sitter is an optional first-party syntax-index helper. Select it only when a specific bounded task materially benefits from bulk symbol, include-directive, or syntactic call-site discovery.
-- Do not invoke or install Tree-sitter solely because C/C++ files are in scope. Installation remains explicitly user-authorized and uses the pinned prebuilt offline wheelhouse.
-- If the parser is not selected, continue source inspection with `analysis_method: skill_source_inspection`. If a selected parser attempt is unavailable or fails, record `NOT_RUN` / `FAILED`, omit nonexistent artifacts, and continue source inspection. Only parser-dependent acceptance criteria become partial.
-- If extraction succeeds, persist the normalized artifacts, checksums, exact source commit, parser/runtime/grammar/extractor versions, scope, counts, and diagnostics. Parser-derived facts remain candidate evidence and must be checked against source.
-- A source commit mismatch or dirty tracked worktree still blocks analysis because the source evidence cannot be bound to the declared revision.
-- Do not infer overload resolution, runtime reachability, control flow, data flow, or execution order from syntax-only parser output.
+**决策：**
 
-**Consequences:** Ordinary Ingest and C/C++ Code Analysis no longer require parser installation. The existing Tree-sitter extractor, wheelhouse, normalized JSONL format, and integrity tests remain available for tasks that benefit from syntax indexing. No Clang AST, target-project build, MCP service, or external analyzer is introduced by this decision.
+- 所有语言（包括 C / C++）默认使用有界 Skill 来源检查。
+- Tree-sitter 是可选的一方语法索引辅助工具。只有当某个具体有界任务确实能从批量符号、include 指令或语法调用点发现中获得明显收益时，才选择它。
+- 不得仅仅因为范围中包含 C / C++ 文件就调用或安装 Tree-sitter。安装仍需用户明确授权，并使用固定版本的预构建离线 wheelhouse。
+- 如果未选择解析器，则使用 \`analysis_method: skill_source_inspection\` 继续来源检查。如果选定的解析器不可用或执行失败，记录 \`NOT_RUN\` / \`FAILED\`，省略不存在的产物，并继续来源检查。只有依赖解析器的验收标准标记为 partial。
+- 如果抽取成功，则持久化规范化产物、校验和、精确来源 commit、解析器 / Runtime / Grammar / Extractor 版本、范围、计数和诊断。解析器派生事实仍然是候选证据，必须对照来源检查。
+- Source commit 不匹配或受跟踪工作区 dirty 时，仍然阻止分析，因为来源证据无法绑定到声明的 Revision。
+- 不得从纯语法解析器输出推断重载解析、运行时可达性、控制流、数据流或执行顺序。
 
+**影响：** 普通 Ingest 和 C / C++ Code Analysis 不再要求安装解析器。现有 Tree-sitter Extractor、wheelhouse、规范化 JSONL 格式和完整性测试仍可用于确实需要语法索引的任务。本决策不引入 Clang AST、目标项目构建、MCP 服务或外部分析器。## ADR-021：采用精简 Core Schema 和问题驱动抽取
 
-## ADR-021: Use a minimal core Schema with question-driven extraction
+**状态：** Process 专属覆盖要求部分已由 ADR-027 替代；Code Analysis Snapshot 的退役由 ADR-028 处理；Repository-first Core 假设随后由 ADR-032 和 ADR-034 替代。
 
-**Status:** Partially superseded by ADR-027 for Process-specific coverage and ADR-028 for retirement of the Code Analysis Snapshot; its Repository-first Core assumption was later superseded by ADR-032 and ADR-034.
+**背景：** 之前的 Schema 罗列了许多有效的知识实体和工作流实体，并提供详细模板。虽然模板说明可以省略不受支持的章节，但整体模型仍可能被理解为 Init / Ingest 必须全面填充的检查清单。这会在实际工程问题尚未明确前，诱发过早抽取、不必要字段、空章节和一次性 Schema 扩张。
 
-**Context:** The previous Schema catalogued many valid knowledge and workflow entities and supplied detailed templates. Although templates said to omit unsupported sections, the overall model could still be interpreted as a checklist that Init / Ingest should populate comprehensively. This encourages premature extraction, unnecessary fields, empty sections, and one-off schema growth before the actual engineering question is known.
+**决策：**
 
-**Decision:**
-- Define a small stable core knowledge layer: System, Repository, Process, Claim, and Evidence.
-- Treat Module, Code Component, Code Relation, Diagram Artifact, Interface, Workflow, Platform Profile, and Architecture Decision as optional question-driven extensions.
-- Keep Source Manifest, Page-Source Map, Code Analysis Snapshot, Change Set, Review Report, Human Decision, and optional Task Records as separate provenance and workflow artifacts. Their correctness constraints remain strict where they protect source identity, Process coverage, traceability, approval, or publication.
-- Derive a Task-Specific Extraction Contract from the actual engineering question when multiple attributes or structured relationships are needed. The contract is local to the task and does not automatically change the global Schema.
-- Allow Query to perform bounded read-only source inspection when accepted Wiki knowledge is insufficient and the pinned source is available. Query never writes Wiki knowledge; requested persistence routes through Update.
-- Promote a task-local field or entity to a reusable Schema Extension only through an explicit reviewed change after its semantics, reuse, evidence rules, versioning, compatibility, and Lint implications are established.
-- Preserve Source Manifest schema v2 and LINT-015 Process delivery completeness. LINT-015 measures whether every in-scope Process has a valid page / approved omission / tracked deferral; it does not require every engineering topic or template section to be populated.
+- 定义小型、稳定的核心知识层：System、Repository、Process、Claim 和 Evidence。
+- 将 Module、Code Component、Code Relation、Diagram Artifact、Interface、Workflow、Platform Profile 和 Architecture Decision 视为由问题驱动的可选扩展。
+- 将 Source Manifest、Page-Source Map、Code Analysis Snapshot、Change Set、Review Report、Human Decision 和可选 Task Record 保留为独立的溯源 / 工作流产物。只要它们用于保护来源身份、Process 覆盖、可追溯性、批准或发布，其正确性约束仍然严格。
+- 当实际工程问题需要多个属性或结构化关系时，推导 Task-Specific Extraction Contract。该约定只在当前任务内生效，不会自动修改全局 Schema。
+- 当已接受 Wiki 知识不足且固定来源可用时，允许 Query 执行有界只读来源检查。Query 绝不写入 Wiki 知识；用户要求持久化时，必须路由到 Update。
+- 只有通过明确审核的变更，并建立语义、复用、证据规则、版本管理、兼容性和 Lint 影响后，才能将任务级字段或实体提升为可复用 Schema Extension。
+- 保留 Source Manifest schema v2 和 LINT-015 Process 交付完整性。LINT-015 衡量每个范围内 Process 是否拥有有效页面 / 已批准的省略 / 已跟踪延期；它不要求填充每个工程主题或模板章节。
 
-**Consequences:** Initial Wiki generation becomes smaller and more focused. The first Process baseline can be produced without a user prompt; later knowledge grows through real questions and verified updates. Claim/Evidence quality, source pinning, Process coverage, independent Review, human approval, and publication rules remain unchanged. See docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, and references/analysis-task-template.md.
+**影响：** 初始 Wiki 生成更小、更聚焦。首轮 Process 基线可以在没有用户 Prompt 的情况下生成；后续知识通过真实问题和经过验证的更新逐步增长。Claim / Evidence 质量、来源固定、Process 覆盖、独立 Review、人工批准和发布规则保持不变。参见 docs/wiki-schema.md、docs/question-driven-extraction.md、docs/claim-evidence-model.md 和 references/analysis-task-template.md。## ADR-022：由 Process 驱动基线 Ingest，并复用 Init 发现结果
 
-## ADR-022: Process-driven baseline Ingest with Init discovery reuse
+**状态：** Process 驱动基线已由 ADR-027 替代；产物精简分别由 ADR-023、ADR-025 和 ADR-026 记录
 
-**Status:** Superseded by ADR-027 for the Process-driven baseline; artifact simplifications are recorded by ADR-023, ADR-025, and ADR-026
+**背景：** Ingest 重复执行 Init 已经完成的仓库路径发现、入口搜索和 Repository Map 构建。它的 Task、Checkpoint 和 Session 产物也可能被理解为每个小型首轮 Process 都必须承担的开销。与此同时，如果 Ingest 必须依赖用户提供问题，那么在用户尚未提出问题时，它就无法生成第一版有用的 Process Wiki。
 
-**Context:** Ingest repeated repository path discovery, entry-point searches, and Repository Map construction already performed during Init. Its task, checkpoint, and session artifacts could also be interpreted as mandatory overhead for every small first-pass Process. At the same time, making Ingest depend on a user-supplied question would prevent it from producing the first useful Process Wiki when no question had yet been asked.
+**决策：**
 
-**Decision:**
-- Init owns initial repository discovery and records a concise, revision-bound Repository Discovery Snapshot in the Initialization Report. The Snapshot contains candidate navigation paths and mappings; it is not behavioral evidence.
-- Ingest validates and reuses the Snapshot. If it is missing or stale, Ingest performs targeted discovery only for the affected Repository/Process scope instead of repeating a full repository inventory.
-- Ingest is Process-driven, not user-question-gated. Its first pass creates one bounded baseline task per in-scope Process by default, covering responsibility/boundary, implementing repositories, evident entry point, known Profile applicability, and material unknowns.
-- The AI derives baseline questions itself. Additional startup, lifecycle, IPC, data-flow, concurrency, security, deployment, Module, Class, Function, and diagram analysis is added only when requested or materially needed.
-- Every completed or partial task retains a durable Task Report with exact Claim/Evidence and limitations. A compact Checkpoint, Context Pack, and Session Handoff are used only for multi-task/long-running/resumable work or a genuine context handoff; a short one-pass baseline does not create them solely for bookkeeping.
-- Ingest produces the candidate Process knowledge and returns it to the workflow orchestrator. The orchestrator generates the Process Coverage Report when a downstream stage requires it; Lint validates or refreshes the report before evaluating LINT-015. The orchestrator applies Lint, independent Review, Human Approval, and Publication according to the requested execution boundary.
-- Claim/Evidence requirements, Manifest `wiki_coverage`, LINT-015, source pinning, and publication gates remain unchanged.
+- Init 负责初始仓库发现，并在 Initialization Report 中记录精简且绑定 Revision 的 Repository Discovery Snapshot。Snapshot 包含候选导航路径和映射；它不是行为证据。
+- Ingest 验证并复用 Snapshot。如果 Snapshot 缺失或过期，Ingest 只针对受影响的 Repository / Process 范围执行定向发现，而不是重复完整仓库清单。
+- Ingest 由 Process 驱动，而不是由用户问题触发。默认情况下，首轮为每个范围内 Process 创建一个有界基线任务，覆盖职责 / 边界、实现仓库、可见入口、已知 Profile 适用性和重要未知项。
+- AI 自行推导基线问题。只有在用户要求或实质上确有必要时，才增加启动、生命周期、IPC、数据流、并发、安全、部署、Module、Class、Function 和图示分析。
+- 每个已完成或部分完成任务都保留持久化 Task Report，记录精确 Claim / Evidence 和限制。精简 Checkpoint、Context Pack 和 Session Handoff 仅用于多任务 / 长时间运行 / 可续接工作或真实上下文交接；短小的一次性基线任务不应仅为记账而创建它们。
+- Ingest 生成候选 Process 知识并返回工作流编排方。只有下游阶段需要时，编排方才生成 Process Coverage Report；Lint 在评估 LINT-015 前验证或刷新该报告。编排方根据请求的执行边界应用 Lint、独立 Review、Human Approval 和 Publication。
+- Claim / Evidence 要求、Manifest \`wiki_coverage\`、LINT-015、来源固定和发布门禁保持不变。
 
-**Consequences:** Initial knowledge generation is cheaper and more predictable. Init discovery is reused rather than repeated, the first Ingest remains possible without a user prompt, and deeper code understanding grows only when a real Process concern justifies it. See `skills/wiki-init/SKILL.md`, `skills/wiki-ingest/SKILL.md`, `docs/context-management.md`, and `references/init-report-template.md`.
+**影响：** 初始知识生成成本更低且更可预测。Init 发现结果得到复用而不是重复执行；即使没有用户 Prompt 也可以进行首轮 Ingest；只有真实 Process 关注点证明有价值时，才深入理解代码。参见 \`skills/wiki-init/SKILL.md\`、\`skills/wiki-ingest/SKILL.md\`、\`docs/context-management.md\` 和 \`references/init-report-template.md\`。## ADR-023：Ingest 任务状态以报告为依据，移除 Session 生命周期
 
-## ADR-023: Keep Ingest task state report-based; remove Session lifecycle
+**状态：** 已由 ADR-026 替代
 
-**Status:** Superseded by ADR-026
+**背景：** 顺序 Session Handoff 在普通 Ingest 外又增加了一层工作流：Session ID、Checkpoint、Context Pack、Handoff Note 和恢复顺序。这些产物重复记录了 Analysis Plan、Task Report 和 Ingestion Report 已经表示的进度，同时还暗示可移植 Skill 无法控制的宿主对话生命周期能力。
 
-**Context:** Sequential Session Handoff added a second workflow layer around ordinary Ingest: Session IDs, Checkpoints, Context Packs, Handoff Notes, and resume sequencing. These artifacts duplicate progress already represented by Analysis Plans, Task Reports, and the Ingestion Report. They also imply host conversation lifecycle capabilities that a portable Skill cannot control.
+**决策：**
 
-**Decision:**
-- Remove the Ingest Session model, Checkpoint template, Context Pack template, Session Handoff template, and the associated resume protocol.
-- Keep one durable Task Report for each completed or partial Analysis Task. The Ingestion Report records task status, gaps, and the next action.
-- If interrupted, save a partial Task Report and Ingestion Report. A later invocation revalidates the Source Manifest revisions and Wiki base, then continues only incomplete tasks from those reports.
-- Do not create separate Session IDs, context handoff artifacts, or Checkpoint files for Ingest.
-- Keep publication progress records and their transactional checkpoints. They protect idempotent Git publication and are unrelated to model-context lifecycle.
-- Keep the mandatory isolated Subagent for independent Review. Removing Ingest Session Handoff does not permit manual or same-context Review.
+- 移除 Ingest Session 模型、Checkpoint 模板、Context Pack 模板、Session Handoff 模板和相关恢复协议。
+- 为每个已完成或部分完成的 Analysis Task 保留一份持久化 Task Report。Ingestion Report 记录任务状态、缺口和下一步操作。
+- 如果执行中断，保存部分 Task Report 和 Ingestion Report。后续调用重新验证 Source Manifest Revision 和 Wiki 基础版本，然后只继续报告中未完成的任务。
+- 不为 Ingest 创建独立 Session ID、上下文交接产物或 Checkpoint 文件。
+- 保留发布进度记录及其事务检查点。它们用于保护 Git 发布的幂等性，与模型上下文生命周期无关。
+- 保留用于独立 Review 的强制隔离 Subagent。移除 Ingest Session Handoff 不代表允许使用手动或同上下文 Review。
 
-**Consequences:** Ingest has fewer workflow artifacts and no artificial Session lifecycle. Task Reports remain the durable record of findings and continuation. Publication safety and independent Review isolation are unchanged.
+**影响：** Ingest 工作流产物更少，也不再存在人为设置的 Session 生命周期。Task Report 仍然是发现和续接的持久记录。发布安全和独立 Review 隔离要求保持不变。## ADR-024：暂缓解析器和 AST 抽取，使用有界来源检查
 
-## ADR-024: Defer parser and AST extraction; use bounded source inspection
+**状态：** 被 ADR-028 部分替代；解析器 / AST 暂缓策略仍然有效
 
-**Status:** Partially superseded by ADR-028; parser/AST deferral remains in effect
+**背景：** 可选 Tree-sitter 实验引入了解析器 Runtime、C / C++ Grammar wheel、安装器、Extractor、规范化解析器产物、解析器感知 Lint、CI 和测试。在项目尚未证明解析器输出能实质性改善 Process Wiki 质量之前，这些设施增加了维护和配置成本。Tree-sitter 提供的是语法观察结果，不是基于编译器的 C++ 语义。
 
-**Context:** The optional Tree-sitter experiment introduced a parser runtime, C/C++ grammar wheels, installer, extractor, normalized parser artifacts, parser-aware Lint, CI, and tests. These facilities add maintenance and setup cost before the project has demonstrated that parser output materially improves Process Wiki quality. Tree-sitter supplies syntax observations, not compiler-backed C++ semantics.
+**决策：**
 
-**Decision:**
-- Remove the first-party Tree-sitter extractor, offline wheelhouse, installer, dependency manifest, parser-specific artifact schema, parser-aware Lint rules, CI workflow, and parser tests from the current repository.
-- Use bounded Skill source inspection as the only built-in Code Analysis method for every language, including C/C++.
-- Preserve optional repository-scoped Module, Component, Relation, and Diagram knowledge when it materially helps answer a question; ground findings in inspected source and exact evidence locators.
-- Do not require an external analyzer. If a derived analysis tool is explicitly used, treat its output as supplemental evidence and verify material findings against original source.
-- Keep Clang AST, compiler-backed semantic extraction, and target-project compilation deferred.
+- 从当前仓库移除一方 Tree-sitter Extractor、离线 wheelhouse、安装器、依赖清单、解析器专属产物 Schema、解析器感知 Lint 规则、CI 工作流和解析器测试。
+- 所有语言（包括 C / C++）都只使用有界 Skill 来源检查作为内置 Code Analysis 方法。
+- 当仓库 / 问题确实需要时，保留可选的仓库范围 Module、Component、Relation 和 Diagram 知识；发现必须基于实际检查的来源和精确 Evidence Locator。
+- 不要求外部分析器。如果明确使用派生分析工具，应将其输出视为补充证据，并对照原始来源验证重要发现。
+- Clang AST、基于编译器的语义抽取和目标项目编译继续暂缓。
 
-**Consequences:** The current workflow has no parser installation, grammar, parser-artifact, or standalone code-analysis dependency. Source inspection is performed directly by Ingest and Query. The former dedicated snapshot/provider workflow is retired by ADR-028.
-## ADR-025: Make the Analysis Plan the task registry and fold Process coverage into Lint
+**影响：** 当前工作流不再依赖解析器安装、Grammar、解析器产物或独立代码分析。来源检查由 Ingest 和 Query 直接执行。此前专用的 Snapshot / Provider 工作流由 ADR-028 退役。## ADR-025: Make the Analysis Plan the task registry and fold Process coverage into Lint
 
 **Status:** Partially superseded by ADR-027 for Process coverage and LINT-015; Analysis Plan simplification remains historical context for ADR-026
 
