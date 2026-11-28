@@ -86,4 +86,4 @@ Question-driven extraction changes **what gets extracted**, not the standard of 
 - Unknowns identify the missing source, profile, or test.
 - Claims scoped to different variants or configurations are not generalized from one inspected profile.
 - Build dependencies, runtime dependencies, IPC, and startup ordering remain distinct.
-- Candidate knowledge remains unpublished until the existing Lint, independent Review, Human Approval, and Publication gates pass.
+- Candidate knowledge remains unpublished until the existing Lint, AI Review, Human Approval, and Publication gates pass.
