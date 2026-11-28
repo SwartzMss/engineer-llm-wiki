@@ -38,7 +38,7 @@ All Skills follow:
 - docs/language-policy.md
 - docs/wiki-maintenance.md
 
-Ingest additionally follows docs/context-management.md. The Analysis Plan is the normal task registry, run summary, and continuation record. Detailed Task Records are optional and used only when needed for supplemental extraction contracts or partial/blocked/interrupted findings not preserved in canonical outputs.
+Ingest additionally follows docs/context-management.md. The Analysis Plan is the normal task registry, run summary, and continuation record. Detailed Task Records are not part of the default Ingest outputs: do not create one per task or per run. Create one only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical Wiki outputs.
 
 ## Output language
 
@@ -66,7 +66,7 @@ The code-wiki-lint Skill is the single quality-check entry point. It first runs 
 
 Init creates or updates destination-root AGENTS.md, wiki/index.md, and wiki/log.md using the existing templates. Preserve human instructions and existing history. Follow docs/wiki-maintenance.md for navigation, query logging policy, append-only events, and immutable review snapshots.
 
-Before freezing/reviewing/approving/resuming a candidate, follow docs/snapshot-binding.md. Before publication or retry, follow docs/publication-recovery.md. Validate records and actual Git state; do not trust a previous conversation alone.
+Before freezing/reviewing/approving/resuming a candidate, follow docs/snapshot-binding.md. Publication artifacts are conditional, not routine workflow outputs: do not create a publication plan/progress record for ordinary Init, Ingest, Query, Update, Lint, candidate-only, or review-only runs. When publication is intended, bind the immutable publication plan into the review package; only after approval and explicit publication authorization create the durable progress record immediately before target-side effects. Before publication or retry, follow docs/publication-recovery.md; retries reuse the same publication/progress identity. Validate records and actual Git state; do not trust a previous conversation alone.
 
 ## Safety and authority
 

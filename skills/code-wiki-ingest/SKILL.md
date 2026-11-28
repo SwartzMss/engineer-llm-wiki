@@ -15,7 +15,7 @@ Start by understanding what each selected repository is for, how it is organized
 
 Follow docs/context-management.md, docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/source-evidence.md, docs/state-machine.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md.
 
-Use references/claim-template.md, references/analysis-plan-template.md, and references/analysis-task-template.md. Create optional entity pages only when justified.
+Use references/claim-template.md and references/analysis-plan-template.md for every normal Ingest. `references/analysis-task-template.md` is optional: do not create a Task Record by default. Create one only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical Wiki outputs. Create optional entity pages only when justified.
 
 ## Required inputs
 
@@ -69,7 +69,7 @@ For each task:
 6. Record exact source locators tied to the exact repository commit.
 7. For a multi-repository task, verify each material cross-repository relationship against evidence from both sides where available. Keep build dependencies, runtime behavior, interfaces, and ownership distinct; mark inaccessible counterparts or unresolved direction explicitly.
 8. Stop when the repository-level explanation or task acceptance criteria are met. Create a focused follow-up task for a genuinely separate concern.
-9. Persist completed findings directly in canonical Wiki pages and Claim/Evidence records. Use optional Task Records only for partial/blocked/interrupted work or supplemental detail not represented in canonical outputs.
+9. Persist completed findings directly in canonical Wiki pages and Claim/Evidence records. Create an optional Task Record only when its task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical outputs.
 
 Use atomic Claims for material factual statements, not every sentence or navigation hint. Inferred Claims require explicit reasoning; unknowns require a concrete gap. Do not promote every observed symbol or relation into a global schema entity.
 

@@ -1,6 +1,6 @@
 # Publication Progress and Safe Retry
 
-Use only after the unified Lint gate (deterministic checks plus same-context AI Review) passes and a human approves the exact snapshot and publication plan, with explicit authorization for the target repository/branch. This is a file/Git recovery contract for interrupted or retried publication, not a runtime or a requirement to add a recovery service to the normal Skill workflow. It introduces no service or new Change/Publication status enums; operational progress remains separate from canonical knowledge state.
+Enter this contract only for an explicitly requested publication, after the unified Lint gate (deterministic checks plus same-context AI Review) passes, a human approves the exact snapshot and publication plan, and the target repository/branch is explicitly authorized. It is not part of routine Init, Ingest, Query, Update, Lint, candidate-only, or review-only work. Create a publication plan only when publication is in scope and include it in the binding/review package before approval; create the progress record only after approval and explicit publication authorization, immediately before target-side effects. This is a file/Git recovery contract for interrupted or retried publication, not a runtime or a requirement to add a recovery service to the normal Skill workflow. It introduces no service or new Change/Publication status enums; operational progress remains separate from canonical knowledge state.
 
 ## 1. Durable plan and progress before side effects
 

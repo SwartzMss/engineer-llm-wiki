@@ -1,6 +1,6 @@
 # Detailed Task Record Template (Optional)
 
-Use this record only when the Analysis Plan and canonical Wiki outputs cannot preserve a task-specific extraction contract, supplemental findings, or partial/blocked/interrupted continuation details. The Analysis Plan remains authoritative for the task objective, scope, pinned revisions, dependencies, acceptance criteria, and status. Do not copy those fields here.
+Do not create this record for a normal task. Use it only when the Analysis Plan and canonical Wiki outputs cannot preserve a task-specific extraction contract, supplemental findings, or partial/blocked/interrupted continuation details. The Analysis Plan remains authoritative for the task objective, scope, pinned revisions, dependencies, acceptance criteria, and status. Do not copy those fields here.
 
 ## Reference
 
