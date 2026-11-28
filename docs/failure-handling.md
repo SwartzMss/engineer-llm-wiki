@@ -4,15 +4,15 @@
 
 A failure must be visible, scoped, and recoverable. Never silently skip a repository, evidence check, review gate, or human decision. Every failure report records the trigger, affected scope, state change, prohibited actions, user-visible output, and recovery path.
 
-A failure in one independent repository may allow work on other repositories to continue, but it MUST NOT be hidden by an overall PASS. The run result is `PARTIAL` or `BLOCKED` when required coverage is incomplete.
+A failure in one selected source scope may allow independent scopes to continue, but it MUST NOT be hidden by an overall PASS. The run result is `PARTIAL` or `BLOCKED` when required scope is incomplete.
 
 ## 2. Source inventory and mapping
 
 | Scenario / trigger | State and allowed behavior | Prohibited behavior | Output and recovery |
 |---|---|---|---|
-| Submodule not initialized | Mark repository `inaccessible` / inventory `partial`; continue independent repositories | Do not infer its files, contents, or commits | Report path and expected pinned SHA; ask user to initialize or provide access |
+| Optional Git submodule not initialized | If the submodule contributes to the selected scope, mark that source scope `inaccessible` / inventory `partial`; continue independent scopes | Do not infer its files, contents, or commits | Report path and expected pinned SHA; ask user to initialize it or exclude that scope |
 | Repository inaccessible / permission denied | Mark affected repository blocked; retain known metadata only | Do not substitute a similarly named remote or another branch | Report exact repository/path and permission failure; retry only after access is restored |
-| Checked-out commit differs from submodule pin | Mark source snapshot inconsistent; block ingestion for that repository | Do not silently analyze HEAD and claim it represents the pinned superproject revision | Report expected and actual full SHAs; user must restore pin or explicitly authorize a new snapshot |
+| Checked-out commit differs from declared submodule pin | Mark that submodule source snapshot inconsistent; block analysis of that source scope | Do not silently analyze HEAD and claim it represents the declared pin | Report expected and actual full SHAs; restore the pin or explicitly authorize a new snapshot |
 | Tracked source worktree is dirty | Block ingestion for that repository because source content cannot be bound to the pinned commit | Do not cite uncommitted content as evidence for the Manifest revision or trust its Discovery Snapshot | Report modified paths/status; require a clean checkout or an explicitly authorized new pinned snapshot |
 | Optional module/component boundary is unclear | Keep the proposed grouping `candidate` or `unknown`; continue independent repository analysis | Do not invent ownership or runtime boundaries | Record competing interpretations and source gaps; escalate only when the distinction materially affects the requested answer |
 | Build/configuration variant is not inspected | Limit the claim to inspected variants or mark it `unknown` | Do not generalize one variant to all builds or deployments | Record the exact variant inspected and what remains unverified |
@@ -26,14 +26,14 @@ A failure in one independent repository may allow work on other repositories to 
 | Only one side of an interface is found | Mark interface/relationship candidate or unknown | Do not assert confirmed provider-consumer behavior or direction | Report inspected side and missing counterpart; inspect other repository/configuration |
 | Relationship direction unclear | Keep relationship unverified | Do not reverse or infer direction from naming alone | Record candidate endpoints and required evidence |
 | Generation interrupted | Keep candidate `draft`; preserve completed canonical outputs and update the Analysis Plan task status | Do not mark partial pages accepted or infer that unsaved work completed | Save an optional partial Task Record only when needed to preserve findings not yet in canonical outputs; record the next action in the Analysis Plan run summary |
-| Some repositories fail | Mark the affected multi-repository run `PARTIAL`; continue independent scopes | Do not claim complete cross-repository synthesis | List successful, failed, and skipped repositories; retry failed scopes |
+| Some selected source scopes fail | Mark the affected multi-source run `PARTIAL`; continue independent scopes | Do not claim complete synthesis across the selected sources | List successful, failed, and skipped scopes; retry failed scopes or narrow the declared scope |
 | Sensitive information detected | Redact content; evidence may be redacted; stop copying affected excerpt | Never write credentials, tokens, private keys, or sensitive payloads into Wiki/reports | Report locator and redaction reason without exposing value; follow project secret-handling procedure |
 | Context pressure approaches the host limit | Stop expanding scope; finish a safely completable logical unit and update its Analysis Plan status | Do not rely on automatic compaction as lossless memory; do not keep loading unrelated files | Save a partial Task Record only if verified findings cannot be recovered from canonical outputs; record the next action in the Analysis Plan run summary |
 | Context is exhausted before a task completes | Set the single task status to `partial` or `blocked`; preserve verified findings and unresolved questions | Do not mark the task or declared scope complete; do not reconstruct missing details from memory | Update the Analysis Plan and save a partial Task Record only when canonical outputs do not preserve the required continuation context |
 | Tool output is truncated or clipped | Mark the affected inspection incomplete and fetch the exact missing source range | Do not cite truncated output as complete evidence | Record the path/range and retry with smaller targeted reads; keep dependent claims unknown until resolved |
 | An Analysis Task expands into multiple independent concerns | Stop scope expansion and create follow-up tasks with explicit objectives and dependencies | Do not keep broadening one task or create one task per source file | Update the Analysis Plan; retain the original task's completed/partial status and output references |
 | Ingestion is interrupted | Continue later from Analysis Plan task statuses and canonical outputs after verifying source revisions and Wiki base | Do not assume an in-progress task completed; do not rerun all completed tasks by default | Read optional partial Task Records only where referenced; reconstruct missing findings from source and mark uncertain tasks partial |
-| Source revision changes during ingestion | Mark affected Analysis Plan tasks and Evidence tied to changed paths/revisions stale; revalidate before combining findings across repositories | Do not combine findings from mixed revisions as if they describe one snapshot during a multi-repository Ingest | Refresh the Source Manifest under an authorized change, re-plan affected tasks, and record old/new full SHAs |
+| A source revision changes during Ingest | Mark affected Analysis Plan tasks and Evidence tied to changed paths/revisions stale; revalidate before combining findings from different revisions | Do not present findings from mixed revisions as if they describe one consistent snapshot | Refresh the Source Manifest under an authorized change, re-plan affected tasks, and record old/new full SHAs |
 
 ## 4. Quality gates and review
 
@@ -84,7 +84,7 @@ Use one overall run outcome, stored separately from Change Set status:
 
 - **Repository / commit mismatch:** stop inspection for the affected repository until the checkout matches the Source Manifest.
 - **Required source, configuration, or test is inaccessible:** mark only the affected finding/task unknown or partial; continue independent bounded tasks.
-- **Module boundary or symbol identity is ambiguous:** preserve candidate/ambiguous status and competing evidence; do not force a grouping or merge identities.
+- **Module/component boundary or symbol identity is ambiguous:** preserve candidate/ambiguous status and competing evidence; do not force a grouping or merge identities.
 - **Call target cannot be resolved:** preserve the call-site as unresolved; do not infer a callee from a matching name or comment.
 - **Unsupported language construct, macro, conditional compilation, generated code, virtual dispatch, callback, or function pointer:** record the limitation and keep unverified edges unknown/unresolved.
 - **Source locator cannot be reopened at the pinned commit:** do not promote the related fact to verified.
