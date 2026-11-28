@@ -87,10 +87,10 @@ A BLOCKER or MAJOR finding prohibits PASS until corrected. Its severity alone do
 ## 5. Overall recommendation
 
 - PASS: Deterministic Lint is PASS and AI Review execution is COMPLETED with decision PASS; no BLOCKER / MAJOR findings remain.
-- FAIL: Deterministic Lint found an unresolved required violation.
-- PARTIAL: required checks or declared scope could not be fully inspected.
-- BLOCKED: a required phase did not run, its result is invalid, or a required prerequisite prevents safe continuation.
-- REVISE: AI Review found fixable issues; return the candidate to generation/update, then rerun the complete Lint Skill.
-- REJECT: AI Review found fundamental reliability problems; terminate this Change Set.
+- FAIL: Deterministic Lint found an unresolved required violation, or AI Review returned REVISE / REJECT. Use the recommendation below to distinguish remediation from termination.
+- PARTIAL: the user explicitly requested deterministic-only diagnostics, or required checks / declared scope could not be fully inspected without a hard execution block.
+- BLOCKED: a required phase was expected but did not run, its result is invalid, or a required prerequisite prevents safe continuation.
+
+Recommended action: PASS / REVISE / REJECT / NOT READY. REVISE means fix the candidate and rerun the complete Lint Skill; REJECT terminates this Change Set. PARTIAL and BLOCKED are never ready for human approval.
 
 A deterministic-only report or AI Review NOT_RUN / INVALID is never an overall PASS. Lint is read-only and does not approve or publish the candidate.
