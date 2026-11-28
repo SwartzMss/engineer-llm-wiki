@@ -14,7 +14,7 @@ The central rule is:
 
 > Source Adapters answer **how to read and locate a source**. Knowledge Profiles answer **what engineering knowledge to understand and extract**. Wiki Core answers **how to preserve, review, update, and publish that knowledge**.
 
-These are independent dimensions, not a one-to-one pipeline. A document can support both Code and Spec knowledge; a Spec Profile can use a document, a repository README, and source code as evidence.
+These are independent dimensions, not a one-to-one pipeline. One source can support multiple Knowledge Profiles; one Profile can use code, files, documents, media, and other supported sources as evidence.
 
 ## 2. Architecture overview
 
@@ -22,10 +22,10 @@ These are independent dimensions, not a one-to-one pipeline. A document can supp
                          Source Inputs
           +----------------+-------------------+
           |                |                   |
-     Git Repository   DOCX / PDF / PPTX    Other Sources
-          |                |                   |
-          v                v                   v
-     Code Adapter    Document Adapter     Other Adapters
+     Git Repository   Files / Documents / Media   Other Sources
+          |                |                         |
+          v                v                         v
+      Git Adapter      Source Adapters           Other Adapters
           |                |                   |
           +----------------+-------------------+
                            |
@@ -85,7 +85,7 @@ Wiki Core owns the capabilities that should behave consistently regardless of so
 | Quality gate | Deterministic checks followed by the configured AI Review stage |
 | Governance | Human approval and explicit publication remain separate decisions |
 
-Core must not depend on Git-specific fields such as branch names or commit paths, nor document-specific fields such as Word paragraph IDs or PDF page coordinates. It stores or references source-neutral identity and treats the locator payload as source-native data interpreted by the responsible Adapter.
+Core must not depend on Git-specific fields such as branch names or commit paths, nor format-specific fields such as parser block IDs or rendered page coordinates. It stores or references source-neutral identity and treats the locator payload as source-native data interpreted by the responsible Adapter.
 
 Core does not require a fixed entity taxonomy. One-off findings remain on relevant pages or in task-local extraction records. A shared schema extension requires stable semantics, repeated use or a real machine-readable consumer, and defined evidence and migration rules.
 
@@ -110,12 +110,11 @@ An Adapter does not decide whether a paragraph is a Requirement, a code file is 
 | Adapter | Source identity / revision | Example locators | Status |
 |---|---|---|---|
 | Git Repository | Repository identity + full commit SHA | Repository path, line range, symbol, config key | Implemented |
-| Office Document | Logical document identity + exact content digest / revision | Package part, heading path, block ID, table cell, asset relationship | Planned |
-| PDF | Logical document identity + exact content digest / revision | Page + text span / region; renderer metadata when pagination is used | Planned |
-| Image / Diagram | Asset identity + exact asset digest and parent-source relationship | Image region, bounding box, visible label / element | Planned |
-| Other structured sources | Adapter-defined stable identity and immutable revision | Adapter-defined native locator | Future extension |
+| File / document source | Logical source identity + immutable revision or exact content digest | Structural path, section / block, table coordinates, rendered page / region, embedded asset reference | Planned |
+| Media / diagram asset | Asset identity + exact asset digest and parent-source relationship | Asset region, bounding box, visible label / element | Planned |
+| Other sources | Adapter-defined stable identity and immutable revision | Adapter-defined native locator | Future extension |
 
-This table is an architectural direction, not a commitment to implement every format. Add an Adapter only when a real workflow needs it.
+This table is an architectural direction, not a format list or implementation commitment. No file-format allowlist, preferred parser, or fixed source taxonomy is defined at this stage. Add an Adapter only when a real workflow needs it.
 
 ### Parser and extractor boundary
 
@@ -189,7 +188,7 @@ The common Evidence envelope is source-neutral:
 - Relationship to the Claim: supports, qualifies, or contradicts.
 - Optional extraction provenance and a short, safe excerpt.
 
-The locator payload is interpreted by its Adapter. Examples include Git line ranges, document structural paths, table coordinates, PDF regions, or image asset regions.
+The locator payload is interpreted by its Adapter. Examples include Git line ranges, structural paths, block or table coordinates, rendered regions, or media asset regions.
 
 A filename, title, page number alone, branch name, parser-generated block ID outside its extraction snapshot, or unpinned URL is not sufficient provenance. Use the exact source revision and preserve uncertainty where locator continuity cannot be proven.
 
@@ -222,7 +221,7 @@ The architecture does not require:
 - RAG, embeddings, vector databases, a document-chat application, or a hosted retrieval service.
 - A custom server, CLI runtime, orchestration service, or MCP server.
 - AST, Tree-sitter, Clang AST, compiler execution, or a precomputed code index.
-- One fixed parser such as Docling or python-docx.
+- A predefined file-format allowlist or one fixed parser / extraction tool.
 - A large Universal Schema or exhaustive entity inventory.
 - A separate Integrate Skill or mandatory multi-source workflow.
 - Automatic conflict resolution, human approval, or publication.
@@ -237,7 +236,7 @@ This architecture baseline changes project direction and normative architecture 
 | Git Repository Adapter | Implemented |
 | Code Knowledge Profile | Implemented |
 | Source-neutral Source Manifest / Evidence / Page-Source Map serialization | Not implemented; current storage is repository-specific |
-| Independent DOCX / PDF / PPTX Adapter | Not implemented |
+| Independent non-Git Source Adapters | Not implemented |
 | Spec / Design Profile runtime | Not implemented; target model is documented |
 | Cross-source Ingest using code + external documents | Not implemented |
 
@@ -245,8 +244,8 @@ Migration sequence:
 
 1. **Architecture baseline** — establish Core / Adapter / Profile boundaries and document the current-versus-target implementation gap.
 2. **Source model migration** — generalize Source Manifest, Evidence locators, and Page-Source Map while preserving existing repository Wiki compatibility.
-3. **Document Adapter POC** — validate a real DOCX source, including text, tables, embedded diagrams, exact locators, partial extraction, and revision changes. Keep the parser replaceable.
-4. **Profile migration and joint validation** — migrate the useful Spec / Design concepts and validate code + document analysis in one Wiki.
+3. **Non-Git Source Adapter POC** — select representative source material from actual use cases only when this phase begins; validate source identity, revision binding, extraction coverage, exact locators, partial-result reporting, and change detection. Do not preselect file formats or parsers.
+4. **Profile migration and joint validation** — migrate the useful Spec / Design concepts and validate analysis across code and other supported sources in one Wiki.
 5. **Spec repository retirement** — archive the separate Spec repository only after migration and joint validation are complete.
 
 Until the relevant migration phases are complete, the existing code-specific Skills and storage contracts remain authoritative for executable behavior.
