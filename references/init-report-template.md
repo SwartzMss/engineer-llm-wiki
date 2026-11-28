@@ -4,33 +4,33 @@
 
 - Run ID:
 - Timestamp:
-- Source repository/workspace:
-- Source commit:
+- Source workspace:
+- Source revision:
 - Wiki destination/base commit:
 - Outcome: PASS / PARTIAL / BLOCKED / FAIL
 
-## Repository inventory
+## Source inventory
 
-| Repository ID | Name | Path | Remote | Commit | Checkout status | AGENTS.md paths / status |
+| Source ID | Name | Adapter | Reference | Selected revision(s) | Access status | Adapter-specific status |
 |---|---|---|---|---|---|---|
 
-## Repository Discovery Snapshot
+## Source Discovery Snapshot
 
-Record a compact set of navigation hints tied to the exact repository commits above. This is not an exhaustive file index or behavioral evidence.
+Record compact, Adapter-provided navigation hints tied to exact source revisions. This is not an exhaustive index or behavioral evidence. The current Code workflow supplies Git repository hints.
 
-| Repository ID | Kind | Candidate path / symbol | Why it may matter | Status |
+| Source ID | Kind | Candidate locator | Why it may matter | Status |
 |---|---|---|---|---|
 
 Kinds may include entry_point, build_configuration, public_interface, maintained_documentation, test, and deployment_configuration when relevant.
 
 ## Skipped / inaccessible scope
 
-| Repository / path | Reason | Impact | Recovery action |
+| Source / locator | Reason | Impact | Recovery action |
 |---|---|---|---|
 
 ## Open questions
 
-Record only material source-access, repository-identity, or scope questions. Do not require Process boundaries, Profile support, or ownership decisions.
+Record only material source-access, source-identity, or scope questions. Do not require Process boundaries, Profile support, or ownership decisions.
 
 ## Generated artifacts
 
@@ -43,4 +43,4 @@ Record only material source-access, repository-identity, or scope questions. Do 
 
 ## Result
 
-Explain PASS / PARTIAL / BLOCKED / FAIL. An inaccessible in-scope repository cannot be represented as fully inspected.
+Explain PASS / PARTIAL / BLOCKED / FAIL. An inaccessible in-scope Source cannot be represented as fully inspected.

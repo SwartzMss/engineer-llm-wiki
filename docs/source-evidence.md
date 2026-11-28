@@ -1,5 +1,7 @@
 # Source Evidence and Provenance
 
+> **Scope:** This document defines the Git Adapter's evidence conventions for the current Code Knowledge Profile. The source-neutral record contract is defined in [Source Model](source-model.md) and [Claim / Evidence Model](claim-evidence-model.md). New v4 Evidence stores Git paths inside the Adapter-defined locator payload; this document does not define a global locator schema.
+
 ## 1. Purpose
 
 The Wiki is a derived knowledge layer. Source code, build/configuration files, deployment definitions, tests, and maintained engineering documents remain authoritative. Every material claim must be traceable to the exact source revision from which it was derived.
@@ -8,11 +10,11 @@ The normative Claim, Evidence, and Page-Source Map data model is defined in docs
 
 ## 2. Required provenance
 
-Record for each source repository:
-- stable repository_id;
+For the Git Adapter, record for each repository Source:
+- stable Source ID (legacy records may use repository_id);
 - source path in the selected workspace; record a Git submodule path and pin only when that submodule contributes to the inspected scope;
 - canonical repository identity when available;
-- pinned full commit SHA;
+- pinned full commit SHA as the immutable Revision ID;
 - branch/tag as informational metadata only;
 - AGENTS.md paths that were read;
 - repository identity and the exact source revision used;
@@ -24,14 +26,14 @@ Never store credentials, access tokens, private keys, or secret values in the ma
 
 ## 3. Evidence locator
 
-Preferred locators:
+Git Adapter locator examples:
 1. Repository-relative path plus line range at a pinned commit.
 2. Stable symbol/function/type plus file path and commit.
 3. Configuration key or XML/JSON/YAML path plus file path and commit.
 4. Document heading/section plus file path and commit.
 5. Generated artifact path plus generation context and source commit.
 
-A path without a commit is insufficient for a reviewed claim. A line number without a path is insufficient. A branch name is not a source revision.
+A Git path without its full commit Revision ID is insufficient for a reviewed claim. A line number without a path is insufficient. A branch name is not a source revision.
 
 ## 4. Evidence types and status
 
@@ -60,8 +62,8 @@ Every material claim maps to one or more specific evidence records. Each link st
 
 For each claim ask:
 - Does the cited source support this exact statement?
-- Is the source from the correct repository and commit?
-- Does the evidence apply to the stated repository revision and any explicitly scoped variant?
+- Is the source from the correct Source ID and immutable Revision ID?
+- Does the evidence apply to the stated Source revision and any explicitly scoped variant?
 - Does it prove behavior, or only a declaration/build dependency?
 - Are relevant conditions, compile flags, feature guards, error paths, and configuration branches omitted?
 - Is the statement atomic and bounded?
@@ -85,7 +87,7 @@ If an external static-analysis or other analysis tool is explicitly used, record
 
 ## 8. Source revision changes
 
-When a repository commit changes:
+When a Git Source revision changes:
 - compare full old/new commit SHAs;
 - identify changed paths;
 - mark evidence sourced from changed paths stale until revalidated;

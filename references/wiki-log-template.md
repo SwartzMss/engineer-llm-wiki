@@ -8,9 +8,9 @@ Create `wiki/log.md` with a short introduction explaining append-only operationa
 - Event ID: <unique-stable-event-id>
 - Run / Change ID: <actual-ID-or-none>
 - Outcome: <observed-run-outcome-and-specific-operation-result>
-- Scope: <repository / knowledge page / bounded task scope>
+- Scope: <Source / Profile / knowledge page / bounded task scope>
 - Wiki snapshot: <actual-revision-or-uncommitted-worktree-identifier>
-- Source revisions: <relevant-repository-IDs-and-full-commits-or-manifest-reference>
+- Source revisions: <relevant-Source-IDs-and-Revision-IDs-or-Manifest-reference>
 - Pages / reports: <relative-links-to-existing-artifacts-or-explicitly-not-persisted>
 - Summary: <what-completed-what-remains-unknown-and-next-action>
 - Corrects event: <prior-event-id-only-for-a-correction>

@@ -1,6 +1,6 @@
 # Change Set Record Template
 
-A Change Set groups one proposed Wiki update through the unified Lint gate (deterministic checks plus AI Review), human decision, and publication.
+A Change Set groups one proposed Wiki update through the unified Lint gate (deterministic checks plus AI Review), human decision, and publication. This template uses the shared Source ID / Revision ID reference shape. Set `source_manifest.version` to the actual Manifest generation (3 for legacy, 4 for v4); in a legacy workspace, Source ID / Revision ID are aliases for repository_id / full commit SHA. Historical Change Sets retain their original field names and are not rewritten.
 
 ```yaml
 change_id: <stable-change-id>
@@ -25,14 +25,14 @@ snapshot_binding_ref:
 snapshot_binding_sha256: null
 changed_pages:
   - page_id: <page-id>
-    path: wiki/repositories/<repository-id>/overview.md
+    path: <wiki-relative-page-path>
 changed_claim_ids: []
 source_manifest:
-  version: 3
+  version: <3-or-4> # actual Source Manifest schema_version
   digest: <manifest-digest>
 relevant_source_revisions:
-  - repository_id: <repository-id>
-    commit: <full-40-character-commit-sha>
+  - source_id: <source-id>
+    revision_id: <immutable-revision-id>
 impact:
   dependent_pages: []
   impact_assessment: "<bounded impact summary>"
@@ -55,7 +55,7 @@ supersedes_change_id: null
 - Create a new Change Set for each materially new candidate attempt.
 - Include administrative changes in the exact candidate diff and changed_artifact_paths.
 - Keep rejected Change Sets immutable; retries use a new ID and link to the rejected predecessor.
-- Bind approval to candidate/base revisions, diff digest, changed pages, Source Manifest version/digest, relevant source commits, and the unified Lint Report ID/digest.
+- Bind approval to candidate/base revisions, diff digest, changed pages, Source Manifest version/digest, relevant Source / Revision pairs, and the unified Lint Report ID/digest.
 - Any material post-approval change makes approval stale.
 - Do not authorize publication or set published_commit until a human explicitly authorizes publication.
 - A candidate is not accepted knowledge until publication is recorded.

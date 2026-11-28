@@ -10,7 +10,7 @@
 - Binding verification and reconstructed candidate result:
 - Wiki base commit / candidate commit or exact diff digest:
 - Source Manifest version/digest:
-- Repository and page scope:
+- Source and page scope:
 - Run outcome: PASS / PARTIAL / BLOCKED / FAIL
 - Overall quality gate: PASS / FAIL / PARTIAL / BLOCKED
 
@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|
 | LINT-001 | Required files and schema | | | | |
 | LINT-002 | Stable IDs and metadata | | | | |
-| LINT-003 | Manifest and pinned commits | | | | |
+| LINT-003 | Manifest and immutable source revisions | | | | |
 | LINT-004 | Claim-Evidence mapping | | | | |
 | LINT-005 | Locator resolution | | | | |
 | LINT-006 | Page-Source Map consistency | | | | |
@@ -72,7 +72,7 @@ A BLOCKER or MAJOR finding prohibits PASS until corrected. Its severity alone do
 - Factual correctness:
 - Evidence traceability:
 - Applicable scope and variants:
-- Repository/component boundaries:
+- Source / Profile boundaries:
 - Interface and relationship correctness:
 - Lifecycle / error-path completeness:
 - Cross-page consistency:

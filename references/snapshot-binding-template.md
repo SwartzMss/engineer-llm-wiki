@@ -16,11 +16,12 @@ patch:
   sha256: <sha256-of-exact-binary-patch-bytes>
 source_manifest:
   path: wiki/_meta/source-manifest.yaml
-  version: 2 # actual source manifest schema_version; digest identifies content
+  version: <3-or-4> # actual source manifest schema_version; digest identifies content
   sha256: <sha256-of-manifest-bytes-in-candidate>
 source_revisions:
-  - repository_id: <source-id>
-    commit: <full-commit-sha>
+  # In a legacy v3 workspace, source_id / revision_id resolve to repository_id / full commit SHA.
+  - source_id: <source-id>
+    revision_id: <immutable-revision-id>
 changed_page_ids: []
 changed_claim_ids: []
 files:

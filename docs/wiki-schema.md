@@ -1,4 +1,4 @@
-> **Scope:** This document defines the storage contract used by the currently implemented Code Knowledge Profile. Its Repository / commit / path fields are intentionally code-source-specific. The source-neutral target model is described in [Source Model and Adapter Contract](source-model.md); do not treat this file as an already implemented document-source schema.
+> **Scope:** This document defines the page organization and optional knowledge concepts used by the Code Knowledge Profile. Shared Source Manifest, Evidence, and Page-Source Map records follow [Source Model](source-model.md) and [Claim / Evidence Model](claim-evidence-model.md).
 
 # Wiki Schema
 
@@ -6,13 +6,13 @@
 
 The Wiki Schema defines the minimum stable storage contract. It is not a checklist of everything an AI must extract.
 
-Default to a repository-first model:
+For the Code Knowledge Profile, use a repository-oriented page layout while keeping the shared provenance model source-neutral:
 
-- Source Manifest records the source repository identity and exact inspected revision; a separate Repository Inventory Page is not required by default.
+- Source Manifest records logical Source identity and exact inspected revisions; a separate repository inventory page is not required by default.
 - The repository's `overview.md` is the default human-readable entry point; other Pages explain useful, task-relevant parts of that repository.
 - Claim captures one atomic, reviewable fact or inference.
 - Evidence identifies the exact source location supporting or challenging a Claim.
-- Page-Source Map connects knowledge pages to source paths and revisions for incremental updates.
+- Page-Source Map connects knowledge pages to Adapter-defined source locators and immutable revisions for incremental updates.
 
 Do not require a predeclared domain-specific entity taxonomy or architecture hierarchy. Optional concepts are created only when the repository and question make them useful. Optional pages use the common page metadata and evidence model; derive their content structure from the actual question and source material. Dedicated templates are not required.
 
@@ -20,7 +20,7 @@ Do not require a predeclared domain-specific entity taxonomy or architecture hie
 
 | Type | Identity | Purpose |
 |---|---|---|
-| Repository | `repository_id` | Source Manifest entry identifying the source repository and pinned revision |
+| Source | `source_id` | Source Manifest entry identifying a logical source and its immutable revisions |
 | Page | `page_id` | Human-readable explanation of repository knowledge; `overview.md` is the default repository entry point |
 | Claim | `claim_id` | One atomic, scoped, reviewable statement |
 | Evidence | `evidence_id` | Exact source locator at a pinned revision |
@@ -41,7 +41,7 @@ A directory, build target, executable, or repository name does not automatically
 
 ## 3. Initialization and analysis
 
-Init records source repository identity, working-tree state, full commit SHA, submodule pins where applicable, and useful navigation hints in the Source Manifest and Initialization Report. It does not create a separate Repository Inventory Page or identify all runtime components, modules, functions, or relationships.
+For the Code Profile, Init records Git Source identity, working-tree state, full commit SHA, relevant submodule pins, and useful navigation hints in the Source Manifest and Initialization Report. It does not create a separate Repository Inventory Page or identify all runtime components, modules, functions, or relationships.
 
 Ingest builds a useful first explanation of the selected repository or requested scope in its `overview.md` page. It should answer, as applicable:
 
@@ -55,7 +55,7 @@ Ingest builds a useful first explanation of the selected repository or requested
 
 These are guiding questions, not mandatory headings. Skip any question that is irrelevant or unsupported. The AI may derive better questions from the actual repository and user intent.
 
-Completeness is relative to the declared repository/task scope and acceptance criteria. There is no requirement to enumerate every component, directory, file, function, or engineering topic.
+Completeness is relative to the declared Source / Profile / task scope and acceptance criteria. There is no requirement to enumerate every component, directory, file, function, or engineering topic.
 
 ## 4. Task-specific extraction
 
@@ -87,10 +87,10 @@ Every substantive page has a small common frontmatter envelope:
 - `content_status`: candidate / accepted / stale / superseded;
 - `change_id`: owning candidate Change Set;
 - `source_manifest_version`: Source Manifest schema version;
-- `source_revisions`: repository IDs and full commit SHAs actually used.
+- `source_revisions`: Source IDs and immutable Revision IDs actually used.
 
 Conditional fields:
-- `repository_id`: owning repository when the page is repository-specific;
+- `repository_id`: legacy Code Profile alias for an owning Source when reading existing pages; new generic metadata should use `source_id` when ownership is required;
 - `claim_ids`: Claims used by the page;
 - `last_reviewed`: when available;
 - optional entity IDs only when the page represents that entity.
@@ -105,17 +105,13 @@ Every material factual statement must be represented by an atomic Claim and link
 
 A Claim minimally records:
 - `claim_id`, `statement`;
-- `scope_type` and `scope_id` (normally repository or page; optional entity scope when useful);
+- `scope_type` and `scope_id` (normally source or page; optional Profile-defined scope when useful);
 - `status`;
 - `evidence_refs` with supports / contradicts / qualifies.
 
 Inferred Claims include reasoning and relevant assumptions. Unknowns identify the missing evidence or unresolved question. Stale and contradicted Claims must not be presented as current facts.
 
-Evidence minimally identifies:
-- `evidence_id`;
-- `repository_id`, full `commit`, repository-relative `path`;
-- exact `locator_type` and `locator`;
-- `evidence_type` and `status`.
+Evidence minimally identifies `evidence_id`, `source_id`, `revision_id`, an Adapter-defined locator, `evidence_type`, and `status`. Legacy Code Profile Evidence using `repository_id` / `commit` / `path` remains valid only in a legacy schema-v3 workspace.
 
 Evidence excerpts are optional and must be short and redacted when necessary. External analyzer provenance is conditional and never replaces original source provenance.
 
@@ -125,22 +121,20 @@ Every substantive page has one Page-Source Map entry:
 
 - `page_id`, `path`, `page_type`, `content_status`;
 - Claim IDs used by the page;
-- source refs with repository ID, full commit SHA, relevant paths, and Evidence IDs.
+- source refs with Source ID, Revision ID, Evidence IDs, and any required Adapter-defined dependency locators.
 
 Record only inspected dependencies. Do not invent repository-wide dependencies. A missing or incomplete map makes impact analysis PARTIAL.
 
 ## 9. Incremental update
 
-When a source repository changes:
+When a source changes:
 
-1. Compare old and new full commit SHAs.
-2. Identify changed paths.
-3. Find Evidence and Claims referencing those paths.
-4. Mark affected Evidence stale and Claims stale until revalidated.
-5. Traverse Page-Source Map dependencies to find affected pages.
-6. Reinspect the changed source and necessary surrounding context.
-7. Update only affected pages and preserve unrelated human edits.
-8. Rerun the complete Lint Skill, including its AI Review phase.
-9. Require a new human decision for the new candidate snapshot.
+1. Ask its Adapter to compare immutable revisions and return changed source-native locators.
+2. Map those locators through Evidence and Page-Source Map to affected Claims and pages.
+3. Mark affected Evidence stale and Claims stale until revalidated.
+4. Reinspect the changed source and necessary surrounding context.
+5. Update only affected pages and preserve unrelated human edits.
+6. Rerun the complete Lint Skill, including its AI Review phase.
+7. Require a new human decision for the new candidate snapshot.
 
-If changed paths cannot be mapped reliably, mark impact scope unknown and broaden review conservatively.
+If the Adapter cannot map changes reliably, mark impact scope unknown and broaden review conservatively.

@@ -192,7 +192,7 @@ The locator payload is interpreted by its Adapter. Examples include Git line ran
 
 A filename, title, page number alone, branch name, parser-generated block ID outside its extraction snapshot, or unpinned URL is not sufficient provenance. Use the exact source revision and preserve uncertainty where locator continuity cannot be proven.
 
-The current Code Profile still serializes Evidence using repository-specific fields. The source-neutral envelope is the target contract; schema migration is explicitly deferred to a later phase.
+New Wiki workspaces now serialize Source Manifest v4, Evidence v2, and Page-Source Map v2 using source-neutral Source IDs, Revision IDs, and Adapter-defined Locators. The Git Adapter supplies full commit SHAs and Git-native locator payloads. Existing v3 workspaces remain in explicit legacy compatibility mode until migrated.
 
 ## 8. Unified workflow and state boundaries
 
@@ -228,24 +228,25 @@ The architecture does not require:
 
 ## 10. Current implementation and migration boundary
 
-This architecture baseline changes project direction and normative architecture documentation. It does not claim that the target runtime has already been implemented.
+This architecture and storage baseline defines the shared v4 records and compatibility behavior. It does not claim that non-Git Source Adapters or additional Knowledge Profiles have already been implemented.
 
 | Area | Current state |
 |---|---|
-| Wiki Core lifecycle and quality governance | Implemented for the Code workflow |
-| Git Repository Adapter | Implemented |
+| Wiki Core lifecycle and quality governance | Implemented for the current Git-backed workflow |
+| Source-neutral Source Manifest v4 / Evidence v2 / Page-Source Map v2 | Implemented for new workspaces |
+| Legacy Manifest v3 / legacy Evidence shape / Map-v1 compatibility | Implemented; explicit migration required to move a workspace to v4 |
+| Git Source Adapter | Implemented |
 | Code Knowledge Profile | Implemented |
-| Source-neutral Source Manifest / Evidence / Page-Source Map serialization | Not implemented; current storage is repository-specific |
 | Independent non-Git Source Adapters | Not implemented |
 | Spec / Design Profile runtime | Not implemented; target model is documented |
-| Cross-source Ingest using code + external documents | Not implemented |
+| Cross-source Ingest involving non-Git sources | Not implemented |
 
 Migration sequence:
 
-1. **Architecture baseline** — establish Core / Adapter / Profile boundaries and document the current-versus-target implementation gap.
-2. **Source model migration** — generalize Source Manifest, Evidence locators, and Page-Source Map while preserving existing repository Wiki compatibility.
+1. **Architecture baseline** — completed: Core / Adapter / Profile boundaries are defined.
+2. **Source model v4** — completed for new workspaces, with v3 legacy compatibility and an explicit migration procedure.
 3. **Non-Git Source Adapter POC** — select representative source material from actual use cases only when this phase begins; validate source identity, revision binding, extraction coverage, exact locators, partial-result reporting, and change detection. Do not preselect file formats or parsers.
 4. **Profile migration and joint validation** — migrate the useful Spec / Design concepts and validate analysis across code and other supported sources in one Wiki.
 5. **Spec repository retirement** — archive the separate Spec repository only after migration and joint validation are complete.
 
-Until the relevant migration phases are complete, the existing code-specific Skills and storage contracts remain authoritative for executable behavior.
+The v4 Source / Revision / Locator records are shared by the Core. Current executable Skills still implement only the Git Adapter and Code Profile; non-Git ingestion remains unavailable. Existing v3 workspaces keep their original records until explicit migration.

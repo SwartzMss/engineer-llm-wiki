@@ -46,7 +46,7 @@ A user may explicitly request deterministic-only Lint for diagnostics. In that c
 Review the changed candidate and its relevant dependencies:
 
 - Material Claims and their exact source Evidence.
-- Repository identity and pinned full commit SHAs.
+- Source identity and immutable Revision IDs.
 - Claim wording, scope, status, and evidence freshness.
 - Page-Source Map coverage and affected dependent pages.
 - Related accepted pages for contradictions, duplication, and stale statements.
@@ -62,7 +62,7 @@ The single Lint Report MUST record:
 - Lint Report ID and Change ID.
 - Snapshot binding reference and expected digest.
 - Candidate Wiki commit or exact diff digest and base commit.
-- Source Manifest version/digest and relevant source repository IDs/full commit SHAs.
+- Source Manifest version/digest and relevant Source IDs / immutable Revision IDs.
 - Deterministic Lint result and each required check result.
 - AI Review execution status and decision.
 - Review mode: same_context_self_review.

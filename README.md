@@ -4,7 +4,7 @@
 
 项目的目标不是把所有来源压进同一种领域模型，而是统一知识生产流程和证据治理方式，同时允许不同来源类型、不同工程知识领域保留各自需要的结构。
 
-> **当前实现状态：** 项目已具备代码仓库（Git Repository）工作流。非 Git 来源的接入能力及 Spec / Design Profile 目前处于架构设计阶段，尚未作为可执行能力交付。本文描述的是统一架构目标，不代表已经具备通用外部来源接入能力。
+> **当前实现状态：** 新 Wiki 工作区已采用通用 Source Manifest v4、Evidence v2 和 Page-Source Map v2；旧 v3 工作区保留兼容模式。当前实际可执行的来源接入仍只有 Git Adapter，非 Git Adapter 与 Spec / Design Profile 尚未实现。
 
 ## 架构概览
 
@@ -73,13 +73,14 @@ Update : 识别来源变化，更新受影响知识并进入相同质量门禁
 
 | 范围 | 当前状态 | 说明 |
 |---|---|---|
-| Git Repository Adapter | <strong>已实现</strong> | 当前代码仓库 Init / Ingest / Query / Update / Lint 工作流 |
+| Git Source Adapter | <strong>已实现</strong> | 当前代码仓库 Init / Ingest / Query / Update / Lint 工作流 |
+| Source-neutral Core records | <strong>已实现</strong> | 新工作区使用 Manifest v4 / Evidence v2 / Page-Source Map v2；旧 v3 工作区兼容保留 |
 | Code Knowledge Profile | <strong>已实现</strong> | Repository-first 的代码理解，其他代码实体按需创建 |
-| Non-Git Source Adapters | 设计阶段 | 外部文件、文档、媒体及其他非 Git 来源尚未接入运行时 |
+| Non-Git Source Adapters | 设计阶段 | 尚未接入其他来源的运行时读取、版本解析和定位能力 |
 | Spec / Design Profile | 设计阶段 | Requirement、Design、Constraint、Diagram 等按需提取 |
 | Cross-source synthesis | 架构已定义 | 未来由同一次 Ingest 任务组合不同 Adapter 和 Profile；当前不代表已具备非 Git 来源接入能力 |
 
-当前代码工作流的存储结构仍然以 Repository、Git Commit 和代码 locator 为基础。通用 Source Manifest、Evidence locator 和 Source Map 的存储迁移将在后续阶段单独完成；本次架构定义不会假装已有通用 Schema。
+新工作区的 Core 存储已使用 Source ID、Revision ID 和 Adapter-defined Locator；Git Adapter 仍使用 Git commit 与路径作为自身的版本和定位语义。已有 v3 工作区不会自动重写，必须通过显式迁移转为 v4。
 
 ## 当前使用方式
 
@@ -132,7 +133,7 @@ Wiki 目录：<wiki-path>
 ## 路线
 
 1. **架构统一**：定义 Wiki Core、Source Adapter、Knowledge Profile 的边界。（本阶段）
-2. **来源模型泛化**：将当前 Repository / Commit / Path 模型演进为通用 Source / Revision / Locator，并保持旧 Wiki 兼容。
+2. **非 Git 来源接入**：在真实需求明确后实现新的 Source Adapter，并验证其 Source / Revision / Locator 与现有 Core 契约的兼容性。
 3. **非 Git 来源 POC**：根据真实使用场景选择代表性来源，验证接入、版本绑定、内容提取、证据定位和增量更新；本阶段不预设文件格式白名单或首选解析器。
 4. **Profile 迁移与联合验证**：迁移 Spec / Design 知识模型，在同一 Wiki 中验证代码与其他来源的联合分析。
 5. **归档独立 Spec 仓库**：确认迁移完整后再归档旧仓库，保留历史和迁移说明。

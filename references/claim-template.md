@@ -1,57 +1,29 @@
-# Claim and Evidence Record Template
+# Claim Record Template
 
-Use one Claim per independently verifiable statement. This template shows the minimum record shape; add conditional fields only when they apply. Omit inapplicable keys instead of writing null, empty arrays, or placeholders.
+Use one Claim per independently verifiable statement. This template defines the shared, source-neutral Claim envelope. Domain-specific details belong in the page or a justified Profile extension, not as mandatory fields on every Claim.
 
 ```yaml
-claims:
-  - claim_id: <stable-claim-id>
-    statement: "<one atomic statement>"
-    scope_type: repository # repository | page | module | component | interface | workflow | code_component
-    scope_id: <stable-entity-id>
-    status: verified # verified | inferred | unknown | stale | contradicted
-    evidence_refs:
-      - evidence_id: <evidence-id>
-        relation: supports # supports | contradicts | qualifies
-    # Required for inferred claims:
-    # reasoning: "<explicit reasoning chain>"
-    # assumptions: []
-    # Add only when material:
-    # limitations: "<scope / confidence limitation>"
-    # last_verified_at: "<ISO-8601 timestamp>"
-
-evidence:
-  - evidence_id: <stable-evidence-id>
-    repository_id: <manifest-repository-id>
-    commit: <full-40-character-commit-sha>
-    path: <repository-relative-path>
-    locator_type: line_range # line_range | symbol | config_key | document_heading | artifact
-    locator: "<exact source locator>"
-    evidence_type: implementation # implementation | declaration | configuration | static_analysis | documentation | test | history
-    status: valid # valid | unverified | stale | inaccessible | conflicting | redacted
-    # Recommended after resolving the locator:
-    # checked_at: "<ISO-8601 timestamp>"
-    # Optional short excerpt; redact secrets and sensitive values:
-    # excerpt: "<redacted excerpt>"
-    # Optional derived-tool provenance; include only when actually used:
-    # analysis_tool: "<tool or provider name>"
-    # analysis_tool_version: "<exact version or revision>"
-    # analysis_artifact_ref: "<artifact path + exact record locator>"
-    # analysis_configuration: "<relevant configuration or digest>"
+claim_id: <stable-claim-id>
+statement: "<one atomic statement>"
+scope_type: source # source | page | or a justified Profile-defined scope
+scope_id: <stable-source-or-scope-id>
+status: verified # verified | inferred | unknown | stale | contradicted
+evidence_refs:
+  - evidence_id: <evidence-id>
+    relation: supports # supports | contradicts | qualifies
+# Required for inferred claims:
+# reasoning: "<explicit reasoning chain>"
+# assumptions: []
+# Add only when material:
+# limitations: "<scope / confidence limitation>"
+# last_verified_at: "<ISO-8601 timestamp>"
 ```
 
-## Conditional rules
+## Rules
 
-- A non-Unknown Claim must have one or more Evidence references.
+- A non-Unknown Claim must reference one or more Evidence records.
 - An Unknown Claim may have no Evidence only when its missing evidence / unresolved question is stated.
 - An inferred Claim must include reasoning; include assumptions when they affect the conclusion.
-- Add analyzer provenance only when an analyzer actually supplied the observation. Keep the original source path and locator distinct from the derived artifact locator.
-- Never invent values to fill the template.
-
-## Review questions
-
-- Is the statement atomic and scoped?
-- Does every material claim link to evidence?
-- Does the evidence prove the exact statement and relationship type?
-- Is the commit pinned and locator resolvable?
-- Is configuration or variant scope justified?
-- Are inference, assumptions, limitations, and unknowns explicit?
+- `scope_type` is open: use `source`, `page`, or a justified Profile-defined scope. Existing Code Profile Claims using `repository` remain valid in both legacy and migrated workspaces; migration does not rename Claim scope values.
+- Keep Claim IDs stable when wording is refined. Create a new ID only when the underlying fact or scope changes materially.
+- Evidence records are defined separately in [Evidence Record Template](evidence-template.md).

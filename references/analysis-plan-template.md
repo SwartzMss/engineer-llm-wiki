@@ -5,13 +5,13 @@ Use one compact Analysis Plan per Ingest run. It is the task registry, run summa
 ## Metadata
 
 - Change ID:
-- Repository IDs / pinned commits:
+- Source IDs / immutable Revision IDs:
 
 ## Task registry
 
-Create only tasks needed for the requested repository scope. A general first-pass Ingest normally uses one repository-understanding task; split only for independent concerns or when scope is too large.
+Create only tasks needed for the requested source and Profile scope. A general first-pass Code Ingest normally uses one repository-understanding task; split only for independent concerns or when scope is too large.
 
-| Order | Task ID | Repository IDs / pinned commits | Objective | Source areas | Depends on | Acceptance criteria | Status | Output refs / next action |
+| Order | Task ID | Source IDs / immutable Revision IDs | Objective | Source areas | Depends on | Acceptance criteria | Status | Output refs / next action |
 |---|---|---|---|---|---|---|---|---|
 
 Task status: pending / in_progress / complete / partial / blocked.
@@ -26,12 +26,12 @@ Task status: pending / in_progress / complete / partial / blocked.
 
 ### Gaps and next actions
 
-| Repository / Task | Gap or blocker | Impact | Next action |
+| Source / Task | Gap or blocker | Impact | Next action |
 |---|---|---|---|
 
 ### Proposed next action
 
-Keep concise. Derive task counts from the registry. The Analysis Plan owns task definitions, statuses, gaps, and continuation actions. The Source Manifest owns repository identity and pinned revisions; canonical pages and Claim/Evidence records own findings; the Lint Report owns deterministic gate results.
+Keep concise. Derive task counts from the registry. The Analysis Plan owns task definitions, statuses, gaps, and continuation actions. The Source Manifest owns Source identity and immutable revisions; canonical pages and Claim/Evidence records own findings; the Lint Report owns deterministic gate results.
 
 ## Rules
 
