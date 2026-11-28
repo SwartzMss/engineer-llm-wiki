@@ -76,7 +76,7 @@ Use one overall run outcome, stored separately from Change Set status:
 - `PASS`: all required in-scope work and checks completed with no blocking findings.
 - `PARTIAL`: some independent scopes or optional checks could not complete; limitations are explicit.
 - `BLOCKED`: a required prerequisite or quality gate prevents safe continuation. The Change Set retains its current canonical status; for a blocked AI Review phase after deterministic Lint this is `pending_llm_review`.
-- `FAIL`: a required deterministic check found a violation that has not been corrected.
+- `FAIL`: a required deterministic check found an unresolved violation, or the AI Review phase returned REVISE / REJECT for the candidate.
 
 `BLOCKED` is not a Change Set status, Review execution status, or AI Review decision. A PARTIAL or BLOCKED run cannot create accepted Wiki knowledge. An unavailable optional analysis tool alone does not make otherwise complete source understanding fail.
 
