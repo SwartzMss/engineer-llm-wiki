@@ -4,7 +4,7 @@
 
 项目的目标不是把所有来源压进同一种领域模型，而是统一知识生产流程和证据治理方式，同时允许不同来源类型、不同工程知识领域保留各自需要的结构。
 
-> **当前实现状态：** 项目已具备代码仓库（Git Repository）工作流。独立文档来源（如 DOCX、PDF、PPTX）及 Spec / Design Profile 目前处于架构设计阶段，尚未作为可执行能力交付。本文描述的是统一架构目标，不代表文档解析能力已经实现。
+> **当前实现状态：** 项目已具备代码仓库（Git Repository）工作流。非 Git 来源的接入能力及 Spec / Design Profile 目前处于架构设计阶段，尚未作为可执行能力交付。本文描述的是统一架构目标，不代表已经具备通用外部来源接入能力。
 
 ## 架构概览
 
@@ -15,9 +15,9 @@
 3. **Knowledge Profiles**：负责定义某类工程问题应该关注什么、如何解释知识以及何时需要领域概念。Profile 不负责解析文件格式，也不绑定某个解析器。
 
 ```text
-Code Repository ──> Code Adapter ───────┐
-DOCX / PDF / PPTX ─> Document Adapter ──┤
-Other Sources ────> Other Adapters ─────┤
+Code Repository ──> Git Adapter ─────────────┐
+Files / Documents / Media ─> Source Adapters ─┤
+Connected / Structured Sources ─> Adapters ──┤
                                         v
 Question / Task ──> Knowledge Profile -> Ingest
                                         |
@@ -39,7 +39,7 @@ Question / Task ──> Knowledge Profile -> Ingest
 
 ## 核心原则
 
-- **Source-neutral Core**：Core 不绑定 Git、DOCX、PDF 或某一种解析工具；来源身份、版本和定位由 Adapter 提供。
+- **Source-neutral Core**：Core 不绑定 Git、任何特定文件格式或某一种解析工具；来源身份、版本和定位由 Adapter 提供。
 - **问题驱动**：从用户问题、工程目标和来源中发现关键问题。先建立整体理解，再按需深入，不机械穷举文件、实体或字段。
 - **轻量知识模型**：共享 Page、Claim、Evidence、Source Manifest、Page-Source Map 和 Change Set。领域实体与字段按任务需要创建，不预设庞大的 Universal Schema。
 - **证据优先**：重要结论必须关联到精确来源版本和可复核的 locator；明确区分事实、推断、未知、过期和冲突。
@@ -75,9 +75,9 @@ Update : 识别来源变化，更新受影响知识并进入相同质量门禁
 |---|---|---|
 | Git Repository Adapter | <strong>已实现</strong> | 当前代码仓库 Init / Ingest / Query / Update / Lint 工作流 |
 | Code Knowledge Profile | <strong>已实现</strong> | Repository-first 的代码理解，其他代码实体按需创建 |
-| External Document Adapter | 设计阶段 | DOCX / PDF / PPTX 等独立来源尚未接入运行时 |
+| Non-Git Source Adapters | 设计阶段 | 外部文件、文档、媒体及其他非 Git 来源尚未接入运行时 |
 | Spec / Design Profile | 设计阶段 | Requirement、Design、Constraint、Diagram 等按需提取 |
-| Cross-source synthesis | 架构已定义 | 未来由同一次 Ingest 任务组合不同 Adapter 和 Profile；当前不代表已具备外部文档接入能力 |
+| Cross-source synthesis | 架构已定义 | 未来由同一次 Ingest 任务组合不同 Adapter 和 Profile；当前不代表已具备非 Git 来源接入能力 |
 
 当前代码工作流的存储结构仍然以 Repository、Git Commit 和代码 locator 为基础。通用 Source Manifest、Evidence locator 和 Source Map 的存储迁移将在后续阶段单独完成；本次架构定义不会假装已有通用 Schema。
 
@@ -114,7 +114,7 @@ Wiki 目录：<wiki-path>
 | `code-wiki-update` | 增量更新或按请求保存知识 |
 | `code-wiki-lint` | 完整质量检查：确定性结构 / 来源检查 + 同上下文 AI Review |
 
-子 Skill 暂时保留现有名称，避免在架构基线阶段引入无必要的路径迁移。待文档 Adapter 和统一运行时落地后，再评估是否统一命名。
+子 Skill 暂时保留现有名称，避免在架构基线阶段引入无必要的路径迁移。待非 Git Source Adapter 和统一运行时落地后，再评估是否统一命名。
 
 完整的调用方式、可复制示例、分析范围控制和常见问题见 [Skill 使用指南](docs/skill-usage-guide.md)。
 
@@ -127,14 +127,14 @@ Wiki 目录：<wiki-path>
 - 保留未知项、证据冲突、解析警告和分析范围限制。
 - 不覆盖人工修改；遇到无法安全合并的冲突先停止并报告。
 - 不通过统一 Lint（包含 AI Review）、人工批准和显式授权，不发布候选知识。
-- 原始文档及其二进制资产不默认复制到 Wiki 仓库；遵守来源权限、保密和存储策略。
+- 原始来源及其二进制资产不默认复制到 Wiki 仓库；遵守来源权限、保密和存储策略。
 
 ## 路线
 
 1. **架构统一**：定义 Wiki Core、Source Adapter、Knowledge Profile 的边界。（本阶段）
 2. **来源模型泛化**：将当前 Repository / Commit / Path 模型演进为通用 Source / Revision / Locator，并保持旧 Wiki 兼容。
-3. **文档来源 POC**：用真实 DOCX 及其中的表格、图片和 UML 验证解析、定位、证据和增量更新；解析器保持可替换。
-4. **Profile 迁移与联合验证**：迁移 Spec / Design 知识模型，在同一 Wiki 中验证代码与文档联合分析。
+3. **非 Git 来源 POC**：根据真实使用场景选择代表性来源，验证接入、版本绑定、内容提取、证据定位和增量更新；本阶段不预设文件格式白名单或首选解析器。
+4. **Profile 迁移与联合验证**：迁移 Spec / Design 知识模型，在同一 Wiki 中验证代码与其他来源的联合分析。
 5. **归档独立 Spec 仓库**：确认迁移完整后再归档旧仓库，保留历史和迁移说明。
 
 本项目参考 [Karpathy 的 LLM Wiki 思路](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)，并将其与工程来源追溯、版本管理、质量门禁和增量维护结合。
