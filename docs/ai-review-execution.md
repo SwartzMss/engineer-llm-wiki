@@ -2,7 +2,7 @@
 
 ## 1. Policy
 
-Code LLM Wiki has one user-facing quality-check entry point: skills/code-wiki-lint/SKILL.md.
+Engineering LLM Wiki has one shared user-facing quality-check entry point: skills/wiki-lint/SKILL.md.
 
 That Skill runs two ordered internal phases:
 1. Deterministic structural/provenance Lint.
@@ -16,8 +16,8 @@ AI Review is not a separately invoked Skill and does not produce a separate repo
 
 ## 2. Roles
 
-- **code-wiki-lint Skill / current Agent**: runs deterministic checks, then performs AI Review, consolidates both results into one report, and returns findings to the generation/update workflow.
-- **Generation / Update workflow**: fixes REVISE findings in a new candidate and reruns the complete Lint Skill.
+- **wiki-lint Skill / current Agent**: runs deterministic checks, then performs AI Review, consolidates both results into one report, and returns findings to the generation/update workflow.
+- **Generation / Update workflow**: fixes REVISE findings in a new candidate and reruns the complete wiki-lint Skill.
 - **Human reviewer**: examines the candidate diff and unified Lint Report, then makes the approval decision.
 
 The same Agent may switch to a critical review stance and re-open cited source evidence, but MUST NOT claim that this creates a fresh context or independent verification.
@@ -26,7 +26,7 @@ The same Agent may switch to a critical review stance and re-open cited source e
 
 For a candidate-producing workflow (Ingest or Update), unless the user explicitly requests a narrower stage boundary:
 
-1. Invoke skills/code-wiki-lint/SKILL.md once for the candidate.
+1. Invoke skills/wiki-lint/SKILL.md once for the candidate.
 2. Run the required deterministic Lint scope and verify the exact snapshot binding.
 3. If deterministic Lint is FAIL, fix blocking findings in the generation/update workflow and rerun the complete Lint Skill. Do not run AI Review on a candidate that has not passed deterministic validation.
 4. If deterministic Lint is PARTIAL or a required check is NOT RUN, disclose the limitation; do not claim overall PASS or proceed to human approval.
@@ -43,7 +43,7 @@ A user may explicitly request deterministic-only Lint for diagnostics. In that c
 
 ## 4. Review scope and evidence
 
-Review the changed candidate and its relevant dependencies:
+Review the changed candidate and its relevant dependencies against the selected Profile IDs recorded in the Analysis Plan (Ingest) or Update Report (Update), checking that the Change Set's affected Source / page scope is consistent:
 
 - Material Claims and their exact source Evidence.
 - Source identity and immutable Revision IDs.
@@ -63,6 +63,7 @@ The single Lint Report MUST record:
 - Snapshot binding reference and expected digest.
 - Candidate Wiki commit or exact diff digest and base commit.
 - Source Manifest version/digest and relevant Source IDs / immutable Revision IDs.
+- Selected Profile IDs and the task / acceptance criteria reviewed, taken from the Analysis Plan (Ingest) or Update Report (Update).
 - Deterministic Lint result and each required check result.
 - AI Review execution status and decision.
 - Review mode: same_context_self_review.

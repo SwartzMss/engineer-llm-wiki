@@ -12,7 +12,7 @@ This is a synthesis lens over evidence already obtained through the relevant Sou
 
 ## Current execution status
 
-This Profile is documented guidance. The current Code Ingest can perform bounded synthesis across selected Git repositories when the task requires it, but the repository does not yet provide an executable cross-profile workflow that combines independent Spec / Design and Code Profile runs or non-Git Sources. Do not claim that this broader capability is implemented.
+The shared `skills/wiki-ingest/SKILL.md` can apply this Profile inside a bounded task when the objective requires synthesis across selected Sources or domain Profiles. `skills/wiki-lint/SKILL.md` reviews the declared combined scope. Current Source Adapter support is limited to Git-backed Sources, and every participating source unit must be readable and locatable at its pinned revision. Non-Git Source support is not implemented; Query and Update remain Code-specific.
 
 ## When to apply
 

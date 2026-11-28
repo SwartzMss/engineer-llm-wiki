@@ -3,7 +3,7 @@
 ## 1. Approval policy
 
 No generated Wiki content becomes accepted knowledge until it passes:
-1. the unified code-wiki-lint quality gate, which runs deterministic checks followed by same-context AI Review;
+1. the unified wiki-lint quality gate, which runs deterministic checks followed by same-context AI Review;
 2. human Review and approval of the exact candidate snapshot;
 3. explicit publication authorization/action.
 
@@ -35,7 +35,7 @@ A critical finding in factual correctness or evidence traceability blocks PASS r
 
 ## 5. Unified Lint gate
 
-The user-facing Lint gate is one invocation of code-wiki-lint. It contains two ordered internal phases: deterministic structural/provenance checks and AI Review. It checks:
+The user-facing Lint gate is one invocation of wiki-lint. It contains two ordered internal phases: deterministic structural/provenance checks and AI Review. It checks:
 - required files, metadata, stable IDs, and schema;
 - Source Manifest and exact immutable revisions;
 - Source identity, revisions, and declared scope;
@@ -52,7 +52,7 @@ Before any gate that relies on a frozen snapshot, validate the binding under doc
 
 ## 6. AI Review phase inside Lint
 
-After deterministic Lint PASS, code-wiki-lint MUST perform AI Review automatically in the current Agent context. The Agent must re-open the candidate and pinned source evidence rather than relying on generation conclusions.
+After deterministic Lint PASS, wiki-lint MUST perform AI Review automatically in the current Agent context. The Agent must re-open the candidate and pinned source evidence rather than relying on generation conclusions.
 
 No Subagent or second conversation is required. This is same-context self-review, not independent verification; the unified Lint Report must disclose this limitation. If the phase is not performed or its result is invalid, record execution as NOT_RUN / INVALID and do not proceed to human approval.
 

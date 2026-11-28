@@ -1,4 +1,4 @@
-> **Scope:** The executable Skills currently implement the Git Source Adapter and Code Knowledge Profile. Every Wiki workspace uses the single source-neutral storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2.
+> **Scope:** The shared Ingest / Lint Skills support the `code`, `spec-design`, and `architecture-synthesis` Profiles over readable, locatable Git-backed Sources. The current Adapter remains Git; Query / Update are still Code-specific. Every Wiki workspace uses the single source-neutral storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2.
 
 # Skill Contracts
 
@@ -24,19 +24,19 @@ Every independently invokable Skill MUST:
 
 Optional entity types are not mandatory deliverables. No Skill may require an optional entity type unless the task explicitly needs it and source evidence supports it.
 
-Adapter operation names are logical responsibilities, not a required API or runtime. The current Skills realize them through the available host capabilities; the executable implementation boundary remains Git Adapter + Code Knowledge Profile until additional Adapters and Profiles are implemented.
+Adapter operation names are logical responsibilities, not a required API or runtime. The shared Ingest / Lint Skills realize Adapter operations through available host capabilities and load the selected Profile guidance. The current source boundary remains Git Adapter; Query / Update remain Code-specific, and external non-Git Sources are not executable.
 
 ## 2. Skill contract matrix
 
 | Skill | Required inputs | Primary outputs | Mutation boundary |
 |---|---|---|---|
-| init | Supported Source(s), Wiki destination, Adapter access and revision information | Source Manifest, selected revision inventory, lightweight discovery snapshot, Wiki skeleton, Init Report | Authorized Wiki inventory artifacts only |
-| ingest | Manifest, selected Source IDs / revisions or bounded scope, selected Profile IDs, applicable instructions, existing Wiki | Analysis Plan, Profile-appropriate knowledge pages, bounded cross-source synthesis, Claims / Evidence, Page-Source Map | Candidate Wiki only |
-| query | User question, accepted Wiki, source access when available | Evidence-backed answer with uncertainty and source references | Read-only by default |
-| update | Manifest, Page-Source Map, source revision changes or requested capture | Adapter-derived impact assessment, proposed Wiki diff, Update Report | Candidate Wiki only |
-| lint | Candidate Wiki, Manifest, Change Set, Claims / Evidence, Page-Source Map, source access | One Lint Report containing deterministic checks and same-context AI Review | Read-only |
+| init | Currently supported Git Source(s), Wiki destination, Adapter access and revision information | Source Manifest, selected revision inventory, lightweight discovery snapshot, Wiki skeleton, Init Report | Authorized Wiki inventory artifacts only |
+| wiki-ingest | Manifest, selected Source IDs / revisions or bounded scope, selected Profile IDs, applicable instructions, existing Wiki | Analysis Plan, Profile-appropriate knowledge pages, bounded cross-Source / cross-Profile synthesis, Claims / Evidence, Page-Source Map | Candidate Wiki only |
+| query | User question, accepted Wiki, source access when available | Evidence-backed answer with uncertainty and source references; currently Code Profile-specific | Read-only by default |
+| update | Manifest, Page-Source Map, source revision changes or requested capture; currently Code Profile-specific | Adapter-derived impact assessment, proposed Wiki diff, Update Report | Candidate Wiki only |
+| wiki-lint | Candidate Wiki, Manifest, Change Set, Claims / Evidence, Page-Source Map, declared Profile scope and source access | One Lint Report containing deterministic checks and same-context AI Review | Read-only |
 
-The table describes the shared contract. Current executable source support is limited to the Git Adapter and Code Knowledge Profile.
+The table describes the shared contract. Current executable Source support is limited to the Git Adapter. Shared Ingest / Lint can apply all three documented Profiles when the selected Git-backed source units are readable and locatable; Query / Update remain Code-specific.
 
 ## 3. Canonical storage contract
 
@@ -67,4 +67,4 @@ The Source Manifest records logical Source identities and immutable revisions. I
 
 ## 6. Execution boundary
 
-Respect user-requested stop boundaries. Candidate-only output remains unpublished. The code-wiki-lint Skill runs deterministic checks and, after deterministic PASS, performs the AI Review phase automatically in the same Agent context. No separate Review Skill, Subagent, second conversation, separate model invocation, or context isolation is required. If the AI Review phase is not performed or is invalid, record NOT_RUN / INVALID in the unified Lint Report and block progression.
+Respect user-requested stop boundaries. Candidate-only output remains unpublished. The wiki-lint Skill runs deterministic checks and, after deterministic PASS, performs the AI Review phase automatically in the same Agent context. No separate Review Skill, Subagent, second conversation, separate model invocation, or context isolation is required. If the AI Review phase is not performed or is invalid, record NOT_RUN / INVALID in the unified Lint Report and block progression.

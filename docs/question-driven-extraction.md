@@ -13,7 +13,7 @@ This contract is local to one task. It is not a new global entity schema and doe
 1. **Interpret the question.** Identify the engineering concern and what a useful, verifiable answer must contain.
 2. **Resolve scope.** Identify the relevant Sources, immutable revisions, and existing Wiki pages. Add other Sources or knowledge perspectives only when the question requires them.
 3. **Derive task fields.** Select only the attributes and relationships required to answer the question.
-4. **Inspect sources.** Search first, then read bounded source ranges, configuration, tests, and counterpart implementations as needed.
+4. **Inspect sources.** Use Adapter search / discovery when available, then read the smallest relevant original source units and their context. Depending on the task, these may include sections, tables, diagrams, code, configuration, tests, or other supported structures.
 5. **Record findings.** Create atomic Claims and exact Evidence. Mark inference, unknowns, conflicts, and limits explicitly.
 6. **Answer or persist.** A normal Query returns a source-grounded answer without modifying the Wiki. Ingest / authorized Update writes durable candidate knowledge through the existing quality gates.
 7. **Reassess reuse.** If the same structured information is repeatedly needed, consider proposing a reusable Schema Extension.
@@ -25,10 +25,10 @@ Create this contract inside an Analysis Task when the task needs multiple attrib
 | Item | Meaning |
 |---|---|
 | Question / objective | The exact engineering question being answered |
-| Scope | Repository, source revision, and allowed paths; optional entities only when relevant |
+| Scope | Source IDs, immutable revisions, and allowed source-native scope / locators; Profile-specific concepts only when relevant |
 | Required fields | Only attributes needed to answer this question |
 | Field semantics | Meaning, expected value type / unit, and acceptable values when relevant |
-| Evidence rule | What source or test evidence is needed to support each field |
+| Evidence rule | What source or validation evidence is needed to support each field |
 | Relationships | Only endpoints and relation types that must be checked |
 | Exclusions | Similar-looking concerns that are explicitly out of scope |
 | Acceptance criteria | Observable conditions that make this task complete |
@@ -49,10 +49,10 @@ A field marked required in this contract is required **for this task only**. If 
 
 ## 4. How to persist task-specific findings
 
-- Prefer extending the most relevant repository or module page.
+- Prefer extending the most relevant existing page within the selected Profile's knowledge organization.
 - Use ordinary prose, tables, or a small structured block for one-off attributes. Do not create a new global entity or canonical field for every question.
 - Use Claims for material factual statements and Evidence for exact source provenance.
-- Create an Interface, Workflow, Module, Code Relation, Diagram, Configuration Variant, or Architecture Decision structure only when its reuse, scope, or downstream consumers justify it.
+- Create Profile-specific concepts, relations, or page structures only when their reuse, scope, or downstream consumers justify them.
 - Do not create empty pages, empty sections, null-valued placeholders, or exhaustive inventories merely because a template contains those headings.
 - Preserve unknowns and unresolved relationships. A field absent because it is irrelevant is not the same as a field that was investigated and found Unknown.
 
@@ -61,7 +61,7 @@ A field marked required in this contract is required **for this task only**. If 
 A task-local field may be proposed as a reusable Schema Extension only when all of the following are true:
 
 1. Its meaning and value type are stable and unambiguous.
-2. It recurs across multiple independent questions / repositories, or a real downstream consumer needs machine-readable consistency.
+2. It recurs across multiple independent questions / Sources, or a real downstream consumer needs machine-readable consistency.
 3. It can be extracted and verified reproducibly from source evidence.
 4. Its absence, unknown state, profile scope, and versioning behavior are defined.
 5. The extension adds value beyond a Claim, a page section, or an existing relation.

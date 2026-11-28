@@ -2,11 +2,11 @@
 
 ## 1. Responsibility boundary
 
-The quality gates have different responsibilities. The single code-wiki-lint invocation contains deterministic checks and a same-context AI Review phase; this is a self-review, not independent verification:
+The quality gates have different responsibilities. The single wiki-lint invocation contains deterministic checks and a same-context AI Review phase; this is a self-review, not independent verification:
 
 | Gate | Owner | Responsibility | Can approve publication? |
 |---|---|---|---|
-| Unified Lint | code-wiki-lint / current Agent | Deterministic structure/provenance checks plus AI semantic review | No |
+| Unified Lint | wiki-lint / current Agent | Deterministic structure/provenance checks plus AI semantic review | No |
 | Human Review | Authorized human reviewer | Judge engineering correctness, usefulness, unresolved risk, and exact proposed diff | Yes, for the reviewed snapshot |
 
 An AI Review PASS recorded inside the unified Lint Report is not a human approval. A human approval does not excuse missing required evidence or a skipped AI Review phase. The current Agent must complete the phase and disclose that it shares context with generation. If it is not performed, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED; do not present the candidate for human approval.

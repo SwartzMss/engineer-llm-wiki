@@ -12,7 +12,7 @@ This Profile is source-format-neutral. It can interpret any source that an avail
 
 ## Current execution status
 
-This Profile is documented guidance, not an executable workflow in the current repository. The current child Skills execute the Code Knowledge Profile only. Do not claim that selecting this file alone enables a Spec / Design run. A compatible Ingest route and the required source access / locator capabilities must exist first.
+The shared `skills/wiki-ingest/SKILL.md` can execute this Profile, and `skills/wiki-lint/SKILL.md` can review its declared scope. Current source access is limited to the Git Adapter. A selected source unit is in scope only when the host can actually read it and the Adapter can create and reopen its locator at the pinned revision. This does not guarantee support for every binary, embedded, or structured format. Query and Update routes remain Code-specific.
 
 ## When to apply
 
