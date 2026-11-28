@@ -24,14 +24,14 @@ Build and maintain a source-grounded Engineering Wiki. Keep the workflow Skill-f
 
 ## Current implementation boundary
 
-The target architecture is source-neutral, but the current executable workflow is not yet fully generalized:
+The workflow Skills are Profile-driven, but source access is not yet fully generalized:
 
 - The **Git Source Adapter** is the only currently executable Source Adapter. External non-Git Sources do not yet have an executable Adapter.
 - The shared **`wiki-ingest`** Skill applies the `code`, `spec-design`, and `architecture-synthesis` Profiles to Git-backed Sources when the host can read the required source units and the Adapter can provide reproducible locators. It does not guarantee that every binary, embedded, or structured asset is readable.
 - The **`wiki-lint`** Skill loads Profile IDs from the Analysis Plan (Ingest) or Update Report (Update), then validates them against the Change Set's affected Source / page scope.
-- **Query and Update** remain Code-specific through their existing `code-wiki-*` Skills. Spec / Design knowledge can be ingested and reviewed, but its dedicated Query / Update routes are not yet generalized.
+- **`wiki-query`** and **`wiki-update`** apply the selected Knowledge Profiles to supported Git-backed Sources. Query remains read-only by default; Update creates candidate changes and preserves each affected knowledge perspective.
 - Do not infer Profile from a Source's file type. A design-intent task uses `spec-design` even when its source is stored in a Git repository; an implementation task uses `code`.
-- Do not claim to have ingested an external non-Git Source until a corresponding Adapter and its validation path exist. If a selected source unit cannot be read or located, report the exact unsupported scope.
+- Do not claim to have processed an external non-Git Source until a corresponding Adapter and its validation path exist. If a selected source unit cannot be read or located, report the exact unsupported scope.
 
 All Wiki workspaces use one canonical storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2. Unsupported or mismatched schema generations are rejected; there is no legacy read mode or migration workflow.
 
@@ -67,11 +67,13 @@ Unless requested otherwise, generated Wiki pages, reports, query answers, and us
 For the current implementation:
 - Initialize a supported Git repository / Wiki pair: use `skills/code-wiki-init/SKILL.md`.
 - Ingest a supported Source scope using the smallest applicable Profile set: use `skills/wiki-ingest/SKILL.md`.
-- Answer a code / implementation engineering question: use `skills/code-wiki-query/SKILL.md`. Query is read-only by default and currently Code Profile-specific; Spec / Design Query is not yet generalized.
-- Refresh knowledge after repository changes or save a requested query result: use `skills/code-wiki-update/SKILL.md`.
+- Answer an engineering question across supported knowledge perspectives: use `skills/wiki-query/SKILL.md`. Query is read-only by default and selects the smallest applicable Profile set.
+- Refresh affected knowledge after Source changes or save an explicitly requested finding: use `skills/wiki-update/SKILL.md`. Update preserves the Profile scope of affected knowledge and creates a candidate change.
 - Run the complete candidate quality gate (deterministic checks + same-context AI semantic review): use `skills/wiki-lint/SKILL.md`.
 
-If the task requires a non-Git Source, report that its Adapter is not implemented. If Query / Update is requested for a non-Code Profile, report that those routes remain Code-specific. Do not silently substitute the Code Profile or pretend that the Git Adapter can inspect an unsupported source unit.
+The legacy `code-wiki-ingest`, `code-wiki-query`, `code-wiki-update`, and `code-wiki-lint` paths remain compatibility entry points that delegate to the shared Skills. Use the generic paths for new workflows; `code-wiki-init` remains the current Init entry point.
+
+If the task requires a non-Git Source, report that its Adapter is not implemented. Do not silently substitute the Code Profile or pretend that the Git Adapter can inspect an unsupported source unit.
 
 ## Required quality workflow
 

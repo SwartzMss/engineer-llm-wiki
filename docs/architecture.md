@@ -144,11 +144,11 @@ Each Profile has its own reusable instruction document under `profiles/`. The sh
 
 | Profile ID | Guidance | Primary concern | Current status |
 |---|---|---|---|
-| `code` | [Code Knowledge Profile](../profiles/code.md) | What software does and how important paths are implemented | Executable through shared Ingest / Lint and Code-specific Query / Update with Git Adapter |
-| `spec-design` | [Spec / Design Knowledge Profile](../profiles/spec-design.md) | What a system is required or intended to do and under which constraints | Executable through shared Ingest / Lint when Git-backed source units are readable and locatable; Query / Update remain Code-specific |
-| `architecture-synthesis` | [Architecture Synthesis Profile](../profiles/architecture-synthesis.md) | How evidence from different sources and perspectives relates | Executable within shared Ingest / Lint for supported Git-backed Sources and selected domain Profiles |
+| `code` | [Code Knowledge Profile](../profiles/code.md) | What software does and how important paths are implemented | Executable through shared Ingest / Query / Update / Lint with Git Adapter |
+| `spec-design` | [Spec / Design Knowledge Profile](../profiles/spec-design.md) | What a system is required or intended to do and under which constraints | Executable through shared Ingest / Query / Update / Lint when Git-backed source units are readable and locatable |
+| `architecture-synthesis` | [Architecture Synthesis Profile](../profiles/architecture-synthesis.md) | How evidence from different sources and perspectives relates | Executable within shared Ingest / Query / Update / Lint for supported Git-backed Sources and selected domain Profiles |
 
-A Profile document is a reasoning instruction, not a parser, schema, or source Adapter. The shared Ingest and Lint Skills load the selected Profile set based on the knowledge objective. Source type does not select the Profile, and Profile selection does not provide missing Adapter capability. Query and Update remain Code-specific at present.
+A Profile document is a reasoning instruction, not a parser, schema, or source Adapter. The shared Ingest / Query / Update / Lint Skills load the selected Profile set based on the knowledge objective or affected knowledge scope. Source type does not select the Profile, and Profile selection does not provide missing Adapter capability.
 
 Profiles share the same Core Claim / Evidence and lifecycle model. They do not create separate Wiki engines, manifests, review systems, or publication workflows.
 
@@ -230,16 +230,16 @@ The architecture does not require:
 
 ## 10. Current implementation boundary
 
-This architecture defines one canonical source-neutral storage contract. The shared Ingest / Lint routes now execute the documented Profiles over readable, locatable Git-backed Sources; non-Git Source Adapters and generalized Query / Update routes remain unimplemented.
+This architecture defines one canonical source-neutral storage contract. The shared Ingest / Query / Update / Lint routes execute the documented Profiles over readable, locatable Git-backed Sources; non-Git Source Adapters remain unimplemented.
 
 | Area | Current state |
 |---|---|
 | Wiki Core lifecycle and quality governance | Implemented for the current Git-backed workflow |
 | Source-neutral Source Manifest v4 / Evidence v2 / Page-Source Map v2 | Implemented as the only supported storage generation |
 | Git Source Adapter | Implemented |
-| Code Knowledge Profile | Implemented through shared Ingest / Lint and Code-specific Query / Update; Git Adapter is the only executable source path |
-| Spec / Design Profile | Executable through shared Ingest / Lint for Git-backed source units the host can read and locate; Query / Update remain Code-specific |
-| Architecture Synthesis Profile | Executable inside shared Ingest / Lint for supported Git-backed Sources and selected domain Profiles |
+| Code Knowledge Profile | Implemented through shared Ingest / Query / Update / Lint; Git Adapter is the only executable source path |
+| Spec / Design Profile | Executable through shared Ingest / Query / Update / Lint for Git-backed source units the host can read and locate |
+| Architecture Synthesis Profile | Executable inside shared Ingest / Query / Update / Lint for supported Git-backed Sources and selected domain Profiles |
 | Independent non-Git Source Adapters | Not implemented |
 | Cross-source Ingest involving non-Git sources | Not implemented |
 
@@ -250,4 +250,4 @@ Implementation roadmap:
 3. **Add external document support when justified by real use cases** — implement a format-agnostic Document Source Adapter and decide whether to extend the Spec / Design Profile or add a broader Engineering Document Profile. Do not preselect a file-format allowlist or parser before representative sources are available.
 4. **Validate code + design understanding** — use the shared Ingest with `code`, `spec-design`, and `architecture-synthesis` over code and design materials tracked in Git, keeping design intent and observed implementation as distinct evidence perspectives. Extend the same workflow to independent document Sources only after a non-Git Adapter is implemented.
 
-This is a capability sequence, not a commitment to migrate or retire a separate Spec repository. The current Source Adapter is still Git only; independent non-Git document ingestion and non-Code Query / Update remain unavailable.
+This is a capability sequence, not a commitment to migrate or retire a separate Spec repository. The current Source Adapter is still Git only; independent non-Git document ingestion remains unavailable.

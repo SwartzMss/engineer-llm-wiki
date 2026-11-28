@@ -50,7 +50,7 @@ This policy intentionally allows an unlogged read-only query. It does not promis
 
 ## 5. Query-to-knowledge capture
 
-Query answers first. If the user requests saving, documenting, or updating the Wiki, route that authorized scope to the query-capture mode of `code-wiki-update`. Existing authorization persists; do not ask for the same permission again. Otherwise keep the answer read-only and, when useful, identify a concrete page that could be improved without creating a draft file.
+Query answers first. If the user requests saving, documenting, or updating the Wiki, route that authorized scope to the query-capture mode of `wiki-update`. Existing authorization persists; do not ask for the same permission again. Otherwise keep the answer read-only and, when useful, identify a concrete page that could be improved without creating a draft file.
 
 Capture proceeds as follows:
 1. Verify the accepted Wiki base, current source revisions, destination, and human edits. Use references/query-capture-template.md to record the question, bounded findings, source/Claim references, and intended page changes under a **new draft Change Set**.

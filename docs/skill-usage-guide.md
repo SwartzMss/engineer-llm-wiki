@@ -23,10 +23,10 @@
 | `llm-wiki`（根入口） | 识别任务、路由到具体 Skill、执行公共约束 | 默认入口；不确定选哪个 Skill 时 |
 | `code-wiki-init` | 初始化当前支持的 Git Source、版本和 Wiki 工作区 | 首次接入 Git 来源，或重新核对源码基线 |
 | `wiki-ingest` | 按知识目标选择 Source / Profile，生成证据驱动的 Wiki | 首次建立知识、理解代码、分析设计资料或跨来源问题 |
-| `code-wiki-query` | 检索已发布的 Code Profile 知识，必要时检查固定版本源码 | 日常代码工程问答；默认只读 |
-| `code-wiki-update` | 更新 Code Profile 知识或保存明确要求沉淀的查询结果 | 代码变更、接口变化、补充代码知识 |
+| `wiki-query` | 按问题选择 Profile，检索已发布知识并在必要时检查固定版本 Source | 日常工程问答；默认只读 |
+| `wiki-update` | 按受影响知识的 Profile 更新内容，或保存明确授权的查询结果 | Source 变化、知识修正、查询结果沉淀 |
 | `wiki-lint` | 对声明的 Source / Profile 范围执行确定性检查和同上下文 AI Review | 所有候选知识变更的默认质量门禁 |
-| `code-wiki-ingest` / `code-wiki-lint` | 兼容旧调用路径，分别委托给通用 Ingest / Lint | 兼容已有 Prompt / 工作流 |
+| `code-wiki-ingest` / `code-wiki-query` / `code-wiki-update` / `code-wiki-lint` | 兼容旧调用路径，委托给通用工作流 | 兼容已有 Prompt / 工作流 |
 
 根入口负责选择和协调流程。通常不需要用户逐个拼接子 Skill；显式调用子 Skill 主要用于阶段控制、专项执行和调试。
 
@@ -143,21 +143,32 @@ Profile：spec-design
 将有长期复用价值且有证据支持的内容更新到 Wiki。
 ```
 
-### 日常工程问答
+### 日常工程问答（Profile 自动选择）
 
 ```text
-使用 Query 回答：<engineering-question>
+请使用 skills/wiki-query/SKILL.md。
 
-优先检索已发布 Wiki。若 Wiki 证据不足，再检查对应固定 commit 的源码。
-区分已验证事实、推断、未知和冲突。保持只读，不修改 Wiki。
+问题：<engineering-question>
+
+根据问题选择最小的 Profile 集。优先检索已发布 Wiki；
+证据不足或我要求核验时，再通过对应 Adapter 检查固定版本 Source。
+区分设计意图、实际实现、测试结果、推断、未知和冲突。
+保持只读，不修改 Wiki。
 ```
 
-### 源码变化后更新
+例如：
+- “这个模块实际怎么工作？”通常选择 `code`。
+- “设计要求系统具备什么能力？”通常选择 `spec-design`。
+- “实现是否符合设计要求？”选择相关领域 Profile，并在确有跨视角比较时加入 `architecture-synthesis`。
+
+### Source 变化后更新
 
 ```text
-使用 Update 比较源码从 <old-commit> 到 <new-commit> 的变化。
+请使用 skills/wiki-update/SKILL.md。
 
-定位受影响的 Evidence、Claims 和 Wiki 页面，重新验证相关结论，
+比较 Source 从 <old-revision> 到 <new-revision> 的变化。
+根据 Page-Source Map 定位受影响的 Evidence、Claims 和 Wiki 页面，
+恢复这些知识原有的 Profile 视角，重新验证相关结论，
 保护人工修改，并生成候选 Diff 和 Update Report。
 先不要批准或发布。
 ```
@@ -165,9 +176,11 @@ Profile：spec-design
 ### 将查询结果保存到 Wiki
 
 ```text
-这个问题的结论值得长期保留。请使用 Update 的 Query Capture 模式，
-检查原始源码证据，选择合适的现有页面进行补充，
-生成候选变更并走正常 Lint（内部包含 AI Review）/ 人工审批流程。
+这个问题的结论值得长期保留。请使用 skills/wiki-update/SKILL.md 的 Query Capture 模式。
+
+根据本次问题选择适用的 Profile，检查原始 Source 证据，
+选择合适的现有页面进行补充，生成候选变更并走正常
+wiki-lint（内部包含 AI Review）和人工审批流程。
 不要直接把当前回答当成已验证知识。
 ```
 
