@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-11-28
+## Unreleased
 
 - Standardize the current quality workflow on same-context AI Review; remove active requirements for isolated Subagent review, fresh reviewer contexts, and second conversations. Human approval and explicit publication authorization remain separate.
 - Rename the Review execution contract and task template to AI Review terminology; align Skills, gates, escalation policy, report templates, and Wiki-local instructions.
@@ -8,8 +8,6 @@
 - Strengthen synthetic recovery validation with a separate Case B target and automated checks that corrupted bindings are rejected without changing its registry or target.
 - Clarify that publication recovery is a file/Git retry contract, not a runtime or an additional service.
 
-
-## Unreleased
 
 - Remove obsolete synthetic examples, including the retired Code Analysis Snapshot; move recovery validation documentation under `tests/` beside its fixture generator.
 
