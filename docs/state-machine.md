@@ -201,7 +201,7 @@ Each approval record MUST bind:
 - Source Manifest version/digest;
 - relevant source repository IDs and full commit SHAs;
 - Lint report ID/digest;
-- independent Review report ID/digest;
+- AI Review report ID/digest;
 - human decision, reviewer, timestamp, and rationale.
 
 Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page scope, relevant source revision, relevant manifest mapping, review report, or impact set changes. An unrelated source repository update need not invalidate approval if the approved scope's source snapshot and dependencies are demonstrably unchanged. Record that impact assessment; when uncertain, invalidate conservatively.
@@ -210,7 +210,7 @@ Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page
 
 After a change request or stale approval:
 - rerun Lint over the complete candidate Wiki structure and all affected references;
-- rerun independent Review over changed claims/pages plus dependent pages, interfaces, workflows, and System relationships;
+- rerun AI Review over changed claims/pages plus dependent pages, interfaces, workflows, and System relationships;
 - include prior findings and their disposition;
 - obtain a new human decision for the new exact snapshot.
 
