@@ -18,7 +18,7 @@
 Init（确认仓库、版本与 Wiki 工作区）
   -> Ingest（理解仓库并生成第一版知识）
   -> Lint
-  -> Independent Review
+  -> AI Review
   -> Human Approval
   -> Explicit Publication
 ```
@@ -97,7 +97,7 @@ wiki/
 默认候选变更按以下顺序处理：
 
 1. **Lint**：检查结构、Schema、引用、源码版本和证据映射。
-2. **Independent Review**：Lint PASS 后，由主 Agent 自动委托AI Reviewer。
+2. **AI Review**：Lint PASS 后，由当前 Agent 在同一上下文执行 Review。
 3. **Human Approval**：人工检查候选差异和审核报告，决定是否批准。
 4. **Explicit Publication**：只有获得明确授权后，才发布 Wiki 变更。
 
