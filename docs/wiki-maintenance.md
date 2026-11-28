@@ -8,7 +8,7 @@ It adapts [Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf
 
 ## 2. Wiki-local entry point
 
-Init creates `AGENTS.md` at the **destination Wiki repository root** using references/wiki-agents-template.md. Preserve existing instructions: add or update a clearly delimited Engineering LLM Wiki section, propose the diff, and report conflicting instructions rather than replacing the file. Do not edit source-repository instructions.
+Init creates `AGENTS.md` at the **destination Wiki repository root** using references/wiki-agents-template.md. Preserve existing instructions: add or update a clearly delimited Engineering LLM Wiki section using the existing managed-section delimiters, propose the diff, and report conflicting instructions rather than replacing the file. Do not edit source-repository instructions.
 
 The rendered entry point must contain:
 - the actual Wiki root, index, log, manifest, map, and change-record paths;

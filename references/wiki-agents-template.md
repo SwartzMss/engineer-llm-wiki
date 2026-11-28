@@ -1,6 +1,6 @@
 # Destination Wiki AGENTS.md Template
 
-Render this section in the destination Wiki repository's root `AGENTS.md`. Preserve text outside the managed section. Fill paths and package provenance from inspected inputs; render user-facing prose in Simplified Chinese by default. This is a template for the Wiki, not instructions to install into source repositories.
+Render this section in the destination Wiki repository's root `AGENTS.md`. Preserve text outside the managed section. Fill paths and package provenance from inspected inputs; render user-facing prose in Simplified Chinese by default. This is a template for the Wiki, not instructions to install into source repositories. Keep the existing `CODE_LLM_WIKI_START` / `CODE_LLM_WIKI_END` delimiters stable: they are managed-section identifiers used to update existing Wiki AGENTS.md files, not user-facing product names.
 
 ```markdown
 <!-- CODE_LLM_WIKI_START -->

@@ -142,7 +142,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-021: Use a minimal core Schema with question-driven extraction
 
-**Status:** Partially superseded by ADR-027 (repository-first core) and ADR-028 (retirement of the Code Analysis Snapshot)
+**Status:** Partially superseded by ADR-027 for Process-specific coverage and ADR-028 for retirement of the Code Analysis Snapshot; its Repository-first Core assumption was later superseded by ADR-032 and ADR-034.
 
 **Context:** The previous Schema catalogued many valid knowledge and workflow entities and supplied detailed templates. Although templates said to omit unsupported sections, the overall model could still be interpreted as a checklist that Init / Ingest should populate comprehensively. This encourages premature extraction, unnecessary fields, empty sections, and one-off schema growth before the actual engineering question is known.
 
