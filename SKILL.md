@@ -27,9 +27,9 @@ Build and maintain a source-grounded Engineering Wiki. Keep the workflow Skill-f
 The target architecture is source-neutral, but the current executable workflow is not yet fully generalized:
 
 - The **Git Repository Adapter** and **Code Knowledge Profile** are implemented through the existing `code-wiki-*` Skills.
-- Independent document sources such as DOCX, PDF, PPTX, and XLSX do not yet have an executable Adapter in this repository.
+- Non-Git sources do not yet have an executable Source Adapter in this repository. No file-format allowlist or preferred parser is defined at this stage.
 - The Spec / Design Profile is an architectural target, not an implemented runtime capability.
-- Documents tracked inside a selected Git repository may be inspected as repository files under the current Code workflow. This does not mean external documents have independent source identity, revision history, or document-native locators.
+- Files and other materials tracked inside a selected Git repository may be inspected as repository content under the current Code workflow. This does not mean external non-Git sources have independent source identity, revision history, or source-native locators.
 - Do not claim to have ingested an external document source through this workflow until a corresponding Adapter and its validation path exist.
 
 The existing child Skill names and code-specific storage contracts remain unchanged during this architecture-baseline step. Do not rename or migrate them as part of this change.
@@ -69,7 +69,7 @@ For the current implementation:
 - Refresh knowledge after repository changes or save a requested query result: use `skills/code-wiki-update/SKILL.md`.
 - Run the complete candidate quality gate (deterministic checks + same-context AI semantic review): use `skills/code-wiki-lint/SKILL.md`.
 
-If the task depends on an external document source that is not available as a file inside the selected Git repository, report that the Document Adapter is not yet implemented. Do not pretend the current Code Skills provide document-native ingestion or revision tracking.
+If the task depends on a non-Git source that is not available inside the selected Git repository, report that the corresponding Source Adapter is not yet implemented. Do not pretend the current Code Skills provide independent source ingestion or revision tracking.
 
 ## Required quality workflow
 

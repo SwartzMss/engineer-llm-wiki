@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-The Source Model defines the source-neutral identity and provenance boundary shared by Wiki Core. It allows different source families to participate in one Wiki without pretending that Git commits, Word files, PDF pages, and image assets have the same native structure.
+The Source Model defines the source-neutral identity and provenance boundary shared by Wiki Core. It allows different source families to participate in one Wiki without pretending that Git commits, file-based materials, rendered content, and media assets have the same native structure.
 
 This document defines the target architecture contract. It does **not** introduce a new machine-readable schema or claim that all Adapter implementations already exist. The current Code workflow continues to use its repository-specific storage contract until a separately reviewed migration is completed.
 
@@ -40,9 +40,8 @@ Every inspected source must resolve to an immutable revision before its content 
 | Source family | Revision identity | Important caveat |
 |---|---|---|
 | Git repository | Full commit SHA, scoped to repository identity | Branch and tag are descriptive references, not immutable identity |
-| DOCX / XLSX / PPTX | Digest of exact source bytes, plus declared version when available | Filename and document properties alone do not identify content |
-| PDF | Digest of exact source bytes, plus declared version when available | Page numbering can depend on rendering |
-| Image / diagram asset | Digest of exact asset bytes and parent-source relationship | Asset identity does not replace the parent document provenance |
+| File / document source | Immutable upstream revision or digest of exact source bytes, plus declared version when available | Filename, title, and descriptive metadata alone do not identify content |
+| Media / diagram asset | Digest of exact asset bytes and parent-source relationship | Asset identity does not replace the parent source provenance |
 | Other source | Adapter-defined immutable identifier with reproducible resolution | Must document its stability and limitations |
 
 A timestamp, branch name, URL, filename, title, or declared version alone is not an immutable revision. If the source bytes or revision cannot be obtained, record the source as inaccessible or unresolved; do not invent a revision.
@@ -80,7 +79,7 @@ sources:
   - id: SOURCE-DOC-001
     kind: document
     adapter: document
-    uri: controlled-reference/system-design.docx
+    uri: controlled-reference/system-design
     revisions:
       - id: REV-DOC-001
         digest: <sha256-of-exact-source-bytes>
@@ -116,15 +115,14 @@ Examples:
 | Source family | Useful locator elements |
 |---|---|
 | Git | Repository-relative path + line range, symbol, config key, or generated artifact reference |
-| DOCX | Package part, structural path, block ID within an extraction snapshot, heading path, table / row / cell, relationship ID, asset hash |
-| PDF | Page + text span or region; renderer and version when page layout is used |
-| Image / diagram | Asset ID / hash + region, bounding box, visible label, or element reference |
+| File / document source | Structural path, section / block ID within an extraction snapshot, table / row / cell, embedded asset reference, rendered page / region when applicable |
+| Media / diagram asset | Asset ID / hash + region, bounding box, visible label, or element reference |
 
 Rules:
 
 - A path without a pinned Git commit is insufficient.
-- A Word paragraph ID or parser block ID is stable only within the extraction snapshot unless continuity is independently established.
-- A PDF page number alone is insufficient when pagination can vary; retain the exact PDF revision and renderer metadata when rendered coordinates matter.
+- A format-specific paragraph or parser block ID is stable only within the extraction snapshot unless continuity is independently established.
+- A rendered page number alone is insufficient when pagination can vary; retain the exact source revision and rendering metadata when coordinates depend on rendering.
 - A locator must not claim more precision than the source or extraction process can support.
 - If a locator cannot be reopened, mark Evidence unverified / inaccessible rather than silently treating it as valid.
 
@@ -181,6 +179,6 @@ The next source-model migration must:
 3. Generalize Page-Source Map references and impact analysis.
 4. Provide compatibility / migration rules for existing repository-based Wiki workspaces.
 5. Update deterministic Lint and AI Review to validate both legacy Code records and new source-neutral records.
-6. Validate a real Git repository end to end before adding document sources.
+6. Validate a real Git repository end to end before adding non-Git sources.
 
 Only after that migration is validated should a Document Adapter be added.
