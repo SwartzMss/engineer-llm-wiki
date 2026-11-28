@@ -1,4 +1,4 @@
-# Architecture Decision Records
+# 架构决策记录（ADR）
 
 ## ADR-001：以 Skill / Prompt 为首选实现形式
 
