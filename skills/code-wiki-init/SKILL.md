@@ -30,7 +30,7 @@ Optional:
 - Confirm source and Wiki workspaces are distinct authorized locations.
 - Inspect Git status before any write; do not overwrite uncommitted user changes.
 - If a prior Manifest exists, preserve it and compare rather than silently replacing it.
-- Before any write, validate the existing Manifest / Evidence / Page-Source Map generation. Accept only v4 / v2 / v2 or legacy v3 / legacy Evidence / v1; if mixed, stop without mutating the Wiki.
+- Before any write, validate the canonical storage contract: Manifest v4, Evidence v2, and Page-Source Map v2. If an existing record is missing or uses another schema version, stop without mutating the Wiki and report the offending artifact. No legacy mode or migration is supported.
 - Confirm the source revision to inspect.
 
 ## Procedure
@@ -40,15 +40,15 @@ Optional:
 3. Discover relevant submodules and record expected pinned SHA, actual checkout SHA, and status in Git Adapter metadata. If a submodule is independently analyzed, register it as its own Source; do not require submodules when they do not contribute to the selected scope.
 4. Record relevant nested AGENTS.md files and read them before analyzing their scope.
 5. Record inaccessible, uninitialized, permission-denied, and mismatched source locations.
-6. For a new workspace, create a schema-version-4 Source Manifest with Source IDs, Git Adapter identity, immutable Revision IDs, access state, and Git Adapter metadata. Add a revision entry for each inspected revision; retain older revisions referenced by Evidence as historical. If an existing workspace has a schema-version-3 Manifest, preserve legacy mode and do not silently rewrite it; if it already has schema version 4, preserve historical revisions, mark prior selected revisions historical when no longer in scope, and update only inspected Source entries.
+6. For a new workspace, create a schema-version-4 Source Manifest with Source IDs, Git Adapter identity, immutable Revision IDs, access state, and Git Adapter metadata. For an existing v4 workspace, preserve historical revisions, mark prior selected revisions historical when no longer in scope, and update only inspected Source entries. Reject any other Manifest schema version; do not migrate or reinterpret it.
 7. Record a compact Source Discovery Snapshot in the Initialization Report. For the current Git Adapter, include only likely entry points, major build/configuration files, public interfaces, maintained docs, and tests that are useful navigation hints. Do not make behavioral claims during Init.
-8. Create or update the Wiki skeleton and index. Keep the Page-Source Map generation aligned with the Manifest: v4 requires Map v2; legacy v3 requires Map v1. Initialize a missing map in the matching generation, preserve an existing matching map, and stop if the generations disagree rather than silently rewriting it. Index only existing pages; do not create empty pages for every directory, module, or symbol.
+8. Create or update the Wiki skeleton and index. Use Page-Source Map v2 only. Initialize a missing v2 map or preserve an existing valid v2 map; if an existing map uses another schema version, stop rather than rewriting or migrating it. Index only existing pages; do not create empty pages for every directory, module, or symbol.
 9. Create or update the destination-root AGENTS.md maintenance section. Preserve existing human instructions and record the package locator/revision.
 10. Initialize wiki/log.md only if absent; never replace existing history. Record the observed init event in the authorized workspace.
 
 ## Outputs
 
-- Schema-version-4 Source Manifest and Page-Source Map v2 for new workspaces, or schema-version-3 Manifest and Page-Source Map v1 in legacy compatibility mode (preserve existing records; initialize a missing Map in the matching generation).
+- Schema-version-4 Source Manifest and Page-Source Map v2 using the single canonical storage contract.
 - Source Discovery Snapshot bound to exact revisions and Adapter access / checkout state.
 - Wiki skeleton, index, destination AGENTS.md, and append-only log.
 - Initialization Report with scope, skipped/inaccessible paths, limitations, and open questions.
