@@ -32,7 +32,7 @@ All Skills follow:
 - docs/skill-contracts.md
 - docs/failure-handling.md
 - docs/quality-gate.md
-- docs/independent-review-execution.md
+- docs/ai-review-execution.md
 - docs/human-review.md
 - docs/human-escalation-policy.md
 - docs/language-policy.md
