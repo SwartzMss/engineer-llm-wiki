@@ -11,7 +11,7 @@ Prepare a safe, reproducible source snapshot and an empty or existing Wiki works
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md. Use references/source-manifest-template.md, references/repository-template.md, references/page-source-map-template.md, and references/init-report-template.md.
+Follow docs/skill-contracts.md, docs/wiki-schema.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md. Use references/source-manifest-template.md, references/page-source-map-template.md, and references/init-report-template.md.
 
 ## Inputs
 
@@ -39,7 +39,7 @@ Optional:
 3. Discover relevant submodules and record expected pinned SHA, actual checkout SHA, and status. Do not require submodules when the repository does not use them.
 4. Record relevant nested AGENTS.md files and read them before analyzing their scope.
 5. Record inaccessible, uninitialized, permission-denied, and mismatched source locations.
-6. Create a schema-version-3 Source Manifest with repository identities, exact commits, working-tree status, and instruction-file inventory.
+6. Create a schema-version-3 Source Manifest with repository identities, exact commits, working-tree status, and instruction-file inventory. The Manifest is the sole structured repository inventory; do not create a separate Repository Inventory Page.
 7. Record a compact Repository Discovery Snapshot in the Initialization Report: only likely entry points, major build/configuration files, public interfaces, maintained docs, and tests that are useful navigation hints. Do not make behavioral claims during Init.
 8. Create or update the Wiki skeleton and index. Index only existing pages; do not create empty pages for every directory, module, or symbol.
 9. Create or update the destination-root AGENTS.md maintenance section. Preserve existing human instructions and record the package locator/revision.
@@ -47,8 +47,7 @@ Optional:
 
 ## Outputs
 
-- Schema-version-3 Source Manifest.
-- Repository inventory and pinned source revisions.
+- Schema-version-3 Source Manifest (canonical repository identity and pinned-revision inventory).
 - Repository Discovery Snapshot bound to exact commits and working-tree state.
 - Wiki skeleton, index, destination AGENTS.md, and append-only log.
 - Initialization Report with scope, skipped/inaccessible paths, limitations, and open questions.
