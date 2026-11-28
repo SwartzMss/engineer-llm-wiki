@@ -1,83 +1,100 @@
-# Code LLM Wiki
+# Engineering LLM Wiki
 
-一套以 **Skill / Prompt** 驱动的代码知识沉淀工作流：帮助 AI 理解代码仓库、提取有源码证据支撑的知识，并持续维护工程 Wiki。
+一套以 **Skill / Prompt** 驱动的工程知识构建与维护框架。它帮助 AI 从代码仓库、工程设计文档及其他工程资料中提取有证据支撑的知识，并将其沉淀为可追溯、可审查、可持续更新的 Wiki。
+
+项目的目标不是把所有来源压进同一种领域模型，而是统一知识生产流程和证据治理方式，同时允许不同来源类型、不同工程知识领域保留各自需要的结构。
+
+> **当前实现状态：** 项目已具备代码仓库（Git Repository）工作流。独立文档来源（如 DOCX、PDF、PPTX）及 Spec / Design Profile 目前处于架构设计阶段，尚未作为可执行能力交付。本文描述的是统一架构目标，不代表文档解析能力已经实现。
+
+## 架构概览
+
+核心采用三个相互独立的部分：
+
+1. **Wiki Core**：负责统一的知识生命周期、Claim / Evidence、来源追溯、变更管理、质量门禁和发布治理。
+2. **Source Adapters**：负责识别和读取不同来源、绑定不可变版本、提取结构并提供精确来源定位。Adapter 不负责判断应该提取哪类领域知识。
+3. **Knowledge Profiles**：负责定义某类工程问题应该关注什么、如何解释知识以及何时需要领域概念。Profile 不负责解析文件格式，也不绑定某个解析器。
+
+```text
+Code Repository ──> Code Adapter ───────┐
+DOCX / PDF / PPTX ─> Document Adapter ──┤
+Other Sources ────> Other Adapters ─────┤
+                                        v
+Question / Task ──> Knowledge Profile -> Ingest
+                                        |
+                                        v
+                                    Wiki Core
+                       Pages / Claims / Evidence / Source Map
+                                        |
+                                        v
+                         Lint -> Human Approval -> Publish
+
+                  Query (read-only) / Update (incremental)
+```
+
+来源类型和知识领域是两个独立维度：同一个文档可以支持多个知识 Profile；同一个 Profile 也可以使用代码、文档和图表等多种来源。详细边界见：
+
+- [总体架构](docs/architecture.md)
+- [Source Model 与 Adapter 契约](docs/source-model.md)
+- [Knowledge Profile 契约](docs/knowledge-profiles.md)
 
 ## 核心原则
 
-- **Repository-first**：以代码仓库及其固定版本作为默认分析边界。一个仓库可以独立构建 Wiki，不要求先定义 System、Process 或平台模型。
-- **问题驱动**：从用户问题、项目目标或代码中自然显现的关键问题出发。AI 先建立整体理解，再按需深入，不按固定清单机械盘点所有细节。
-- **轻量知识模型**：默认使用 Repository、Claim、Evidence、Page 和 Page-Source Map。Module、Component、Interface、Workflow、Diagram 等概念仅在代码和问题确实需要时创建。
-- **证据优先**：重要事实关联精确源码位置、仓库身份和完整 commit SHA；区分事实、推断、未知、过期和冲突。
-- **渐进式深入**：先理解仓库目的、主要结构、关键入口和核心执行路径；只有问题需要时才分析函数、调用关系、时序、并发或安全细节。
-- **增量维护**：通过 Page-Source Map 将源码变化映射到受影响的 Claim 和 Wiki 页面。
-- **安全发布**：候选知识经过统一 Lint（确定性检查 + AI Review）、人工批准和显式发布后，才能成为正式知识。
+- **Source-neutral Core**：Core 不绑定 Git、DOCX、PDF 或某一种解析工具；来源身份、版本和定位由 Adapter 提供。
+- **问题驱动**：从用户问题、工程目标和来源中发现关键问题。先建立整体理解，再按需深入，不机械穷举文件、实体或字段。
+- **轻量知识模型**：共享 Page、Claim、Evidence、Source Manifest、Page-Source Map 和 Change Set。领域实体与字段按任务需要创建，不预设庞大的 Universal Schema。
+- **证据优先**：重要结论必须关联到精确来源版本和可复核的 locator；明确区分事实、推断、未知、过期和冲突。
+- **渐进式深入**：先回答“这个系统 / 模块 / 文档集在讲什么、主线是什么”，只有问题需要时才深入函数、调用关系、接口细节、图表语义或约束。
+- **来源与语义解耦**：Adapter 解决“如何读取和定位来源”；Profile 解决“应该理解和提取什么”。两者不做一对一绑定。
+- **增量维护**：通过 Source Manifest、Evidence 和 Page-Source Map 定位来源变化影响的 Claims 与 Wiki 页面。
+- **严格质量门禁**：候选知识经过统一 Lint（确定性检查 + AI Review）、人工批准和显式发布后，才能成为正式知识。
+- **Skill-first**：工作流由 Skills / Prompts 驱动；不要求自建服务、MCP Server、RAG 或向量数据库。
 
-## 工作流
+## 统一工作流
 
 ```text
-Init（确认仓库、版本与 Wiki 工作区）
-  -> Ingest（理解仓库并生成第一版知识）
-  -> Lint（Deterministic Checks -> AI Review）
+Init
+  -> Ingest
+  -> Lint (Deterministic Checks -> AI Review)
   -> Human Approval
   -> Explicit Publication
+
+Query  : 默认只读，结合已发布 Wiki 与必要的来源核验
+Update : 识别来源变化，更新受影响知识并进入相同质量门禁
 ```
 
-日常维护：
+- **Init**：登记来源身份、不可变版本和 Wiki 工作区，执行轻量初始化。
+- **Ingest**：读取 Adapter 提供的来源快照，按问题和 Profile 理解主线、提取 Claims / Evidence 并生成候选知识。跨来源整合属于 Ingest 中的有界任务，不设置独立的 Integrate 阶段。
+- **Lint**：统一入口，先执行确定性结构与来源检查；通过后由当前 Agent 在同一上下文执行 AI Review，并在同一份 Lint Report 中记录两个阶段的结果。
+- **Human Approval**：人工检查候选差异和审核结果，决定是否批准。
+- **Explicit Publication**：只有获得明确授权后才发布。AI Review PASS 不等于人工批准，人工批准也不等于发布授权。
+- **Query / Update**：分别负责只读查询和增量知识维护。
 
-- `query`：优先检索已发布 Wiki，并根据问题需要直接检查固定版本源码；综合 Wiki 与源码证据回答，默认只读。
-- `update`：根据源码变化或用户要求，更新受影响的知识。
+## 当前能力与目标能力
 
-Init 只做轻量初始化和源码版本绑定；Ingest 才是实际的代码理解与知识生成阶段。Ingest 既支持单仓库理解，也支持在问题需要时进行跨仓库分析，不需要单独的 Integrate 阶段。普通仓库不需要先经过 Process 识别，也不需要为每个目录、文件或函数创建页面。
+| 范围 | 当前状态 | 说明 |
+|---|---|---|
+| Git Repository Adapter | <strong>已实现</strong> | 当前代码仓库 Init / Ingest / Query / Update / Lint 工作流 |
+| Code Knowledge Profile | <strong>已实现</strong> | Repository-first 的代码理解，其他代码实体按需创建 |
+| External Document Adapter | 设计阶段 | DOCX / PDF / PPTX 等独立来源尚未接入运行时 |
+| Spec / Design Profile | 设计阶段 | Requirement、Design、Constraint、Diagram 等按需提取 |
+| Cross-source synthesis | 架构已定义 | 未来由同一次 Ingest 任务组合不同 Adapter 和 Profile；当前不代表已具备外部文档接入能力 |
 
-## 默认知识结构
+当前代码工作流的存储结构仍然以 Repository、Git Commit 和代码 locator 为基础。通用 Source Manifest、Evidence locator 和 Source Map 的存储迁移将在后续阶段单独完成；本次架构定义不会假装已有通用 Schema。
 
-```text
-wiki/
-  index.md
-  repositories/
-    <repository>/
-      overview.md
-      modules/              # 按需
-      components/           # 按需
-      interfaces/           # 按需
-      workflows/            # 按需
-  _meta/
-    source-manifest.yaml
-    claims/
-      <claim-id>.yaml
-    evidence/
-      <evidence-id>.yaml
-    page-source-map.yaml
-    changes/
-```
-
-具体目录可按目标 Wiki 现状调整，不要求每个仓库生成所有目录或实体页面。知识模型是最小存储约定，不是 AI 的提取清单。
-
-## 质量与安全
-
-- 只把源码或可信工程文档能够支持的内容写成事实。
-- 不把目录名、文件名、构建依赖或注释单独当作运行时行为证据。
-- 不因知识结构需要而臆造任何实体、架构层级或关系。
-- 保留未知项、证据冲突和分析范围限制。
-- 不覆盖人工修改；遇到冲突先停止并报告。
-- 不通过统一 Lint（包含 AI Review）、人工批准和显式授权，不发布候选知识。
-
-## 使用方式
-
-### 快速开始
+## 当前使用方式
 
 1. 准备源码仓库和独立 Wiki 工作区，确认源码 commit。
 2. 让 Coding Agent 读取本项目根目录的 `SKILL.md`。
-3. 直接用自然语言描述任务；根 Skill 会根据目标选择具体 Skill。
+3. 直接用自然语言描述任务；根 Skill 会根据目标选择当前已实现的 Skill。
 
 例如：
 
 ```text
-帮我理解这个仓库。先说明项目目的、主要模块、
-关键入口和核心执行流程。先建立整体认识，不要逐文件罗列。
+帮我理解这个仓库。先说明项目目的、主要模块、关键入口和核心执行流程。
+先建立整体认识，不要逐文件罗列，也不要一开始就深入非关键细节。
 ```
 
-需要精确控制阶段时，可以显式指定子 Skill：
+需要精确控制阶段时，可以显式指定当前的代码工作流 Skill：
 
 ```text
 请使用 skills/code-wiki-init/SKILL.md。
@@ -86,38 +103,38 @@ Wiki 目录：<wiki-path>
 本次只执行 Init，不要开始 Ingest。
 ```
 
-### Skill 导航
+### 当前 Skill 导航
 
 | Skill | 用途 |
 |---|---|
 | 根入口 `SKILL.md` | 任务识别、自动路由和公共约束 |
-| `code-wiki-init` | 初始化源码版本和 Wiki 工作区 |
-| `code-wiki-ingest` | 理解仓库并生成证据驱动的 Wiki |
+| `code-wiki-init` | 初始化代码仓库版本和 Wiki 工作区 |
+| `code-wiki-ingest` | 理解代码仓库并生成证据驱动的 Wiki |
 | `code-wiki-query` | 查询已发布知识，默认只读 |
 | `code-wiki-update` | 增量更新或按请求保存知识 |
-| `code-wiki-lint` | 完整质量检查：确定性结构/来源检查 + 同上下文 AI Review，统一输出 Lint Report |
+| `code-wiki-lint` | 完整质量检查：确定性结构 / 来源检查 + 同上下文 AI Review |
 
-完整的 Skill 调用方式、可复制示例、分析范围控制、阶段边界和常见问题见 [Skill 使用指南](docs/skill-usage-guide.md)。
+子 Skill 暂时保留现有名称，避免在架构基线阶段引入无必要的路径迁移。待文档 Adapter 和统一运行时落地后，再评估是否统一命名。
 
-### 3. 质量审核与发布
+完整的调用方式、可复制示例、分析范围控制和常见问题见 [Skill 使用指南](docs/skill-usage-guide.md)。
 
-默认候选变更只需调用一次 `code-wiki-lint`，内部自动执行两个阶段：
+## 质量与安全
 
-1. **Deterministic Lint**：检查结构、Schema、引用、源码版本、证据映射和工作流状态。
-2. **AI Review**：确定性检查 PASS 后，由当前 Agent 在同一上下文重新检查候选 Wiki、Claim/Evidence 和固定版本源码，重点发现事实错误、证据不匹配、主流程遗漏和页面矛盾。
-3. **Human Approval**：人工检查候选差异和统一 Lint Report，决定是否批准。
-4. **Explicit Publication**：只有获得明确授权后，才发布 Wiki 变更。
+- 只把来源证据能够支持的内容写成事实；来源类型不同，不降低证据要求。
+- 不把文件名、目录名、标题、构建依赖或图表视觉相邻关系单独当作行为证据。
+- 设计意图与实际实现是不同来源、不同语义的 Claims；发生冲突时记录差异，不自动判定哪一方正确。
+- 不因知识结构需要而臆造实体、架构层级、关系或字段。
+- 保留未知项、证据冲突、解析警告和分析范围限制。
+- 不覆盖人工修改；遇到无法安全合并的冲突先停止并报告。
+- 不通过统一 Lint（包含 AI Review）、人工批准和显式授权，不发布候选知识。
+- 原始文档及其二进制资产不默认复制到 Wiki 仓库；遵守来源权限、保密和存储策略。
 
-Deterministic Lint 与 AI Review 各自保留独立结果，但合并在同一份 Lint Report 中。AI Review 结果为 `PASS`、`REVISE` 或 `REJECT`：
+## 路线
 
-- `PASS`：没有 BLOCKER / MAJOR 问题，可以进入人工审批。
-- `REVISE`：主 Agent 修复问题，对新候选版本重新执行完整 Lint（两个阶段都重跑）。
-- `REJECT`：当前 Change Set 终止，保留统一 Lint Report。
+1. **架构统一**：定义 Wiki Core、Source Adapter、Knowledge Profile 的边界。（本阶段）
+2. **来源模型泛化**：将当前 Repository / Commit / Path 模型演进为通用 Source / Revision / Locator，并保持旧 Wiki 兼容。
+3. **文档来源 POC**：用真实 DOCX 及其中的表格、图片和 UML 验证解析、定位、证据和增量更新；解析器保持可替换。
+4. **Profile 迁移与联合验证**：迁移 Spec / Design 知识模型，在同一 Wiki 中验证代码与文档联合分析。
+5. **归档独立 Spec 仓库**：确认迁移完整后再归档旧仓库，保留历史和迁移说明。
 
-**Review 边界：** AI Review 与生成共用同一上下文，只能视为 AI 自检，不能声称具备独立审核能力。不要求 Subagent、第二个对话或独立模型。只有用户明确要求 deterministic-only 诊断时才允许跳过 AI Review；此时不能得到总体质量门禁 PASS，也不得进入人工审批或发布。详见 `docs/ai-review-execution.md`。
-
-人工审批和发布授权始终由用户掌握；AI Review 的 PASS 不等于人工批准。
-
-当前项目以 Skills / Prompts 作为工作流入口，不提供独立 CLI 或后台服务。Skill 指令和可复用 Prompt 使用英文维护；生成的 Wiki 和面向用户的报告默认使用简体中文。
-
-本项目参考 [Karpathy 的 LLM Wiki 思路](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)，并增加代码证据、版本追溯、增量更新和评审约束。
+本项目参考 [Karpathy 的 LLM Wiki 思路](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)，并将其与工程来源追溯、版本管理、质量门禁和增量维护结合。

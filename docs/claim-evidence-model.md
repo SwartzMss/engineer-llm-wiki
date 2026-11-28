@@ -1,3 +1,5 @@
+> **Scope:** This is the current Code Profile serialization contract. Its `repository_id`, `commit`, and `path` fields describe Git-backed Evidence. The target source-neutral Evidence envelope is defined in [Source Model](source-model.md) and will be introduced through a separately validated schema migration.
+
 # Claim, Evidence, and Page-Source Mapping
 
 ## 1. Purpose

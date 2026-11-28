@@ -2,71 +2,251 @@
 
 ## 1. Design objective
 
-Code LLM Wiki turns source repositories into a navigable, evidence-backed knowledge base. The default unit is a Repository at an exact commit. The workflow does not assume a particular product architecture, runtime model, language, operating system, or deployment topology.
+Engineering LLM Wiki is a Skill-first framework for building and maintaining evidence-grounded engineering knowledge from multiple kinds of source material.
 
-## 2. Default workflow
+The architecture separates three concerns:
+
+- **Wiki Core**: shared knowledge lifecycle, provenance, review, and publication governance.
+- **Source Adapters**: source identity, revision resolution, structural extraction, and source-native locators.
+- **Knowledge Profiles**: domain interpretation, question selection, optional concepts, and task-specific extraction guidance.
+
+The central rule is:
+
+> Source Adapters answer **how to read and locate a source**. Knowledge Profiles answer **what engineering knowledge to understand and extract**. Wiki Core answers **how to preserve, review, update, and publish that knowledge**.
+
+These are independent dimensions, not a one-to-one pipeline. A document can support both Code and Spec knowledge; a Spec Profile can use a document, a repository README, and source code as evidence.
+
+## 2. Architecture overview
 
 ```text
-Source Repository + pinned revision
-          |
-          v
-         Init
-  identity / instructions / snapshot
-          |
-          v
-        Ingest
-  understand purpose and main paths
-          |
-          v
-    Repository Wiki
-  Pages + Claims + Evidence
-          |
-          +---- Query (read-only)
-          |
-          +---- Update (incremental)
-          |
-          v
-         Lint
-  deterministic checks
-          |
-          v
-  AI Review (internal)
-          |
-          v
- Human Approval
-          |
-          v
- Explicit Publication
+                         Source Inputs
+          +----------------+-------------------+
+          |                |                   |
+     Git Repository   DOCX / PDF / PPTX    Other Sources
+          |                |                   |
+          v                v                   v
+     Code Adapter    Document Adapter     Other Adapters
+          |                |                   |
+          +----------------+-------------------+
+                           |
+                    Source Snapshot
+                  + native locators
+                           |
+                           v
+Question / Task --> Knowledge Profile
+                           |
+                  Task-specific questions
+                  and extraction contract
+                           |
+                           v
+                         Ingest
+                           |
+                           v
+                        Wiki Core
+      +--------------------+----------------------+
+      |                    |                      |
+    Pages              Claims / Evidence     Source Manifest
+      |                    |                      |
+      +--------------------+----------------------+
+                           |
+                    Page-Source Map
+                           |
+                     Change Sets
+                           |
+                           v
+                 Lint -> AI Review
+                           |
+                    Human Approval
+                           |
+                  Explicit Publication
+                           |
+                           v
+                    Accepted Wiki
+
+             Query (read-only) / Update (incremental)
 ```
 
-Cross-repository synthesis is performed as a bounded task within Ingest when the user's question requires it. It is not a separate Skill or workflow stage.
+The diagram describes the target architecture. It does not imply that every Adapter or Profile is already implemented; current capability status is in section 10.
 
-## 3. Minimal knowledge model
+## 3. Wiki Core
 
-- **Repository**: source identity and pinned revision.
-- **Page**: human-readable explanation of a useful repository scope.
-- **Claim**: atomic factual or inferred statement.
-- **Evidence**: exact source locator supporting, qualifying, or contradicting a Claim.
-- **Page-Source Map**: reverse index for incremental invalidation.
+Wiki Core owns the capabilities that should behave consistently regardless of source format or knowledge domain.
 
-Module, Component, Interface, Workflow, Relation, Diagram, and other domain-specific concepts are optional extensions. Their existence and shape follow the source code and questions; they are not prerequisites or mandatory outputs.
+| Core responsibility | Contract |
+|---|---|
+| Knowledge pages | Human-readable explanations organized around useful questions and scopes |
+| Claims | Atomic, scoped, reviewable statements |
+| Evidence | Exact source revision and source-native locator supporting, qualifying, or contradicting a Claim |
+| Source Manifest | Registry of logical sources and the immutable revisions selected for analysis |
+| Page-Source Map | Reverse index from pages / Claims to their supporting source Evidence |
+| Change Sets | Candidate knowledge changes, affected scope, and snapshot binding |
+| Query | Read accepted knowledge and return evidence-backed answers; read-only by default |
+| Update | Revalidate affected knowledge and create a candidate change |
+| Quality gate | Deterministic checks followed by the configured AI Review stage |
+| Governance | Human approval and explicit publication remain separate decisions |
 
-## 4. Repository understanding
+Core must not depend on Git-specific fields such as branch names or commit paths, nor document-specific fields such as Word paragraph IDs or PDF page coordinates. It stores or references source-neutral identity and treats the locator payload as source-native data interpreted by the responsible Adapter.
 
-The first useful Wiki pass should explain the repository's purpose, major areas, important entry points, main execution/data paths, dependencies, configuration, build/test conventions, and known limitations where evidence supports them.
+Core does not require a fixed entity taxonomy. One-off findings remain on relevant pages or in task-local extraction records. A shared schema extension requires stable semantics, repeated use or a real machine-readable consumer, and defined evidence and migration rules.
 
-This is a reasoning guide, not a mandatory checklist. Do not enumerate every directory, file, function, runtime component, or relationship. Use the level of detail that makes the repository understandable and useful.
+## 4. Source Adapters
 
-## 5. Evidence and relationships
+A Source Adapter encapsulates how one source family is identified, versioned, read, and located.
 
-Every material statement must be traceable to exact source evidence at a pinned commit. Distinguish declarations from implementations, build dependencies from runtime behavior, and observed behavior from inference.
+Its responsibilities are:
 
-Create relationships only when their endpoints, semantics, direction, and evidence are clear. Do not infer architecture from naming or directory structure.
+1. Identify a logical source and its stable identity.
+2. Resolve an immutable source revision or snapshot.
+3. Read only the authorized source scope.
+4. Extract or expose the structural units needed for bounded analysis.
+5. Provide exact, reproducible source-native locators.
+6. Report inaccessible content, extraction warnings, unsupported structures, and partial results.
+7. Preserve parser / extractor provenance when tools are used.
 
-## 6. Cross-repository knowledge
+An Adapter does not decide whether a paragraph is a Requirement, a code file is a Component, or a diagram represents a runtime interaction. That interpretation belongs to a Knowledge Profile and must remain evidence-backed.
 
-When multiple repositories participate in a larger codebase or product, an Ingest synthesis task may connect their documented responsibilities and evidence-backed relationships. Create a higher-level architecture page only when it adds durable value. Verify relationships against the relevant pinned repositories; do not require a domain-specific entity inventory or predeclared repository mapping.
+### Adapter families
 
-## 7. Quality and governance
+| Adapter | Source identity / revision | Example locators | Status |
+|---|---|---|---|
+| Git Repository | Repository identity + full commit SHA | Repository path, line range, symbol, config key | Implemented |
+| Office Document | Logical document identity + exact content digest / revision | Package part, heading path, block ID, table cell, asset relationship | Planned |
+| PDF | Logical document identity + exact content digest / revision | Page + text span / region; renderer metadata when pagination is used | Planned |
+| Image / Diagram | Asset identity + exact asset digest and parent-source relationship | Image region, bounding box, visible label / element | Planned |
+| Other structured sources | Adapter-defined stable identity and immutable revision | Adapter-defined native locator | Future extension |
 
-The unified Lint Skill validates schema, IDs, references, evidence, links, source provenance, and state consistency, then challenges semantic correctness through its internal AI Review phase. It emits one report containing both phase results. Human approval and explicit publication remain separate. None of these gates require exhaustive entity/page coverage.
+This table is an architectural direction, not a commitment to implement every format. Add an Adapter only when a real workflow needs it.
+
+### Parser and extractor boundary
+
+A parser is an implementation detail inside an Adapter, not a Wiki Core dependency. An Adapter may use a parser, direct package inspection, a command-line tool, or a multimodal model where appropriate. Its output must retain the original source identity and locator.
+
+- Parsers must be replaceable.
+- Parser output is derived extraction data, not the authoritative source.
+- Parser version, configuration, extraction snapshot, and warnings are recorded when they affect reproducibility.
+- Unsupported or partially extracted content must remain visible as a limitation.
+- No parser, AST engine, compiler, external analyzer, or binary dependency is mandatory for every installation.
+
+## 5. Knowledge Profiles
+
+A Knowledge Profile defines how to reason about a class of engineering questions. It may specify:
+
+- Typical first-pass questions and useful explanatory perspectives.
+- Optional domain concepts and relationship semantics.
+- Evidence interpretation rules and common ambiguity traps.
+- Task-specific extraction guidance and acceptance criteria.
+- Optional page organization conventions when they improve navigation.
+
+A Profile is not a mandatory checklist. It must not require every listed entity, field, or page on every run. The actual question and source evidence determine what is created.
+
+### Initial profiles
+
+| Profile | Primary concern | Example concepts (all optional) |
+|---|---|---|
+| Code | What the software repository does and how the important paths are implemented | Repository, Module, Component, Interface, Runtime Flow, Build / Deployment, Test |
+| Spec / Design | What the system is required or intended to do and under which constraints | Requirement, Design, Component, Interface, Workflow, Constraint, Verification, Diagram |
+| Architecture synthesis | How evidence from multiple sources describes system boundaries and interactions | System view, responsibility, dependency, interface, lifecycle, conflict |
+
+Profiles share the same Core Claim / Evidence and lifecycle model. They do not create separate Wiki engines, manifests, review systems, or publication workflows.
+
+A task may use one Profile or combine several when its question requires it. Do not activate every Profile by default.
+
+## 6. Unified Ingest and cross-source synthesis
+
+Ingest is the only substantive knowledge-production stage:
+
+1. Resolve the requested source scope and immutable revisions through the applicable Adapters.
+2. Understand the user's question and select the smallest useful Profile set.
+3. Derive a task-local extraction contract only when multiple attributes, comparisons, or relationships require one.
+4. Inspect the relevant source units and evidence; begin with the overall purpose and main path.
+5. Create atomic Claims, exact Evidence, and useful Wiki pages.
+6. When multiple sources or Profiles are involved, synthesize their supported views and record conflicts or gaps.
+7. Update the Source Manifest and Page-Source Map for the sources actually inspected.
+8. Produce a candidate Change Set for the shared quality gate.
+
+There is no separate mandatory Integrate stage. Cross-source synthesis is part of Ingest because it is a reasoning task over already resolved sources, not a separate source lifecycle.
+
+### Design intent versus implementation
+
+Design documents and source code may describe different kinds of truth:
+
+- A Requirement or Design Claim records what is specified or intended.
+- An implementation Claim records what the inspected code actually does.
+- A test Claim records what a specific test or test result demonstrates.
+
+Do not collapse these into one Claim or assume one automatically overrides another. When they disagree, preserve both source perspectives, record the contradiction and applicability scope, and request human resolution when the conflict affects a decision.
+
+## 7. Evidence and source traceability
+
+Every material factual statement must be traceable to an immutable source revision and an exact locator that can be reopened by the corresponding Adapter.
+
+The common Evidence envelope is source-neutral:
+
+- Evidence ID.
+- Source ID and immutable revision reference.
+- Locator type and source-native locator.
+- Evidence type and status.
+- Relationship to the Claim: supports, qualifies, or contradicts.
+- Optional extraction provenance and a short, safe excerpt.
+
+The locator payload is interpreted by its Adapter. Examples include Git line ranges, document structural paths, table coordinates, PDF regions, or image asset regions.
+
+A filename, title, page number alone, branch name, parser-generated block ID outside its extraction snapshot, or unpinned URL is not sufficient provenance. Use the exact source revision and preserve uncertainty where locator continuity cannot be proven.
+
+The current Code Profile still serializes Evidence using repository-specific fields. The source-neutral envelope is the target contract; schema migration is explicitly deferred to a later phase.
+
+## 8. Unified workflow and state boundaries
+
+```text
+Init -> Ingest -> Lint (Deterministic Checks -> AI Review)
+     -> Human Approval -> Explicit Publication
+
+Query  : read-only by default
+Update : revalidate changed sources and affected knowledge, then use the same gates
+```
+
+- Init is a lightweight bootstrap, not deep knowledge extraction.
+- Ingest creates substantive candidate knowledge.
+- Lint is the single quality-check entry point. Deterministic PASS is required before the configured AI Review stage.
+- AI Review PASS is not human approval.
+- Human approval binds to the exact candidate and relevant source revisions.
+- Publication requires separate explicit authorization.
+- Update preserves accepted history and human edits; changed sources invalidate affected Evidence / Claims until revalidated.
+
+Current execution semantics remain governed by the existing state machine, Skill contracts, snapshot binding, failure handling, and publication recovery documents.
+
+## 9. Constraints and non-goals
+
+The architecture does not require:
+
+- RAG, embeddings, vector databases, a document-chat application, or a hosted retrieval service.
+- A custom server, CLI runtime, orchestration service, or MCP server.
+- AST, Tree-sitter, Clang AST, compiler execution, or a precomputed code index.
+- One fixed parser such as Docling or python-docx.
+- A large Universal Schema or exhaustive entity inventory.
+- A separate Integrate Skill or mandatory multi-source workflow.
+- Automatic conflict resolution, human approval, or publication.
+
+## 10. Current implementation and migration boundary
+
+This architecture baseline changes project direction and normative architecture documentation. It does not claim that the target runtime has already been implemented.
+
+| Area | Current state |
+|---|---|
+| Wiki Core lifecycle and quality governance | Implemented for the Code workflow |
+| Git Repository Adapter | Implemented |
+| Code Knowledge Profile | Implemented |
+| Source-neutral Source Manifest / Evidence / Page-Source Map serialization | Not implemented; current storage is repository-specific |
+| Independent DOCX / PDF / PPTX Adapter | Not implemented |
+| Spec / Design Profile runtime | Not implemented; target model is documented |
+| Cross-source Ingest using code + external documents | Not implemented |
+
+Migration sequence:
+
+1. **Architecture baseline** — establish Core / Adapter / Profile boundaries and document the current-versus-target implementation gap.
+2. **Source model migration** — generalize Source Manifest, Evidence locators, and Page-Source Map while preserving existing repository Wiki compatibility.
+3. **Document Adapter POC** — validate a real DOCX source, including text, tables, embedded diagrams, exact locators, partial extraction, and revision changes. Keep the parser replaceable.
+4. **Profile migration and joint validation** — migrate the useful Spec / Design concepts and validate code + document analysis in one Wiki.
+5. **Spec repository retirement** — archive the separate Spec repository only after migration and joint validation are complete.
+
+Until the relevant migration phases are complete, the existing code-specific Skills and storage contracts remain authoritative for executable behavior.
