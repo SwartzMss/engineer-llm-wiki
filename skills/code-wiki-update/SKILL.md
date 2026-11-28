@@ -77,7 +77,7 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 - Human-edit conflict report, if any.
 - Approval invalidation assessment.
 - Lint Report with repository scope, source provenance, evidence, links, and state results.
-- Reports for gates actually requested and run. For a user-selected stop, list omitted gates as NOT RUN due to scope without fabricating reports. If requested Review delegation is blocked after Lint PASS, record execution NOT_RUN, decision null, Change Status pending_llm_review, and Run outcome BLOCKED.
+- Reports for gates actually requested and run. For a user-selected stop, list omitted gates as NOT RUN due to scope without fabricating reports. If requested AI Review is not performed or its report is invalid after Lint PASS, record execution NOT_RUN or INVALID, decision null, Change Status pending_llm_review, and Run outcome BLOCKED.
 - Proposed Git diff and update report.
 - Update origin (source_update or query_capture), capture record when applicable, synchronized index/cross-links, and operation event persistence status.
 
