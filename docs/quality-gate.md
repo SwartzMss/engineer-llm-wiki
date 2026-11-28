@@ -64,7 +64,7 @@ The current Agent must:
 - challenge broad terms such as always, never, all platforms, required, and guaranteed;
 - report exact claim, evidence, problem, severity, and correction.
 
-The current Agent performs the review itself. It must re-open the exact candidate and source snapshots, bind the report to those revisions, and state that the review shares context with generation. See docs/independent-review-execution.md and references/review-report-template.md.
+The current Agent performs the review itself. It must re-open the exact candidate and source snapshots, bind the report to those revisions, and state that the review shares context with generation. See docs/ai-review-execution.md and references/review-report-template.md.
 
 ## 7. Severity
 
@@ -91,7 +91,7 @@ Follow docs/human-escalation-policy.md.
 
 Human decisions are approve / request_changes / reject. Prepare the review package with references/human-review-summary-template.md before presenting it to the human reviewer.
 
-The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, both gate reports, the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, code symbol, or relation that passed deterministic checks and independent Review.
+The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, both gate reports, the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, code symbol, or relation that passed deterministic checks and AI Review.
 
 Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and report IDs. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
 
@@ -101,7 +101,7 @@ Only the human may authorize publication/merge. The publication record links the
 
 ## 11. Required reports
 
-Each run stores the appropriate Init, Ingestion, or Update report, plus Lint report, independent Review report, and human decision record when those gates apply. Cross-repository synthesis is covered by the Ingest Analysis Plan and run summary. Reports include exact source revisions, scope, checks not run, limitations, findings, and recovery actions.
+Each run stores the appropriate Init, Ingestion, or Update report, plus Lint report, AI Review report, and human decision record when those gates apply. Cross-repository synthesis is covered by the Ingest Analysis Plan and run summary. Reports include exact source revisions, scope, checks not run, limitations, findings, and recovery actions.
 
 The orchestrator records observed gate events under docs/wiki-maintenance.md. Lint/Review remain read-only, and reports/events produced after candidate freeze must not alter the reviewed snapshot. Their persistence location or deferred status is reported explicitly.
 
@@ -110,7 +110,7 @@ Templates:
 - references/update-report-template.md
 - references/lint-report-template.md
 - references/analysis-plan-template.md
-- references/review-agent-task-template.md
+- references/ai-review-task-template.md
 - references/review-report-template.md
 - references/human-review-summary-template.md
 - references/human-decision-template.md
