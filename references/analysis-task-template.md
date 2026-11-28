@@ -23,7 +23,7 @@ Do not duplicate Claims, Evidence, or page content already persisted in canonica
 
 - Verified findings not yet promoted to canonical pages:
 - Claim IDs / Evidence IDs already created:
-- Inspected paths / source ranges:
+- Inspected source locators / ranges:
 - Unknowns / contradictions:
 - Remaining acceptance criteria:
 - Exact next action:

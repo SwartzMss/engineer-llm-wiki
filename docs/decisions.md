@@ -230,11 +230,11 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 **Decision:**
 - Make the Analysis Plan the sole Ingest task registry, run-level summary, and normal continuation record.
-- Add execution timing, repository/discovery summary, generated page and Claim/Evidence counts, gaps, and proposed next action to the Analysis Plan. Keep run outcome in the Change Set as its single source of truth.
+- Add execution timing, Source/discovery summary, generated page and Claim/Evidence counts, gaps, and proposed next action to the Analysis Plan. Keep run outcome in the Change Set as its single source of truth.
 - Derive task counts from the task registry; do not store duplicate counts.
 - Keep Detailed Task Records optional and limited to task-specific extraction contracts or partial/blocked/interrupted findings that cannot be preserved in canonical pages and the Analysis Plan.
 - Remove the standalone Ingestion Report template, Change Set report references, and all Skill/documentation requirements to create or consume an Ingestion Report.
-- Keep Init, Ingest, Update, Lint, Review, Human Decision, and Publication records separate where they have distinct lifecycle or authority. Cross-repository synthesis is recorded within Ingest rather than as a separate operation.
+- Keep Init, Ingest, Update, Lint, Review, Human Decision, and Publication records separate where they have distinct lifecycle or authority. Cross-source synthesis is recorded within Ingest rather than as a separate operation.
 - Preserve the Change Set as the authority for source revisions, Wiki base, and Process coverage scope; preserve the Source Manifest as the authority for Process inventory and delivery disposition.
 
 **Consequences:** A normal Ingest run produces one Analysis Plan plus canonical knowledge outputs. Continuation requires reading the Plan and only those optional Task Records it references. Run-level reporting no longer duplicates task state, gaps, or next actions. Claim/Evidence, LINT-015, independent Review, human approval, and publication safeguards are unchanged.
@@ -242,7 +242,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-027: Adopt a repository-first Code Wiki model
 
-**Status:** Superseded for the shared Core / product scope by ADR-032 and ADR-034; retained as historical Code Profile design context.
+**Status:** Partially superseded by ADR-032 and ADR-034: Repository-first is no longer the shared Core / product boundary; removal of mandatory Process coverage and Process-specific schema requirements remains current.
 
 **Context:** The original design assumed a process-oriented embedded/system project, with a fixed platform set, Repository-to-Process mappings, Process coverage dispositions, and System synthesis as the primary knowledge model. That specialization adds mandatory discovery, schemas, tasks, and Lint gates that are unnecessary for an ordinary code repository and makes the Wiki less portable.
 
@@ -296,7 +296,7 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 
 ## ADR-030: General-purpose repository-first product scope
 
-**Status:** Superseded by ADR-032 and ADR-034 for shared Core and product scope; its general-purpose Code Profile guidance remains historical context.
+**Status:** Superseded by ADR-032 and ADR-034 for shared Core and product scope; its Code Profile-specific repository analysis guidance remains within the Code Profile.
 
 **Context:** The initial project was shaped around a particular embedded/automotive engineering environment. Its fixed operating-system set, Process/System architecture, platform profiles, multi-repository expectations, and build-system examples are not representative requirements for a reusable Code Wiki Skill. ADR-027 already established Repository-first knowledge; this ADR makes the general-purpose product and validation scope explicit.
 
