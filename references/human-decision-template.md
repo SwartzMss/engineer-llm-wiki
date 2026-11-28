@@ -19,8 +19,9 @@ changed_page_ids:
 source_manifest_version: <version>
 source_manifest_digest: <digest>
 source_revisions:
-  - repository_id: <repository-id>
-    commit: <full-40-character-commit-sha>
+  # In a legacy v3 workspace, source_id / revision_id are aliases for repository_id / full commit SHA.
+  - source_id: <source-id>
+    revision_id: <immutable-revision-id>
 lint_report_id: <unified-report-id>
 lint_report_digest: <sha256-of-unified-report>
 comments: "<decision rationale>"

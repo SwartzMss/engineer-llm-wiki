@@ -28,11 +28,11 @@ Follow docs/snapshot-binding.md to verify the exact candidate before relying on 
 ## Inputs
 
 - Candidate Wiki tree and base revision.
-- Source Manifest with repository IDs and pinned commits.
+- Source Manifest schema v3 (legacy) or v4 (source-neutral), with valid Source IDs and immutable Revision IDs.
 - Claim-Evidence records.
 - Page-Source Map.
-- Change Set and declared repository/page scope.
-- Pinned source repositories or source locator access when available.
+- Change Set and declared Source / page scope.
+- Source Adapter access or source locator access when available.
 - Snapshot binding reference and expected digest when the candidate is frozen.
 
 Missing required inputs make affected deterministic checks FAIL or PARTIAL according to whether the missing input is a schema violation or an unavailable capability. A missing/corrupt/mismatched snapshot binding blocks any phase that relies on that frozen candidate.
@@ -41,9 +41,9 @@ Missing required inputs make affected deterministic checks FAIL or PARTIAL accor
 
 ### 0. Establish scope and snapshot
 
-1. Confirm the requested candidate, Change Set, repository/page scope, and any explicit stop boundary.
+1. Confirm the requested candidate, Change Set, Source / page scope, and any explicit stop boundary.
 2. Freeze or resolve the candidate snapshot. Verify its binding and exact source revisions under docs/snapshot-binding.md before using frozen records.
-3. Keep the candidate and source repositories read-only. Do not repair files, change branches, or modify Git metadata during this Skill.
+3. Keep the candidate and source inputs read-only. Do not repair source files, change source revisions, or modify Adapter metadata during this Skill.
 
 A candidate-only request stops before this Skill. If the user explicitly requests **deterministic-only Lint**, run Phase 1 only, mark AI Review execution NOT_RUN, and clearly state that the complete quality gate did not pass and the candidate is not ready for human approval or publication.
 
@@ -51,12 +51,19 @@ A candidate-only request stops before this Skill. If the user explicitly request
 
 Run the full required deterministic checks for the declared scope.
 
-#### 1. Repository provenance
+#### 1. Source provenance
 
-- Source Manifest exists and conforms to the current schema.
-- Every referenced repository ID resolves.
-- Every source revision is a full commit SHA and matches the inspected revision.
-- Declared Git submodule paths and pins match the inspected parent repository state when submodules are used.
+- Source Manifest exists and conforms entirely to schema v3 (legacy) or v4 (source-neutral); do not silently mix generations.
+- Source IDs are unique; each v4 Source has a valid Adapter identifier, an allowed access_status, and unique immutable Revision IDs.
+- Revision status is selected / historical / inaccessible / mismatch. An accessible, inspected v4 Source has at least one selected revision; inaccessible or unresolved sources disclose why no selected revision exists.
+- Every referenced Source ID and Revision ID resolves; v4 revisions referenced by Evidence remain in the Manifest as selected or historical.
+- For v4, every Evidence record uses schema_version 2 with source_id / revision_id / locator, and Page-Source Map uses schema_version 2 with source_id / revision_id / evidence_ids.
+- For v3, Evidence uses the legacy repository_id / commit / path / locator_type / locator shape and Page-Source Map uses schema_version 1 with repository_id / commit / paths / evidence_ids.
+- In v3, every Evidence.repository_id resolves to exactly one Manifest.repositories[].repository_id; each commit is a full SHA; Page-Source Map v1 references match the same repository / commit pairs and resolve to existing Evidence IDs.
+- In v3 workflow records, resolve source_id / revision_id aliases against the same legacy repository_id / full commit pairs. Change Set, Snapshot Binding, Lint Report, and Human Decision must bind the same relevant Source / Revision pairs.
+- A workspace whose Manifest, Evidence, or Page-Source Map mixes these generations is INVALID; route to explicit migration instead of guessing.
+- Every locator has a structurally valid Adapter-defined shape. Evidence with status valid must resolve at the exact referenced revision. Unverified, stale, inaccessible, or conflicting Evidence must state its limitation and cannot count as current support for a verified Claim. Redacted Evidence must retain a safe locator and explicit redaction reason in its associated limitation / report. It may support a verified Claim only when the exact Source / Revision / Locator was actually resolved and inspected; the omitted excerpt itself is not evidence.
+- For Git Adapter sources, full commit SHAs, checkout state, and relevant submodule pins are validated.
 - Dirty, mismatched, uninitialized, or inaccessible source states are disclosed.
 - Applicable AGENTS.md inventory is recorded where Init performed it.
 - No credentials, tokens, private keys, or sensitive payloads are copied.
@@ -73,7 +80,7 @@ Run the full required deterministic checks for the declared scope.
 
 - Every material factual Claim is atomic, scoped, and has a valid status.
 - Every non-unknown material Claim has one or more Evidence references.
-- Evidence identifies repository, full commit, path, locator, evidence type, and status.
+- Evidence identifies Source ID, immutable Revision ID, Adapter-defined locator, evidence type, and status; legacy records are checked under the v3 compatibility contract.
 - Evidence supports the exact wording of the Claim.
 - Inferred Claims expose reasoning and relevant assumptions.
 - Unknown Claims identify the missing evidence or unresolved question.
@@ -83,7 +90,7 @@ Run the full required deterministic checks for the declared scope.
 
 - Every substantive page has one matching Page-Source Map entry.
 - Page ID/path/type/content status and Claim IDs match.
-- Source refs identify repositories, full commits, paths, and relevant Evidence IDs actually used.
+- Source refs identify exact Source / Revision pairs and relevant Evidence IDs; dependency locators are checked by their Adapter.
 - Dependencies are included only when known and inspected.
 - Stale evidence propagates to affected Claims and pages.
 - Approval binding matches the candidate diff, Wiki revision, Manifest, and relevant source revisions.
@@ -130,16 +137,16 @@ Run this phase automatically after Phase 1 PASS. Do not ask the user to invoke a
 
 #### Review package
 
-Use the exact candidate Wiki snapshot/diff and base commit, verified snapshot binding, Source Manifest and full source revisions, Claim-Evidence mapping, Page-Source Map, relevant source excerpts/locators, related accepted pages, and previous findings/dispositions.
+Use the exact candidate Wiki snapshot/diff and base commit, verified snapshot binding, Source Manifest and immutable source revisions, Claim-Evidence mapping, Page-Source Map, relevant source excerpts/locators, related accepted pages, and previous findings/dispositions.
 
 Re-open the actual candidate and source locations at the pinned revisions. Do not rely only on generation summaries, prior answers, comments, filenames, or directory names.
 
 #### Review procedure
 
-Use references/ai-review-checklist.md and review completeness against the declared repository/question scope and task-specific acceptance criteria. Do not flag absent optional entities or pages unless required by the declared scope or their omission leaves a material claim unsupported.
+Use references/ai-review-checklist.md and review completeness against the declared Source / Profile / question scope and task-specific acceptance criteria. Do not flag absent optional entities or pages unless required by the declared scope or their omission leaves a material claim unsupported.
 
 1. Enumerate material Claims and relationships in the changed scope.
-2. Resolve each cited source against the exact pinned commit.
+2. Resolve each cited Source / Revision pair and locator through its responsible Adapter.
 3. Verify that evidence supports the exact wording, scope, relationship type, and direction.
 4. Challenge broad terms such as always, never, all configurations, required, and guaranteed.
 5. Inspect relevant implementations, callers/callees, feature guards, build options, runtime configuration, error paths, tests, and variants when applicable.

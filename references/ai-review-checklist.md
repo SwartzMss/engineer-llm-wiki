@@ -7,10 +7,10 @@ This checklist is an internal reference used by the AI Review phase inside skill
 - [ ] Snapshot binding identity/digest and complete patch/tree reconstruction match the review package.
 - [ ] Every material claim is atomic, scoped, and has a stable Claim ID.
 - [ ] Every material claim maps to specific supporting/contradicting/qualifying evidence.
-- [ ] Repository IDs and full commit SHAs are valid.
-- [ ] Paths and line/symbol/configuration locators resolve at the pinned revision.
+- [ ] Source IDs and immutable Revision IDs are valid.
+- [ ] Adapter-defined locators resolve at the exact pinned Revision ID.
 - [ ] Evidence supports the exact claim, applicable scope, and relationship type.
-- [ ] No fabricated files, symbols, commits, or line numbers.
+- [ ] No fabricated source units, symbols, revisions, or locators.
 - [ ] Sensitive source excerpts are omitted or safely redacted.
 
 ## B. Repository understanding
@@ -24,19 +24,19 @@ This checklist is an internal reference used by the AI Review phase inside skill
 
 ## C. Variants and optional architecture
 
-- [ ] Claims are scoped to the inspected repository revision and relevant build/configuration variants.
+- [ ] Claims are scoped to the inspected Source revision and relevant Profile variants.
 - [ ] Uninspected variants are not treated as equivalent to inspected variants.
 - [ ] Optional domain-specific entities and architecture concepts are created only when the task requires them and evidence supports them.
-- [ ] Cross-repository relationships, when explicitly in scope, identify endpoints, direction, semantics, and source evidence.
+- [ ] Cross-source relationships, when explicitly in scope, identify endpoints, direction, semantics, and source evidence.
 - [ ] Runtime dependencies, communication, build configuration, and source-level calls are not conflated.
 - [ ] Diagrams are omitted or explicitly qualified when their material edges cannot be supported.
 
 ## D. State and incremental update
 
 - [ ] Claim and Evidence statuses are not confused with approval status.
-- [ ] Page-Source Map links pages to claims, source paths/revisions, and known dependent pages.
+- [ ] Page-Source Map links pages to Claims, Source / Revision pairs, and known source-native dependencies.
 - [ ] Stale evidence invalidates affected claims/pages until revalidated.
-- [ ] Approval is bound to the exact candidate diff/commit and relevant source snapshot.
+- [ ] Approval is bound to the exact candidate diff/commit and relevant Source / Revision snapshots.
 - [ ] Any material post-approval change invalidates approval.
 - [ ] AI updates preserve human edits and stop on overlapping conflicts.
 

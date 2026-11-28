@@ -26,19 +26,20 @@ Build and maintain a source-grounded Engineering Wiki. Keep the workflow Skill-f
 
 The target architecture is source-neutral, but the current executable workflow is not yet fully generalized:
 
-- The **Git Repository Adapter** and **Code Knowledge Profile** are implemented through the existing `code-wiki-*` Skills.
+- The **Git Source Adapter** and **Code Knowledge Profile** are implemented through the existing `code-wiki-*` Skills.
 - Non-Git sources do not yet have an executable Source Adapter in this repository. No file-format allowlist or preferred parser is defined at this stage.
 - The Spec / Design Profile is an architectural target, not an implemented runtime capability.
 - Files and other materials tracked inside a selected Git repository may be inspected as repository content under the current Code workflow. This does not mean external non-Git sources have independent source identity, revision history, or source-native locators.
-- Do not claim to have ingested an external document source through this workflow until a corresponding Adapter and its validation path exist.
+- Do not claim to have ingested any non-Git source through this workflow until a corresponding Adapter and its validation path exist.
 
-The existing child Skill names and code-specific storage contracts remain unchanged during this architecture-baseline step. Do not rename or migrate them as part of this change.
+New Wiki workspaces use the source-neutral Manifest v4 / Evidence v2 / Page-Source Map v2 contract. Existing schema-v3 workspaces remain in legacy mode until explicitly migrated; see `docs/source-model-migration.md`. The current child Skills still execute only the Git Adapter and Code Profile.
 
 ## Normative architecture documents
 
 All Skills must respect:
 - `docs/architecture.md`
 - `docs/source-model.md`
+- `docs/source-model-migration.md`
 - `docs/knowledge-profiles.md`
 - `docs/question-driven-extraction.md`
 - `docs/claim-evidence-model.md`
@@ -52,7 +53,7 @@ All Skills must respect:
 - `docs/language-policy.md`
 - `docs/wiki-maintenance.md`
 
-The existing `docs/wiki-schema.md`, source manifest template, evidence template, and child Skill contracts define the currently implemented Code Profile storage and execution behavior. They remain authoritative for the existing code workflow until the source-neutral storage migration is implemented and validated.
+New workspaces use the source-neutral Manifest v4, Evidence v2, and Page-Source Map v2 records. Existing v3 workspaces retain their legacy record shape until explicit migration. The Code Profile page organization and current Git Adapter execution rules remain defined by the existing child Skill contracts.
 
 Ingest additionally follows `docs/context-management.md`. The Analysis Plan is the normal task registry, run summary, and continuation record. Detailed Task Records are not default outputs; create one only when a complex task-specific extraction contract or partial / blocked / interrupted findings cannot be represented adequately in the Analysis Plan and canonical Wiki outputs.
 
@@ -75,7 +76,7 @@ If the task depends on a non-Git source that is not available inside the selecte
 
 Init -> Ingest -> Lint (Deterministic Checks -> AI Review) -> Human Approval -> Explicit Publication.
 
-Init is a one-time lightweight bootstrap. Ingest is the first substantive knowledge-production operation. It handles repository-level understanding and bounded synthesis across repositories when the task requires it. Cross-source synthesis will use the same Ingest stage after the required Adapters and Profiles are implemented.
+Init is a one-time lightweight bootstrap. Ingest is the first substantive knowledge-production operation. The currently executable Skills understand Git repositories and bounded synthesis across selected Git Sources. Cross-source synthesis involving non-Git sources uses the same Ingest stage after the required Adapters and Profiles are implemented.
 
 Honor an explicitly requested stage boundary, such as Init-only or candidate-only. Complete that scope and report later gates as not run because they were not requested. Candidate-only output remains unpublished. Without a stop boundary, run applicable gates.
 

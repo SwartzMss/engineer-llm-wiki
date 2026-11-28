@@ -1,4 +1,4 @@
-> **Scope:** This is the current Code Profile serialization contract. Its `repository_id`, `commit`, and `path` fields describe Git-backed Evidence. The target source-neutral Evidence envelope is defined in [Source Model](source-model.md) and will be introduced through a separately validated schema migration.
+> **Scope:** This document defines the shared Claim / Evidence / Page-Source Map contract. New records use Evidence v2 and Page-Source Map v2. Complete legacy v3 / unversioned legacy Evidence / Map-v1 workspaces remain supported until explicit migration.
 
 # Claim, Evidence, and Page-Source Mapping
 
@@ -8,7 +8,7 @@ This document defines the traceability model connecting a human-readable Wiki st
 
 ## 2. Canonical storage
 
-For v0.1.0, store:
+For the current Wiki layout, store:
 - Source Manifest at `wiki/_meta/source-manifest.yaml`;
 - each Claim at `wiki/_meta/claims/<claim-id>.yaml`;
 - each Evidence record at `wiki/_meta/evidence/<evidence-id>.yaml`;
@@ -31,7 +31,7 @@ Minimum required fields:
 |---|---|---|
 | `claim_id` | yes | Stable ID, unique within the Wiki |
 | `statement` | yes | One atomic factual statement, in Simplified Chinese by default |
-| `scope_type` | yes | Stable scope kind, normally `repository` or `page`; use another kind only for a justified optional entity |
+| `scope_type` | yes | Stable scope kind, normally `source` or `page`; existing Profile-defined values such as `repository` remain valid |
 | `scope_id` | yes | Stable ID of the scoped entity |
 | `status` | yes | Claim status from docs/state-machine.md |
 | `evidence_refs` | yes | Evidence IDs with `supports` / `contradicts` / `qualifies`; empty only for an explicitly Unknown claim with a gap description |
@@ -54,12 +54,12 @@ Core and conditional fields:
 | Field | Required | Meaning |
 |---|---|---|
 | `evidence_id` | yes | Stable evidence identifier |
-| `repository_id` | yes | Repository ID from Source Manifest |
-| `commit` | yes | Full 40-character commit SHA |
-| `path` | yes | Repository-relative path |
-| `locator_type` | yes | `line_range`, `symbol`, `config_key`, `document_heading`, or `artifact` |
-| `locator` | yes | Exact line range, symbol, key, heading, or artifact locator |
-| `evidence_type` | yes | `implementation`, `declaration`, `configuration`, `static_analysis`, `documentation`, `test`, or `history` |
+| `schema_version` | yes | Exactly `2` |
+| `source_id` | yes | Source ID from Source Manifest |
+| `revision_id` | yes | Immutable Revision ID belonging to that Source |
+| `locator.type` | yes | Adapter-defined locator type |
+| `locator.value` | yes | Adapter-defined source-native locator payload |
+| `evidence_type` | yes | Meaningful evidence category; examples include implementation, declaration, configuration, static_analysis, documentation, test, and history. The value is extensible, not a global enum. |
 | `status` | yes | Evidence status from docs/state-machine.md |
 | `checked_at` | recommended | When the locator was last resolved |
 | `excerpt` | optional | Short supporting excerpt; omit or redact sensitive content |
@@ -68,7 +68,7 @@ An evidence-to-claim link MUST also state its role: `supports`, `contradicts`, o
 
 ### Optional derived-tool provenance
 
-When an Evidence record relies on an external analyzer or generated analysis artifact, retain the original source repository, commit, path, and locator, and add only the provenance needed to reproduce the derived observation:
+When an Evidence record relies on an external analyzer or generated analysis artifact, retain the original Source ID, Revision ID, and locator, and add only the provenance needed to reproduce the derived observation:
 
 - `analysis_tool`: tool or provider name;
 - `analysis_tool_version`: exact version or revision, when available;
@@ -85,43 +85,43 @@ Derived artifacts supplement source evidence; they do not replace it. Verify mat
 - Runtime interactions, communication paths, and execution-order claims need evidence appropriate to those relationships.
 - A claim limited to a build, runtime, or deployment variant must state that exact scope and cite evidence inspected for that variant.
 - Do not generalize a finding across variants that were not inspected.
-- Negative claims require a bounded search scope and method. Prefer "No handler was found in the inspected paths at commit X" over a system-wide assertion.
+- Negative claims require a bounded search scope and method. Prefer a bounded statement that names the inspected Source and Revision over a system-wide assertion.
 - Inferred claims must expose the reasoning chain and assumptions.
-- External-analyzer evidence must identify the provider and exact version, pinned source commit, analyzed scope, artifact locator, and known resolution limitations. Do not treat unresolved or heuristic matches as verified edges.
-- A Mermaid diagram passing syntax validation is not semantic evidence; every material edge must map to source-backed Code Relations / Evidence.
+- External-analyzer evidence must identify the provider and exact version, Source ID / Revision ID, analyzed scope, artifact locator, and known resolution limitations. Do not treat unresolved or heuristic matches as verified edges.
+- A Mermaid diagram passing syntax validation is not semantic evidence; every material edge must map to source-backed relationship Claims / Evidence.
 - Unknown claims must identify the missing evidence or unresolved question.
 - Do not copy secrets, tokens, private keys, personal data, or sensitive payloads into evidence excerpts. Preserve the locator and mark the evidence redacted where necessary.
 
 ## 6. Optional entity scope
 
-Claims normally use `scope_type: repository` or `scope_type: page`. Use another scope type only when a corresponding optional entity page/record exists and improves traceability. Do not create cross-entity mapping records by default.
+Claims normally use `scope_type: source` or `scope_type: page`; existing Code Profile Claims using `repository` remain valid in legacy and migrated workspaces and do not need to be renamed. Use another scope type only when a corresponding optional Profile-defined entity page/record exists and improves traceability. Do not create cross-entity mapping records by default.
 
 If configuration or runtime variants matter to a finding, state the exact variant in the Claim statement or its limitations and cite evidence inspected for that variant. Do not create a global variant taxonomy merely to store a one-off distinction.
 
 ## 7. Page-source map
 
-The Page-Source Map is the reverse index used by incremental update. It maps each Wiki page to the claims it contains, source repositories/revisions/paths, and dependent pages.
+The Page-Source Map is the reverse index used by incremental update. It maps each Wiki page to the Claims it contains and the exact Source / Revision pairs and source-native dependencies it relies on.
 
 Required fields per substantive page:
 
 - `page_id`, `path`, `page_type`, and `content_status`;
 - `claim_ids` for the material Claims on that page;
-- `source_refs` containing repository ID, full commit SHA, and the relevant paths / Evidence IDs.
+- `source_refs` containing `source_id`, `revision_id`, and relevant Evidence IDs; optional `dependency_locators` add inspected dependencies not already represented by Evidence.
 
 Conditional / optional fields:
 
 - `depends_on_pages` only when downstream page dependencies are known;
 - `last_reviewed_change_id`, `last_reviewed_wiki_commit`, and `last_reviewed_at` when review metadata is available.
 
-A Page-Source Map entry MUST be updated only after its page and cited sources have actually been inspected. Do not create placeholder references or infer dependencies. It is not enough to update all commits globally.
+A Page-Source Map entry MUST be updated only after its page and cited sources have actually been inspected. Do not create placeholder references or infer dependencies. It is not enough to update all Source revisions globally.
 
 ## 8. Incremental invalidation
 
-When a source repository changes:
+When a source changes:
 
-1. Compare full old/new commit SHAs.
-2. Identify changed paths.
-3. Find evidence records and claims referencing those paths.
+1. Ask the responsible Adapter to compare the old and new immutable revisions.
+2. Obtain changed source-native locators or an explicit unknown-impact result.
+3. Find Evidence and Page-Source Map dependencies affected by those locators.
 4. Mark affected evidence stale and affected claims stale until revalidated.
 5. Traverse Page-Source Map dependencies to identify all affected dependent pages.
 6. Reinspect the changed source and surrounding context.
@@ -132,13 +132,20 @@ When a source repository changes:
 
 If changed paths cannot be mapped reliably, mark the impact scope unknown and broaden review conservatively.
 
-## 9. Example
+## 9. Compatibility
+
+- A v4 workspace uses Manifest v4, Evidence v2, and Page-Source Map v2 together.
+- A legacy workspace uses Manifest v3, the legacy Evidence shape, and Page-Source Map v1 together.
+- Do not silently mix the two generations. Existing legacy records remain valid until explicit migration under [Source Model Migration](source-model-migration.md).
+- Evidence IDs and Claim IDs remain stable across migration; the source / revision / locator envelope changes, not the underlying knowledge statement.
+
+## 10. Example
 
 ```yaml
 claims:
   - claim_id: repo.sample.startup.001
     statement: "该仓库通过配置文件注册指定的服务入口。"
-    scope_type: repository
+    scope_type: source
     scope_id: sample-repo
     status: verified
     evidence_refs:
@@ -148,11 +155,14 @@ claims:
 
 evidence:
   - evidence_id: ev.sample.config.001
-    repository_id: sample-repo
-    commit: "<40-character-full-commit-sha>"
-    path: "config/service.yaml"
-    locator_type: line_range
-    locator: "12-24"
+    schema_version: 2
+    source_id: sample-repo
+    revision_id: "<40-character-full-commit-sha>"
+    locator:
+      type: git.line_range
+      value:
+        path: "config/service.yaml"
+        range: "12-24"
     evidence_type: configuration
     status: valid
     checked_at: "YYYY-MM-DDThh:mm:ssZ"

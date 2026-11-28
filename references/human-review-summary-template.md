@@ -3,7 +3,7 @@
 ## 1. Decision overview
 - Change ID:
 - Purpose:
-- Scope (repositories / affected knowledge pages / relevant configuration variants):
+- Scope (Sources / Profiles / affected knowledge pages / relevant variants):
 - Base Wiki commit:
 - Candidate Wiki commit / exact diff digest:
 - Snapshot binding reference and verified digest:
@@ -21,7 +21,7 @@ Do not preselect a human decision. READY FOR HUMAN DECISION requires all mandato
 ## 2. What was checked automatically
 | Area | Result | Scope / count | Report or evidence |
 |---|---|---|---|
-| Source commit / worktree / manifest | | | |
+| Source revision / access / manifest | | | |
 | Schema / IDs / references / checksums | | | |
 | Source locators / links / Page-Source Map | | | |
 | Other deterministic Lint checks | | | |
@@ -30,7 +30,7 @@ List checks that were NOT RUN and why. A required NOT RUN check means NOT READY;
 
 ## 3. AI Review summary
 - Pages / Claims / relationships reviewed:
-- Repositories and relevant configuration variants covered:
+- Sources and relevant variants covered:
 - Review decision:
 - BLOCKER / MAJOR findings:
 - Fixable findings already remediated:
@@ -57,7 +57,7 @@ Do not include routine implementation facts, every optional entity, fixable find
 Keep unresolved items explicitly Unknown; do not imply they were verified.
 
 ## 7. Source snapshot and evidence drill-down
-| Repository ID | Full commit SHA | Relevant paths | Configuration scope (when relevant) | Evidence references |
+| Source ID | Immutable Revision ID | Relevant source locators | Variant scope (when relevant) | Evidence references |
 |---|---|---|---|---|
 
 - Full Claim-Evidence mapping:

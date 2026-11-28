@@ -5,7 +5,7 @@ Use only when the user explicitly requests a Wiki writeback. Save under `wiki/_m
 ## Scope and authorization
 - Change ID:
 - Request to save / update (bounded summary; no full transcript):
-- Question and affected repository / knowledge scope:
+- Question and affected Source / Profile knowledge scope:
 - Accepted Wiki base revision:
 - Source Manifest version/digest and relevant source revisions:
 - Intended page edits or new pages, with rationale:

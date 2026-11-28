@@ -327,3 +327,24 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Human approval and explicit publication authorization remain separate mandatory actions. AI Review PASS never approves or publishes a candidate.
 
 **Consequences:** Users invoke one Skill and receive one report. The two kinds of checking remain logically distinct and independently visible in that report, while the workflow no longer exposes a separate Review Skill or report artifact. ADR-029 remains authoritative for same-context AI Review behavior; this ADR supersedes its separate invocation/report packaging only.
+
+## ADR-032: Adopt a source-neutral Core record model
+
+**Status:** Accepted
+
+**Context:** ADR-027 and ADR-030 made Repository the default analysis boundary for the then Code-only product. The project is now being generalized to support multiple kinds of engineering sources and Knowledge Profiles. Keeping `repository_id`, `commit`, and `path` as mandatory Core fields would make every future Adapter inherit Git semantics. Replacing them without a compatibility plan would also invalidate existing Wiki workspaces, Evidence, Page-Source Maps, and approval bindings.
+
+**Decision:**
+
+- Separate the shared knowledge model from source-specific access and interpretation:
+  - **Wiki Core** owns Pages, Claims, Evidence, Source Manifest, Page-Source Map, Change Sets, quality gates, human decisions, and publication.
+  - **Source Adapters** own logical Source identity, immutable Revision resolution, extraction, source-native Locators, and change detection.
+  - **Knowledge Profiles** own domain questions, optional concepts, relationships, and extraction guidance.
+- Use `source_id`, `revision_id`, and Adapter-defined `locator` as the shared provenance envelope. The Core does not impose a fixed source-kind list, file-format allowlist, parser, or locator enum.
+- New Wiki workspaces use Source Manifest schema v4, Evidence schema v2, and Page-Source Map schema v2.
+- Preserve the current repository-oriented Manifest v3, unversioned legacy Evidence shape, and Page-Source Map v1 as a supported legacy mode. Do not silently rewrite existing workspaces or mix schema generations.
+- Upgrade a legacy workspace only through an explicit candidate migration following `docs/source-model-migration.md`. Preserve Source IDs (legacy repository IDs), Revision IDs (legacy commit SHAs), Claim IDs, Evidence IDs, accepted history, and human edits.
+- The currently executable Adapter remains Git. Git full commit SHAs and repository-relative paths are Git Adapter semantics, not universal Core fields. Non-Git Adapters are not implied by this schema change.
+- Existing Code Profile concepts such as Repository, Module, Component, and `scope_type: repository` remain valid domain concepts. They do not define the shared Core provenance schema.
+
+**Consequences:** New workspaces can use a common provenance contract without changing the current Git-only runtime boundary. Existing v3 workspaces remain usable and can be migrated deliberately. The source model is extensible without prematurely selecting concrete source formats, parsers, or a large universal domain schema. This ADR supersedes the default Core data-model choice in ADR-030; ADR-030's Code Profile guidance remains valid within the Code Profile.

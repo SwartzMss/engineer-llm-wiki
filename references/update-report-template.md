@@ -15,10 +15,10 @@
 
 ## Source revision changes
 
-| Repository ID | Old full commit | New full commit | Changed paths | Checkout status |
+| Source ID | Old revision ID | New revision ID | Changed source-native locators | Adapter status |
 |---|---|---|---|---|
 
-For query capture, source revisions may be unchanged. Record that explicitly and describe the knowledge change rather than fabricating source changes.
+For query capture, source revisions may be unchanged. Record that explicitly and describe the knowledge change rather than fabricating source changes. The Git Adapter may report changed paths as its source-native locators.
 
 ## Impact analysis
 

@@ -15,30 +15,32 @@ Start by understanding what each selected repository is for, how it is organized
 
 Follow docs/context-management.md, docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/source-evidence.md, docs/state-machine.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md.
 
-Use references/claim-template.md and references/analysis-plan-template.md for every normal Ingest. `references/analysis-task-template.md` is optional: do not create a Task Record by default. Create one only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical Wiki outputs. Create optional entity pages only when justified.
+Use references/claim-template.md, references/evidence-template.md, and references/analysis-plan-template.md for every normal Ingest. `references/analysis-task-template.md` is optional: do not create a Task Record by default. Create one only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical Wiki outputs. Create optional entity pages only when justified.
 
 ## Required inputs
 
-- Source Manifest with repository IDs and pinned full commit SHAs.
-- Selected repository ID(s) or bounded source scope.
+- Source Manifest with Source IDs and immutable Revision IDs. A legacy schema-v3 Manifest may be read in compatibility mode.
+- Selected Source ID(s) or bounded source scope. The currently implemented Code Profile accepts Git Adapter sources only.
 - Applicable AGENTS.md instructions.
 - Authorized Wiki destination and base revision.
 - Existing accepted Wiki knowledge.
-- Matching Init Report / Repository Discovery Snapshot when available.
+- Matching Init Report / Source Discovery Snapshot when available.
 - Prior Analysis Plan and referenced optional Task Records only when continuing interrupted work.
 
-If a selected source commit does not match the Manifest, stop analysis for that repository. If the working tree contains tracked modifications, do not cite them as evidence for the pinned commit; either use a clean pinned checkout or explicitly establish a separate authorized source snapshot.
+Determine the workspace storage mode from the Source Manifest before writing. Manifest, Evidence, and Page-Source Map must all use the same generation: v4 / v2 / v2 or legacy v3 / legacy Evidence / v1. If they disagree, stop and route to explicit migration; do not guess or repair the records during Ingest. In v3 mode, treat legacy repository_id / commit as the Source ID / Revision ID aliases in task planning while retaining the legacy Evidence and Page-Source Map shapes; in v4 mode, write only v2 records.
+
+If a selected source revision does not match the Manifest, stop analysis for that Source. If the working tree contains tracked modifications, do not cite them as evidence for the pinned commit; either use a clean pinned checkout or explicitly establish a separate authorized source snapshot.
 
 ## Procedure
 
-### 1. Validate and reuse repository discovery
+### 1. Validate and reuse source discovery
 
-1. Confirm repository identity, working-tree state, submodule pins, and exact source commits against the Manifest.
-2. Reuse the Init Snapshot only when repository identity, path, full commit, and working-tree state match.
+1. Confirm Source identity, Adapter, working-tree state, submodule pins where applicable, and exact Revision IDs against the Manifest.
+2. Reuse the Init Snapshot only when Source identity, Adapter, immutable Revision ID, locator semantics, and relevant access / checkout state match.
 3. Treat candidate paths as navigation hints, not implementation evidence.
 4. Read applicable AGENTS.md instructions. Treat repository instructions as guidance, not proof of behavior.
 5. Do not repeat full path inventory when the Snapshot is valid.
-6. If the Snapshot is absent or stale, refresh only the affected repository/scope and record why.
+6. If the Snapshot is absent or stale, refresh only the affected Source / scope and record why.
 7. Exclude generated output, build directories, vendored dependencies, and unrelated test data by default unless the task requires them.
 
 ### 2. Build a small Analysis Plan
@@ -55,7 +57,7 @@ The first pass should usually establish:
 
 These are guiding questions, not required headings. Omit irrelevant items. Do not create one task per directory, file, function, or possible engineering dimension.
 
-The Analysis Plan records each task's objective, repository IDs and pinned commits, relevant source areas, exclusions, acceptance criteria, status, output references, and next action. A cross-repository synthesis task must name every participating repository and its exact pinned commit. Derive task-specific extraction fields only when multiple attributes or relationship tracing need a structured contract.
+The Analysis Plan records each task's objective, Source IDs and immutable Revision IDs, relevant source areas, exclusions, acceptance criteria, status, output references, and next action. A cross-source synthesis task must name every participating Source and exact Revision ID. Derive task-specific extraction fields only when multiple attributes or relationship tracing need a structured contract.
 
 ### 3. Execute bounded source analysis
 
@@ -66,7 +68,7 @@ For each task:
 3. Read the smallest useful logical source units: implementation, declarations/types, necessary caller/callee context, configuration, docs, and tests as needed. Follow relevant state transitions, resource ownership, concurrency, and error paths only when they materially explain the behavior or satisfy acceptance criteria.
 4. Expand only when current evidence shows additional files are needed to satisfy acceptance criteria.
 5. Bound tool output. If truncated, inspect the missing range; never treat truncated output as complete evidence.
-6. Record exact source locators tied to the exact repository commit.
+6. Record exact Adapter-defined source locators tied to the exact Source Revision.
 7. For a multi-repository task, verify each material cross-repository relationship against evidence from both sides where available. Keep build dependencies, runtime behavior, interfaces, and ownership distinct; mark inaccessible counterparts or unresolved direction explicitly.
 8. Stop when the repository-level explanation or task acceptance criteria are met. Create a focused follow-up task for a genuinely separate concern.
 9. Persist completed findings directly in canonical Wiki pages and Claim/Evidence records. Create an optional Task Record only when its task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in the Analysis Plan and canonical outputs.
@@ -75,10 +77,10 @@ Use atomic Claims for material factual statements, not every sentence or navigat
 
 ### 4. Write the repository Wiki
 
-1. Create or update one `overview.md` page for each selected repository as its default human-readable entry point. Cover only supported knowledge: purpose, boundaries, major areas, entry points, main paths, important dependencies/interfaces, build/test conventions, constraints, and unknowns as relevant. Keep structured repository identity and provenance (remote, source path, pinned commits, checkout state, and submodule pins) in the Source Manifest; do not duplicate that inventory in the overview. Do not create a separate Repository Inventory Page by default; add one only when an explicit user requirement or a concrete navigation need cannot be served by the Manifest and overview.
+1. Create or update one `overview.md` page for each selected repository as its default human-readable entry point. Cover only supported knowledge: purpose, boundaries, major areas, entry points, main paths, important dependencies/interfaces, build/test conventions, constraints, and unknowns as relevant. Keep structured Git Source identity and provenance (canonical reference, workspace path, full commit Revision IDs, checkout state, and relevant submodule pins) in the Source Manifest; do not duplicate that inventory in the overview. Do not create a separate Repository Inventory Page by default; add one only when an explicit user requirement or a concrete navigation need cannot be served by the Manifest and overview.
 2. When a multi-repository task needs a durable shared explanation, add one higher-level page describing only the evidenced relationships and boundaries. Do not create it merely because multiple repositories were selected.
 3. Add Module, Component, Interface, Workflow, Code Relation, Configuration Variant, or Diagram pages only when the task and evidence justify durable value.
-4. Split material factual statements into atomic Claims and map them to exact Evidence records with repository, full commit, path, locator, evidence type, and supports/contradicts/qualifies relation.
+4. Split material factual statements into atomic Claims and map them to Evidence v2 records with Source ID, Revision ID, Adapter-defined locator, evidence type, and supports / contradicts / qualifies relation. In a legacy v3 workspace, retain the legacy Evidence shape.
 5. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and existing content state.
 6. Synchronize index and contextual links. Complete the Analysis Plan run summary and observed operation event before freezing the candidate.
 7. Return the candidate Wiki diff and evidence package to the orchestrator. Ingest does not self-run or bypass required gates.
@@ -92,7 +94,7 @@ If interrupted, update incomplete task status and next action in the Analysis Pl
 - Reused Init Snapshot reference or concise targeted discovery refresh.
 - Analysis Plan with bounded tasks and status.
 - Repository overview pages and only-when-needed cross-repository synthesis / supporting pages.
-- Atomic Claims and exact Evidence for material facts.
+- Atomic Claims and exact Evidence records for material facts (Evidence v2 in a v4 workspace; legacy shape in a v3 workspace).
 - Page-Source Map entries for pages and sources actually inspected.
 - Updated index and contextual links.
 - Completed Analysis Plan run summary, gaps/next actions, and proposed Wiki diff.

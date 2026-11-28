@@ -69,7 +69,11 @@ def setup():
     page = "wiki/processes/telemetry/overview.md"
     manifest_path = "wiki/_meta/source-manifest.yaml"
     change_path = "wiki/_meta/changes/change-001/change-set.yaml"
-    manifest = {"schema_version": 1, "manifest_id": "synthetic", "source_revisions": [{"repository_id": "source", "commit": source_commit}]}
+    manifest = {"schema_version": 4, "manifest_id": "synthetic", "generated_at": "2026-11-24T16:00:00+08:00",
+                "sources": [{"id": "source", "name": "Synthetic source", "adapter": "git", "access_status": "accessible",
+                             "revisions": [{"id": source_commit, "status": "selected", "display_ref": "main"}],
+                             "adapter_metadata": {"workspace_path": "source.git", "checkout_status": "clean"}}]}
+    source_revisions = [{"source_id": "source", "revision_id": source_commit}]
     page_body = b'# Telemetry\n\nThe wake function returns "ready".\n\n<!-- HUMAN_NOTE_PRESERVE -->\n'
     page_bytes = b"---\nid: process.telemetry.overview\ncontent_status: candidate\nchange_id: change-001\n---\n" + page_body
     index = b"# Synthetic Wiki\n\n## Accepted and published\n\n## Candidate\n\n| page_id | page | summary | content_status | change_status |\n|---|---|---|---|---|\n| process.telemetry.overview | [Telemetry](processes/telemetry/overview.md) | Wake return value | candidate | draft |\n"
@@ -108,8 +112,8 @@ def setup():
     binding = {"schema_version": 1, "binding_id": "binding-001", "change_id": "change-001", "created_at": "2026-11-24T16:00:00+08:00",
                "wiki_repository_id": "wiki", "base_wiki_commit": base, "candidate_wiki_commit": None, "candidate_tree_oid": candidate_tree,
                "patch": {"path": "candidate.patch", "sha256": sha(patch)},
-               "source_manifest": {"path": manifest_path, "version": 1, "sha256": sha(encoded(manifest))},
-               "source_revisions": manifest["source_revisions"], "changed_page_ids": ["process.telemetry.overview"], "changed_claim_ids": [],
+               "source_manifest": {"path": manifest_path, "version": 4, "sha256": sha(encoded(manifest))},
+               "source_revisions": source_revisions, "changed_page_ids": ["process.telemetry.overview"], "changed_claim_ids": [],
                "files": files, "publication_plan": {"path": "publication-plan.yaml", "sha256": sha(encoded(plan))}}
     write(registry / "registry.yaml", {"schema_version": 1, "registry_id": "synthetic-records", "wiki_repository_id": "wiki"})
     write(bundle / "binding.yaml", binding)
@@ -125,7 +129,7 @@ def setup():
         write(registry / f"changes/change-001/{kind}.yaml", report)
     decision = {**common, "human_decision_id": "decision-001", "decision": "approve", "reviewer": "synthetic fixture",
                 "base_wiki_commit": base, "candidate_wiki_commit": None, "diff_digest": sha(patch),
-                "source_manifest_digest": sha(encoded(manifest)), "source_revisions": manifest["source_revisions"],
+                "source_manifest_digest": sha(encoded(manifest)), "source_revisions": source_revisions,
                 "lint_report_id": "lint-001", "review_report_id": "review-001", "publication_plan_sha256": sha(encoded(plan))}
     decision_path = "changes/change-001/human-decision.yaml"
     write(registry / decision_path, decision)

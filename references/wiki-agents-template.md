@@ -4,7 +4,7 @@ Render this section in the destination Wiki repository's root `AGENTS.md`. Prese
 
 ```markdown
 <!-- CODE_LLM_WIKI_START -->
-## Code LLM Wiki maintenance
+## Engineering LLM Wiki maintenance
 
 ### Entry points
 
@@ -22,7 +22,7 @@ Render this section in the destination Wiki repository's root `AGENTS.md`. Prese
 
 ### Answering questions
 
-Read the index of the selected accepted Wiki revision first, then relevant pages and their Claim/Evidence records. Use pages marked accepted only when the owning Change Set is published. Verify the underlying source revision and locator; identify stale, inferred, unknown, or conflicting information. Cite original repository, full commit, path, and line/symbol/configuration locator.
+Read the index of the selected accepted Wiki revision first, then relevant pages and their Claim/Evidence records. Use pages marked accepted only when the owning Change Set is published. Verify the underlying Source / Revision pair and Adapter-defined locator; identify stale, inferred, unknown, or conflicting information. Cite Source ID, immutable Revision ID, and exact source-native locator. For Git Sources, this includes repository, full commit, path, and line / symbol / configuration locator.
 
 For changes carrying publication_record_ref, also resolve their durable receipt and require a verified completed publication matching the selected Wiki history. Withhold new knowledge from incomplete or mismatched publications. Read docs/publication-recovery.md in the full package when that check is needed; never invent receipts for legacy changes.
 
@@ -32,7 +32,7 @@ Query is read-only by default, including index and log. If navigation is incompl
 
 When the user requests retaining an answer, load the full workflow package and use Query → Update query-capture mode. Extend an existing appropriate page when possible. Link each new conclusion to original source evidence, preserve uncertainty, and prepare a draft Change Set with index, cross-link, and Page-Source Map updates.
 
-For source changes, use Update with the previous manifest/map and the new pinned revisions. Read source only; preserve source code, submodule pins, human Wiki edits, and accepted history. On conflicting human changes, report the conflict rather than replacing their text.
+For source changes, use Update with the previous Manifest / Page-Source Map and the new immutable Source revisions. Read sources only; preserve source content, Adapter metadata, human Wiki edits, and accepted history. On conflicting human changes, report the conflict rather than replacing their text.
 
 Before a knowledge mutation, load the package's applicable schema, maintenance, state, evidence, and quality rules. If they cannot be located, explain the missing dependency; do not invent the workflow. These local instructions still support read-only navigation and answers.
 

@@ -19,7 +19,7 @@ Before human review, present one immutable candidate package using references/hu
 - base Wiki commit and candidate Wiki commit, or exact patch digest;
 - changed page list and page IDs;
 - Source Manifest version/digest;
-- relevant source repository IDs and full commit SHAs;
+- relevant Source IDs and immutable Revision IDs;
 - Claim-Evidence mapping and Page-Source Map entries for all material changed claims, available for drill-down;
 - Lint report, blocking findings, and checks not executable;
 - AI Review findings and disposition from the unified Lint Report;
@@ -82,7 +82,7 @@ A human approval record MUST include:
 - `candidate_wiki_commit` or `diff_digest`;
 - `changed_page_ids`;
 - `source_manifest_version` and `source_manifest_digest`;
-- relevant `source_revisions` (repository IDs and full commit SHAs);
+- relevant `source_revisions` (Source IDs and immutable Revision IDs);
 - `lint_report_id` and `lint_report_digest` for the unified report containing both deterministic and AI Review results;
 - `comments`;
 - `waivers` with explicit reason, scope, and expiry/revalidation condition where applicable.
@@ -107,12 +107,12 @@ Set change status to `approval_stale` if:
 
 - candidate content, diff digest, or candidate commit changes;
 - a changed page is added/removed or the reviewed scope changes;
-- a relevant source commit or evidence locator changes;
+- a relevant source revision or Evidence locator changes;
 - relevant Source Manifest mappings change;
 - a new contradiction or blocking finding appears;
 - the base revision changes in a way that alters the reviewed result.
 
-If only unrelated repositories change, preserve approval only after recording a dependency-impact assessment proving that the approved pages and their source snapshot are unaffected. When uncertain, invalidate conservatively.
+If only unrelated Sources change, preserve approval only after recording a dependency-impact assessment proving that the approved pages and their Source snapshots are unaffected. When uncertain, invalidate conservatively.
 
 An approval is never transferred to a new commit merely because the text appears similar.
 

@@ -18,8 +18,8 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 ## Inputs
 
 - User's engineering question and the accepted Wiki snapshot / index.
-- Relevant repository, module, or component scope and source references.
-- Optional pinned source checkout with full commit SHA when bounded read-only source inspection is needed because Wiki knowledge is insufficient.
+- Relevant Source / Code Profile scope and source references.
+- Optional pinned Git Adapter checkout with full commit SHA when bounded read-only source inspection is needed because Wiki knowledge is insufficient. The current executable Code Query supports Git Sources only.
 
 ## Default trust policy
 
@@ -28,18 +28,19 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 - Do not treat a verified Claim as proof that its page/change is approved; check page/change publication status separately.
 - If the user explicitly asks to inspect candidate or historical content, label its state and revision clearly.
 - Distinguish verified facts, inferences, unknowns, and conflicts.
+- Determine the workspace mode from the Source Manifest. In v4, read Evidence v2 and Page-Source Map v2 using Source / Revision / Adapter Locator fields. In legacy v3, interpret `repository_id` as the Git Source ID, `commit` as its Revision ID, and `path` / `locator_type` / `locator` using the Git Adapter's legacy locator contract. If Manifest, Evidence, and Page-Source Map generations disagree, report the workspace as INVALID and do not use the affected records as accepted evidence. Never mix generations or silently rewrite records.
 - Derive a task-specific extraction contract from the question when multiple fields or relationships are needed. Do not require or invent a global schema extension for a one-off question.
 - For a new publication with publication_record_ref, verify its completed receipt, binding, and observed finalization commit under docs/publication-recovery.md before exposing that change's new knowledge. Accepted/published labels alone cannot bypass an incomplete or corrupt receipt. Legacy changes without this mechanism retain their prior checks.
 
 ## Procedure
 
 1. Read the destination Wiki's AGENTS.md and wiki/index.md at the selected accepted snapshot. Use the index to locate relevant knowledge, then classify the question by the concepts actually present in the repository; do not force it into a predefined entity taxonomy. If the index is missing or incomplete, use scoped page discovery and disclose the navigation gap without editing it.
-2. Identify relevant repositories, pages, components, and source revisions.
+2. Identify relevant Source IDs / revisions, pages, and Code Profile concepts.
 3. Read the relevant published Wiki pages, Claim-Evidence records, and source references.
 4. Check page/change publication status, Claim status, Evidence status, and source revision freshness.
 5. Determine whether the Wiki evidence is sufficient for the actual question. If not, inspect the pinned source directly. Search for relevant symbols, entry points, callers/callees, types, configuration, and tests; read the smallest useful source ranges and follow only the call/data paths needed to verify the answer. This may include module boundaries, function behavior, call relationships, state transitions, concurrency, resource lifetime, or error paths when relevant. No separate Code Analysis Skill or precomputed code index is required.
 6. Answer with applicable scope and distinguish facts from inference.
-7. Cite repository, full commit, path, and line/symbol/configuration locator for material claims.
+7. Cite Source ID, immutable Revision ID, and Adapter-defined locator for material claims. For Git Sources, include repository, full commit, path, and line / symbol / configuration locator.
 8. If Wiki and source evidence are insufficient or unavailable, say exactly what is unknown and identify the additional source or configuration that must be inspected.
 9. If sources conflict, disclose the conflict; do not choose a side without a documented resolution.
 10. Keep ordinary queries read-only, including Wiki files and the log. Read-only source inspection is allowed; it does not authorize writing pages, index, Claims, maps, or schema changes. Append a redacted query event only when an explicit request or existing local query_logging policy authorizes log-only writes; a strict read-only request overrides that policy.
@@ -48,7 +49,7 @@ Follow docs/wiki-maintenance.md for index-first navigation, optional query loggi
 ## Output format
 
 - Direct answer.
-- Relevant repository/component scope.
+- Relevant Source / Code Profile scope.
 - Verified evidence and source locators.
 - Inferences and assumptions.
 - Constraints, exceptions, conflicts, and unknowns.

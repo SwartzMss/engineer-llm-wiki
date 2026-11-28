@@ -48,7 +48,7 @@ A status transition MUST preserve the previous value and its review history. Do 
 
 Canonical values:
 
-- `valid`: exact repository, commit, path, and locator were resolved.
+- `valid`: the Source ID, immutable Revision ID, and Adapter-defined locator were resolved at the exact source revision.
 - `unverified`: recorded but not yet resolved against the pinned revision.
 - `stale`: the referenced source revision or locator changed.
 - `inaccessible`: the source cannot currently be accessed.
@@ -182,7 +182,7 @@ Invariants:
 - No candidate content is treated as accepted knowledge before publication.
 - For new publications carrying publication_record_ref, even accepted/published labels remain unexposed until the matching external receipt is completed and verified against actual Git state. Publication progress uses booleans/commit observations, not new canonical states; see docs/publication-recovery.md.
 - Query defaults to accepted/published knowledge only.
-- Query capture is a new draft Change Set using the same gates, including when source commits are unchanged. Index visibility reflects page/change state; a log event never grants approval or publication. See docs/wiki-maintenance.md for read-only query logging and frozen-snapshot handling.
+- Query capture is a new draft Change Set using the same gates, including when source revisions are unchanged. Index visibility reflects page/change state; a log event never grants approval or publication. See docs/wiki-maintenance.md for read-only query logging and frozen-snapshot handling.
 - Rejected candidates and prior reports are retained as immutable audit history.
 - Every review/approval is bound to exact revisions and scope.
 - Frozen candidate records are snapshots; live state progress and post-freeze reports use the external binding/execution record until archival. Publication metadata finalization follows docs/human-review.md and cannot change reviewed knowledge content.
@@ -199,11 +199,11 @@ Each approval record MUST bind:
 - base Wiki commit;
 - changed page IDs and paths;
 - Source Manifest version/digest;
-- relevant source repository IDs and full commit SHAs;
+- relevant Source IDs and immutable Revision IDs;
 - Unified Lint Report ID/digest (including deterministic and AI Review results);
 - human decision, reviewer, timestamp, and rationale.
 
-Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page scope, relevant source revision, relevant manifest mapping, unified Lint Report, or impact set changes. An unrelated source repository update need not invalidate approval if the approved scope's source snapshot and dependencies are demonstrably unchanged. Record that impact assessment; when uncertain, invalidate conservatively.
+Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page scope, relevant source revision, relevant manifest mapping, unified Lint Report, or impact set changes. An unrelated Source update need not invalidate approval if the approved scope's source snapshot and dependencies are demonstrably unchanged. Record that impact assessment; when uncertain, invalidate conservatively.
 
 ## 9. Re-review scope
 

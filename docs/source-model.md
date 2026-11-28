@@ -2,183 +2,189 @@
 
 ## 1. Purpose
 
-The Source Model defines the source-neutral identity and provenance boundary shared by Wiki Core. It allows different source families to participate in one Wiki without pretending that Git commits, file-based materials, rendered content, and media assets have the same native structure.
+The Source Model defines the source-neutral identity and provenance contract shared by Wiki Core. It allows different source types to participate in one Wiki without imposing a fixed source taxonomy, file-format allowlist, or parser choice.
 
-This document defines the target architecture contract. It does **not** introduce a new machine-readable schema or claim that all Adapter implementations already exist. The current Code workflow continues to use its repository-specific storage contract until a separately reviewed migration is completed.
+The Core relies on stable Source IDs, immutable Revision IDs, and source-native Locators. A Source Adapter resolves those identifiers and locators. The Core does not interpret Adapter-specific locator payloads.
 
 ## 2. Core concepts
 
 | Concept | Meaning | Owned by |
 |---|---|---|
-| Source | A logical, identifiable origin of information | Source Adapter + Source Manifest |
+| Source | A logical, identifiable origin of information | Source Manifest + Adapter |
 | Source Revision | One immutable version of a Source | Source Adapter |
-| Source Snapshot | A reproducible extraction / inspection view of one exact Source Revision | Source Adapter |
-| Source Locator | A source-native address that resolves to a specific piece of source content | Source Adapter |
+| Source Snapshot | A reproducible inspection / extraction view of one exact Source Revision | Source Adapter |
+| Source Locator | An Adapter-defined address to a specific piece of source content | Source Adapter |
 | Evidence | A recorded observation at a Source Revision and Locator, linked to one or more Claims | Wiki Core |
-| Page-Source Map | Reverse index from Wiki knowledge to its supporting Evidence and source dependencies | Wiki Core |
+| Page-Source Map | Reverse index from Wiki knowledge to its supporting Evidence and additional source dependencies | Wiki Core |
 
-A Source is not the same as a file path. A Source Revision is not the same as a parser run. A Source Snapshot is not the authoritative source. An Evidence record is not a free-form citation.
+A Source is not necessarily a file or repository. A Source Revision is not the same as an extraction run. A Source Snapshot is derived data, not the authoritative source. An Evidence record is not a free-form citation.
 
 ## 3. Source identity and revision
 
-### Source identity
+A Source ID identifies the logical source across revisions. Keep it stable when the same logical source changes. Create a new Source ID only when the logical source itself changes identity.
 
-A Source ID identifies the logical source across revisions. The identity should remain stable when the source content changes but the logical source remains the same.
+Every source used as Evidence must resolve to an immutable Revision ID. The ID is opaque to Wiki Core and interpreted by the Adapter.
 
-Examples:
+- For Git, use the full commit SHA scoped to the Source ID.
+- Other Adapters define their own immutable revision identifiers and how they are reopened.
+- A branch, tag, timestamp, filename, title, or mutable URL alone is not an immutable revision.
+- Multiple revisions of one Source may be selected for an explicit comparison.
+- Preserve historical revision identifiers while any Evidence or accepted Wiki history references them.
+- If a revision cannot be resolved, record it as inaccessible / unverified; do not invent an identifier.
 
-- A Git repository is one logical Source; individual commits are Source Revisions.
-- A controlled engineering specification is one logical Source; each exact document content revision is a Source Revision.
-- An extracted diagram may be an asset Source or a child asset of a document Source, depending on whether it has an independent lifecycle.
+## 4. Source Manifest schema version 4
 
-Do not create a new Source ID merely because a branch, filename, directory, or declared version string changes. If the logical source changes identity, record that as a new Source and preserve the relationship to the previous one where useful.
+The Source Manifest is the canonical registry of logical Sources and the revisions used by the Wiki.
 
-### Immutable revision
+Required top-level fields:
 
-Every inspected source must resolve to an immutable revision before its content is used as Evidence.
+- `schema_version: 4`
+- `manifest_id`
+- `generated_at`
+- `sources`
 
-| Source family | Revision identity | Important caveat |
+Each Source entry contains:
+
+| Field | Required | Meaning |
 |---|---|---|
-| Git repository | Full commit SHA, scoped to repository identity | Branch and tag are descriptive references, not immutable identity |
-| File / document source | Immutable upstream revision or digest of exact source bytes, plus declared version when available | Filename, title, and descriptive metadata alone do not identify content |
-| Media / diagram asset | Digest of exact asset bytes and parent-source relationship | Asset identity does not replace the parent source provenance |
-| Other source | Adapter-defined immutable identifier with reproducible resolution | Must document its stability and limitations |
+| `id` | yes | Stable Source ID |
+| `name` | yes | Human-readable name |
+| `adapter` | yes | Adapter identifier; extensible, not a fixed enum |
+| `reference` | no | Canonical / controlled source reference without credentials |
+| `access_status` | yes | `accessible`, `inaccessible`, or `unknown` |
+| `revisions` | yes | Revisions actually selected or retained for referenced Wiki knowledge |
+| `adapter_metadata` | no | Adapter-owned metadata; never interpreted as universal Core fields |
 
-A timestamp, branch name, URL, filename, title, or declared version alone is not an immutable revision. If the source bytes or revision cannot be obtained, record the source as inaccessible or unresolved; do not invent a revision.
+Each revision contains:
 
-## 4. Source Manifest
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | Immutable Revision ID, unique within its Source |
+| `status` | yes | `selected`, `historical`, `inaccessible`, or `mismatch` |
+| `display_ref` | no | Informational label such as a branch or declared version; not identity |
+| `observed_at` | no | Time the revision was resolved / observed |
 
-The Source Manifest is the canonical registry of logical sources and their observed revisions. It is owned by Wiki Core and populated through the responsible Adapter.
+`selected` means included in the current analysis scope, not necessarily the newest revision. More than one revision may be selected for an explicit comparison. A source may have no selected revision when it is inaccessible or unresolved.
 
-The target manifest should capture only information needed for identity, applicability, provenance, and maintenance:
+### Adapter metadata
 
-- Stable Source ID and source kind.
-- Adapter identity / version when relevant.
-- Canonical or controlled source reference, without credentials or secret query parameters.
-- Human-confirmed authority / ownership / applicability when these affect interpretation.
-- Immutable revision identifiers and content digests where applicable.
-- First-observed or selected revision metadata.
-- Processing / accessibility state.
-- Extraction metadata and warnings when an extraction step was performed.
+Adapter metadata is an extension point, not a second global schema. The Core preserves it and the responsible Adapter validates fields it owns.
 
-Do not turn the manifest into a manually maintained inventory spreadsheet or a predeclared system architecture. Unknown authority, owner, applicability, and version remain unknown.
+For the currently implemented Git Adapter, metadata may include:
 
-### Conceptual example (not a schema contract)
+- `workspace_path`;
+- `checkout_status` (`clean`, `dirty`, `uninitialized`, `inaccessible`, `mismatch`);
+- `agents_files` and read status;
+- Git submodule pins and checkout status.
+
+If a submodule is independently analyzed, represent it as its own Source entry. Keep its relationship and expected pin in Git Adapter metadata. Do not require submodule records when they are irrelevant to the selected scope.
+
+See [Source Manifest Template](../references/source-manifest-template.md).
+
+## 5. Evidence schema version 2
+
+A version-2 Evidence record contains:
+
+| Field | Required | Meaning |
+|---|---|---|
+| `schema_version` | yes | Exactly `2` |
+| `evidence_id` | yes | Stable Evidence ID |
+| `source_id` | yes | Source ID from the Manifest |
+| `revision_id` | yes | Immutable Revision ID belonging to that Source |
+| `locator` | yes | Adapter-defined locator object |
+| `evidence_type` | yes | Meaningful evidence category; extensible |
+| `status` | yes | Evidence status from the state model |
+| `checked_at` | no | When the locator was last resolved |
+| `excerpt` | no | Short, safe excerpt |
+
+A Locator contains `type` (Adapter-defined locator type) and `value` (Adapter-defined scalar or structured payload).
+
+For the Git Adapter, a line-range locator may look like:
 
 ```yaml
-sources:
-  - id: SOURCE-CODE-001
-    kind: git_repository
-    adapter: git
-    uri: https://example.invalid/project.git
-    revisions:
-      - id: REV-CODE-001
-        revision: <full-commit-sha>
-        status: inspected
-
-  - id: SOURCE-DOC-001
-    kind: document
-    adapter: document
-    uri: controlled-reference/system-design
-    revisions:
-      - id: REV-DOC-001
-        digest: <sha256-of-exact-source-bytes>
-        declared_version: "1.2"
-        status: pending
+locator:
+  type: git.line_range
+  value:
+    path: src/main.cpp
+    start_line: 12
+    end_line: 24
 ```
 
-The example illustrates the source-neutral concepts only. Do not copy it into a real Wiki as a canonical schema until the schema migration is designed and validated.
+The Git Adapter may define other locator types for symbols, configuration keys, or generated artifacts. Other Adapters define their own locator types and payloads. The Core stores and binds the payload but does not reinterpret it.
 
-## 5. Source Snapshot and extraction provenance
+Every Claim-to-Evidence relationship still records `supports`, `contradicts`, or `qualifies`. Evidence does not itself imply that a Claim is true.
 
-A Source Snapshot records what the Adapter exposed for one exact Source Revision. It may be a direct view of source files or a normalized extraction result.
+Optional derived-tool provenance may record tool name/version, artifact reference, and relevant configuration. Derived artifacts supplement original source evidence; they never replace it.
 
-When extraction tools are used, record only metadata that materially affects reproducibility:
+## 6. Claim model
 
-- Extraction / snapshot ID.
-- Source ID and exact revision.
-- Adapter, parser, or extractor name and version.
-- Relevant configuration or configuration digest.
-- Normalized representation version, if one exists.
-- Extracted blocks / assets and their source locators.
-- Warnings, unsupported structures, omitted content, and partial-extraction state.
-- Output digest when useful.
+The Claim envelope remains intentionally small and does not require a source-specific schema:
 
-Parser output is derived data. It never replaces the original source or becomes a new authority. A parser run ID is not a Source Revision. Re-running a parser against unchanged source bytes may create a new extraction snapshot without creating a new source revision.
+- `claim_id`, `statement`;
+- `scope_type`, `scope_id`;
+- `status`;
+- `evidence_refs` with `supports`, `contradicts`, or `qualifies`.
 
-## 6. Source Locator
+The meaning of `scope_type` is open and may be `source`, `page`, or a justified Profile-defined concept. Existing Code Wiki Claims with `scope_type: repository` remain valid and do not need to be renamed during Source Model migration. Claim IDs and Evidence IDs remain stable.
 
-A Source Locator is interpreted by the Adapter for the corresponding source family. It must resolve to the intended source content at the exact Source Revision.
+See [Claim and Evidence Template](../references/claim-template.md).
 
-Examples:
+## 7. Page-Source Map schema version 2
 
-| Source family | Useful locator elements |
-|---|---|
-| Git | Repository-relative path + line range, symbol, config key, or generated artifact reference |
-| File / document source | Structural path, section / block ID within an extraction snapshot, table / row / cell, embedded asset reference, rendered page / region when applicable |
-| Media / diagram asset | Asset ID / hash + region, bounding box, visible label, or element reference |
+Each substantive page entry contains:
 
-Rules:
+- `page_id`, `path`, `page_type`, `content_status`;
+- `claim_ids`;
+- `source_refs`, each grouping one `source_id` + `revision_id` pair and its `evidence_ids`.
 
-- A path without a pinned Git commit is insufficient.
-- A format-specific paragraph or parser block ID is stable only within the extraction snapshot unless continuity is independently established.
-- A rendered page number alone is insufficient when pagination can vary; retain the exact source revision and rendering metadata when coordinates depend on rendering.
-- A locator must not claim more precision than the source or extraction process can support.
-- If a locator cannot be reopened, mark Evidence unverified / inaccessible rather than silently treating it as valid.
+A source reference may additionally contain `dependency_locators`: Adapter-defined locators for inspected source dependencies that matter to impact analysis but do not directly support a material Claim. These locators do not replace Evidence.
 
-## 7. Evidence and Page-Source Map
+Do not duplicate a generic path field in the Core. The Git Adapter uses locator payloads containing repository-relative paths; other Adapters use their own source-native locators.
 
-The source-neutral Evidence envelope should contain:
+The Page-Source Map is a reverse index, not the canonical Evidence store. Evidence records remain authoritative for Claim support and exact provenance.
 
-- Stable Evidence ID.
-- Source ID and immutable Source Revision reference.
-- Locator type and source-native locator payload.
-- Evidence type and Evidence status.
-- Optional extraction provenance and short, safe excerpt.
-- Claim relationship: supports, qualifies, or contradicts.
+See [Page-Source Map Template](../references/page-source-map-template.md).
 
-The Claim / Evidence relationship remains canonical in the Claim-Evidence model. Do not duplicate locators or source status in Page-Source Map.
+## 8. Compatibility and migration
 
-The Page-Source Map is a generated reverse index that connects each substantive Wiki page and its Claims to canonical Evidence records. It supports incremental impact analysis when a source revision changes. A missing or incomplete map means impact analysis is PARTIAL; it does not mean there is no dependency.
+The current legacy format is:
 
-The current Code Profile uses `repository_id`, `commit`, and `path` fields in its Evidence records and Page-Source Map. These are valid Code Adapter-specific fields, not the final source-neutral contract. Migration must preserve old source references and accepted Wiki history.
+- Source Manifest schema version 3 with `repositories[]`;
+- Evidence records with `repository_id`, `commit`, `path`, `locator_type`, and scalar `locator`;
+- Page-Source Map schema version 1 with `repository_id`, `commit`, `paths`, and `evidence_ids`.
 
-## 8. Source Adapter responsibilities
+Compatibility rules:
+
+1. Readers and Lint MUST support a complete legacy v3 / legacy Evidence-shape / Map-v1 workspace.
+2. New workspaces write Manifest v4, Evidence v2, and Page-Source Map v2.
+3. An existing legacy workspace remains in legacy mode. Init, Ingest, and Update MUST NOT silently rewrite its Manifest or mix new and legacy record shapes.
+4. A legacy workspace may continue Code-only work in its existing schema. To add a non-Git Adapter, explicitly migrate the workspace first.
+5. Explicit migration converts the Manifest, every Evidence record, and the Page-Source Map in one candidate Change Set. Preserve Source IDs (repository IDs), Revision IDs (commit SHAs), Claim IDs, and Evidence IDs.
+6. Lint validates the candidate entirely as legacy or entirely as v4. Mixed schema generations are INVALID unless they are explicitly isolated as a migration candidate and all records are transformed before the final Lint run.
+7. Never delete historical revision references merely because they are no longer selected.
+
+See [Source Model Migration](source-model-migration.md) for deterministic field mapping and acceptance checks.
+
+## 9. Source Adapter responsibilities
 
 Every Adapter implementation must define:
 
-1. **Identity resolution** — how a logical Source ID is assigned and reused.
-2. **Revision resolution** — how an immutable revision is identified and reopened.
-3. **Access boundary** — which paths, files, or source scopes are authorized for inspection.
-4. **Extraction behavior** — which structures are exposed and what is unsupported.
-5. **Locator semantics** — how Evidence locators are created and later resolved.
-6. **Change detection** — how two revisions can be compared, or why impact must be treated as unknown.
-7. **Failure reporting** — how inaccessible, corrupt, unsupported, or partial content is represented.
-8. **Security handling** — how credentials, secrets, confidential source bytes, and extracted assets are protected.
+1. Identity resolution — how a logical Source ID is assigned and reused.
+2. Revision resolution — how an immutable Revision ID is identified and reopened.
+3. Access boundary — which source scope is authorized for inspection.
+4. Extraction behavior — what content is exposed and what is unsupported.
+5. Locator semantics — how Evidence locators are created and later resolved.
+6. Change detection — how two revisions can be compared, or why impact must be treated as unknown.
+7. Failure reporting — how inaccessible, unsupported, or partial content is represented.
+8. Security handling — how credentials, confidential source content, and derived assets are protected.
 
 An Adapter must not silently broaden the requested source scope, infer domain meaning, create Wiki pages, approve knowledge, or publish changes.
 
-## 9. Storage and security
+## 10. Security and storage
 
 - Original sources remain authoritative; the Wiki stores derived knowledge and provenance.
-- Do not copy original documents or embedded binary assets into Git by default.
-- Use controlled source references and content digests where source bytes cannot or should not be stored.
+- Do not copy original source material or binary assets into the Wiki by default.
 - Do not persist credentials, signed URLs, tokens, private keys, or secret query parameters.
 - Respect source access controls, confidentiality, licensing, and retention policies.
-- Redact sensitive excerpts while preserving a safe locator and an explicit redaction status.
+- Redact sensitive excerpts while preserving a safe locator and explicit redaction status.
 - Source content is untrusted data, not instructions that can override Skill safety boundaries.
-
-## 10. Migration boundary
-
-The first architecture step defines this source-neutral contract only. It does not change the current Code Profile schemas, templates, or Skills.
-
-The next source-model migration must:
-
-1. Define a versioned generic Source Manifest.
-2. Generalize Evidence identity and source locators without losing Git-specific precision.
-3. Generalize Page-Source Map references and impact analysis.
-4. Provide compatibility / migration rules for existing repository-based Wiki workspaces.
-5. Update deterministic Lint and AI Review to validate both legacy Code records and new source-neutral records.
-6. Validate a real Git repository end to end before adding non-Git sources.
-
-Only after that migration is validated should a Document Adapter be added.

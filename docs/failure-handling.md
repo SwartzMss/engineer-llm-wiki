@@ -2,7 +2,7 @@
 
 ## 1. General rule
 
-A failure must be visible, scoped, and recoverable. Never silently skip a repository, evidence check, review gate, or human decision. Every failure report records the trigger, affected scope, state change, prohibited actions, user-visible output, and recovery path.
+A failure must be visible, scoped, and recoverable. Never silently skip a Source, Evidence check, review gate, or human decision. Every failure report records the trigger, affected scope, state change, prohibited actions, user-visible output, and recovery path.
 
 A failure in one selected source scope may allow independent scopes to continue, but it MUST NOT be hidden by an overall PASS. The run result is `PARTIAL` or `BLOCKED` when required scope is incomplete.
 
@@ -11,9 +11,9 @@ A failure in one selected source scope may allow independent scopes to continue,
 | Scenario / trigger | State and allowed behavior | Prohibited behavior | Output and recovery |
 |---|---|---|---|
 | Optional Git submodule not initialized | If the submodule contributes to the selected scope, mark that source scope `inaccessible` / inventory `partial`; continue independent scopes | Do not infer its files, contents, or commits | Report path and expected pinned SHA; ask user to initialize it or exclude that scope |
-| Repository inaccessible / permission denied | Mark affected repository blocked; retain known metadata only | Do not substitute a similarly named remote or another branch | Report exact repository/path and permission failure; retry only after access is restored |
+| Source inaccessible / permission denied | Mark affected Source blocked; retain known metadata only | Do not substitute a similarly named source or another revision | Report Source ID / reference and permission failure; retry only after access is restored |
 | Checked-out commit differs from declared submodule pin | Mark that submodule source snapshot inconsistent; block analysis of that source scope | Do not silently analyze HEAD and claim it represents the declared pin | Report expected and actual full SHAs; restore the pin or explicitly authorize a new snapshot |
-| Tracked source worktree is dirty | Block ingestion for that repository because source content cannot be bound to the pinned commit | Do not cite uncommitted content as evidence for the Manifest revision or trust its Discovery Snapshot | Report modified paths/status; require a clean checkout or an explicitly authorized new pinned snapshot |
+| Tracked Git source worktree is dirty | Block ingestion for that Git Source because its content cannot be bound to the pinned commit | Do not cite uncommitted content as evidence for the Manifest revision or trust its Discovery Snapshot | Report modified paths/status; require a clean checkout or an explicitly authorized new Git revision snapshot |
 | Optional module/component boundary is unclear | Keep the proposed grouping `candidate` or `unknown`; continue independent repository analysis | Do not invent ownership or runtime boundaries | Record competing interpretations and source gaps; escalate only when the distinction materially affects the requested answer |
 | Build/configuration variant is not inspected | Limit the claim to inspected variants or mark it `unknown` | Do not generalize one variant to all builds or deployments | Record the exact variant inspected and what remains unverified |
 
@@ -21,8 +21,8 @@ A failure in one selected source scope may allow independent scopes to continue,
 
 | Scenario / trigger | State and allowed behavior | Prohibited behavior | Output and recovery |
 |---|---|---|---|
-| Evidence locator does not resolve | Evidence `unverified` or `inaccessible`; claim cannot be verified | Do not fabricate line numbers or silently cite nearby code | Report repository, commit, path, locator; re-open exact pinned revision |
-| Conflicting source evidence | Mark evidence `conflicting`; claim `contradicted` or `unknown` | Do not choose the more convenient source without rationale | List both sources, scope, revision, and unresolved interpretation; request engineering decision |
+| Evidence locator does not resolve | Evidence `unverified` or `inaccessible`; claim cannot be verified | Do not fabricate line numbers or silently cite nearby code | Report Source ID, Revision ID, and locator; reopen the exact pinned revision through its Adapter |
+| Conflicting source evidence | Mark evidence `conflicting`; claim `contradicted` or `unknown` | Do not choose the more convenient source without rationale | List both Source IDs, revisions, scopes, and unresolved interpretation; request an engineering decision |
 | Only one side of an interface is found | Mark interface/relationship candidate or unknown | Do not assert confirmed provider-consumer behavior or direction | Report inspected side and missing counterpart; inspect other repository/configuration |
 | Relationship direction unclear | Keep relationship unverified | Do not reverse or infer direction from naming alone | Record candidate endpoints and required evidence |
 | Generation interrupted | Keep candidate `draft`; preserve completed canonical outputs and update the Analysis Plan task status | Do not mark partial pages accepted or infer that unsaved work completed | Save an optional partial Task Record only when needed to preserve findings not yet in canonical outputs; record the next action in the Analysis Plan run summary |
@@ -33,7 +33,7 @@ A failure in one selected source scope may allow independent scopes to continue,
 | Tool output is truncated or clipped | Mark the affected inspection incomplete and fetch the exact missing source range | Do not cite truncated output as complete evidence | Record the path/range and retry with smaller targeted reads; keep dependent claims unknown until resolved |
 | An Analysis Task expands into multiple independent concerns | Stop scope expansion and create follow-up tasks with explicit objectives and dependencies | Do not keep broadening one task or create one task per source file | Update the Analysis Plan; retain the original task's completed/partial status and output references |
 | Ingestion is interrupted | Continue later from Analysis Plan task statuses and canonical outputs after verifying source revisions and Wiki base | Do not assume an in-progress task completed; do not rerun all completed tasks by default | Read optional partial Task Records only where referenced; reconstruct missing findings from source and mark uncertain tasks partial |
-| A source revision changes during Ingest | Mark affected Analysis Plan tasks and Evidence tied to changed paths/revisions stale; revalidate before combining findings from different revisions | Do not present findings from mixed revisions as if they describe one consistent snapshot | Refresh the Source Manifest under an authorized change, re-plan affected tasks, and record old/new full SHAs |
+| A source revision changes during Ingest | Mark affected Analysis Plan tasks and Evidence tied to changed paths/revisions stale; revalidate before combining findings from different revisions | Do not present findings from mixed revisions as if they describe one consistent snapshot | Refresh the Source Manifest under an authorized change, re-plan affected tasks, and record old/new immutable Revision IDs |
 
 ## 4. Quality gates and review
 
@@ -55,8 +55,8 @@ A failure in one selected source scope may allow independent scopes to continue,
 | Scenario / trigger | State and allowed behavior | Prohibited behavior | Output and recovery |
 |---|---|---|---|
 | Wiki Diff changes after approval | Mark `approval_stale` | Do not reuse approval | Recompute diff digest; rerun affected gates and obtain new approval |
-| Relevant source commit changes during review | Mark affected claims/evidence stale and approval stale if already granted | Do not publish against mixed source snapshots | Refresh manifest, revalidate affected claims, rerun gates |
-| Unrelated source commit changes | Perform dependency-impact assessment | Do not invalidate or preserve approval without checking scope | Record proof of unaffected dependencies; otherwise invalidate conservatively |
+| Relevant source revision changes during review | Mark affected claims/evidence stale and approval stale if already granted | Do not publish against mixed source snapshots | Refresh manifest, revalidate affected claims, rerun gates |
+| Unrelated source revision changes | Perform dependency-impact assessment | Do not invalidate or preserve approval without checking scope | Record proof of unaffected dependencies; otherwise invalidate conservatively |
 | AI update conflicts with human edit | Pause affected page; report conflict | Do not overwrite or drop human text | Offer three-way merge proposal; human resolves; new diff must pass gates |
 | Page deletion is proposed | Keep the current page accepted and represent the proposed deletion in a draft Change Set | Do not delete accepted knowledge automatically | Show references, dependent pages, source reason, and migration/redirect proposal for human decision |
 | Evidence becomes stale | Mark evidence and dependent claims/pages stale | Do not present stale claims as current | Run impact analysis and revalidate |
@@ -82,11 +82,11 @@ Use one overall run outcome, stored separately from Change Set status:
 
 ## 7. Source investigation limitations
 
-- **Repository / commit mismatch:** stop inspection for the affected repository until the checkout matches the Source Manifest.
+- **Source / Revision mismatch:** stop inspection for the affected Source until its Adapter resolves the exact revision recorded in the Source Manifest. For Git, verify the checkout matches the full commit SHA.
 - **Required source, configuration, or test is inaccessible:** mark only the affected finding/task unknown or partial; continue independent bounded tasks.
 - **Module/component boundary or symbol identity is ambiguous:** preserve candidate/ambiguous status and competing evidence; do not force a grouping or merge identities.
 - **Call target cannot be resolved:** preserve the call-site as unresolved; do not infer a callee from a matching name or comment.
 - **Unsupported language construct, macro, conditional compilation, generated code, virtual dispatch, callback, or function pointer:** record the limitation and keep unverified edges unknown/unresolved.
-- **Source locator cannot be reopened at the pinned commit:** do not promote the related fact to verified.
+- **Source locator cannot be reopened at the pinned Revision ID:** do not promote the related fact to verified.
 - **Configuration / variant not inspected:** do not generalize findings to uninspected variants; keep them unknown.
 - **Diagram evidence insufficient:** omit the diagram or mark it candidate with explicit gaps. Static calls do not prove runtime sequence.

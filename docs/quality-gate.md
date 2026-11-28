@@ -31,14 +31,14 @@ PASS is not the same as approved or published. A required check that did not run
 | Cross-page consistency | 15% |
 | Clarity | 10% |
 
-A critical finding in factual correctness or evidence traceability blocks PASS regardless of score. Completeness is evaluated against the declared repository/task scope and acceptance criteria—not against every optional entity type or template heading.
+A critical finding in factual correctness or evidence traceability blocks PASS regardless of score. Completeness is evaluated against the declared Source / Profile / task scope and acceptance criteria—not against every optional entity type or template heading.
 
 ## 5. Unified Lint gate
 
 The user-facing Lint gate is one invocation of code-wiki-lint. It contains two ordered internal phases: deterministic structural/provenance checks and AI Review. It checks:
 - required files, metadata, stable IDs, and schema;
-- Source Manifest and exact pinned commits;
-- Repository identity, source revisions, and declared scope;
+- Source Manifest and exact immutable revisions;
+- Source identity, revisions, and declared scope;
 - Claim-Evidence references and locator resolution where the host can verify;
 - Page-Source Map coverage and dependencies;
 - internal links and relationship types;
@@ -59,7 +59,7 @@ No Subagent or second conversation is required. This is same-context self-review
 The current Agent must:
 - receive exact source revisions, relevant source excerpts, candidate pages, Claim-Evidence mapping, Page-Source Map, and prior findings;
 - enumerate material claims and verify evidence fit;
-- check repository scope, code boundaries, interface direction, relationship types, lifecycle, failure paths, security, and deployment where applicable;
+- check Source / Profile scope, code boundaries, interface direction, relationship types, lifecycle, failure paths, security, and deployment where applicable;
 - challenge broad terms such as always, never, all platforms, required, and guaranteed;
 - report exact claim, evidence, problem, severity, and correction.
 
@@ -67,7 +67,7 @@ The current Agent performs the review itself. It must re-open the exact candidat
 
 ## 7. Severity
 
-- BLOCKER: fabricated source/commit, material false architecture claim, unsafe security claim, or unsupported runtime relationship.
+- BLOCKER: fabricated source/revision, material false architecture claim, unsafe security claim, or unsupported runtime relationship.
 - MAJOR: important claim lacks evidence, wrong configuration scope, a significant lifecycle/interface omission relative to the declared question and task acceptance criteria, or build/runtime confusion.
 - MINOR: incomplete detail, weak locator, small inconsistency, or unclear wording.
 - INFO: optional improvement or follow-up investigation.
@@ -90,7 +90,7 @@ Follow docs/human-escalation-policy.md.
 
 Human decisions are approve / request_changes / reject. Prepare the review package with references/human-review-summary-template.md before presenting it to the human reviewer.
 
-The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, the unified Lint Report (including its deterministic and AI Review sections), the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, code symbol, or relation that passed deterministic checks and AI Review.
+The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source revisions, the unified Lint Report (including its deterministic and AI Review sections), the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, code symbol, or relation that passed deterministic checks and AI Review.
 
 Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and the unified Lint Report ID/digest. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
 
@@ -100,7 +100,7 @@ Only the human may authorize publication/merge. The publication record links the
 
 ## 11. Required reports
 
-Each run stores the appropriate Init, Ingestion, or Update report, one unified Lint Report containing deterministic and AI Review results, and the human decision record when those gates apply. Cross-repository synthesis is covered by the Ingest Analysis Plan and run summary. Reports include exact source revisions, scope, checks not run, limitations, findings, and recovery actions.
+Each run stores the appropriate Init, Ingestion, or Update report, one unified Lint Report containing deterministic and AI Review results, and the human decision record when those gates apply. Cross-source synthesis is covered by the Ingest Analysis Plan and run summary. Reports include exact source revisions, scope, checks not run, limitations, findings, and recovery actions.
 
 The orchestrator records the observed Lint event under docs/wiki-maintenance.md. Lint remains read-only, and reports/events produced after candidate freeze must not alter the reviewed snapshot. Their persistence location or deferred status is reported explicitly.
 

@@ -1,6 +1,6 @@
 ---
 name: code-wiki-init
-description: Initialize a source repository and destination Code Wiki by recording repository identity, exact source revisions, applicable instructions, and a lightweight navigation snapshot.
+description: Initialize the currently supported Git Source Adapter and destination Wiki by recording source identity, exact revision, applicable instructions, and lightweight navigation hints.
 ---
 
 # code-wiki-init
@@ -16,12 +16,12 @@ Follow docs/skill-contracts.md, docs/wiki-schema.md, docs/claim-evidence-model.m
 ## Inputs
 
 Required:
-- Source repository/workspace.
+- Source workspace accessible through the currently implemented Git Adapter.
 - Destination Wiki repository/worktree.
 - Permission to read source and write to the designated Wiki workspace.
 
 Optional:
-- Repository display name or canonical remote.
+- Source display name or canonical reference.
 - Additional source repositories or submodules.
 - Prior Source Manifest and Wiki inventory for reinitialization.
 
@@ -30,31 +30,32 @@ Optional:
 - Confirm source and Wiki workspaces are distinct authorized locations.
 - Inspect Git status before any write; do not overwrite uncommitted user changes.
 - If a prior Manifest exists, preserve it and compare rather than silently replacing it.
+- Before any write, validate the existing Manifest / Evidence / Page-Source Map generation. Accept only v4 / v2 / v2 or legacy v3 / legacy Evidence / v1; if mixed, stop without mutating the Wiki.
 - Confirm the source revision to inspect.
 
 ## Procedure
 
-1. Identify the source repository root, canonical remote when available, current full commit SHA, branch, and working-tree state.
+1. Resolve the selected Source through the Git Adapter: stable Source ID, canonical reference when available, full commit SHA as immutable Revision ID, branch as informational metadata, and working-tree state.
 2. Read root and applicable parent AGENTS.md instructions.
-3. Discover relevant submodules and record expected pinned SHA, actual checkout SHA, and status. Do not require submodules when the repository does not use them.
+3. Discover relevant submodules and record expected pinned SHA, actual checkout SHA, and status in Git Adapter metadata. If a submodule is independently analyzed, register it as its own Source; do not require submodules when they do not contribute to the selected scope.
 4. Record relevant nested AGENTS.md files and read them before analyzing their scope.
 5. Record inaccessible, uninitialized, permission-denied, and mismatched source locations.
-6. Create a schema-version-3 Source Manifest with repository identities, exact commits, working-tree status, and instruction-file inventory. The Manifest is the sole structured repository inventory; do not create a separate Repository Inventory Page.
-7. Record a compact Repository Discovery Snapshot in the Initialization Report: only likely entry points, major build/configuration files, public interfaces, maintained docs, and tests that are useful navigation hints. Do not make behavioral claims during Init.
-8. Create or update the Wiki skeleton and index. Index only existing pages; do not create empty pages for every directory, module, or symbol.
+6. For a new workspace, create a schema-version-4 Source Manifest with Source IDs, Git Adapter identity, immutable Revision IDs, access state, and Git Adapter metadata. Add a revision entry for each inspected revision; retain older revisions referenced by Evidence as historical. If an existing workspace has a schema-version-3 Manifest, preserve legacy mode and do not silently rewrite it; if it already has schema version 4, preserve historical revisions, mark prior selected revisions historical when no longer in scope, and update only inspected Source entries.
+7. Record a compact Source Discovery Snapshot in the Initialization Report. For the current Git Adapter, include only likely entry points, major build/configuration files, public interfaces, maintained docs, and tests that are useful navigation hints. Do not make behavioral claims during Init.
+8. Create or update the Wiki skeleton and index. Keep the Page-Source Map generation aligned with the Manifest: v4 requires Map v2; legacy v3 requires Map v1. Initialize a missing map in the matching generation, preserve an existing matching map, and stop if the generations disagree rather than silently rewriting it. Index only existing pages; do not create empty pages for every directory, module, or symbol.
 9. Create or update the destination-root AGENTS.md maintenance section. Preserve existing human instructions and record the package locator/revision.
 10. Initialize wiki/log.md only if absent; never replace existing history. Record the observed init event in the authorized workspace.
 
 ## Outputs
 
-- Schema-version-3 Source Manifest (canonical repository identity and pinned-revision inventory).
-- Repository Discovery Snapshot bound to exact commits and working-tree state.
+- Schema-version-4 Source Manifest and Page-Source Map v2 for new workspaces, or schema-version-3 Manifest and Page-Source Map v1 in legacy compatibility mode (preserve existing records; initialize a missing Map in the matching generation).
+- Source Discovery Snapshot bound to exact revisions and Adapter access / checkout state.
 - Wiki skeleton, index, destination AGENTS.md, and append-only log.
 - Initialization Report with scope, skipped/inaccessible paths, limitations, and open questions.
 
 ## Acceptance checks
 
-- Every in-scope repository has an exact full commit SHA and honest checkout state.
+- Every in-scope Git Source has an exact full commit SHA as Revision ID and honest access / checkout state.
 - Submodule expected and actual commits are compared when applicable.
 - Applicable AGENTS.md files are read or explicitly marked inaccessible/not found.
 - Discovery hints are concise, useful, and bound to the inspected revision; they are not treated as implementation evidence.
