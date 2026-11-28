@@ -6,8 +6,8 @@ The Wiki Schema defines the minimum stable storage contract. It is not a checkli
 
 Default to a repository-first model:
 
-- Repository identifies the source codebase and exact inspected revision.
-- Page explains a useful part of that repository.
+- Source Manifest records the source repository identity and exact inspected revision; a separate Repository Inventory Page is not required by default.
+- The repository's `overview.md` is the default human-readable entry point; other Pages explain useful, task-relevant parts of that repository.
 - Claim captures one atomic, reviewable fact or inference.
 - Evidence identifies the exact source location supporting or challenging a Claim.
 - Page-Source Map connects knowledge pages to source paths and revisions for incremental updates.
@@ -18,8 +18,8 @@ Do not require a predeclared domain-specific entity taxonomy or architecture hie
 
 | Type | Identity | Purpose |
 |---|---|---|
-| Repository | `repository_id` | Source repository identity and pinned revision |
-| Page | `page_id` | Human-readable explanation of repository knowledge |
+| Repository | `repository_id` | Source Manifest entry identifying the source repository and pinned revision |
+| Page | `page_id` | Human-readable explanation of repository knowledge; `overview.md` is the default repository entry point |
 | Claim | `claim_id` | One atomic, scoped, reviewable statement |
 | Evidence | `evidence_id` | Exact source locator at a pinned revision |
 
@@ -39,9 +39,9 @@ A directory, build target, executable, or repository name does not automatically
 
 ## 3. Initialization and analysis
 
-Init records source repository identity, working-tree state, full commit SHA, submodule pins where applicable, and useful navigation hints. It does not need to identify all runtime components, modules, functions, or relationships.
+Init records source repository identity, working-tree state, full commit SHA, submodule pins where applicable, and useful navigation hints in the Source Manifest and Initialization Report. It does not create a separate Repository Inventory Page or identify all runtime components, modules, functions, or relationships.
 
-Ingest builds a useful first explanation of the selected repository or requested scope. It should answer, as applicable:
+Ingest builds a useful first explanation of the selected repository or requested scope in its `overview.md` page. It should answer, as applicable:
 
 - What is this repository for?
 - What are its major parts and how are they organized?
