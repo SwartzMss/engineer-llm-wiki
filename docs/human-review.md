@@ -23,7 +23,7 @@ Before human review, present one immutable candidate package using references/hu
 - relevant source repository IDs and full commit SHAs;
 - Claim-Evidence mapping and Page-Source Map entries for all material changed claims, available for drill-down;
 - Lint report, blocking findings, and checks not executable;
-- independent LLM Review report and finding dispositions;
+- AI Review report and finding dispositions;
 - one consolidated list of genuine human decisions, with impact, evidence, and safe fallback;
 - non-blocking Unknowns, unresolved relations, stale evidence, contradictions, and explicitly excluded scope;
 - impact analysis for dependent pages;
@@ -39,7 +39,7 @@ Human approval applies once to the exact immutable Change Set. Do not request se
 The reviewer should:
 - review the exact diff and changed-page scope at Change Set level;
 - focus detailed source/evidence inspection on escalated or high-impact decisions, material contradictions, and prior unresolved findings;
-- use Lint and independent Review results for routine mechanical and semantic checks;
+- use Lint and AI Review results for routine mechanical and semantic checks;
 - review the consolidated Unknowns and limitations, deciding whether any violates the stated acceptance criteria;
 - make one approve, request_changes, or reject decision for the bound Change Set.
 
@@ -59,7 +59,7 @@ Record the approval binding described in docs/state-machine.md. Approval applies
 
 Use when the candidate is potentially acceptable but needs correction or more evidence.
 
-The decision record MUST include actionable findings, affected pages/claims, expected correction, and whether source investigation is required. Return the change set to `draft`; retain the request and previous reports. After changes, rerun Lint and independent Review for the impact scope and request a new human decision.
+The decision record MUST include actionable findings, affected pages/claims, expected correction, and whether source investigation is required. Return the change set to `draft`; retain the request and previous reports. After changes, rerun Lint and AI Review for the impact scope and request a new human decision.
 
 ### Reject
 
