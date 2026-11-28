@@ -65,32 +65,41 @@ wiki/
 
 ## 使用方式
 
-### 1. 准备工作区
+### 快速开始
 
-准备以下内容：
+1. 准备源码仓库和独立 Wiki 工作区，确认源码 commit。
+2. 让 Coding Agent 读取本项目根目录的 `SKILL.md`。
+3. 直接用自然语言描述任务；根 Skill 会根据目标选择具体 Skill。
 
-- **源码仓库**：需要分析的 Git 仓库。开始前确认工作区干净，并记录希望分析的 commit。
-- **Wiki 工作区**：用于保存生成知识的独立目录或仓库。不要把 Wiki 输出直接写回源码仓库，除非你明确选择这种布局。
-- **Coding Agent**：能够读取根目录 `SKILL.md`，并具备所需目录的读写和 Git 操作能力。
+例如：
 
-完整质量流程不依赖 Subagent 或第二个对话。当前 Coding Agent 在生成完成后，直接在同一上下文执行 AI Review，并重新检查候选 Wiki 和固定版本源码。该 Review 属于 AI 自检，不是独立审核；具体规则见 `docs/ai-review-execution.md`。
+```text
+帮我理解这个仓库。先说明项目目的、主要模块、
+关键入口和核心执行流程。先建立整体认识，不要逐文件罗列。
+```
 
-### 2. 开始使用
+需要精确控制阶段时，可以显式指定子 Skill：
 
-让 Coding Agent 先读取项目根目录的 `SKILL.md`。它是统一入口，会根据任务选择对应 Skill；通常不需要用户手动拼接所有 Prompt。
+```text
+请使用 skills/code-wiki-init/SKILL.md。
+源码目录：<source-path>
+Wiki 目录：<wiki-path>
+本次只执行 Init，不要开始 Ingest。
+```
 
-常见任务可以直接用自然语言提出：
+### Skill 导航
 
-| 任务 | 示例 |
+| Skill | 用途 |
 |---|---|
-| 初始化 | “对源码目录 `<source-path>` 初始化 Code Wiki，Wiki 保存到 `<wiki-path>`。先完成 Init，不要开始 Ingest。” |
-| 首次理解 | “基于已初始化的 Source Manifest，对指定仓库执行 Ingest。先解释仓库目的、主要模块、关键入口和核心执行路径。” |
-| 指定问题 | “重点理解这个模块的职责、它与其他模块的边界，以及主流程如何运行；只在必要时深入源码细节。” |
-| 查询 | “基于已发布 Wiki 回答这个问题；如果 Wiki 证据不足，再检查固定 commit 的源码。保持只读。” |
-| 增量更新 | “根据源码从旧 commit 到新 commit 的变化，分析受影响的 Wiki 页面并提出更新。” |
-| 质量检查 | “对当前候选 Wiki 执行 Lint 和 AI Review，报告问题；不要自行批准或发布。” |
+| 根入口 `SKILL.md` | 任务识别、自动路由和公共约束 |
+| `code-wiki-init` | 初始化源码版本和 Wiki 工作区 |
+| `code-wiki-ingest` | 理解仓库并生成证据驱动的 Wiki |
+| `code-wiki-query` | 查询已发布知识，默认只读 |
+| `code-wiki-update` | 增量更新或按请求保存知识 |
+| `code-wiki-lint` | 确定性结构和来源检查 |
+| `code-wiki-review` | 同上下文 AI Review |
 
-路径、仓库 ID、commit 和分析范围应以实际工作区为准，不要使用示例占位符作为真实输入。
+完整的 Skill 调用方式、可复制示例、分析范围控制、阶段边界和常见问题见 [Skill 使用指南](docs/skill-usage-guide.md)。
 
 ### 3. 质量审核与发布
 

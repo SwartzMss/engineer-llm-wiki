@@ -19,7 +19,7 @@ Follow docs/wiki-maintenance.md when checking navigation, captured findings, and
 
 Run this Skill in the current Agent context after Lint PASS. Do not launch or require a Subagent, second conversation, or separate model invocation.
 
-The reviewer is the same Agent that generated the candidate. Be explicit about this limitation; never describe the result as AI Review or claim context isolation.
+The reviewer is the same Agent that generated the candidate. Call this phase **AI Review** in reports and user-facing explanations. Explicitly disclose that it shares the generation context and does not provide independent verification.
 
 Provide the reviewer with:
 - exact candidate Wiki snapshot/diff and base commit;
@@ -71,7 +71,7 @@ A numeric score cannot override a BLOCKER or MAJOR finding. A required scope tha
 
 Use references/review-report-template.md:
 1. Review metadata and source revisions.
-2. Independence declaration.
+2. Review mode and same-context limitation.
 3. Pages and Claims reviewed.
 4. Findings table with severity and evidence.
 5. Unsupported/unknown claims.
