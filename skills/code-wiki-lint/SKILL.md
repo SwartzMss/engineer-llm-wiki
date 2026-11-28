@@ -28,7 +28,7 @@ Follow docs/snapshot-binding.md to verify the exact candidate before relying on 
 ## Inputs
 
 - Candidate Wiki tree and base revision.
-- Source Manifest schema v3 (legacy) or v4 (source-neutral), with valid Source IDs and immutable Revision IDs.
+- Source Manifest schema v4 (source-neutral), with valid Source IDs and immutable Revision IDs.
 - Claim-Evidence records.
 - Page-Source Map.
 - Change Set and declared Source / page scope.
@@ -53,15 +53,13 @@ Run the full required deterministic checks for the declared scope.
 
 #### 1. Source provenance
 
-- Source Manifest exists and conforms entirely to schema v3 (legacy) or v4 (source-neutral); do not silently mix generations.
-- Source IDs are unique; each v4 Source has a valid Adapter identifier, an allowed access_status, and unique immutable Revision IDs.
+- Source Manifest exists and conforms to schema v4.
+- Source IDs are unique; each Source has a valid Adapter identifier, an allowed access_status, and unique immutable Revision IDs.
 - Revision status is selected / historical / inaccessible / mismatch. An accessible, inspected v4 Source has at least one selected revision; inaccessible or unresolved sources disclose why no selected revision exists.
 - Every referenced Source ID and Revision ID resolves; v4 revisions referenced by Evidence remain in the Manifest as selected or historical.
-- For v4, every Evidence record uses schema_version 2 with source_id / revision_id / locator, and Page-Source Map uses schema_version 2 with source_id / revision_id / evidence_ids.
-- For v3, Evidence uses the legacy repository_id / commit / path / locator_type / locator shape and Page-Source Map uses schema_version 1 with repository_id / commit / paths / evidence_ids.
-- In v3, every Evidence.repository_id resolves to exactly one Manifest.repositories[].id; each commit is a full SHA; Page-Source Map v1 references match the same repository / commit pairs and resolve to existing Evidence IDs.
-- In v3 workflow records, resolve source_id / revision_id aliases against the same legacy repository_id / full commit pairs. Change Set, Snapshot Binding, Lint Report, and Human Decision must bind the same relevant Source / Revision pairs.
-- A workspace whose Manifest, Evidence, or Page-Source Map mixes these generations is INVALID; route to explicit migration instead of guessing.
+- Every Evidence record uses schema_version 2 with source_id / revision_id / locator, and Page-Source Map uses schema_version 2 with source_id / revision_id / evidence_ids.
+- Every Evidence Source / Revision pair resolves in the Manifest; Page-Source Map references resolve to Evidence IDs with the same Source / Revision pair.
+- Any missing, unsupported, or mismatched schema generation is INVALID. Do not attempt migration or infer legacy aliases.
 - Every locator has a structurally valid Adapter-defined shape. Evidence with status valid must resolve at the exact referenced revision. Unverified, stale, inaccessible, or conflicting Evidence must state its limitation and cannot count as current support for a verified Claim. Redacted Evidence must retain a safe locator and explicit redaction reason in its associated limitation / report. It may support a verified Claim only when the exact Source / Revision / Locator was actually resolved and inspected; the omitted excerpt itself is not evidence.
 - For Git Adapter sources, full commit SHAs, checkout state, and relevant submodule pins are validated.
 - Dirty, mismatched, uninitialized, or inaccessible source states are disclosed.
@@ -80,7 +78,7 @@ Run the full required deterministic checks for the declared scope.
 
 - Every material factual Claim is atomic, scoped, and has a valid status.
 - Every non-unknown material Claim has one or more Evidence references.
-- Evidence identifies Source ID, immutable Revision ID, Adapter-defined locator, evidence type, and status; legacy records are checked under the v3 compatibility contract.
+- Evidence identifies Source ID, immutable Revision ID, Adapter-defined locator, evidence type, and status.
 - Evidence supports the exact wording of the Claim.
 - Inferred Claims expose reasoning and relevant assumptions.
 - Unknown Claims identify the missing evidence or unresolved question.
