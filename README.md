@@ -6,7 +6,7 @@
 
 - **Repository-first**：以代码仓库及其固定版本作为默认分析边界。一个仓库可以独立构建 Wiki，不要求先定义 System、Process 或平台模型。
 - **问题驱动**：从用户问题、项目目标或代码中自然显现的关键问题出发。AI 先建立整体理解，再按需深入，不按固定清单机械盘点所有细节。
-- **轻量知识模型**：默认使用 Repository、Claim、Evidence、Page 和 Page-Source Map。Module、Component、Interface、Workflow、Process、System、Diagram 等仅在代码和问题确实需要时创建。
+- **轻量知识模型**：默认使用 Repository、Claim、Evidence、Page 和 Page-Source Map。Module、Component、Interface、Workflow、Diagram 等概念仅在代码和问题确实需要时创建。
 - **证据优先**：重要事实关联精确源码位置、仓库身份和完整 commit SHA；区分事实、推断、未知、过期和冲突。
 - **渐进式深入**：先理解仓库目的、主要结构、关键入口和核心执行路径；只有问题需要时才分析函数、调用关系、时序、并发或安全细节。
 - **增量维护**：通过 Page-Source Map 将源码变化映射到受影响的 Claim 和 Wiki 页面。
