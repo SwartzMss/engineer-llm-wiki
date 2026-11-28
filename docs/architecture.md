@@ -68,4 +68,4 @@ When multiple repositories participate in a larger codebase or product, an Inges
 
 ## 7. Quality and governance
 
-Lint validates schema, IDs, references, evidence, links, source provenance, and state consistency. AI Review challenges semantic correctness. Human approval and explicit publication remain separate. None of these gates require exhaustive entity/page coverage.
+The unified Lint Skill validates schema, IDs, references, evidence, links, source provenance, and state consistency, then challenges semantic correctness through its internal AI Review phase. Human approval and explicit publication remain separate. None of these gates require exhaustive entity/page coverage.
