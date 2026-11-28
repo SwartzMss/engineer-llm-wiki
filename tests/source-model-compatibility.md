@@ -36,6 +36,7 @@ For a v4 workspace:
 For a legacy workspace:
 
 - Manifest v3, legacy Evidence shape, and Page-Source Map v1 remain a consistent unit.
+- Legacy Evidence / Map `repository_id` values resolve to `Manifest.repositories[].id` (the v3 Manifest does not use a `repository_id` field on repository entries).
 - Init / Ingest / Update do not write Evidence v2 or Page-Source Map v2 into the legacy workspace.
 - New workflow bindings use Source ID / Revision ID aliases that resolve to the same legacy repository_id / full commit pairs.
 - Change Set, Snapshot Binding, Lint Report, and Human Decision bind the same relevant source pairs.
