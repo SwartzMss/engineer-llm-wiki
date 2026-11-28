@@ -90,7 +90,6 @@ Every substantive page has a small common frontmatter envelope:
 - `source_revisions`: Source IDs and immutable Revision IDs actually used.
 
 Conditional fields:
-- `repository_id`: legacy Code Profile alias for an owning Source when reading existing pages; new generic metadata should use `source_id` when ownership is required;
 - `claim_ids`: Claims used by the page;
 - `last_reviewed`: when available;
 - optional entity IDs only when the page represents that entity.
@@ -111,7 +110,7 @@ A Claim minimally records:
 
 Inferred Claims include reasoning and relevant assumptions. Unknowns identify the missing evidence or unresolved question. Stale and contradicted Claims must not be presented as current facts.
 
-Evidence minimally identifies `evidence_id`, `source_id`, `revision_id`, an Adapter-defined locator, `evidence_type`, and `status`. Legacy Code Profile Evidence using `repository_id` / `commit` / `path` remains valid only in a legacy schema-v3 workspace.
+Evidence minimally identifies `evidence_id`, `source_id`, `revision_id`, an Adapter-defined locator, `evidence_type`, and `status`. Do not add source-specific aliases such as `repository_id`, `commit`, or top-level `path` to the shared Evidence envelope.
 
 Evidence excerpts are optional and must be short and redacted when necessary. External analyzer provenance is conditional and never replaces original source provenance.
 
