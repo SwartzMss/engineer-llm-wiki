@@ -11,7 +11,7 @@ Refresh affected knowledge or retain a requested query finding as a candidate ch
 
 ## Normative references
 
-docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/page-source-map-template.md and references/update-report-template.md.
+docs/skill-contracts.md, docs/knowledge-profiles.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Load `profiles/code.md` for the Code Profile knowledge maintained by this Skill. Use references/page-source-map-template.md and references/update-report-template.md.
 
 Follow docs/wiki-maintenance.md for navigation, logging, and query capture. Use references/query-capture-template.md for requested answer writeback.
 
@@ -20,7 +20,7 @@ Follow docs/wiki-maintenance.md for navigation, logging, and query capture. Use 
 - **Source update:** compare old/new source revisions and revalidate affected knowledge.
 - **Query capture:** the user requests saving an answer or new finding. Source revisions may be unchanged; inspect the finding and create a reviewed knowledge diff. A normal question does not authorize capture.
 
-Both modes use a candidate branch/worktree and the shared finish below. If the Wiki has no prior initialized manifest/base, route to Init before attempting capture; do not invent a baseline.
+Both modes use a candidate branch/worktree and the shared finish below. This Skill maintains Code Profile knowledge only; preserve the Profile scope of affected pages and Claims. If the requested update requires Spec / Design interpretation or cross-Profile synthesis, report that the corresponding execution route is not yet available rather than silently reclassifying the knowledge. If the Wiki has no prior initialized manifest/base, route to Init before attempting capture; do not invent a baseline.
 
 Respect an explicit candidate-only or deterministic-only request under docs/skill-contracts.md. Candidate-only stops before Lint. Deterministic-only runs Phase 1 but marks the internal AI Review phase NOT_RUN; it is not a complete quality-gate PASS. Record later gates as not run; candidate delivery is not publication readiness. Snapshot binding, including uncommitted candidates, follows docs/human-review.md section 4.
 

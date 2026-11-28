@@ -1,4 +1,4 @@
-> **Scope:** This document defines the page organization and optional knowledge concepts used by the Code Knowledge Profile. Shared Source Manifest, Evidence, and Page-Source Map records follow [Source Model](source-model.md) and [Claim / Evidence Model](claim-evidence-model.md).
+> **Scope:** This document defines the page organization and optional knowledge concepts used by the [Code Knowledge Profile](../profiles/code.md). Its domain reasoning guidance lives in that Profile document. Shared Source Manifest, Evidence, and Page-Source Map records follow [Source Model](source-model.md) and [Claim / Evidence Model](claim-evidence-model.md).
 
 # Wiki Schema
 

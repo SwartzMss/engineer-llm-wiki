@@ -5,13 +5,14 @@ Use one compact Analysis Plan per Ingest run. It is the task registry, run summa
 ## Metadata
 
 - Change ID:
+- Selected Profile IDs:
 - Source IDs / immutable Revision IDs:
 
 ## Task registry
 
-Create only tasks needed for the requested source and Profile scope. A general first-pass Code Ingest normally uses one repository-understanding task; split only for independent concerns or when scope is too large.
+Create only tasks needed for the requested Source and Profile scope. Do not create one task per Source or Profile by default. A general first-pass Code Ingest normally uses one repository-understanding task; split only for independent concerns or when scope is too large.
 
-| Order | Task ID | Source IDs / immutable Revision IDs | Objective | Source areas | Depends on | Acceptance criteria | Status | Output refs / next action |
+| Order | Task ID | Profile ID(s) | Source IDs / immutable Revision IDs | Objective | Source areas | Depends on | Acceptance criteria | Status | Output refs / next action |
 |---|---|---|---|---|---|---|---|---|
 
 Task status: pending / in_progress / complete / partial / blocked.
@@ -19,7 +20,7 @@ Task status: pending / in_progress / complete / partial / blocked.
 ## Run summary
 
 - Started / completed:
-- Repositories inspected / skipped:
+- Sources inspected / skipped:
 - Targeted discovery refreshes and reasons:
 - Pages created / updated:
 - Claims / Evidence created or updated:
@@ -38,4 +39,6 @@ Keep concise. Derive task counts from the registry. The Analysis Plan owns task 
 - Do not create one task per directory, file, function, or optional topic.
 - Completed findings live in canonical Wiki pages and Claim/Evidence records; link those outputs here.
 - Do not create a Detailed Task Record for routine tasks or simply because the Analysis Plan contains multiple tasks. Use references/analysis-task-template.md only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in this Plan and canonical Wiki outputs.
-- The Analysis Plan is not a checklist of all possible code entities or engineering concerns.
+- Record the Profile IDs actually applied to the run and each task. Do not record Profiles merely considered and rejected.
+- Profile IDs are descriptive run scope, not new fields in the canonical Wiki Schema.
+- The Analysis Plan is not a checklist of all possible domain entities or engineering concerns.

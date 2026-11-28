@@ -11,6 +11,7 @@
 - Candidate Wiki commit / diff digest:
 - Outcome: PASS / PARTIAL / BLOCKED / FAIL
 - Origin: source_update / query_capture
+- Profile IDs applied:
 - Query capture record and authorized finding scope (when applicable):
 
 ## Source revision changes
