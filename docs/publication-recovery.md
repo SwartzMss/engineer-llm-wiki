@@ -1,6 +1,6 @@
 # Publication Progress and Safe Retry
 
-Use after valid Lint, independent Review, and human approval of the exact snapshot and publication plan, with explicit authorization for the target repository/branch. This contract uses files and Git; it introduces no service or new Change/Publication status enums. Operational progress is separate from canonical knowledge state.
+Use after valid Lint, AI Review, and human approval of the exact snapshot and publication plan, with explicit authorization for the target repository/branch. This contract uses files and Git; it introduces no service or new Change/Publication status enums. Operational progress is separate from canonical knowledge state.
 
 ## 1. Durable plan and progress before side effects
 
