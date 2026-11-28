@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600" role="img" aria-labelledby="title desc">
-  <title id="title">Engineer LLM Wiki workflow</title>
-  <desc id="desc">Init、Ingest、Lint、人工批准、Explicit 发布 构成知识生产主流程。Query 默认只读；Update 重新验证受影响知识并生成候选变更，进入同一 Lint 门禁。</desc>
+  <title id="title">Engineer LLM Wiki 工作流图</title>
+  <desc id="desc">Init、Ingest、Lint、人工批准和显式发布 构成知识生产主流程。Query 默认只读；Update 重新验证受影响知识并生成候选变更，进入同一 Lint 门禁。</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7185A5"/></marker>
     <marker id="arrow-teal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#15968B"/></marker>
