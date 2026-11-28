@@ -1,6 +1,6 @@
 # Change Set Record Template
 
-A Change Set groups one proposed Wiki update through Lint, independent Review, human decision, and publication.
+A Change Set groups one proposed Wiki update through Lint, AI Review, human decision, and publication.
 
 ```yaml
 change_id: <stable-change-id>
