@@ -13,7 +13,7 @@ This policy does not weaken source evidence, mandatory checks, snapshot binding,
 | Layer | Owner | Responsibility | Human action |
 |---|---|---|---|
 | Deterministic validation | Extractor, Git, available scripts/tools, and Lint | Verify syntax facts, revisions, paths/locators, schemas, IDs, references, checksums, links, and other mechanically decidable constraints | None for checks that pass |
-| Semantic verification | Current Agent after generation, in a read-only same-context AI Review pass | Interpret responsibilities, module boundaries, call targets, relationships, lifecycle, platform differences, and evidence fit; identify omissions and contradictions | Only unresolved decisions that meet an escalation trigger |
+| Semantic verification | Current Agent after generation, in a read-only same-context AI Review pass | Interpret responsibilities, module boundaries, call targets, relationships, lifecycle, configuration differences, and evidence fit; identify omissions and contradictions | Only unresolved decisions that meet an escalation trigger |
 | Engineering decision and governance | Authorized human | Resolve domain decisions that cannot be established from available evidence; approve/reject the exact Change Set; authorize publication separately | One batch-level decision per immutable Change Set, plus any explicitly listed domain decisions |
 
 A deterministic check that was required but could not run remains NOT RUN and blocks the relevant gate. Human approval cannot waive missing mandatory checks or turn an unverified fact into a verified one.
@@ -26,13 +26,13 @@ Escalate an item only when bounded source inspection and AI Review cannot resolv
 
 | Escalate when | Examples | Expected human decision |
 |---|---|---|
-| A system ownership or boundary decision cannot be derived from source | Repository-to-Process mapping changes ownership; a Module boundary changes Process responsibility or an external interface | Confirm the authoritative ownership/boundary, or keep the mapping unknown |
-| Platform applicability needs authoritative project knowledge | QNX / Android / Linux-TBOX support cannot be established from the inspected source/configuration and the Wiki must make a support claim | Confirm applicability or leave the profile Unknown |
-| A high-impact architecture interpretation remains ambiguous | Lifecycle ownership, cross-process contract, startup ordering, security boundary, privilege model, concurrency or resource ownership has conflicting evidence | Select/confirm the engineering interpretation, or defer the claim |
-| Authoritative sources conflict | Source, build/deployment configuration, test/trace, and maintained engineering documentation materially disagree | Identify the authoritative source or leave the claim contradicted/unknown |
-| A destructive or historical decision is proposed | Process retirement, identity replacement, accepted-page deletion, or incompatible migration | Confirm the lifecycle/migration decision |
+| A material ownership or boundary decision cannot be derived from source | A module/component boundary changes responsibility, API ownership, or an external contract | Confirm the authoritative boundary, or keep the mapping unknown |
+| Configuration or environment applicability needs authoritative project knowledge | Support for a build, runtime, or deployment configuration cannot be established from inspected source/configuration and the Wiki must make a support claim | Confirm the applicable configuration or leave its scope Unknown |
+| A high-impact architecture interpretation remains ambiguous | Lifecycle ownership, API contract, startup sequence, security boundary, privilege model, concurrency, or resource ownership has conflicting evidence | Select/confirm the engineering interpretation, or defer the claim |
+| Authoritative sources conflict | Source, build/runtime configuration, tests/traces, and maintained engineering documentation materially disagree | Identify the authoritative source or leave the claim contradicted/unknown |
+| A destructive or historical decision is proposed | Module/service retirement, identity replacement, accepted-page deletion, or incompatible migration | Confirm the lifecycle/migration decision |
 | Human-authored content conflicts with generated changes | AI and human edits overlap semantically and cannot be safely three-way merged | Resolve or authorize the proposed merge |
-| Scope or acceptance criteria require owner input | The requested result depends on an unstated product/platform boundary or unavailable project decision | Clarify the minimum required scope |
+| Scope or acceptance criteria require owner input | The requested result depends on an unstated project scope, supported version, target environment, or unavailable project decision | Clarify the minimum required scope |
 
 Do not escalate a question solely because the model is uncertain. First inspect the smallest relevant source/configuration/test scope, record the evidence and limitation, and let the AI reviewer challenge the conclusion.
 
@@ -42,9 +42,9 @@ The following MUST remain in the automated or AI-reviewed workflow unless they t
 
 - Parser-extracted files, namespaces, classes, declarations, definitions, and source locators whose provenance and integrity checks pass.
 - Routine Components, Functions, and Relations do not require separate human confirmation.
-- Routine Module groupings whose uncertain boundary does not change Process ownership, interface, lifecycle, or another material architecture decision.
+- Routine Module / Component groupings whose uncertain boundary does not change ownership, interface, lifecycle, or another material architecture decision.
 - Unresolved syntactic call sites, overloads, virtual dispatch, callbacks, function pointers, macro branches, or include targets. Preserve them as unresolved/unknown with exact scope and evidence; do not guess.
-- Uninspected Platform Profiles. Keep them Unknown and do not generalize findings to them.
+- Uninspected build, runtime, or deployment variants. Keep them Unknown and do not generalize findings to them.
 - Relevance-scoped inventory omissions that are explicitly declared and do not violate the task's acceptance criteria.
 - Non-blocking detail gaps, optional diagrams, wording, or presentation improvements.
 - Findings that the Generation Agent can correct using available evidence and tools.
@@ -56,11 +56,11 @@ Do not promote unknown content to verified merely to reduce the number of escala
 ## 5. Escalation workflow
 
 1. **Investigate first.** The Generation Agent performs bounded source/configuration/test inspection and checks existing accepted knowledge.
-2. **Record uncertainty precisely.** Preserve competing interpretations, source locators, profile/scope, impact, and why the evidence is insufficient.
+2. **Record uncertainty precisely.** Preserve competing interpretations, source locators, configuration/scope, impact, and why the evidence is insufficient.
 3. **Run AI Review.** The current Agent critically challenges its generated material claims and classifies whether a human decision is genuinely required.
 4. **Remediate automatically where possible.** Fix mechanical and evidence defects, remove unsupported claims, narrow scope, or retain an explicit Unknown. Rerun Lint and AI Review against the new snapshot when content changes.
 5. **Consolidate questions.** Present all genuine decisions together in the Human Review Summary. Each item states the decision needed, impact, evidence, and safe fallback if no decision is supplied.
-6. **Do not block unrelated work.** A localized unresolved item limits only the affected claim/task/profile unless it invalidates the declared Change Set acceptance criteria.
+6. **Do not block unrelated work.** A localized unresolved item limits only the affected claim/task/configuration scope unless it invalidates the declared Change Set acceptance criteria.
 7. **If no decision is supplied.** Keep the item candidate/unknown and report the resulting scope limitation. Do not infer an answer or repeatedly ask for the same confirmation.
 
 The workflow SHOULD avoid interrupting generation for non-blocking questions. Ask during execution only when the missing answer is a hard prerequisite and no safe bounded continuation exists.
