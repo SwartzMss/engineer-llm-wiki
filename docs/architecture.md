@@ -29,7 +29,7 @@ Source Repository + pinned revision
          Lint
           |
           v
- Independent Review
+ AI Review
           |
           v
  Human Approval
@@ -68,4 +68,4 @@ When multiple repositories participate in a larger system, an Ingest synthesis t
 
 ## 7. Quality and governance
 
-Lint validates schema, IDs, references, evidence, links, source provenance, and state consistency. Independent Review challenges semantic correctness. Human approval and explicit publication remain separate. None of these gates require exhaustive entity/page coverage.
+Lint validates schema, IDs, references, evidence, links, source provenance, and state consistency. AI Review challenges semantic correctness. Human approval and explicit publication remain separate. None of these gates require exhaustive entity/page coverage.
