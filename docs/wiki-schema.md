@@ -1,3 +1,5 @@
+> **Scope:** This document defines the storage contract used by the currently implemented Code Knowledge Profile. Its Repository / commit / path fields are intentionally code-source-specific. The source-neutral target model is described in [Source Model and Adapter Contract](source-model.md); do not treat this file as an already implemented document-source schema.
+
 # Wiki Schema
 
 ## 1. Purpose
