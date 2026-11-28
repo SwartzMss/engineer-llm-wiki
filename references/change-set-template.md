@@ -40,6 +40,7 @@ reports:
   init_report_id: null
   update_report_id: null
   lint_report_id: null
+  lint_report_digest: null
 human_decision_id: null
 publication:
   authorized: false
