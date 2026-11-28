@@ -13,7 +13,7 @@ The workflow MUST NOT use one status field to represent both the truth of a clai
 | Page content status | One Wiki page | Is this page a candidate, accepted, stale, or superseded? |
 | Change status | One proposed Wiki change set | Where is this candidate in the quality and approval workflow? |
 | Review execution status | One AI Review phase within a Lint invocation | Was the phase completed and was its result bound to the candidate/source snapshot? |
-| Review decision | One valid, completed AI Review report | What is the AI Review decision recorded in the unified Lint Report? |
+| Review decision | One valid, completed AI Review phase result in the unified Lint Report | What is the AI Review decision? |
 | Human decision | One human decision record | What did the authorized human decide? |
 | Publication status | One accepted Wiki revision | Is this revision part of the accepted/published Wiki history? |
 | Run outcome | One workflow execution | Did this execution pass, partially complete, become blocked, or fail? |
