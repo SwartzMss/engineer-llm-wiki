@@ -21,7 +21,6 @@
 - Remove Ingest Session IDs, Checkpoints, Context Packs, Handoff Notes, and the Session resume protocol; the Analysis Plan is the sole normal continuation record, with optional Task Records for incomplete or complex work.
 - Remove the Tree-sitter extractor, offline wheelhouse, installer, parser-specific schemas/artifacts, CI workflow, and tests. Built-in Code Analysis now uses bounded source inspection only; external analyzers remain future opt-in extensions.
 - Keep publication progress checkpoints because they protect idempotent Git publication, not model-context lifecycle.
-- Keep automatic isolated Subagent Review and all Claim/Evidence, source-pinning, Process Coverage, human approval, and publication gates.
 - Refactor Ingest into a Process-driven first pass: reuse the revision-bound Init Discovery Snapshot, default to one baseline task per Process, and make deep Code Analysis opt-in by need.
 - Refactor Wiki Schema into a minimal core knowledge layer, optional question-driven extensions, and separate provenance/workflow records.
 - Add Task-Specific Extraction Contracts so Ingest derives only the fields and relations required by each engineering question; add explicit criteria for promoting reusable Schema Extensions.
