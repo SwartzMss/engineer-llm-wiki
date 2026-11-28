@@ -36,7 +36,7 @@ sources:
 
 ## Rules
 
-- `id` identifies the logical source and remains stable across revisions. Preserve existing repository IDs when migrating them to Source IDs.
+- `id` identifies the logical source and remains stable across revisions. For Git, keep the Source ID stable for the same logical repository; do not derive it from a commit SHA or checkout path.
 - `adapter` identifies the Adapter that resolves the source and its locators. Adapter names are extensible; this template defines no fixed Adapter or file-format allowlist.
 - `reference` is a canonical, controlled source reference. Omit it when no safe stable reference exists; never include credentials or secret query parameters.
 - Each `revisions[].id` is an immutable revision identifier interpreted by its Adapter. For Git, use the full commit SHA. A branch, tag, timestamp, filename, or title alone is not an immutable revision.
