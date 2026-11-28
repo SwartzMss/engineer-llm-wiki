@@ -130,12 +130,15 @@ Wiki 目录：<wiki-path>
 - 不通过统一 Lint（包含 AI Review）、人工批准和显式授权，不发布候选知识。
 - 原始来源及其二进制资产不默认复制到 Wiki 仓库；遵守来源权限、保密和存储策略。
 
-## 路线
+## 后续路线
 
-1. **架构统一**：定义 Wiki Core、Source Adapter、Knowledge Profile 的边界。（本阶段）
-2. **非 Git 来源接入**：在真实需求明确后实现新的 Source Adapter，并验证其 Source / Revision / Locator 与现有 Core 契约的兼容性。
-3. **非 Git 来源 POC**：根据真实使用场景选择代表性来源，验证接入、版本绑定、内容提取、证据定位和增量更新；本阶段不预设文件格式白名单或首选解析器。
-4. **Profile 迁移与联合验证**：迁移 Spec / Design 知识模型，在同一 Wiki 中验证代码与其他来源的联合分析。
-5. **归档独立 Spec 仓库**：确认迁移完整后再归档旧仓库，保留历史和迁移说明。
+以下是能力建设顺序，不代表相关能力已经实现或完成验证：
+
+1. **验证当前 Git 工作流**：选择一个真实代码仓库，形成可复现的 Init、Ingest、Wiki-only Query、源码辅助 Query、Lint / AI Review、人工批准和显式发布验证记录。仓库内受 Git 管理的工程文档可以作为同一 Git Source 的内容；这不等于已经支持独立的外部文档来源。
+2. **验证增量维护**：基于同一 Wiki 验证源码 Revision 变化、Evidence / Claim / Page 影响映射、Stale 与重新验证、人工编辑保护、审批失效和发布恢复。
+3. **接入外部文档来源**：出现明确的真实使用场景后，再实现格式无关的 Document Source Adapter，并根据实际文档类型决定扩展 Spec / Design Profile 或增加更通用的 Engineering Document Profile。不预设文件格式白名单或固定解析器。
+4. **验证代码与文档联合理解**：在 Git Adapter、文档 Adapter 和相应 Profile 可执行后，通过同一次有界 Ingest 验证跨来源分析；设计意图与代码实际行为必须保持为不同的证据视角。
+
+本项目保持单一 Wiki 仓库和统一 Core，不再把迁移或归档独立 Spec 仓库作为路线阶段。
 
 本项目参考 [Karpathy 的 LLM Wiki 思路](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)，并将其与工程来源追溯、版本管理、质量门禁和增量维护结合。
