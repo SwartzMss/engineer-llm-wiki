@@ -159,20 +159,63 @@ Future schema changes may increment these identifiers when the format actually c
 
 Historical Source Revisions remain in the Manifest while referenced by Evidence or accepted Wiki history; this is source provenance, not schema compatibility.
 
-## 9. Source Adapter responsibilities
+## 9. Source Adapter operation contract
 
-Every Adapter implementation must define:
+A Source Adapter is an execution boundary, not merely an identifier stored in the Source Manifest. Every Adapter used by an executable Skill must provide the required logical operations below.
 
-1. Identity resolution — how a logical Source ID is assigned and reused.
-2. Revision resolution — how an immutable Revision ID is identified and reopened.
-3. Access boundary — which source scope is authorized for inspection.
-4. Extraction behavior — what content is exposed and what is unsupported.
-5. Locator semantics — how Evidence locators are created and later resolved.
-6. Change detection — how two revisions can be compared, or why impact must be treated as unknown.
-7. Failure reporting — how inaccessible, unsupported, or partial content is represented.
-8. Security handling — how credentials, confidential source content, and derived assets are protected.
+These operation names describe responsibilities; they are not prescribed function names, endpoints, SDKs, or a runtime protocol. In this Skill-first project, an operation may be carried out with the host's file, Git, shell, connector, parser, or multimodal capabilities. No custom service, API, MCP server, or packaged parser is implied.
 
-An Adapter must not silently broaden the requested source scope, infer domain meaning, create Wiki pages, approve knowledge, or publish changes.
+### 9.1 Required operations
+
+| Logical operation | Required | Contract | Used by |
+|---|---|---|---|
+| Resolve Source identity | Yes | Resolve the supplied reference or authorized workspace to a stable Source ID and Adapter identity. Return a canonical reference only when one is safe and stable; report access status. Reuse the ID for the same logical Source across revisions. Do not derive identity solely from a checkout path, revision, display title, or temporary URL. | Init; other Skills when a Source is first encountered |
+| Resolve immutable Revision | Yes | Resolve the requested source state to an immutable Revision ID that the Adapter can reopen. A branch, tag, timestamp, filename, title, or mutable URL may be a selector or display reference, but is not by itself an immutable revision. Never silently substitute the latest or currently available revision when the requested revision cannot be resolved. | Init, Ingest, Query, Update, Lint |
+| Read a bounded source scope | Yes | Read only the authorized scope at the exact resolved Revision ID. Expose enough original content and structural context for the requested task, together with source-native locators for the inspected units. Report whether the requested scope was fully, partially, or not inspected; identify unsupported or inaccessible units. | Ingest; source-assisted Query; Update; Lint when evidence must be reopened |
+| Create and reopen a Locator | Yes, for source-backed Evidence | Create a locator for the exact source unit used as evidence and reopen it against the same Source ID and immutable Revision ID. Reopening must return that unit or an explicit resolution failure; it must not fall back to a nearby unit, a current revision, or a similarly named source. Ambiguous or non-reproducible locators cannot support verified Evidence. | Ingest, Query, Update, Lint |
+| Report access and extraction limitations | Yes | Report permission failures, missing content, partial extraction, unsupported structures, truncation, ambiguity, and other warnings with their affected scope. Do not silently omit failures or represent incomplete inspection as complete. | All Skills |
+
+The Adapter owns the interpretation of its locator payload. Wiki Core and generic Skill logic may validate the common Evidence envelope and pass the locator back to its Adapter, but must not infer the meaning of Adapter-specific locator fields.
+
+### 9.2 Optional capabilities
+
+An Adapter may additionally provide the following capabilities. Their absence is not automatically an error; the consuming Skill must use the stated fallback and disclose any resulting limitation.
+
+| Optional capability | Contract | Required fallback when unavailable |
+|---|---|---|
+| Bounded search / discovery | Find likely relevant source units within an exact pinned revision and declared scope. Search results are navigation hints until the returned units are read and evidenced. | Use bounded source enumeration or direct reads where practical. If the requested scope cannot be inspected adequately, report PARTIAL rather than implying completeness. |
+| Revision comparison / change detection | Compare two immutable revisions and return changed, added, removed, or moved source-native locators, with the comparison scope and completeness. | Treat impact as unknown. Do not infer that no content changed. Broaden revalidation to the smallest safe declared scope or report PARTIAL / BLOCKED when the required impact cannot be bounded. |
+| Structured extraction | Expose structure such as sections, blocks, tables, symbols, or diagram regions when useful. The Adapter defines the structure and locator semantics; no universal unit taxonomy is required. | Read original source content using another available method, or disclose the unsupported structure and its impact. Do not invent missing structure. |
+
+An Adapter must state which optional capabilities are available in the current execution environment. Capability declarations may be documented in the Adapter instructions or run report; they are not new mandatory Source Manifest fields.
+
+### 9.3 Extraction and locator provenance
+
+The original Source Revision remains authoritative. Parser output, OCR, rendered pages, symbol indexes, extracted tables, and other transformed views are derived data; they do not create a new Source Revision.
+
+When a locator or material observation depends on a parser, extractor, renderer, OCR system, or other transformation, preserve enough Adapter-owned provenance to reproduce or validate it. As applicable, this includes:
+
+- tool or parser name and version;
+- relevant configuration or configuration digest;
+- extraction snapshot or derived artifact reference and digest, when one is retained;
+- mapping from derived units back to the original Source Revision and source-native locators;
+- extraction warnings and known coverage limitations.
+
+Keep this information in Adapter-owned metadata or the optional Evidence extraction provenance. Do not add universal fields merely because one Adapter needs them, and do not change the current Manifest v4 / Evidence v2 / Page-Source Map v2 contract for this purpose.
+
+A locator that depends on a derived extraction snapshot must identify or otherwise be bound to the extraction context needed to interpret it. If that context is missing or has changed and the original source unit cannot be reopened unambiguously, mark the Evidence unverified or stale; do not guess that a parser-generated identifier still refers to the same content.
+
+### 9.4 Skill lifecycle mapping
+
+| Skill | Adapter operations used | Boundary |
+|---|---|---|
+| Init | Resolve Source identity, resolve immutable Revision, inspect a small discovery scope | Record identity, access, revisions, and navigation hints. Do not make behavioral Claims. |
+| Ingest | Read bounded scopes, create and reopen Locators; use optional search / extraction as available | Interpret source content through the selected Knowledge Profile. The Adapter does not create Claims or Wiki pages. |
+| Query | Reopen cited Locators; use bounded search / reads only when accepted Wiki knowledge is insufficient or source verification is requested | Remain read-only. State whether the original source was reopened or the answer relies on previously accepted Wiki evidence. |
+| Update | Resolve the new Revision; use revision comparison when available; reopen affected Locators | Map known changes to Evidence and pages. If comparison is unavailable or incomplete, do not claim a complete impact assessment. |
+| Lint | Validate Source / Revision references and ask the responsible Adapter to reopen required Locators | The Core checks provenance relationships; the Adapter resolves its own locator payload. An unavailable required resolution is PARTIAL, not PASS. |
+
+An Adapter must not silently broaden the requested source scope, infer domain meaning, create Wiki pages, approve knowledge, or publish changes. Domain interpretation belongs to the selected Knowledge Profile; knowledge lifecycle and governance belong to Wiki Core.
 
 ## 10. Security and storage
 
