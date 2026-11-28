@@ -28,7 +28,7 @@ Respect an explicit candidate-only or no-Review request under docs/skill-contrac
 
 - Source Manifest and Page-Source Map exist and identify the pinned repositories and affected pages.
 - The Change Set identifies the affected repositories/pages and relevant source revisions.
-- Current superproject and relevant repository revisions can be inspected.
+- Current revisions of the selected source repositories can be inspected; inspect submodule pins only when Git submodules contribute to the selected scope.
 - Accepted Wiki base and human-edited working state are available.
 - No unresolved user changes will be overwritten.
 
@@ -37,7 +37,7 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 ## Source-update procedure
 
 1. Read the previous Source Manifest, Page-Source Map, accepted Wiki revision, and pending user edits.
-2. Inspect current superproject commit and every relevant submodule pin.
+2. Inspect the current commit of each selected source repository; inspect relevant submodule pins only when those submodules are part of the selected source scope.
 3. Compare old/new full commit SHAs. Do not rely on branch names alone.
 4. Identify changed repositories and paths from Git history/diff where available.
 5. Map changed paths to Evidence IDs, Claims, and every affected Wiki page, including repository and optional component pages where applicable.
@@ -58,7 +58,7 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 3. Create a new draft Change Set with origin query_capture and a query-capture.md record using references/query-capture-template.md. Record the question as a bounded summary; do not persist the full chat.
 4. Reuse existing Claim IDs and original Evidence where they support the same fact. Inspect evidence for new conclusions; create new atomic Claims with justified verified/inferred/unknown status. Derive task-local fields from the saved question only when needed; store one-off details in the existing page rather than promoting them into the global Schema. Neither a prior answer nor a Wiki summary substitutes for original source evidence. Use bounded Ingest for authorized missing source inspection.
 5. Prepare candidate page/Claim/Evidence changes and update Page-Source Map dependencies. Preserve human edits and accepted knowledge. Record unchanged source revisions honestly; assess approval invalidation from the new knowledge diff even without a source diff.
-6. If the finding exposes a potentially reusable field or entity, record a Schema Extension proposal separately. Promote it only when it recurs across independent tasks / Processes or has a real machine-readable consumer, with stable semantics, evidence rules, versioning, compatibility, and Lint implications. Do not silently modify the global Schema during Query Capture.
+6. If the finding exposes a potentially reusable field or entity, record a Schema Extension proposal separately. Promote it only when it recurs across independent tasks or repositories, or has a real machine-readable consumer, with stable semantics, evidence rules, versioning, compatibility, and Lint implications. Do not silently modify the global Schema during Query Capture.
 7. Continue through the shared finish. Capture has no shortcut to accepted/published knowledge.
 
 ## Shared finish
