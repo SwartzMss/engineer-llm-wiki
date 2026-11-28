@@ -12,8 +12,8 @@ The workflow MUST NOT use one status field to represent both the truth of a clai
 | Evidence status | One source locator | Can this exact source reference be resolved and trusted at its pinned revision? |
 | Page content status | One Wiki page | Is this page a candidate, accepted, stale, or superseded? |
 | Change status | One proposed Wiki change set | Where is this candidate in the quality and approval workflow? |
-| Review execution status | One AI Review attempt | Was the AI Review pass completed and was its report bound to the candidate/source snapshot? |
-| Review decision | One valid, completed AI Review report | What is the AI Review outcome? |
+| Review execution status | One AI Review phase within a Lint invocation | Was the phase completed and was its result bound to the candidate/source snapshot? |
+| Review decision | One valid, completed AI Review report | What is the AI Review decision recorded in the unified Lint Report? |
 | Human decision | One human decision record | What did the authorized human decide? |
 | Publication status | One accepted Wiki revision | Is this revision part of the accepted/published Wiki history? |
 | Run outcome | One workflow execution | Did this execution pass, partially complete, become blocked, or fail? |
@@ -203,7 +203,7 @@ Each approval record MUST bind:
 - Unified Lint Report ID/digest (including deterministic and AI Review results);
 - human decision, reviewer, timestamp, and rationale.
 
-Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page scope, relevant source revision, relevant manifest mapping, review report, or impact set changes. An unrelated source repository update need not invalidate approval if the approved scope's source snapshot and dependencies are demonstrably unchanged. Record that impact assessment; when uncertain, invalidate conservatively.
+Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page scope, relevant source revision, relevant manifest mapping, unified Lint Report, or impact set changes. An unrelated source repository update need not invalidate approval if the approved scope's source snapshot and dependencies are demonstrably unchanged. Record that impact assessment; when uncertain, invalidate conservatively.
 
 ## 9. Re-review scope
 
