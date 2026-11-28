@@ -74,7 +74,7 @@ Verify each selected Profile document's frontmatter `profile_id` exactly matches
 
 If a required artifact is missing or any record is malformed, unsupported, or mismatched, stop without writing and report INVALID. Do not infer aliases, auto-repair, migrate, or fall back to another schema generation.
 
-If the previous Page-Source Map is missing or incomplete, report impact analysis as PARTIAL and broaden the review scope conservatively.
+If the Page-Source Map file is absent or structurally invalid, stop Update without mutation and report INVALID. Restore the exact valid map from history, or use a separately authorized Init/reconstruction workflow before retrying; an empty map does not establish coverage for existing pages. If the map is structurally valid but its dependency/page coverage is incomplete, report impact analysis as PARTIAL and broaden the review scope conservatively. Reconstruct coverage only from inspected pages and sources in the candidate. Unresolved required coverage prevents full Lint PASS and progression to human approval.
 
 The current executable Source Adapter is Git. Use only Git-backed Sources whose exact revisions and source-native locators can be resolved. Do not claim external non-Git update support or complete extraction of unreadable / unsupported assets.
 
@@ -86,7 +86,7 @@ Respect an explicit candidate-only or deterministic-only request under `docs/ski
 2. Resolve the current immutable revision for each selected Source through its responsible Adapter. A mutable branch, tag, timestamp, path, or checkout name is not an immutable revision. For Git, resolve the full commit SHA and inspect submodule pins only when they contribute to the selected scope.
 3. Compare old and new immutable Revision IDs through the Adapter. Use revision comparison / change detection when available. For Git, use commit history / diff to identify changed source-native locators.
 4. If the Adapter cannot provide complete change detection, treat impact as unknown. Do not infer that no content changed; broaden revalidation to the smallest safe scope or report PARTIAL / BLOCKED.
-5. Map changed locators through Evidence and Page-Source Map dependencies to affected Claims and every affected Page. A missing or incomplete map is not evidence of no impact.
+5. Map changed locators through Evidence and Page-Source Map dependencies to affected Claims and every affected Page. Incomplete coverage is not evidence of no impact; an absent or malformed map has already blocked this workflow at the precondition boundary.
 6. Mark affected Evidence stale and affected Claims / Pages stale until they are re-read and revalidated. Do not modify unrelated knowledge.
 7. Resolve the Profile scope of each affected Page using the Profile scope procedure above. Keep design intent, observed implementation, test results, and other perspectives separate.
 8. Re-read changed source units and the smallest surrounding context needed under the selected Profiles. Revalidate existing claims against the exact new revision; reopen original locators and create new Evidence where the supporting source unit changed.

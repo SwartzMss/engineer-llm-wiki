@@ -54,6 +54,7 @@ Profile IDs are query execution scope, not new fields on Pages, Claims, Evidence
 
 - Require Source Manifest v4 and Page-Source Map v2, and validate every existing Evidence record as schema v2 before relying on it. An empty Evidence collection is valid. A missing required artifact or unsupported / mismatched record is INVALID; identify it and do not guess, repair, migrate, or fall back to an older schema.
 - Query Pages with `content_status: accepted` whose owning Change Set is `published` by default.
+- A partial replacement does not supersede the entire owning Change Set: unchanged pages retain their original owner and receipt. Resolve ownership at the selected Wiki snapshot, not from the newest change affecting another page in the batch.
 - Exclude draft, pending, rejected, superseded, stale, and contradicted Claims from unqualified factual answers.
 - A verified Claim is not proof that its Page or Change Set is approved / published. Check page, Change Set, and publication state separately.
 - For every published change used, verify its completed receipt, binding, and observed finalization commit under `docs/publication-recovery.md`. Accepted / published labels alone cannot bypass a missing, incomplete, or corrupt receipt.

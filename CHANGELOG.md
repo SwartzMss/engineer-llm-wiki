@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 修复部分页面替换时整批 Change Set 被提前 supersede 的查询可见性问题；未被替代的页面保留原发布归属与回执。
+- 发布计划与收尾同步 Page-Source Map 的页面状态，限制为精确字段变更，并检查发布后状态一致性。
+- 统一 Git 行范围 locator 为整数 `start_line` / `end_line`，明确范围和失败边界；区分 Update 中 Map 文件缺失与覆盖不完整的处理路径，并补充手工回归场景。
+
 - 统一 Init 入口为 `wiki-init`，移除旧 `code-wiki-*` 兼容 Skill；五个日常工作流统一使用 `wiki-*` 命名。
 - 校正文档、模板和验收测试中的 Code-only / Repository-first 遗留表述；Code 专属页面组织保留在 Code Profile 内。
 - 将 Git Adapter 证据规范明确为适用于所有 Knowledge Profiles；同一 Git Source 可分别承载实现、规范和设计资料。

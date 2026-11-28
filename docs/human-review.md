@@ -137,10 +137,11 @@ Approval and publication are separate events. Approval alone does not start publ
 - Publication means the approved candidate is explicitly incorporated into the accepted Wiki branch.
 - No Skill may push, merge, or publish without explicit authorization for that action.
 - Record the publication commit and link it to the approval decision.
+- Include exact per-page Page-Source Map `content_status` transitions in the reviewed publication plan. Finalize them atomically with page/change/index states, preserving all knowledge and dependency fields; page/Map status mismatch blocks completion.
 - Finalize only the administrative transitions declared in the reviewed package and covered by publication authorization: page/change publication status, the corresponding index placement/status, and bound decision/report/publication records. Preserve the frozen candidate and its binding; retain these transitions as a separately identifiable audit change. Do not alter page bodies, Claim/Evidence, source revisions, scope, or index summary wording under this allowance. Any such knowledge change requires a new candidate and review. If finalization is incomplete, report publication as incomplete rather than serving the new content as accepted knowledge.
 - Record the observed publication event only after success. Follow docs/wiki-maintenance.md to keep post-freeze log/report writes outside the approved candidate; never append an event and silently treat the altered diff as already approved.
 - If a published change is later found incorrect, create a corrective change or revert commit. Do not rewrite published Git history.
-- Mark the previous published change as superseded only after the replacement/revert is accepted.
+- Mark a previous published Change Set superseded only after replacements/reverts are published and no current accepted or stale page version still names that Change Set as its owner. A partial replacement leaves the old Change Set published so its remaining pages stay queryable; replace ownership only on the pages actually updated. Retain prior publication receipts and history.
 
 ## 9. Audit retention
 

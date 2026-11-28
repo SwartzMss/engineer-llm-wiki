@@ -64,6 +64,7 @@ Run the full required deterministic checks for the declared scope.
 - Any missing, unsupported, or mismatched schema generation is INVALID. Do not attempt migration or infer legacy aliases.
 - Every locator has a structurally valid Adapter-defined shape. Evidence with status valid must resolve at the exact referenced revision. Unverified, stale, inaccessible, or conflicting Evidence must state its limitation and cannot count as current support for a verified Claim. Redacted Evidence must retain a safe locator and explicit redaction reason in its associated limitation / report. It may support a verified Claim only when the exact Source / Revision / Locator was actually resolved and inspected; the omitted excerpt itself is not evidence.
 - For Git Adapter sources, full commit SHAs, checkout state, and relevant submodule pins are validated.
+- Validate `git.line_range` against docs/source-model.md: repository-relative path, integer 1-based inclusive start/end lines, and bounds at the pinned revision. Reject the unsupported `range` alias rather than guessing its meaning.
 - Dirty, mismatched, uninitialized, or inaccessible source states are disclosed.
 - Adapter-specific discovery and instruction records are checked only when applicable to the selected Adapter.
 - No credentials, tokens, private keys, or sensitive payloads are copied.
@@ -90,6 +91,7 @@ Run the full required deterministic checks for the declared scope.
 
 - Every substantive page has one matching Page-Source Map entry.
 - Page ID/path/type/content status and Claim IDs match.
+- When publication is in scope, the bound plan includes matching page and Map status transitions for every affected page, with unique page-ID selection and exact before/after values. It must preserve all other Map fields and unrelated entries.
 - Source refs identify exact Source / Revision pairs and relevant Evidence IDs; dependency locators are checked by their Adapter.
 - Dependencies are included only when known and inspected.
 - Stale evidence propagates to affected Claims and pages.
