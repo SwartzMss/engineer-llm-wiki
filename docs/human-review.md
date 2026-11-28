@@ -2,15 +2,14 @@
 
 ## 1. Responsibility boundary
 
-The quality gates have different responsibilities. AI Review is performed by the current Agent in the same conversation/context; it is a self-review, not independent verification:
+The quality gates have different responsibilities. The single code-wiki-lint invocation contains deterministic checks and a same-context AI Review phase; this is a self-review, not independent verification:
 
 | Gate | Owner | Responsibility | Can approve publication? |
 |---|---|---|---|
-| Source-evidence / Lint | Workflow Skill / available deterministic checks | Structure, provenance, locator, schema, link, and consistency checks | No |
-| AI Review | Current Agent, same context as generation | Challenge factual claims, evidence fit, scope, omissions, and contradictions | No |
+| Unified Lint | code-wiki-lint / current Agent | Deterministic structure/provenance checks plus AI semantic review | No |
 | Human Review | Authorized human reviewer | Judge engineering correctness, usefulness, unresolved risk, and exact proposed diff | Yes, for the reviewed snapshot |
 
-An AI Review PASS is not a human approval. A human approval does not excuse missing required evidence or a skipped AI Review. The current Agent must complete the review pass and disclose that it shares context with generation. If AI Review is not performed, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED; do not present the candidate for human approval.
+An AI Review PASS recorded inside the unified Lint Report is not a human approval. A human approval does not excuse missing required evidence or a skipped AI Review phase. The current Agent must complete the phase and disclose that it shares context with generation. If it is not performed, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED; do not present the candidate for human approval.
 
 ## 2. Required review package
 
@@ -23,7 +22,7 @@ Before human review, present one immutable candidate package using references/hu
 - relevant source repository IDs and full commit SHAs;
 - Claim-Evidence mapping and Page-Source Map entries for all material changed claims, available for drill-down;
 - Lint report, blocking findings, and checks not executable;
-- AI Review report and finding dispositions;
+- AI Review findings and disposition from the unified Lint Report;
 - one consolidated list of genuine human decisions, with impact, evidence, and safe fallback;
 - non-blocking Unknowns, unresolved relations, stale evidence, contradictions, and explicitly excluded scope;
 - impact analysis for dependent pages;
@@ -39,7 +38,7 @@ Human approval applies once to the exact immutable Change Set. Do not request se
 The reviewer should:
 - review the exact diff and changed-page scope at Change Set level;
 - focus detailed source/evidence inspection on escalated or high-impact decisions, material contradictions, and prior unresolved findings;
-- use Lint and AI Review results for routine mechanical and semantic checks;
+- use the deterministic and AI Review sections of the unified Lint Report for routine mechanical and semantic checks;
 - review the consolidated Unknowns and limitations, deciding whether any violates the stated acceptance criteria;
 - make one approve, request_changes, or reject decision for the bound Change Set.
 
@@ -59,7 +58,7 @@ Record the approval binding described in docs/state-machine.md. Approval applies
 
 Use when the candidate is potentially acceptable but needs correction or more evidence.
 
-The decision record MUST include actionable findings, affected pages/claims, expected correction, and whether source investigation is required. Return the change set to `draft`; retain the request and previous reports. After changes, rerun Lint and AI Review for the impact scope and request a new human decision.
+The decision record MUST include actionable findings, affected pages/claims, expected correction, and whether source investigation is required. Return the change set to `draft`; retain the request and previous reports. After changes, rerun the complete Lint Skill for the impact scope and request a new human decision.
 
 ### Reject
 
@@ -69,7 +68,7 @@ A rejected candidate is immutable audit history. Do not silently reopen or rewri
 
 ## 5. Approval binding
 
-The canonical format, durable registry, references, per-gate validation, and archival rules are in docs/snapshot-binding.md and references/snapshot-binding-template.md. They apply to both commit-backed and patch-backed candidates. Resolve and verify the exact binding before accepting Review, human approval, or publication; missing/damaged bindings block those gates.
+The canonical format, durable registry, references, per-gate validation, and archival rules are in docs/snapshot-binding.md and references/snapshot-binding-template.md. They apply to both commit-backed and patch-backed candidates. Resolve and verify the exact binding before running the Lint Skill, human approval, or publication; missing/damaged bindings block those gates.
 
 A human approval record MUST include:
 
@@ -84,7 +83,7 @@ A human approval record MUST include:
 - `changed_page_ids`;
 - `source_manifest_version` and `source_manifest_digest`;
 - relevant `source_revisions` (repository IDs and full commit SHAs);
-- `lint_report_id` and `review_report_id`;
+- `lint_report_id` (the unified report containing both deterministic and AI Review results);
 - `comments`;
 - `waivers` with explicit reason, scope, and expiry/revalidation condition where applicable.
 
