@@ -18,13 +18,13 @@
 - Review execution ID (if available):
 - Reviewer Skill revision:
 - Reviewer model identifier (when available):
-- Host-native delegation capability:
-- Fresh context: true / false:
-- Generator transcript inherited: true / false:
+- Review mode: `same_context_self_review`
+- Same context as generation: true / false:
+- Independent verification: true / false:
 - Read-only: true / false:
 - Review decision: PASS / REVISE / REJECT / null
 
-## Independence declaration
+## Review mode and limitation
 
 Record Review mode as `same_context_self_review`, confirm read-only inspection, and state explicitly that generation and review used the same Agent context. The report must bind to the exact candidate/source snapshot. If the review was not performed, execution status is NOT_RUN. If the report is incomplete or bound to the wrong snapshot, execution status is INVALID.
 
