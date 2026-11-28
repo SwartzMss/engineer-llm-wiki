@@ -115,7 +115,7 @@ Update : 识别来源变化，更新受影响知识并进入质量门禁
 - Evidence：v2
 - Page-Source Map：v2
 
-Core 保存 Source ID、Revision ID 和 Adapter-defined Locator；具体 locator 的解释与解析由对应 Adapter 负责。不支持或不匹配的数据版本会被判定为无效，不自动猜测、转换或迁移。
+Core 保存 Source ID、Revision ID 和 Adapter-defined Locator；具体 locator 的解释与解析由对应 Adapter 负责。数据版本不符合当前契约时，工作流会停止并报告无效，不会猜测或自动转换。
 
 ### 执行方式
 
