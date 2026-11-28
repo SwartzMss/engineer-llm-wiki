@@ -1,36 +1,45 @@
-# AI Review Execution
+# AI Review Phase Within Lint
 
 ## 1. Policy
 
-Code LLM Wiki uses one default Review mode:
+Code LLM Wiki has one user-facing quality-check entry point: skills/code-wiki-lint/SKILL.md.
 
-**The current Coding Agent performs an explicit AI Review pass in the same conversation and context after Lint PASS.**
+That Skill runs two ordered internal phases:
+1. Deterministic structural/provenance Lint.
+2. AI Review after deterministic Lint PASS.
 
-No Subagent, second conversation, separate model invocation, external orchestration service, or context-isolation capability is required. The Review Skill is invoked by the current Agent as a distinct workflow phase, not as an independent reviewer.
+The current Coding Agent performs AI Review in the same conversation and context used for generation. No Subagent, second conversation, separate model invocation, external orchestration service, or context-isolation capability is required.
 
-This is a self-review. It can detect factual errors, unsupported claims, weak evidence, omissions, and contradictions, but it does not provide independent-review guarantees. Reports and documentation MUST call it `AI Review`, not `Independent Review`.
+This is a self-review. It can detect factual errors, unsupported claims, weak evidence, omissions, and contradictions, but it does not provide independent-review guarantees. Reports and documentation MUST call it AI Review, not Independent Review.
+
+AI Review is not a separately invoked Skill and does not produce a separate report. Its execution metadata, findings, and decision are recorded inside the unified Lint Report.
 
 ## 2. Roles
 
-- **Current Agent**: generates candidate knowledge, runs Lint, performs AI Review, fixes findings, and manages the Change Set.
-- **Human reviewer**: examines the candidate diff and AI Review report, then makes the approval decision.
+- **code-wiki-lint Skill / current Agent**: runs deterministic checks, then performs AI Review, consolidates both results into one report, and returns findings to the generation/update workflow.
+- **Generation / Update workflow**: fixes REVISE findings in a new candidate and reruns the complete Lint Skill.
+- **Human reviewer**: examines the candidate diff and unified Lint Report, then makes the approval decision.
 
-The same Agent may switch to a critical review stance and re-open the cited source evidence, but MUST NOT claim that this creates a fresh context or independent verification.
+The same Agent may switch to a critical review stance and re-open cited source evidence, but MUST NOT claim that this creates a fresh context or independent verification.
 
 ## 3. Execution sequence
 
-After a candidate-producing workflow (Ingest or Update), unless the user explicitly requests a narrower stage boundary:
+For a candidate-producing workflow (Ingest or Update), unless the user explicitly requests a narrower stage boundary:
 
-1. Run the required Lint scope.
-2. If Lint is FAIL, fix blocking findings and rerun Lint. If Lint is PARTIAL or a required check is NOT RUN, disclose the limitation and do not claim PASS.
-3. After Lint PASS, invoke `skills/code-wiki-review/SKILL.md` in the current context.
-4. Re-open the candidate Wiki and pinned source evidence. Do not rely only on the generation summary or previously written conclusions.
-5. Produce a structured AI Review report bound to the exact candidate and source revisions.
-6. If the result is PASS, proceed to Human Approval.
-7. If the result is REVISE, fix findings, rerun Lint, and perform AI Review again against the updated candidate.
-8. If the result is REJECT, terminate the current Change Set and preserve the report.
+1. Invoke skills/code-wiki-lint/SKILL.md once for the candidate.
+2. Run the required deterministic Lint scope and verify the exact snapshot binding.
+3. If deterministic Lint is FAIL, fix blocking findings in the generation/update workflow and rerun the complete Lint Skill. Do not run AI Review on a candidate that has not passed deterministic validation.
+4. If deterministic Lint is PARTIAL or a required check is NOT RUN, disclose the limitation; do not claim overall PASS or proceed to human approval.
+5. After deterministic Lint PASS, the same Skill invocation automatically performs AI Review in the current context.
+6. Re-open the candidate Wiki and pinned source evidence. Do not rely only on the generation summary or previously written conclusions.
+7. Record the AI Review execution status, decision, and findings in the same Lint Report as the deterministic checks.
+8. If AI Review returns PASS, the unified quality gate is PASS and the candidate may proceed to Human Approval.
+9. If AI Review returns REVISE, fix findings and rerun the complete Lint Skill against the new candidate.
+10. If AI Review returns REJECT, terminate the current Change Set and preserve the unified report.
 
-The Agent MUST NOT skip Review merely because it performed generation. It must make a deliberate phase transition, use the review checklist, and record the limitations of same-context review.
+The Agent MUST NOT skip AI Review merely because it performed generation. The transition to the AI Review phase must be deliberate, use the internal checklist, and disclose the same-context limitation.
+
+A user may explicitly request deterministic-only Lint for diagnostics. In that case AI Review is NOT_RUN, the result is not an overall quality-gate PASS, and the candidate cannot proceed to human approval or publication.
 
 ## 4. Review scope and evidence
 
@@ -46,33 +55,36 @@ Review the changed candidate and its relevant dependencies:
 
 The Agent must re-open source locations at the pinned revisions wherever possible. Generation summaries, prior answers, comments, filenames, and directory names are not evidence by themselves.
 
-## 5. Report requirements
+## 5. Unified report requirements
 
-The report MUST record:
+The single Lint Report MUST record:
 
-- Review ID and Change ID.
-- Review mode: `same_context_self_review`.
-- Candidate Wiki commit or exact diff digest.
-- Source Manifest version/digest.
-- Relevant source repository IDs and full commit SHAs.
+- Lint Report ID and Change ID.
+- Snapshot binding reference and expected digest.
+- Candidate Wiki commit or exact diff digest and base commit.
+- Source Manifest version/digest and relevant source repository IDs/full commit SHAs.
+- Deterministic Lint result and each required check result.
+- AI Review execution status and decision.
+- Review mode: same_context_self_review.
+- Same context as generation: true; independent verification: false.
 - Pages and Claims reviewed.
 - Findings with severity, exact Claim ID, page/locator, source evidence, problem, and required correction.
-- PASS / REVISE / REJECT recommendation.
-- Limitations, inaccessible evidence, and checks not completed.
-- Explicit note: `This review used the same Agent context as generation and is not independent verification.`
+- Generation remediation items, genuine human decisions required, and non-blocking Unknowns/limitations.
+- Explicitly uninspected scope and checks not completed.
+- Overall quality-gate recommendation.
 
-Do not include hidden chain-of-thought. Provide concise findings and verifiable evidence only.
+Do not include hidden chain-of-thought. Provide concise findings and verifiable evidence only. Do not create a separate AI Review report.
 
 ## 6. Decisions and retry
 
-- **PASS**: no BLOCKER or MAJOR findings; material claims are supported and correctly scoped. Proceed to Human Approval, not directly to publication.
-- **REVISE**: fixable issues remain. Return the Change Set to draft, address findings, rerun Lint, and repeat AI Review on the new candidate.
-- **REJECT**: fundamental reliability problems exist. Preserve the report; a materially new attempt receives a new Change ID.
+- **PASS**: no BLOCKER or MAJOR findings; material claims are supported and correctly scoped. The unified Lint gate passes; proceed to Human Approval, not directly to publication.
+- **REVISE**: fixable issues remain. Return the Change Set to draft, address findings, and rerun the complete Lint Skill on the new candidate.
+- **REJECT**: fundamental reliability problems exist. Preserve the unified Lint Report; a materially new attempt receives a new Change ID.
 
-Each materially changed candidate requires a new AI Review pass. Never reuse a PASS report for a changed candidate, changed source snapshot, or changed review scope.
+Each materially changed candidate requires a new complete Lint run, including a new AI Review phase. Never reuse a PASS result for a changed candidate, changed source snapshot, or changed review scope.
 
 ## 7. Boundary
 
-This workflow does not require host-native Subagent APIs, multiple model invocations, or context isolation. The host only needs to let the current Agent read the Skill instructions, inspect the candidate and pinned sources, and write the review report.
+This workflow does not require host-native Subagent APIs, multiple model invocations, or context isolation. The host only needs to let the current Agent read the Lint Skill and internal checklist, inspect the candidate and pinned sources, and write the unified Lint Report.
 
 Human approval and explicit publication remain separate mandatory gates. An AI Review PASS is not human approval.
