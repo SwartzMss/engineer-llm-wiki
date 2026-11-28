@@ -1,50 +1,66 @@
-# Publication Progress and Safe Retry
+# 发布进度与安全重试
 
-Enter this contract only for an explicitly requested publication, after the unified Lint gate (deterministic checks plus same-context AI Review) passes, a human approves the exact snapshot and publication plan, and the target repository/branch is explicitly authorized. It is not part of routine Init, Ingest, Query, Update, Lint, candidate-only, or review-only work. Create a publication plan only when publication is in scope and include it in the binding/review package before approval; create the progress record only after approval and explicit publication authorization, immediately before target-side effects. This is a file/Git recovery contract for interrupted or retried publication, not a runtime or a requirement to add a recovery service to the normal Skill workflow. It introduces no service or new Change/Publication status enums; operational progress remains separate from canonical knowledge state.
+只有在用户明确要求发布、统一 Lint 门禁（确定性检查 + 同上下文 AI Review）通过、人工批准了精确快照和发布计划，并且目标仓库 / 分支已获得明确授权后，才进入本契约。
 
-## 1. Durable plan and progress before side effects
+本契约不属于日常 Init、Ingest、Query、Update、Lint、candidate-only 或 review-only 工作。只有当发布属于当前范围时才创建发布计划，并且必须在人工批准前将计划纳入绑定 / 审核包；只有在获得批准和明确发布授权后、即将对目标产生副作用之前，才创建进度记录。
 
-Use references/publication-plan-template.md for the immutable plan included in the binding/review package. It names the target repository/branch, expected starting commit, exact paths/fields permitted to change, exact before/after values (or explicitly defined substitutions), and archives to copy by digest. A general "metadata files may change" allowance is insufficient.
+本文是针对中断或重试发布的文件 / Git 恢复契约，不是运行时，也不要求在正常 Skill 工作流中增加恢复服务。它不引入服务或新的 Change / Publication 状态枚举；操作进度始终独立于规范知识状态。
 
-Create external `publications/<publication-id>/progress.yaml` using references/publication-progress-template.md **before** changing the target. Record the Change ID, binding reference/digest, approval and authorization references/digests, plan reference/digest, target identity and expected commit, prepared/observed commit IDs, and a stable publication event ID. Authorization must name or unambiguously cover the target and operation; reusing the same valid authorization on retry does not require asking again. Changed/revoked authorization or an expired constraint blocks the affected action.
+## 1. 副作用发生前持久化计划与进度
 
-Use one publisher for the target and progress record. Persist checkpoints atomically; retain immutable attempt reports. If exclusive ownership cannot be established, stop instead of letting concurrent Agents overwrite progress. Commit/remote writes remain limited to the user's authorization.
+使用 references/publication-plan-template.md 创建纳入绑定 / 审核包的不可变计划。计划必须说明目标仓库 / 分支、预期起始 commit、允许变更的精确路径 / 字段、精确的变更前后值（或明确定义的替换项），以及按摘要复制的归档文件。仅写“允许修改元数据文件”是不够的。
 
-Keep attempt reports in the publication's registry directory. Add existing report references to `attempt_report_refs` when next writing a progress checkpoint; do not list an unwritten report as completed. A completed operation's read-only retry may return a separate immutable attempt-report reference without rewriting the completed receipt.
+在修改目标之前，使用 references/publication-progress-template.md 在外部创建 \`publications/<publication-id>/progress.yaml\`。记录 Change ID、绑定引用 / 摘要、批准和授权引用 / 摘要、计划引用 / 摘要、目标身份和预期 commit、已准备 / 已观察到的 commit ID，以及稳定的 publication event ID。
 
-## 2. Incorporate once, with a write-ahead commit identity
+授权必须明确写出目标和操作，或以无歧义的方式覆盖目标和操作；重试时复用同一份有效授权，不需要再次询问。授权发生变化 / 被撤销，或约束已过期时，必须阻止受影响操作。
 
-1. Verify the snapshot under docs/snapshot-binding.md, gate/approval/authorization records, target ref, and expected base. Prepare the exact content commit in isolation and save its SHA as `prepared_content_commit` before updating the target. For an existing candidate commit reuse its identity; for a patch, the prepared commit must reproduce the verified candidate tree. Do not include new knowledge or unrelated target changes.
-2. Inspect the target's actual history. If it already contains the recorded prepared content commit, verify its tree/binding and record `observed_content_commit`; do not merge/apply it again. This covers a crash after target incorporation but before the checkpoint write.
-3. Otherwise update the target only from the expected previous commit, using a compare-and-swap/local ref update or an equivalent checked, non-history-rewriting remote update. Record the observed commit after success. A failed command or lost response is not proof of failure: reread the target before retrying.
+目标和进度记录只能由一个 publisher 负责。检查点必须原子化持久保存；保留不可变的尝试报告。如果无法确定独占所有权，应停止，不得让并发 Agent 覆盖进度。Commit / remote 写入仍然严格受用户授权限制。
 
-At this intermediate point the new pages remain candidate and the change is not published. Do not expose it as accepted knowledge simply because its commit is on the target branch.
+尝试报告保存在该发布的登记目录中。下一次写入进度检查点时，将已有报告引用加入 \`attempt_report_refs\`；不得将尚未写入的报告列为已完成。已完成操作的只读重试可以返回单独的不可变尝试报告引用，但不得重写已完成回执。
 
-## 3. Finalize only approved metadata, atomically
+## 2. 只纳入一次，并提前记录 commit 身份
 
-Build finalization from the verified content commit in isolation. Apply only the bound plan's exact transformations: page publication metadata; Change Set publication fields and record references; index placement/status without changing summaries; byte-for-byte copies of listed evidence/decision/report artifacts. Predetermined substitutions are limited to the observed content commit and the already bound IDs/record locators. Anything outside the allowlist, or different before-values, stops finalization for a new candidate/review.
+1. 根据 docs/snapshot-binding.md 验证快照、门禁 / 批准 / 授权记录、目标引用和预期基础版本。在隔离环境中准备精确内容 commit，并在更新目标前将其 SHA 保存为 \`prepared_content_commit\`。如果候选已有 commit，则复用其身份；如果使用 patch，则准备出的 commit 必须重现已验证的候选树。不得包含新知识或无关目标变更。
+2. 检查目标的实际历史。如果目标已经包含记录的 prepared content commit，则验证其 tree / binding，并记录 \`observed_content_commit\`；不得再次 merge / apply。该步骤用于覆盖目标已纳入内容、但检查点尚未写入时发生崩溃的情况。
+3. 否则，只能从预期的前一个 commit 更新目标；使用 compare-and-swap / 本地 ref 更新，或等效的、经过检查且不改写历史的远程更新。成功后记录观察到的 commit。命令失败或响应丢失不代表操作一定失败；重试前必须重新读取目标。
 
-Verify all non-allowlisted bytes/blobs are identical to the reviewed content, including page bodies, Claims/Evidence, source manifest/revisions, and index summary wording. Check page/change/index consistency and archival digests. Prepare one finalization commit containing all required metadata transitions and stable `publication_record_ref`; save its SHA in progress **before** updating the target. This avoids exposing partially updated page/change/index files on the target.
+在这个中间阶段，新页面仍然是 candidate，变更尚未发布。不得仅仅因为 commit 已在目标分支上，就将其作为已接受知识对外提供。
 
-The finalization allowlist must also include each published page's matching Page-Source Map `content_status` transition, selected by its unique `page_id`. Change it from the exact reviewed value to the same final status as the page in the same finalization commit. Preserve every other Map field and unrelated entry, including Claim IDs, Source/Revision pairs, Evidence IDs, and dependency locators. Missing/duplicate entries, unexpected before-values, or page/Map status mismatches block finalization and receipt completion. A missing transition requires a corrected bound plan and renewed applicable review/approval; it must not be added opportunistically during publication.
+## 3. 原子地完成已批准的元数据变更
 
-If the target already contains that prepared finalization commit, verify and record it instead of producing another commit. Otherwise advance from the recorded content commit with a checked update. An unexpected target change is not silently merged: stop, assess the new target/knowledge diff, and re-review where the approved binding or scope changed. Recovery must not rewrite target history.
+在隔离环境中，从已验证的内容 commit 构建最终化操作。只应用绑定计划中精确声明的变换：页面发布元数据、Change Set 发布字段和记录引用、不改变摘要内容的索引位置 / 状态，以及按字节复制的已列明证据 / 决策 / 报告产物。
 
-Keep `completed: false` until the observed finalization commit and all planned transitions have been verified against the actual target. After successful verification, write the publication event once using its preallocated ID; an existing identical event is reused, while a conflicting event blocks completion. Store the observed finalization SHA/event reference and set `completed: true` **last**, atomically. A crash after the target update or event write is recovered by observing those artifacts, not repeating them. The progress record lives outside the finalization commit, so recording that commit's SHA creates no self-reference.
+最终化白名单还必须包含每个已发布页面对应的 Page-Source Map `content_status` 转换，并通过唯一 `page_id` 选中对应条目。在同一个最终化 commit 中，将其从审核计划中记录的精确原值，变更为与页面相同的最终状态。必须保留 Map 中的其他所有字段和无关条目，包括 Claim ID、Source / Revision 对、Evidence ID 和依赖 Locator。条目缺失 / 重复、变更前值不符合预期，或页面与 Map 状态不一致，都会阻止最终化和回执完成。若缺少该转换，必须修正绑定计划并重新执行适用的审核 / 批准；不得在发布过程中临时补加。
 
-## 4. Resume and visibility
+预先确定的替换仅限于已观察到的内容 commit，以及已绑定的 ID / 记录 Locator。任何超出白名单的修改，或任何变更前值不匹配的情况，都必须停止最终化，并要求创建新的候选 / 审核。
 
-Every retry or new execution loads progress from its stable registry-relative `publication_record_ref`, then revalidates binding, plan, human approval, authorization, target identity/history, and the current target's relevant content. Checkpoints guide inspection; Git and artifact bytes prove which actions completed. Missing/corrupt progress or conflicting prepared/observed SHAs blocks automatic retry; reconstruct only from verifiable records, never create a new publication ID to bypass uncertainty.
+验证所有白名单之外的字节 / blob 与已审核内容完全一致，包括页面正文、Claims / Evidence、Source Manifest / Revision 和索引摘要措辞。检查页面 / 变更 / 索引一致性和归档摘要。准备一个包含所有必需元数据转换和稳定 \`publication_record_ref\` 的最终化 commit，并在更新目标前将其 SHA 保存到进度记录。这样可以避免目标上暴露部分更新的页面 / Change / 索引文件。
 
-- If neither prepared commit is present, perform only the still-authorized missing action from its expected base.
-- If the content commit is present but finalization is not, finish metadata only.
-- If finalization is present but event/completion checkpoint is missing, verify it, append/reuse the one event, and complete the checkpoint only.
-- If completion is recorded, verify the existing result and return it without new commits, events, or merges.
+如果目标已经包含该 prepared finalization commit，则验证并记录它，而不是再生成一个 commit。否则从已记录的内容 commit 出发，执行经过检查的更新。目标发生意外变化时，不得静默合并：停止，评估新的目标 / 知识 Diff；如果批准绑定或范围发生变化，则重新审核。恢复过程不得改写目标历史。
 
-For every published change, Query must check `publication_record_ref`, the matching binding, `completed: true`, and a verified observed finalization commit in the selected target history, in addition to accepted page/published change state. Until then, withhold that change's knowledge and disclose incomplete publication; unrelated verified published knowledge remains queryable. A historical published Wiki revision is checked against its own bound receipt; unrelated later history is not proof that its completion failed. Every published change must have a bound publication receipt.
+在实际目标上验证观察到的最终化 commit 和所有计划转换之前，必须保持 \`completed: false\`。验证成功后，使用预分配 ID 写入一次发布事件；如果已存在相同事件，则复用；如果事件冲突，则阻止完成。保存观察到的最终化 SHA / 事件引用，并且**最后**原子地设置 \`completed: true\`。
 
-On a conflict, altered reviewed knowledge, mismatched plan/digest, missing authorization, or divergent target, stop with `run_outcome: BLOCKED`; keep the change unexposed, use `approval_stale` when the approval binding is invalid, and require a new reviewed candidate for knowledge/scope differences. Do not reinterpret these failures as permission to finish publication.
+目标更新或事件写入后发生崩溃时，应通过观察这些产物恢复，而不是重复执行。进度记录位于最终化 commit 之外，因此记录该 commit 的 SHA 不会形成自引用。
 
-## 5. Retention
+## 4. 恢复续接与可见性
 
-Keep the immutable binding/plan, approvals, reports, attempt records, progress and publication event in the durable registry. Archive completed records under a verified registry mirror using docs/snapshot-binding.md; preserve reference identities and original bytes. The Wiki may retain a reference to the external completion receipt instead of embedding a commit SHA into the same commit. Mirroring a completed receipt is a later authorized audit action, never a reason to repeat publication or change the frozen candidate.
+每次重试或新执行都从稳定的、相对于登记目录的 \`publication_record_ref\` 加载进度，然后重新验证绑定、计划、人工批准、授权、目标身份 / 历史，以及当前目标中的相关内容。检查点用于指导检查；Git 和产物字节用于证明哪些操作已经完成。
+
+进度记录缺失 / 损坏，或 prepared / observed SHA 冲突时，必须阻止自动重试；只能根据可验证记录重建，绝不能创建新的 publication ID 来绕过不确定性。
+
+- 如果两个 prepared commit 都不存在，只能从预期基础版本执行仍然获得授权的缺失操作。
+- 如果内容 commit 已存在，但最终化 commit 不存在，只完成元数据变更。
+- 如果最终化 commit 已存在，但事件 / 完成检查点缺失，则验证它，追加 / 复用唯一事件，并且只完成检查点。
+- 如果已经记录完成，则验证现有结果并返回，不创建新 commit、事件或 merge。
+
+对于每个已发布变更，Query 除了检查页面 accepted / Change published 状态外，还必须检查 \`publication_record_ref\`、匹配的绑定、\`completed: true\`，以及选定目标历史中经过验证的 observed finalization commit。
+
+在这些条件满足前，必须隐藏该变更的知识并披露发布未完成；其他无关且已验证发布的知识仍然可以查询。历史上已发布的 Wiki Revision 必须依据其自身绑定回执检查；无关的后续历史不能证明它未完成。每个已发布变更都必须有绑定的发布回执。
+
+发生冲突、已审核知识被修改、计划 / 摘要不匹配、授权缺失或目标分叉时，停止并设置 \`run_outcome: BLOCKED\`；保持该变更不可见。如果批准绑定失效，使用 \`approval_stale\`；如果知识 / 范围发生变化，则必须创建新的候选并重新审核。不得将这些失败重新解释为继续完成发布的许可。
+
+## 5. 保留
+
+在持久化登记目录中保留不可变绑定 / 计划、批准、报告、尝试记录、进度和发布事件。根据 docs/snapshot-binding.md，将已完成记录归档到经过验证的登记镜像；保留引用身份和原始字节。
+
+Wiki 可以保留指向外部完成回执的引用，而不必将 commit SHA 嵌入同一个 commit。镜像已完成回执属于后续获得授权的审计操作，绝不能成为重复发布或修改冻结候选的理由。
