@@ -73,7 +73,7 @@ wiki/
 - **Wiki 工作区**：用于保存生成知识的独立目录或仓库。不要把 Wiki 输出直接写回源码仓库，除非你明确选择这种布局。
 - **Coding Agent**：能够读取根目录 `SKILL.md`，并具备所需目录的读写和 Git 操作能力。
 
-完整质量流程不依赖 Subagent 或第二个对话。当前 Coding Agent 在生成完成后，直接在同一上下文执行 AI Review，并重新检查候选 Wiki 和固定版本源码。该 Review 属于 AI 自检，不是独立审核；具体规则见 `docs/independent-review-execution.md`。
+完整质量流程不依赖 Subagent 或第二个对话。当前 Coding Agent 在生成完成后，直接在同一上下文执行 AI Review，并重新检查候选 Wiki 和固定版本源码。该 Review 属于 AI 自检，不是独立审核；具体规则见 `docs/ai-review-execution.md`。
 
 ### 2. 开始使用
 
@@ -107,7 +107,7 @@ AI Review 由当前 Agent 在原对话/上下文中执行。Agent 必须重新�
 - `REVISE`：主 Agent 修复问题，重新执行 Lint，并对新的候选版本启动一次全新的 Review。
 - `REJECT`：当前 Change Set 终止，保留审核记录。
 
-**Review 边界：** 当前版本不要求 Subagent、第二个对话或独立模型。AI Review 与生成共用同一上下文，因此只能视为 AI 自检，不能声称具备独立审核能力。未执行 Review 时必须标记 `NOT_RUN`，不得进入人工审批或发布。详见 `docs/independent-review-execution.md`。
+**Review 边界：** 当前版本不要求 Subagent、第二个对话或独立模型。AI Review 与生成共用同一上下文，因此只能视为 AI 自检，不能声称具备独立审核能力。未执行 Review 时必须标记 `NOT_RUN`，不得进入人工审批或发布。详见 `docs/ai-review-execution.md`。
 
 人工审批和发布授权始终由用户掌握；AI Review 的 PASS 不等于人工批准。
 
