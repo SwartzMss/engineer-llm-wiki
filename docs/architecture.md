@@ -1,42 +1,42 @@
-# Architecture
+# 总体架构
 
-## 1. Design objective
+## 1. 设计目标
 
-Engineering LLM Wiki is a Skill-first framework for building and maintaining evidence-grounded engineering knowledge from multiple kinds of source material.
+Engineer LLM Wiki 是一个以 Skill 为入口的工程知识构建与维护框架。它从多种工程来源中提取有证据支撑的知识，并持续维护这些知识。
 
-The architecture separates three concerns:
+架构将三类职责分开：
 
-- **Wiki Core**: shared knowledge lifecycle, provenance, review, and publication governance.
-- **Source Adapters**: source identity, revision resolution, structural extraction, and source-native locators.
-- **Knowledge Profiles**: domain interpretation, question selection, optional concepts, and task-specific extraction guidance.
+- **Wiki Core（知识核心）**：负责统一的知识生命周期、来源追溯、审核与发布治理。
+- **Source Adapter（来源适配器）**：负责来源身份识别、版本解析、结构提取和来源原生定位。
+- **Knowledge Profile（知识分析视角）**：负责领域解释、问题选择、可选概念以及面向具体任务的抽取指导。
 
-The central rule is:
+核心原则：
 
-> Source Adapters answer **how to read and locate a source**. Knowledge Profiles answer **what engineering knowledge to understand and extract**. Wiki Core answers **how to preserve, review, update, and publish that knowledge**.
+> Source Adapter 回答“如何读取和定位来源”；Knowledge Profile 回答“应该理解和提取哪些工程知识”；Wiki Core 回答“如何保存、审核、更新和发布这些知识”。
 
-These are independent dimensions, not a one-to-one pipeline. One source can support multiple Knowledge Profiles; one Profile can use code, files, documents, media, and other supported sources as evidence.
+这三者是相互独立的维度，不是一一对应的流水线。一个来源可以支持多个 Knowledge Profile；一个 Profile 也可以使用代码、文件、文档、媒体及其他已支持来源作为证据。
 
-## 2. Architecture overview
+## 2. 架构总览
 
-```text
-                         Source Inputs
+\`\`\`text
+                         工程来源
           +----------------+-------------------+
           |                |                   |
-     Git Repository   Files / Documents / Media   Other Sources
-          |                |                         |
-          v                v                         v
-      Git Adapter      Source Adapters           Other Adapters
+       Git 仓库       文件 / 文档 / 媒体       其他来源
+          |                |                   |
+          v                v                   v
+      Git Adapter      Source Adapter       其他 Adapter
           |                |                   |
           +----------------+-------------------+
                            |
-                    Source Snapshot
-                  + native locators
+                       来源快照
+                     + 原生定位信息
                            |
                            v
-Question / Task --> Knowledge Profile
+工程问题 / 任务 ---> Knowledge Profile
                            |
-                  Task-specific questions
-                  and extraction contract
+                      任务级问题
+                       与抽取约定
                            |
                            v
                          Ingest
@@ -51,203 +51,203 @@ Question / Task --> Knowledge Profile
                            |
                     Page-Source Map
                            |
-                     Change Sets
+                        Change Set
                            |
                            v
-                 Lint -> AI Review
+                  Lint -> AI Review
                            |
-                    Human Approval
+                       人工批准
                            |
-                  Explicit Publication
+                       显式发布
                            |
                            v
-                    Accepted Wiki
+                        已发布 Wiki
 
-             Query (read-only) / Update (incremental)
-```
+                  Query（只读）/ Update（增量）
+\`\`\`
 
-The diagram describes the target architecture. It does not imply that every Adapter or Profile is already implemented; current capability status is in section 10.
+该图描述的是目标架构，并不表示每一种 Adapter 或 Profile 都已经实现。当前能力边界见第 10 节。
 
-## 3. Wiki Core
+## 3. Wiki Core（知识核心）
 
-Wiki Core owns the capabilities that should behave consistently regardless of source format or knowledge domain.
+Wiki Core 负责不受来源格式或知识领域影响、应当保持一致的能力。
 
-| Core responsibility | Contract |
+| 核心职责 | 约定 |
 |---|---|
-| Knowledge pages | Human-readable explanations organized around useful questions and scopes |
-| Claims | Atomic, scoped, reviewable statements |
-| Evidence | Exact source revision and source-native locator supporting, qualifying, or contradicting a Claim |
-| Source Manifest | Registry of logical sources and the immutable revisions selected for analysis |
-| Page-Source Map | Reverse index from pages / Claims to their supporting source Evidence |
-| Change Sets | Candidate knowledge changes, affected scope, and snapshot binding |
-| Query | Read accepted knowledge and return evidence-backed answers; read-only by default |
-| Update | Revalidate affected knowledge and create a candidate change |
-| Quality gate | Deterministic checks followed by the configured AI Review stage |
-| Governance | Human approval and explicit publication remain separate decisions |
+| Knowledge Pages（知识页面） | 围绕有价值的问题和范围组织、供人阅读的解释 |
+| Claims（观点） | 原子化、有明确范围、可审核的陈述 |
+| Evidence（证据） | 支持、限定或反驳某条 Claim 的精确来源版本与来源原生定位 |
+| Source Manifest（来源清单） | 登记逻辑来源，以及 Wiki 实际使用的不可变版本 |
+| Page-Source Map（页面-来源映射） | 从 Wiki 页面 / Claim 反向索引到支撑它们的 Evidence |
+| Change Set（变更集） | 记录候选知识变更、影响范围和快照绑定 |
+| Query（查询） | 读取已接受的知识并返回有证据支撑的答案；默认只读 |
+| Update（更新） | 重新验证受影响的知识，并生成候选变更 |
+| Quality Gate（质量门禁） | 先执行确定性检查，再执行配置的 AI Review 阶段 |
+| Governance（治理） | 人工批准与显式发布是两个独立决策 |
 
-Core must not depend on Git-specific fields such as branch names or commit paths, nor format-specific fields such as parser block IDs or rendered page coordinates. It stores or references source-neutral identity and treats the locator payload as source-native data interpreted by the responsible Adapter.
+Core 不应依赖 Git 专属字段（例如分支名、commit 路径），也不应依赖特定格式的字段（例如解析器生成的 block ID、渲染页面坐标）。Core 保存或引用来源无关的身份信息；定位载荷则作为来源原生数据，由对应 Adapter 解释。
 
-Core does not require a fixed entity taxonomy. One-off findings remain on relevant pages or in task-local extraction records. A shared schema extension requires stable semantics, repeated use or a real machine-readable consumer, and defined evidence and migration rules.
+Core 不要求固定的实体分类体系。一次性发现保留在相关页面或任务级抽取记录中。只有当语义稳定、存在重复使用或真实的机器可读消费者，并且证据规则与迁移规则明确时，才扩展共享 Schema。
 
-## 4. Source Adapters
+## 4. Source Adapter（来源适配器）
 
-A Source Adapter encapsulates how one source family is identified, versioned, read, and located. Its required and optional logical operations, locator-resolution rules, and Skill lifecycle mapping are defined in [Source Model and Adapter Contract](source-model.md#9-source-adapter-operation-contract). These are conceptual responsibilities, not a required API or runtime.
+Source Adapter 封装某一类来源如何被识别、版本化、读取和定位。它的必需 / 可选逻辑操作、定位解析规则以及与 Skill 生命周期的映射，定义在[来源模型与适配器契约](source-model.md#9-source-adapter-operation-contract)中。这些是职责约定，不代表必须提供某种 API 或运行时。
 
-Its responsibilities are:
+Adapter 的职责：
 
-1. Identify a logical source and its stable identity.
-2. Resolve an immutable source revision or snapshot.
-3. Read only the authorized source scope.
-4. Extract or expose the structural units needed for bounded analysis.
-5. Provide exact, reproducible source-native locators.
-6. Report inaccessible content, extraction warnings, unsupported structures, and partial results.
-7. Preserve parser / extractor provenance when tools are used.
+1. 识别逻辑来源及其稳定身份。
+2. 解析不可变的来源版本或快照。
+3. 只读取已授权的来源范围。
+4. 提取或暴露有界分析所需的结构单元。
+5. 提供精确、可复现的来源原生定位。
+6. 报告无法访问的内容、抽取警告、不支持的结构以及部分结果。
+7. 使用工具时保留解析器 / 抽取器的来源信息。
 
-An Adapter does not decide whether a paragraph is a Requirement, a code file is a Component, or a diagram represents a runtime interaction. That interpretation belongs to a Knowledge Profile and must remain evidence-backed.
+Adapter 不负责判断某段文字是否是 Requirement、某个代码文件是否是 Component，或某张图是否表达运行时交互。这些解释属于 Knowledge Profile，并且必须有证据支撑。
 
-### Adapter families
+### Adapter 类型
 
-| Adapter | Source identity / revision | Example locators | Status |
+| Adapter | 来源身份 / 版本 | 定位示例 | 状态 |
 |---|---|---|---|
-| Git Repository | Repository identity + full commit SHA | Repository path, line range, symbol, config key | Implemented |
-| File / document source | Logical source identity + immutable revision or exact content digest | Structural path, section / block, table coordinates, rendered page / region, embedded asset reference | Planned |
-| Media / diagram asset | Asset identity + exact asset digest and parent-source relationship | Asset region, bounding box, visible label / element | Planned |
-| Other sources | Adapter-defined stable identity and immutable revision | Adapter-defined native locator | Future extension |
+| Git Repository | 仓库身份 + 完整 commit SHA | 仓库路径、行范围、符号、配置项 | 已实现 |
+| 文件 / 文档来源 | 逻辑来源身份 + 不可变版本或精确内容摘要 | 结构路径、章节 / block、表格坐标、渲染页 / 区域、嵌入资源引用 | 计划中 |
+| 媒体 / 图示资源 | 资源身份 + 精确资源摘要及其父来源关系 | 资源区域、边界框、可见标签 / 元素 | 计划中 |
+| 其他来源 | Adapter 定义的稳定身份和不可变版本 | Adapter 定义的原生定位 | 后续扩展 |
 
-This table is an architectural direction, not a format list or implementation commitment. No file-format allowlist, preferred parser, or fixed source taxonomy is defined at this stage. Add an Adapter only when a real workflow needs it.
+该表描述架构方向，不是文件格式清单，也不是实现承诺。当前阶段不定义文件格式白名单、首选解析器或固定来源分类。只有真实工作流需要时才增加 Adapter。
 
-### Parser and extractor boundary
+### 解析器与抽取器的边界
 
-A parser is an implementation detail inside an Adapter, not a Wiki Core dependency. An Adapter may use a parser, direct package inspection, a command-line tool, or a multimodal model where appropriate. Its output must retain the original source identity and locator.
+解析器是 Adapter 内部的实现细节，不是 Wiki Core 的依赖。Adapter 可以按需使用解析器、直接检查文件包、命令行工具或多模态模型。其输出必须保留原始来源身份和定位信息。
 
-- Parsers must be replaceable.
-- Parser output is derived extraction data, not the authoritative source.
-- Parser version, configuration, extraction snapshot, and warnings are recorded when they affect reproducibility.
-- Unsupported or partially extracted content must remain visible as a limitation.
-- No parser, AST engine, compiler, external analyzer, or binary dependency is mandatory for every installation.
+- 解析器必须可替换。
+- 解析器输出是派生抽取数据，不是权威来源。
+- 当解析器版本、配置、抽取快照和警告会影响可复现性时，必须记录这些信息。
+- 不支持或仅部分抽取的内容必须明确标记为限制。
+- 不要求每次安装都具备解析器、AST 引擎、编译器、外部分析器或二进制依赖。
 
-## 5. Knowledge Profiles
+## 5. Knowledge Profile（知识分析视角）
 
-A Knowledge Profile defines how to reason about a class of engineering questions. It may specify:
+Knowledge Profile 定义如何理解一类工程问题。它可以规定：
 
-- Typical first-pass questions and useful explanatory perspectives.
-- Optional domain concepts and relationship semantics.
-- Evidence interpretation rules and common ambiguity traps.
-- Task-specific extraction guidance and acceptance criteria.
-- Optional page organization conventions when they improve navigation.
+- 首轮分析时常见的问题和有用的解释视角。
+- 可选的领域概念及关系语义。
+- 证据解释规则和常见歧义。
+- 面向具体任务的抽取指导与验收标准。
+- 在确实有助于导航时采用的可选页面组织约定。
 
-A Profile is not a mandatory checklist. It must not require every listed entity, field, or page on every run. The actual question and source evidence determine what is created.
+Profile 不是强制检查清单。它不得要求每次运行都生成所有列出的实体、字段或页面。实际创建什么，应由用户问题和来源证据决定。
 
-### Profile guidance and execution status
+### Profile 指导与执行状态
 
-Each Profile has its own reusable instruction document under `profiles/`. The shared selection, composition, activation, and lifecycle rules live in [Knowledge Profile Contract](knowledge-profiles.md).
+每个 Profile 都在 \`profiles/\` 下有自己的可复用指令文档。Profile 的选择、组合、激活和生命周期规则统一定义在[知识分析视角契约](knowledge-profiles.md)中。
 
-| Profile ID | Guidance | Primary concern | Current status |
+| Profile ID | 指导文档 | 主要关注点 | 当前状态 |
 |---|---|---|---|
-| `code` | [Code Knowledge Profile](../profiles/code.md) | What software does and how important paths are implemented | Executable through shared Ingest / Query / Update / Lint with Git Adapter |
-| `spec-design` | [Spec / Design Knowledge Profile](../profiles/spec-design.md) | What a system is required or intended to do and under which constraints | Executable through shared Ingest / Query / Update / Lint when Git-backed source units are readable and locatable |
-| `architecture-synthesis` | [Architecture Synthesis Profile](../profiles/architecture-synthesis.md) | How evidence from different sources and perspectives relates | Executable within shared Ingest / Query / Update / Lint for supported Git-backed Sources and selected domain Profiles |
+| \`code\` | [代码知识分析视角](../profiles/code.md) | 软件做什么，以及关键路径如何实现 | 可通过共享 Ingest / Query / Update / Lint 与 Git Adapter 执行 |
+| \`spec-design\` | [规范 / 设计知识分析视角](../profiles/spec-design.md) | 系统被要求或预期做什么，以及适用的约束 | 当 Git 来源单元可被宿主读取和定位时，可通过共享 Ingest / Query / Update / Lint 执行 |
+| \`architecture-synthesis\` | [架构综合分析视角](../profiles/architecture-synthesis.md) | 不同来源和视角的证据如何关联 | 可在受支持的 Git 来源及选定领域 Profile 上，通过共享 Ingest / Query / Update / Lint 执行 |
 
-A Profile document is a reasoning instruction, not a parser, schema, or source Adapter. The shared Ingest / Query / Update / Lint Skills load the selected Profile set based on the knowledge objective or affected knowledge scope. Source type does not select the Profile, and Profile selection does not provide missing Adapter capability.
+Profile 文档是推理指导，不是解析器、Schema 或来源 Adapter。共享 Ingest / Query / Update / Lint Skills 根据知识目标或受影响知识范围加载选定的 Profile。来源类型不会决定 Profile；选择了 Profile 也不会自动补齐缺失的 Adapter 能力。
 
-Profiles share the same Core Claim / Evidence and lifecycle model. They do not create separate Wiki engines, manifests, review systems, or publication workflows.
+所有 Profile 共用同一套 Core Claim / Evidence 模型和生命周期。它们不会创建独立的 Wiki 引擎、Manifest、审核系统或发布流程。
 
-## 6. Unified Ingest and cross-source synthesis
+## 6. 统一 Ingest 与跨来源综合
 
-Ingest is the only substantive knowledge-production stage:
+Ingest 是唯一负责实质性知识生产的阶段：
 
-1. Resolve the requested source scope and immutable revisions through the applicable Adapters.
-2. Understand the user's question and select the smallest useful Profile set.
-3. Derive a task-local extraction contract only when multiple attributes, comparisons, or relationships require one.
-4. Inspect the relevant source units and evidence; begin with the overall purpose and main path.
-5. Create atomic Claims, exact Evidence, and useful Wiki pages.
-6. When multiple sources or Profiles are involved, synthesize their supported views and record conflicts or gaps.
-7. Update the Source Manifest and Page-Source Map for the sources actually inspected.
-8. Produce a candidate Change Set for the shared quality gate.
+1. 通过适用的 Adapter 解析请求的来源范围和不可变版本。
+2. 理解用户问题，并选择最小且足够的 Profile 集合。
+3. 只有在确实需要多个属性、比较或关系时，才派生任务级抽取约定。
+4. 检查相关来源单元和证据；先理解整体目的与主线。
+5. 创建原子化 Claims、精确 Evidence 和有用的 Wiki 页面。
+6. 涉及多个来源或 Profile 时，综合有证据支撑的视角，并记录冲突或缺口。
+7. 更新实际检查过的来源对应的 Source Manifest 和 Page-Source Map。
+8. 生成候选 Change Set，交由统一质量门禁处理。
 
-There is no separate mandatory Integrate stage. Cross-source synthesis is part of Ingest because it is a reasoning task over already resolved sources, not a separate source lifecycle.
+不存在单独的强制 Integrate 阶段。跨来源综合属于 Ingest，因为它是对已解析来源进行的推理任务，不是独立的来源生命周期。
 
-### Design intent versus implementation
+### 设计意图与实际实现
 
-Design documents and source code may describe different kinds of truth:
+设计文档和源代码可能描述不同类型的事实：
 
-- A Requirement or Design Claim records what is specified or intended.
-- An implementation Claim records what the inspected code actually does.
-- A test Claim records what a specific test or test result demonstrates.
+- Requirement 或 Design Claim 记录规范要求或设计意图。
+- Implementation Claim 记录实际检查到的代码行为。
+- Test Claim 记录特定测试或测试结果能够证明的内容。
 
-Do not collapse these into one Claim or assume one automatically overrides another. When they disagree, preserve both source perspectives, record the contradiction and applicability scope, and request human resolution when the conflict affects a decision.
+不要把它们合并为一条 Claim，也不要假设其中一种天然覆盖另一种。发生不一致时，保留两种来源视角，记录矛盾及适用范围；当冲突会影响决策时，交由人工解决。
 
-## 7. Evidence and source traceability
+## 7. Evidence 与来源追溯
 
-Every material factual statement must be traceable to an immutable source revision and an exact locator that can be reopened by the corresponding Adapter.
+每条重要事实都必须能够追溯到不可变的来源版本，以及对应 Adapter 能够重新打开的精确定位。
 
-The common Evidence envelope is source-neutral:
+通用 Evidence 结构与来源类型无关，包含：
 
-- Evidence ID.
-- Source ID and immutable revision reference.
-- Locator type and source-native locator.
-- Evidence type and status.
-- Relationship to the Claim: supports, qualifies, or contradicts.
-- Optional extraction provenance and a short, safe excerpt.
+- Evidence ID。
+- Source ID 和不可变 Revision 引用。
+- 定位类型及来源原生定位载荷。
+- 证据类型和状态。
+- 与 Claim 的关系：支持、限定或反驳。
+- 可选的抽取来源信息和简短、安全的摘录。
 
-The locator payload is interpreted by its Adapter. Examples include Git line ranges, structural paths, block or table coordinates, rendered regions, or media asset regions.
+定位载荷由对应 Adapter 解释。示例包括 Git 行范围、结构路径、block 或表格坐标、渲染区域或媒体资源区域。
 
-A filename, title, page number alone, branch name, parser-generated block ID outside its extraction snapshot, or unpinned URL is not sufficient provenance. Use the exact source revision and preserve uncertainty where locator continuity cannot be proven.
+仅有文件名、标题、页码、分支名、脱离抽取快照的解析器 block ID，或未固定版本的 URL，都不足以构成来源追溯。必须使用精确来源版本；如果无法证明定位连续性，应保留不确定状态。
 
-Wiki workspaces serialize Source Manifest v4, Evidence v2, and Page-Source Map v2 using source-neutral Source IDs, Revision IDs, and Adapter-defined Locators. The Git Adapter supplies full commit SHAs and Git-native locator payloads. This is the only supported storage generation; older or mismatched generations are rejected rather than migrated.
+Wiki 工作区使用来源无关的 Source ID、Revision ID 和 Adapter 定义的 Locator，序列化 Source Manifest v4、Evidence v2 和 Page-Source Map v2。Git Adapter 提供完整 commit SHA 和 Git 原生定位载荷。这是唯一受支持的存储代际；旧版本或不匹配的版本会被拒绝，不执行自动迁移。
 
-## 8. Unified workflow and state boundaries
+## 8. 统一工作流与状态边界
 
-```text
-Init -> Ingest -> Lint (Deterministic Checks -> AI Review)
-     -> Human Approval -> Explicit Publication
+\`\`\`text
+Init -> Ingest -> Lint（确定性检查 -> AI Review）
+     -> 人工批准 -> 显式发布
 
-Query  : read-only by default
-Update : revalidate changed sources and affected knowledge, then use the same gates
-```
+Query  ：默认只读
+Update ：重新验证已变化的来源和受影响知识，然后进入相同门禁
+\`\`\`
 
-- Init is a lightweight bootstrap, not deep knowledge extraction.
-- Ingest creates substantive candidate knowledge.
-- Lint is the single quality-check entry point. Deterministic PASS is required before the configured AI Review stage.
-- AI Review PASS is not human approval.
-- Human approval binds to the exact candidate and relevant source revisions.
-- Publication requires separate explicit authorization.
-- Update preserves accepted history and human edits; changed sources invalidate affected Evidence / Claims until revalidated.
+- Init 是轻量初始化，不负责深度知识抽取。
+- Ingest 负责生成实质性的候选知识。
+- Lint 是唯一的质量检查入口。必须先通过确定性检查，才能进入配置的 AI Review 阶段。
+- AI Review PASS 不等于人工批准。
+- 人工批准绑定到精确候选版本及相关来源版本。
+- 发布必须获得单独的明确授权。
+- Update 保留已接受历史和人工编辑；来源变化会使受影响的 Evidence / Claims 失效，直到重新验证。
 
-Current execution semantics remain governed by the existing state machine, Skill contracts, snapshot binding, failure handling, and publication recovery documents.
+当前执行语义仍由状态机、Skill 契约、快照绑定、失败处理和发布恢复文档共同约束。
 
-## 9. Constraints and non-goals
+## 9. 约束与非目标
 
-The architecture does not require:
+该架构不要求：
 
-- RAG, embeddings, vector databases, a document-chat application, or a hosted retrieval service.
-- A custom server, CLI runtime, orchestration service, or MCP server.
-- AST, Tree-sitter, Clang AST, compiler execution, or a precomputed code index.
-- A predefined file-format allowlist or one fixed parser / extraction tool.
-- A large Universal Schema or exhaustive entity inventory.
-- A separate Integrate Skill or mandatory multi-source workflow.
-- Automatic conflict resolution, human approval, or publication.
+- RAG、Embedding、向量数据库、文档聊天应用或托管检索服务。
+- 自建服务端、CLI 运行时、编排服务或 MCP Server。
+- AST、Tree-sitter、Clang AST、编译器执行或预计算代码索引。
+- 预定义文件格式白名单，或固定的解析 / 抽取工具。
+- 大型 Universal Schema 或穷举式实体清单。
+- 独立 Integrate Skill 或强制多来源工作流。
+- 自动解决冲突、自动人工批准或自动发布。
 
-## 10. Current implementation boundary
+## 10. 当前实现边界
 
-This architecture defines one canonical source-neutral storage contract. The shared Ingest / Query / Update / Lint routes execute the documented Profiles over readable, locatable Git-backed Sources; non-Git Source Adapters remain unimplemented.
+本架构定义了一套规范的来源无关存储契约。共享 Ingest / Query / Update / Lint 路由可在宿主能够读取且能够精确定位的 Git 来源上执行已定义的 Profile；非 Git 来源 Adapter 尚未实现。
 
-| Area | Current state |
+| 能力 | 当前状态 |
 |---|---|
-| Wiki Core lifecycle and quality governance | Implemented for the current Git-backed workflow |
-| Source-neutral Source Manifest v4 / Evidence v2 / Page-Source Map v2 | Implemented as the only supported storage generation |
-| Git Source Adapter | Implemented |
-| Code Knowledge Profile | Implemented through shared Ingest / Query / Update / Lint; Git Adapter is the only executable source path |
-| Spec / Design Profile | Executable through shared Ingest / Query / Update / Lint for Git-backed source units the host can read and locate |
-| Architecture Synthesis Profile | Executable inside shared Ingest / Query / Update / Lint for supported Git-backed Sources and selected domain Profiles |
-| Independent non-Git Source Adapters | Not implemented |
-| Cross-source Ingest involving non-Git sources | Not implemented |
+| Wiki Core 生命周期与质量治理 | 已针对当前 Git 来源工作流实现 |
+| 来源无关的 Source Manifest v4 / Evidence v2 / Page-Source Map v2 | 已实现，是唯一受支持的存储代际 |
+| Git Source Adapter | 已实现 |
+| Code Knowledge Profile | 已通过共享 Ingest / Query / Update / Lint 实现；Git Adapter 是唯一可执行的来源路径 |
+| Spec / Design Profile | 当 Git 来源单元可被宿主读取和定位时，可通过共享 Ingest / Query / Update / Lint 执行 |
+| Architecture Synthesis Profile | 可在受支持的 Git 来源和选定领域 Profile 上，通过共享 Ingest / Query / Update / Lint 执行 |
+| 独立的非 Git Source Adapter | 尚未实现 |
+| 涉及非 Git 来源的跨来源 Ingest | 尚未实现 |
 
-Implementation roadmap:
+实施验证顺序：
 
-1. **Validate the current Git workflow** — use one real repository to record reproducible Init, Ingest, Wiki-only Query, source-assisted Query, Lint / AI Review, human approval, and explicit publication results. Documents tracked inside that repository are content of the same Git Source; this does not provide independent external-document source tracking.
-2. **Validate incremental maintenance** — use a later source revision to verify changed-path impact mapping, Evidence / Claim / Page staleness and revalidation, human-edit preservation, approval invalidation, and safe publication recovery.
-3. **Add external document support when justified by real use cases** — implement a format-agnostic Document Source Adapter and decide whether to extend the Spec / Design Profile or add a broader Engineering Document Profile. Do not preselect a file-format allowlist or parser before representative sources are available.
-4. **Validate code + design understanding** — use the shared Ingest with `code`, `spec-design`, and `architecture-synthesis` over code and design materials tracked in Git, keeping design intent and observed implementation as distinct evidence perspectives. Extend the same workflow to independent document Sources only after a non-Git Adapter is implemented.
+1. **验证当前 Git 工作流**——使用一个真实仓库，记录可复现的 Init、Ingest、仅基于 Wiki 的 Query、辅助来源核验的 Query、Lint / AI Review、人工批准和显式发布结果。仓库内跟踪的文档属于同一个 Git Source；这不等于具备独立外部文档来源追踪能力。
+2. **验证增量维护**——使用后续来源版本，验证变更路径影响映射、Evidence / Claim / Page 的过期与重新验证、人工编辑保留、批准失效和安全发布恢复。
+3. **在真实用例需要时增加外部文档支持**——实现格式无关的 Document Source Adapter，并决定扩展 Spec / Design Profile，还是增加更广义的 Engineering Document Profile。在获得代表性来源之前，不预先确定文件格式白名单或解析器。
+4. **验证代码与设计联合理解**——对 Git 中跟踪的代码和设计资料，使用共享 Ingest 组合 \`code\`、\`spec-design\` 和 \`architecture-synthesis\`，并始终区分设计意图与实际观察到的实现。只有非 Git Adapter 实现后，才将相同工作流扩展到独立文档来源。
 
-This is a capability sequence, not a commitment to migrate or retire a separate Spec repository. The current Source Adapter is still Git only; independent non-Git document ingestion remains unavailable.
+以上是能力验证顺序，不代表必须迁移或废弃独立的 Spec 仓库。当前 Source Adapter 仍然只有 Git；独立非 Git 文档入库尚不可用。
