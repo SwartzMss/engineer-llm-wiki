@@ -51,13 +51,13 @@ Lint result is PASS / FAIL / PARTIAL. Every check is PASS / FAIL / PARTIAL / NOT
 
 Before any gate that relies on a frozen snapshot, validate the binding under docs/snapshot-binding.md. A required corrupt/missing binding blocks advancement rather than being accepted as an alternative snapshot. Publication and retry additionally require docs/publication-recovery.md; labels alone do not establish completion.
 
-## 6. Automatic Independent LLM Review
+## 6. AI Review
 
 After Lint PASS, the current Agent MUST perform an explicit AI Review pass using `skills/code-wiki-review/SKILL.md` in the current context. The Agent must re-open the candidate and pinned source evidence rather than relying on generation conclusions.
 
 No Subagent or second conversation is required. This is same-context self-review, not independent verification; the report must disclose this limitation. If the Agent does not perform the Review pass, record it as `NOT_RUN` and do not proceed to human approval.
 
-The reviewer must:
+The current Agent must:
 - receive exact source revisions, relevant source excerpts, candidate pages, Claim-Evidence mapping, Page-Source Map, and prior findings;
 - enumerate material claims and verify evidence fit;
 - check repository scope, code boundaries, interface direction, relationship types, lifecycle, failure paths, security, and deployment where applicable;
