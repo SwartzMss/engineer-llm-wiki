@@ -27,7 +27,7 @@ Use references/claim-template.md, references/evidence-template.md, and reference
 - Matching Init Report / Source Discovery Snapshot when available.
 - Prior Analysis Plan and referenced optional Task Records only when continuing interrupted work.
 
-Before writing, validate the single canonical storage contract: Manifest v4, Evidence v2, and Page-Source Map v2. If any artifact is missing, unsupported, or mismatched, stop and report INVALID; do not infer aliases, repair records, or migrate another generation. Ingest writes only Evidence v2 and Page-Source Map v2.
+Before writing, require a valid Manifest v4 and Page-Source Map v2, and validate every existing Evidence record as schema v2. An empty Evidence collection is valid; new records must use Evidence v2. If a required Manifest / Map artifact is absent or any existing record is malformed, unsupported, or mismatched, stop and report INVALID; do not infer aliases, repair records, or migrate another generation.
 
 If a selected source revision does not match the Manifest, stop analysis for that Source. If the working tree contains tracked modifications, do not cite them as evidence for the pinned commit; either use a clean pinned checkout or explicitly establish a separate authorized source snapshot.
 
