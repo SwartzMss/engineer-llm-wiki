@@ -36,11 +36,11 @@ For source changes, use Update with the previous manifest/map and the new pinned
 
 Before a knowledge mutation, load the package's applicable schema, maintenance, state, evidence, and quality rules. If they cannot be located, explain the missing dependency; do not invent the workflow. These local instructions still support read-only navigation and answers.
 
-For frozen candidates, load docs/snapshot-binding.md and verify the stable registry reference, expected digest, payloads, and reconstructed tree at each independent gate and whenever execution resumes. For publication/retry, load docs/publication-recovery.md, inspect durable progress plus actual target history, and perform only missing authorized actions. Preserve bundle IDs and bytes when moving records to a verified archive.
+For frozen candidates, load docs/snapshot-binding.md and verify the stable registry reference, expected digest, payloads, and reconstructed tree at each required gate and whenever execution resumes. For publication/retry, load docs/publication-recovery.md, inspect durable progress plus actual target history, and perform only missing authorized actions. Preserve bundle IDs and bytes when moving records to a verified archive.
 
 ### Checks and publication
 
-Keep generated content candidate until Lint, a completed isolated host-native Review Subagent, human approval, and explicitly authorized publication. Review receives a fresh context without the generator transcript. Missing capability/checks are NOT RUN, not PASS. Preserve exact Wiki/source snapshot binding; never self-approve or silently push/merge.
+Keep generated content candidate until Lint, a completed same-context AI Review, human approval, and explicitly authorized publication. AI Review re-opens the candidate and pinned source evidence but shares the generation context; it is not independent verification. Missing checks are NOT RUN, not PASS. Preserve exact Wiki/source snapshot binding; never self-approve or silently push/merge.
 
 Update navigation with candidate page changes. Log observed operations by append-only event ID. Lint/Review return events to the orchestrator; they do not edit their input. Write post-freeze events outside the reviewed snapshot and reconcile them later under existing authorization. Never change an approved diff merely to add a log entry.
 

@@ -38,14 +38,14 @@ Explicitly state `same_context_self_review`; this is not independent verificatio
 
 ## Required review actions
 1. Verify and reconstruct the exact candidate under docs/snapshot-binding.md, then verify source revisions before reviewing. Read the actual immutable bundle; do not inherit the generator's integrity result.
-2. Independently inspect every material Claim and relationship in the declared scope.
+2. Critically inspect every material Claim and relationship in the declared scope.
 3. Resolve cited evidence against pinned source revisions.
 4. Challenge evidence fit, repository and code boundaries, configuration applicability, runtime/build relationship types, interfaces, lifecycle, security, deployment, failure paths, and cross-page consistency where relevant.
 5. Identify missing or inaccessible source evidence and explicitly mark the affected scope.
 6. Return findings with exact Claim ID, page/path/locator, source commit, evidence, severity, issue, and required correction.
 7. Decide PASS / REVISE / REJECT using the review Skill. A BLOCKER or MAJOR finding prohibits PASS.
 8. Apply docs/human-escalation-policy.md. Distinguish findings the Generation Agent can fix, non-blocking Unknowns that should remain explicit, and genuine engineering decisions that require a human. Do not request per-symbol or per-relationship confirmation.
-9. Escalate only when available source/configuration/test evidence and source inspection and AI Review cannot resolve a material ownership, lifecycle, interface, security, concurrency, historical, or scope decision. Give the exact decision, impact, competing evidence, and safe fallback.
+9. Escalate only when available source/configuration/test evidence and this AI Review pass cannot resolve a material ownership, lifecycle, interface, security, concurrency, historical, or scope decision. Give the exact decision, impact, competing evidence, and safe fallback.
 10. A fixable BLOCKER/MAJOR is a remediation requirement, not automatically a human decision. It still prevents PASS until corrected. A missing mandatory check remains blocking and cannot be waived by a human.
 
 ## Human-escalation triage

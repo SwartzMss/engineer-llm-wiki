@@ -58,7 +58,7 @@ Capture proceeds as follows:
 3. Distinguish reused facts from new conclusions. Existing claims retain their IDs and evidence; a newly derived conclusion gets its own Claim and original source evidence with inference/assumptions where applicable. A chat answer or Wiki summary is not primary evidence.
 4. Inspect missing evidence through bounded Ingest tasks if that read scope is authorized. Otherwise record the gap and leave the claim unknown. Never turn a plausible answer into a verified claim merely because the user wants to save it.
 5. Prepare candidate page, Claim/Evidence, Page-Source Map, cross-link, and index changes. Preserve accepted pages and human text. Record the capture event and update report.
-6. Run the same Lint → isolated Review → Human Review → authorized Publication sequence as a source-driven Update. Source commits may be unchanged; the knowledge diff still requires review. A no-op capture is reported as such, without inventing a new claim or publishing an empty change.
+6. Run the same Lint → AI Review → Human Review → authorized Publication sequence as a source-driven Update. Source commits may be unchanged; the knowledge diff still requires review. A no-op capture is reported as such, without inventing a new claim or publishing an empty change.
 
 ## 6. Administrative files and validation
 

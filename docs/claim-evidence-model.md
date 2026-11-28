@@ -127,7 +127,7 @@ When a source repository changes:
 6. Reinspect the changed source and surrounding context.
 7. Revalidate both ends of affected interfaces and relationships where possible.
 8. Update only affected pages; preserve unrelated human edits.
-9. Rerun Lint and independent Review for the impact scope.
+9. Rerun Lint and AI Review for the impact scope.
 10. Require a new human decision for the new candidate snapshot.
 
 If changed paths cannot be mapped reliably, mark the impact scope unknown and broaden review conservatively.

@@ -11,7 +11,7 @@ Act as a critical AI reviewer in the current Agent context after Lint PASS. This
 
 ## Normative references
 
-Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/review-report-template.md and references/review-checklist.md.
+Follow docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, docs/failure-handling.md, and docs/language-policy.md. Use references/ai-review-task-template.md, references/review-report-template.md, and references/review-checklist.md.
 
 Follow docs/wiki-maintenance.md when checking navigation, captured findings, and operation history. Return the review report to the current Agent workflow; follow the normal report persistence and log rules.
 
@@ -19,7 +19,7 @@ Follow docs/wiki-maintenance.md when checking navigation, captured findings, and
 
 Run this Skill in the current Agent context after Lint PASS. Do not launch or require a Subagent, second conversation, or separate model invocation.
 
-The reviewer is the same Agent that generated the candidate. Be explicit about this limitation; never describe the result as independent review or claim context isolation.
+The reviewer is the same Agent that generated the candidate. Be explicit about this limitation; never describe the result as AI Review or claim context isolation.
 
 Provide the reviewer with:
 - exact candidate Wiki snapshot/diff and base commit;

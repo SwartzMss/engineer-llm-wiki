@@ -4,16 +4,16 @@
 
 Human-in-the-loop is a decision and governance boundary, not a requirement for a person to validate every generated symbol, relation, claim, or page.
 
-The workflow MUST use available deterministic checks to automate repeatable validation where possible, use an independent LLM Review for semantic challenge, and involve a human only for material engineering decisions, unresolved high-impact risks, and the final Change Set decision.
+The workflow MUST use available deterministic checks to automate repeatable validation where possible, use a deliberate same-context AI Review pass for semantic challenge, and involve a human only for material engineering decisions, unresolved high-impact risks, and the final Change Set decision.
 
-This policy does not weaken source evidence, mandatory checks, snapshot binding, independent Review, human approval, or explicit publication authorization. It introduces no new canonical workflow states.
+This policy does not weaken source evidence, mandatory checks, snapshot binding, AI Review, human approval, or explicit publication authorization. It introduces no new canonical workflow states.
 
 ## 2. Three assurance layers
 
 | Layer | Owner | Responsibility | Human action |
 |---|---|---|---|
 | Deterministic validation | Extractor, Git, available scripts/tools, and Lint | Verify syntax facts, revisions, paths/locators, schemas, IDs, references, checksums, links, and other mechanically decidable constraints | None for checks that pass |
-| Semantic verification | Generation Skill followed by an independent, read-only Review Subagent | Interpret responsibilities, module boundaries, call targets, relationships, lifecycle, platform differences, and evidence fit; identify omissions and contradictions | Only unresolved decisions that meet an escalation trigger |
+| Semantic verification | Current Agent after generation, in a read-only same-context AI Review pass | Interpret responsibilities, module boundaries, call targets, relationships, lifecycle, platform differences, and evidence fit; identify omissions and contradictions | Only unresolved decisions that meet an escalation trigger |
 | Engineering decision and governance | Authorized human | Resolve domain decisions that cannot be established from available evidence; approve/reject the exact Change Set; authorize publication separately | One batch-level decision per immutable Change Set, plus any explicitly listed domain decisions |
 
 A deterministic check that was required but could not run remains NOT RUN and blocks the relevant gate. Human approval cannot waive missing mandatory checks or turn an unverified fact into a verified one.
@@ -22,7 +22,7 @@ The Generation Agent MUST correct fixable findings itself and rerun the required
 
 ## 3. Human escalation criteria
 
-Escalate an item only when bounded source inspection and independent review cannot resolve it, and a human decision is necessary to establish the intended engineering model or accept a material risk.
+Escalate an item only when bounded source inspection and AI Review cannot resolve it, and a human decision is necessary to establish the intended engineering model or accept a material risk.
 
 | Escalate when | Examples | Expected human decision |
 |---|---|---|
@@ -34,7 +34,7 @@ Escalate an item only when bounded source inspection and independent review cann
 | Human-authored content conflicts with generated changes | AI and human edits overlap semantically and cannot be safely three-way merged | Resolve or authorize the proposed merge |
 | Scope or acceptance criteria require owner input | The requested result depends on an unstated product/platform boundary or unavailable project decision | Clarify the minimum required scope |
 
-Do not escalate a question solely because the model is uncertain. First inspect the smallest relevant source/configuration/test scope, record the evidence and limitation, and let the independent reviewer challenge the conclusion.
+Do not escalate a question solely because the model is uncertain. First inspect the smallest relevant source/configuration/test scope, record the evidence and limitation, and let the AI reviewer challenge the conclusion.
 
 ## 4. Cases that do not require individual human confirmation
 
@@ -57,8 +57,8 @@ Do not promote unknown content to verified merely to reduce the number of escala
 
 1. **Investigate first.** The Generation Agent performs bounded source/configuration/test inspection and checks existing accepted knowledge.
 2. **Record uncertainty precisely.** Preserve competing interpretations, source locators, profile/scope, impact, and why the evidence is insufficient.
-3. **Run independent Review.** The reviewer independently challenges material claims and classifies whether a human decision is genuinely required.
-4. **Remediate automatically where possible.** Fix mechanical and evidence defects, remove unsupported claims, narrow scope, or retain an explicit Unknown. Rerun Lint and independent Review against the new snapshot when content changes.
+3. **Run AI Review.** The current Agent critically challenges its generated material claims and classifies whether a human decision is genuinely required.
+4. **Remediate automatically where possible.** Fix mechanical and evidence defects, remove unsupported claims, narrow scope, or retain an explicit Unknown. Rerun Lint and AI Review against the new snapshot when content changes.
 5. **Consolidate questions.** Present all genuine decisions together in the Human Review Summary. Each item states the decision needed, impact, evidence, and safe fallback if no decision is supplied.
 6. **Do not block unrelated work.** A localized unresolved item limits only the affected claim/task/profile unless it invalidates the declared Change Set acceptance criteria.
 7. **If no decision is supplied.** Keep the item candidate/unknown and report the resulting scope limitation. Do not infer an answer or repeatedly ask for the same confirmation.
@@ -72,8 +72,8 @@ Human approval is performed once for the exact immutable Change Set, not separat
 The Human Review Summary MUST lead with:
 
 1. Change purpose, scope, and exact candidate diff/binding.
-2. Lint and independent Review outcomes, including any blocking findings and checks not run.
-3. A concise summary of what was mechanically validated and what the independent reviewer checked.
+2. Lint and AI Review outcomes, including any blocking findings and checks not run.
+3. A concise summary of what was mechanically validated and what the AI reviewer checked.
 4. Only the decisions that genuinely require a human, grouped by topic/owner where practical.
 5. Non-blocking Unknowns, unresolved relations, excluded scope, and accepted limitations.
 6. Links/references to detailed Claim-Evidence and source records for drill-down.
@@ -86,7 +86,7 @@ One human approve, request_changes, or reject decision applies to the bound Chan
 
 ## 7. Approval and publication remain mandatory
 
-A Change Set may be presented for human approval only when all required deterministic checks pass and independent Review returns a valid PASS. No unresolved BLOCKER or MAJOR finding may remain.
+A Change Set may be presented for human approval only when all required deterministic checks pass and AI Review returns a valid PASS. No unresolved BLOCKER or MAJOR finding may remain.
 
 A human may accept explicitly disclosed non-blocking Unknowns and bounded limitations when they do not violate the Change Set's acceptance criteria. The decision record must identify material accepted limitations; it must not relabel them as verified.
 
@@ -94,6 +94,6 @@ Human approval and publication authorization are separate:
 
 - approve accepts the exact reviewed Change Set.
 - Explicit publication authorization permits the approved snapshot to be published.
-- No Skill, Generation Agent, or Review Subagent may self-approve, merge, or publish.
+- No Skill or Coding Agent may self-approve, merge, or publish.
 
 Follow docs/quality-gate.md, docs/human-review.md, docs/state-machine.md, and docs/publication-recovery.md for the canonical gate and state transitions.

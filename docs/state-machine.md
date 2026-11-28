@@ -13,7 +13,7 @@ The workflow MUST NOT use one status field to represent both the truth of a clai
 | Page content status | One Wiki page | Is this page a candidate, accepted, stale, or superseded? |
 | Change status | One proposed Wiki change set | Where is this candidate in the quality and approval workflow? |
 | Review execution status | One AI Review attempt | Was the AI Review pass completed and was its report bound to the candidate/source snapshot? |
-| Review decision | One valid, completed LLM review report | What is the AI Review outcome? |
+| Review decision | One valid, completed AI Review report | What is the AI Review outcome? |
 | Human decision | One human decision record | What did the authorized human decide? |
 | Publication status | One accepted Wiki revision | Is this revision part of the accepted/published Wiki history? |
 | Run outcome | One workflow execution | Did this execution pass, partially complete, become blocked, or fail? |
@@ -120,14 +120,14 @@ Canonical values:
 
 ### Review execution status and run outcome
 
-Review execution status is separate from both Change Set status and the LLM review decision. Use exactly:
+Review execution status is separate from both Change Set status and the AI Review decision. Use exactly:
 
 - `NOT_RUN`: AI Review was not performed or did not complete.
 - `RUNNING`: the current Agent is performing the AI Review pass.
 - `COMPLETED`: the current Agent completed the report and checked required scope and exact candidate/source snapshot binding.
 - `INVALID`: a report was returned but failed validation (for example, wrong snapshot, unauthorized edits, or missing mandatory scope).
 
-The LLM review decision is a separate field and has exactly `PASS`, `REVISE`, or `REJECT`. It MUST be null unless Review execution status is `COMPLETED` with a valid report. `NOT_RUN`, `RUNNING`, and `INVALID` are not review decisions.
+The AI Review decision is a separate field and has exactly `PASS`, `REVISE`, or `REJECT`. It MUST be null unless Review execution status is `COMPLETED` with a valid report. `NOT_RUN`, `RUNNING`, and `INVALID` are not review decisions.
 
 Review execution transitions:
 
@@ -141,7 +141,7 @@ Review execution transitions:
 
 A materially changed candidate or source snapshot requires a new review attempt; reset the current execution status to `NOT_RUN` and clear the current decision while retaining prior reports in audit history.
 
-Run outcome is execution-level and has exactly `PASS`, `PARTIAL`, `BLOCKED`, or `FAIL`, as defined in docs/failure-handling.md. `BLOCKED` means a required prerequisite or gate prevents safe continuation; it is never a Change Set status or an LLM review decision.
+Run outcome is execution-level and has exactly `PASS`, `PARTIAL`, `BLOCKED`, or `FAIL`, as defined in docs/failure-handling.md. `BLOCKED` means a required prerequisite or gate prevents safe continuation; it is never a Change Set status or an AI Review decision.
 
 If Lint has not returned a full required-scope PASS, do not transition the Change Set to `pending_llm_review`: keep it `draft` (or `lint_failed` when blocking Lint findings exist) and set the run outcome to `PARTIAL` or `BLOCKED` as appropriate. After Lint PASS, the Change Set enters `pending_llm_review`. The current Agent performs AI Review in the same context. If it is not performed or the report is invalid, keep Change Status at `pending_llm_review`, set Review execution status to `NOT_RUN` or `INVALID`, set Review decision to null, and set Run outcome to `BLOCKED`. Do not advance to human review.
 
@@ -151,7 +151,7 @@ A failed or unavailable check MUST NOT be represented as PASS. If a required che
 
 ## 6. Review decisions
 
-LLM review uses exactly:
+AI Review uses exactly:
 
 - `PASS`: no BLOCKER or MAJOR finding; material claims, evidence, scope, and completeness are acceptable.
 - `REVISE`: one or more fixable findings remain.
@@ -165,7 +165,7 @@ Human decisions use exactly:
 - `request_changes`
 - `reject`
 
-Only an authorized human can create a human decision. LLM PASS is a recommendation, not an approval.
+Only an authorized human can create a human decision. AI Review PASS is a recommendation, not an approval.
 
 ## 7. Gate order and invariants
 
@@ -201,7 +201,7 @@ Each approval record MUST bind:
 - Source Manifest version/digest;
 - relevant source repository IDs and full commit SHAs;
 - Lint report ID/digest;
-- independent Review report ID/digest;
+- AI Review report ID/digest;
 - human decision, reviewer, timestamp, and rationale.
 
 Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page scope, relevant source revision, relevant manifest mapping, review report, or impact set changes. An unrelated source repository update need not invalidate approval if the approved scope's source snapshot and dependencies are demonstrably unchanged. Record that impact assessment; when uncertain, invalidate conservatively.
@@ -210,7 +210,7 @@ Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page
 
 After a change request or stale approval:
 - rerun Lint over the complete candidate Wiki structure and all affected references;
-- rerun independent Review over changed claims/pages plus dependent pages, interfaces, workflows, and System relationships;
+- rerun AI Review over changed claims/pages plus dependent pages, interfaces, workflows, and System relationships;
 - include prior findings and their disposition;
 - obtain a new human decision for the new exact snapshot.
 

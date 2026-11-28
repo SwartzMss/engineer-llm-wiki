@@ -43,4 +43,4 @@ For every NOT RUN check, state why and whether it blocks progression. Record not
 - FAIL: a required deterministic check found an unresolved violation.
 - PARTIAL: one or more checks could not execute or repository scope is incomplete.
 
-A Lint PASS permits independent LLM Review only when Review is within the requested scope. Lint is not semantic approval.
+A Lint PASS permits AI Review only when Review is within the requested scope. Lint is not semantic approval.

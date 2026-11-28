@@ -19,8 +19,8 @@
 - Reviewer Skill revision:
 - Reviewer model identifier (when available):
 - Review mode: `same_context_self_review`
-- Same context as generation: true / false:
-- Independent verification: true / false:
+- Same context as generation: true
+- Independent verification: false (same-context AI self-review)
 - Read-only: true / false:
 - Review decision: PASS / REVISE / REJECT / null
 
