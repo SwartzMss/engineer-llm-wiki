@@ -129,7 +129,7 @@ An approval is never transferred to a new commit merely because the text appears
 
 ## 8. Publication and rollback
 
-Execute and resume publication under docs/publication-recovery.md using the immutable plan and durable external progress record. Record the target, approval/authorization, prepared and observed commits before/after side effects. A retry verifies actual Git state and completes only missing steps; it never repeats incorporation or creates a duplicate publication event. New published changes carry `publication_record_ref`; Query withholds their new knowledge until the receipt is complete and verified.
+Execute and resume publication under docs/publication-recovery.md using the immutable plan and durable external progress record. Record the target, approval/authorization, prepared and observed commits before/after side effects. A retry verifies actual Git state and completes only missing steps; it never repeats incorporation or creates a duplicate publication event. Every published change carries `publication_record_ref`; Query withholds its knowledge until the matching receipt is complete and verified.
 
 Approval and publication are separate events. Approval alone does not start publication or create a publication progress record.
 
