@@ -90,7 +90,7 @@ Canonical values:
 | `lint_failed` | Deterministic checks found blocking errors | `draft`, `rejected` |
 | `pending_llm_review` | Lint passed; awaiting a valid AI Review result. If review cannot run, the Change Set stays here while the run outcome is BLOCKED. | `llm_changes_requested`, `pending_human_review`, `rejected` |
 | `llm_changes_requested` | Reviewer returned REVISE | `draft`, `rejected` |
-| `pending_human_review` | Independent review returned PASS; awaiting a human | `human_changes_requested`, `approved`, `rejected` |
+| `pending_human_review` | AI Review returned PASS; awaiting a human | `human_changes_requested`, `approved`, `rejected` |
 | `human_changes_requested` | Human requested changes | `draft`, `rejected` |
 | `approved` | Human approved the exact candidate snapshot | `published`, `approval_stale` |
 | `approval_stale` | Approved snapshot no longer matches its approval binding | `draft`, `pending_llm_review`, `rejected` |
