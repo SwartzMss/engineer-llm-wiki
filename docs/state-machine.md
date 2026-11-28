@@ -12,8 +12,8 @@ The workflow MUST NOT use one status field to represent both the truth of a clai
 | Evidence status | One source locator | Can this exact source reference be resolved and trusted at its pinned revision? |
 | Page content status | One Wiki page | Is this page a candidate, accepted, stale, or superseded? |
 | Change status | One proposed Wiki change set | Where is this candidate in the quality and approval workflow? |
-| Review execution status | One AI Review attempt | Was the AI Review pass completed and was its report bound to the candidate/source snapshot? |
-| Review decision | One valid, completed AI Review report | What is the AI Review outcome? |
+| Review execution status | One AI Review phase within a Lint invocation | Was the phase completed and was its result bound to the candidate/source snapshot? |
+| Review decision | One valid, completed AI Review phase result in the unified Lint Report | What is the AI Review decision? |
 | Human decision | One human decision record | What did the authorized human decide? |
 | Publication status | One accepted Wiki revision | Is this revision part of the accepted/published Wiki history? |
 | Run outcome | One workflow execution | Did this execution pass, partially complete, become blocked, or fail? |
@@ -88,9 +88,9 @@ Canonical values:
 |---|---|---|
 | `draft` | Candidate is being generated or revised | `lint_failed`, `pending_llm_review`, `rejected` |
 | `lint_failed` | Deterministic checks found blocking errors | `draft`, `rejected` |
-| `pending_llm_review` | Lint passed; awaiting a valid AI Review result. If review cannot run, the Change Set stays here while the run outcome is BLOCKED. | `llm_changes_requested`, `pending_human_review`, `rejected` |
+| `pending_llm_review` | Deterministic Lint passed; the unified Lint Skill is performing or awaiting its internal AI Review phase. If that phase cannot run, the Change Set stays here while the run outcome is BLOCKED. | `llm_changes_requested`, `pending_human_review`, `rejected` |
 | `llm_changes_requested` | Reviewer returned REVISE | `draft`, `rejected` |
-| `pending_human_review` | AI Review returned PASS; awaiting a human | `human_changes_requested`, `approved`, `rejected` |
+| `pending_human_review` | The unified Lint gate completed with deterministic PASS and AI Review PASS; awaiting a human | `human_changes_requested`, `approved`, `rejected` |
 | `human_changes_requested` | Human requested changes | `draft`, `rejected` |
 | `approved` | Human approved the exact candidate snapshot | `published`, `approval_stale` |
 | `approval_stale` | Approved snapshot no longer matches its approval binding | `draft`, `pending_llm_review`, `rejected` |
@@ -103,10 +103,10 @@ Canonical values:
 | Transition | Required condition |
 |---|---|
 | draft → lint_failed | Lint reports an unresolved required failure |
-| draft → pending_llm_review | Full required Lint scope returns PASS |
+| draft → pending_llm_review | Deterministic Lint phase in the code-wiki-lint invocation returns PASS and the internal AI Review phase begins |
 | lint_failed → draft | Blocking Lint findings have been corrected |
 | pending_llm_review → llm_changes_requested | Review execution status is COMPLETED; the report is valid and bound to the exact candidate/source snapshot; reviewer returns REVISE |
-| pending_llm_review → pending_human_review | Review execution status is COMPLETED; the report is valid and bound to the exact candidate/source snapshot; reviewer returns PASS with no BLOCKER/MAJOR findings |
+| pending_llm_review → pending_human_review | AI Review execution status is COMPLETED; its section in the unified Lint Report is valid and bound to the exact candidate/source snapshot; reviewer returns PASS with no BLOCKER/MAJOR findings |
 | pending_llm_review → rejected | Review execution status is COMPLETED; the report is valid and bound to the exact candidate/source snapshot; reviewer returns REJECT |
 | llm_changes_requested → draft | Findings are acknowledged and a revised candidate is prepared |
 | pending_human_review → human_changes_requested | Human records request_changes |
@@ -127,13 +127,13 @@ Review execution status is separate from both Change Set status and the AI Revie
 - `COMPLETED`: the current Agent completed the report and checked required scope and exact candidate/source snapshot binding.
 - `INVALID`: a report was returned but failed validation (for example, wrong snapshot, unauthorized edits, or missing mandatory scope).
 
-The AI Review decision is a separate field and has exactly `PASS`, `REVISE`, or `REJECT`. It MUST be null unless Review execution status is `COMPLETED` with a valid report. `NOT_RUN`, `RUNNING`, and `INVALID` are not review decisions.
+The AI Review decision remains a separate field within the unified Lint Report and has exactly `PASS`, `REVISE`, or `REJECT`. It MUST be null unless Review execution status is `COMPLETED` with a valid report. `NOT_RUN`, `RUNNING`, and `INVALID` are not review decisions.
 
 Review execution transitions:
 
 | From | To | Condition |
 |---|---|---|
-| `NOT_RUN` | `RUNNING` | The current Agent starts the AI Review phase after Lint PASS. |
+| `NOT_RUN` | `RUNNING` | The code-wiki-lint Skill starts its internal AI Review phase after deterministic Lint PASS. |
 | `RUNNING` | `COMPLETED` | The current Agent completes the report and validates required scope and exact candidate/source snapshot binding. |
 | `RUNNING` | `NOT_RUN` | The review pass is interrupted or no completed report is produced. |
 | `RUNNING` | `INVALID` | A report is returned but fails scope, read-only, or snapshot validation. |
@@ -143,7 +143,7 @@ A materially changed candidate or source snapshot requires a new review attempt;
 
 Run outcome is execution-level and has exactly `PASS`, `PARTIAL`, `BLOCKED`, or `FAIL`, as defined in docs/failure-handling.md. `BLOCKED` means a required prerequisite or gate prevents safe continuation; it is never a Change Set status or an AI Review decision.
 
-If Lint has not returned a full required-scope PASS, do not transition the Change Set to `pending_llm_review`: keep it `draft` (or `lint_failed` when blocking Lint findings exist) and set the run outcome to `PARTIAL` or `BLOCKED` as appropriate. After Lint PASS, the Change Set enters `pending_llm_review`. The current Agent performs AI Review in the same context. If it is not performed or the report is invalid, keep Change Status at `pending_llm_review`, set Review execution status to `NOT_RUN` or `INVALID`, set Review decision to null, and set Run outcome to `BLOCKED`. Do not advance to human review.
+If deterministic Lint has not returned a full required-scope PASS, do not transition the Change Set to `pending_llm_review`: keep it `draft` (or `lint_failed` when blocking deterministic findings exist) and set the run outcome to `PARTIAL` or `BLOCKED` as appropriate. After deterministic PASS, the Change Set enters `pending_llm_review` while the same code-wiki-lint invocation performs AI Review. If that phase is not performed or its result is invalid, keep Change Status at `pending_llm_review`, set Review execution status to `NOT_RUN` or `INVALID`, set Review decision to null, and set Run outcome to `BLOCKED`. Do not advance to human review.
 
 A required check that is NOT RUN or PARTIAL cannot satisfy the Lint PASS guard. AI Review must run as a deliberate phase after generation; same-context execution is expected and must be disclosed. Human approval is never inferred from an LLM decision.
 
@@ -170,10 +170,10 @@ Only an authorized human can create a human decision. AI Review PASS is a recomm
 ## 7. Gate order and invariants
 
 1. Generate candidate pages and reports.
-2. Run structural/provenance Lint.
-3. Resolve all blocking Lint findings.
-4. After Lint PASS, the current Agent performs AI Review and binds its report to the exact candidate/source snapshot.
-5. Resolve REVISE findings and repeat Lint + AI Review in the current context for the affected scope.
+2. Invoke code-wiki-lint once for the candidate.
+3. Run structural/provenance checks as Phase 1 of that invocation; resolve blocking findings before proceeding.
+4. After deterministic PASS, the same invocation performs AI Review as Phase 2 and records it in the unified Lint Report.
+5. Resolve REVISE findings and rerun the complete Lint Skill (both phases) against the new candidate.
 6. Present the exact candidate snapshot and review materials to a human.
 7. Record a human decision bound to the candidate snapshot.
 8. Publish only after explicit human approval and authorization for the publication action.
@@ -200,17 +200,15 @@ Each approval record MUST bind:
 - changed page IDs and paths;
 - Source Manifest version/digest;
 - relevant source repository IDs and full commit SHAs;
-- Lint report ID/digest;
-- AI Review report ID/digest;
+- Unified Lint Report ID/digest (including deterministic and AI Review results);
 - human decision, reviewer, timestamp, and rationale.
 
-Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page scope, relevant source revision, relevant manifest mapping, review report, or impact set changes. An unrelated source repository update need not invalidate approval if the approved scope's source snapshot and dependencies are demonstrably unchanged. Record that impact assessment; when uncertain, invalidate conservatively.
+Approval becomes stale if the approved Wiki diff/candidate commit, reviewed page scope, relevant source revision, relevant manifest mapping, unified Lint Report, or impact set changes. An unrelated source repository update need not invalidate approval if the approved scope's source snapshot and dependencies are demonstrably unchanged. Record that impact assessment; when uncertain, invalidate conservatively.
 
 ## 9. Re-review scope
 
 After a change request or stale approval:
-- rerun Lint over the complete candidate Wiki structure and all affected references;
-- rerun AI Review over changed claims/pages plus any dependent pages and explicitly modeled relationships;
+- rerun the complete Lint Skill over the candidate structure, including deterministic checks and AI Review for changed claims/pages plus dependent pages and explicitly modeled relationships;
 - include prior findings and their disposition;
 - obtain a new human decision for the new exact snapshot.
 

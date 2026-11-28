@@ -310,3 +310,20 @@ Keep the Code Analysis Skill as the orchestrator and semantic authority, and add
 - Preserve prior specialized ADRs and Changelog entries as historical design records. They do not impose current requirements; ADR-027 through ADR-030 define the current general-purpose direction.
 
 **Consequences:** A representative single-repository POC can validate the core workflow without manufacturing cross-repository architecture or platform metadata. Additional scope is introduced only when a concrete use case demonstrates its value.
+
+## ADR-031: Make code-wiki-lint the single quality-check entry point
+
+**Status:** Accepted
+
+**Context:** The workflow exposed deterministic Lint and same-context AI Review as separate Skills and separate reports. Users had to understand and coordinate two internal quality phases even though both ran in the same Agent context, inspected the same frozen candidate, were read-only, and formed one mandatory quality gate. This duplicated invocation and reporting without providing reviewer independence.
+
+**Decision:**
+- Keep code-wiki-lint as the only user-facing quality-check Skill.
+- Run deterministic structural/provenance checks first. Only after they PASS, automatically run the same-context AI Review phase in the same invocation.
+- Preserve separate phase results and the AI Review decision/execution states, but consolidate all findings, metadata, scope, limitations, and recommendations into one Lint Report.
+- Keep the AI Review checklist as an internal reference used by the Lint Skill. Remove the standalone code-wiki-review Skill, AI Review task-invocation template, and separate AI Review report template.
+- A deterministic-only diagnostic run may be explicitly requested, but it is not an overall quality-gate PASS and cannot proceed to human approval or publication.
+- Any material candidate/source change requires a new complete Lint invocation, including both phases.
+- Human approval and explicit publication authorization remain separate mandatory actions. AI Review PASS never approves or publishes a candidate.
+
+**Consequences:** Users invoke one Skill and receive one report. The two kinds of checking remain logically distinct and independently visible in that report, while the workflow no longer exposes a separate Review Skill or report artifact. ADR-029 remains authoritative for same-context AI Review behavior; this ADR supersedes its separate invocation/report packaging only.

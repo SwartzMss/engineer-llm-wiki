@@ -3,10 +3,9 @@
 ## 1. Approval policy
 
 No generated Wiki content becomes accepted knowledge until it passes:
-1. source-evidence and structural validation (Lint);
-2. an explicit AI Review pass performed by the current Agent in the same context;
-3. human Review and approval of the exact candidate snapshot;
-4. explicit publication authorization/action.
+1. the unified code-wiki-lint quality gate, which runs deterministic checks followed by same-context AI Review;
+2. human Review and approval of the exact candidate snapshot;
+3. explicit publication authorization/action.
 
 A high aggregate score cannot override a critical factual error or missing evidence. An AI Review PASS is not human approval. Approval is not publication.
 
@@ -34,9 +33,9 @@ PASS is not the same as approved or published. A required check that did not run
 
 A critical finding in factual correctness or evidence traceability blocks PASS regardless of score. Completeness is evaluated against the declared repository/task scope and acceptance criteria—not against every optional entity type or template heading.
 
-## 5. Lint gate
+## 5. Unified Lint gate
 
-Lint is a rule-driven structural/provenance audit, not a compiled linter in v0.1.0. It checks:
+The user-facing Lint gate is one invocation of code-wiki-lint. It contains two ordered internal phases: deterministic structural/provenance checks and AI Review. It checks:
 - required files, metadata, stable IDs, and schema;
 - Source Manifest and exact pinned commits;
 - Repository identity, source revisions, and declared scope;
@@ -47,15 +46,15 @@ Lint is a rule-driven structural/provenance audit, not a compiled linter in v0.1
 - sensitive-data leakage;
 - Wiki-local maintenance instructions, index coverage/status, contextual links, append-only log integrity, and query-capture provenance under docs/wiki-maintenance.md. Administrative files do not need fabricated Claims.
 
-Lint result is PASS / FAIL / PARTIAL. Every check is PASS / FAIL / PARTIAL / NOT RUN with scope and reason. There is no mandatory entity inventory or per-entity page coverage gate. Required NOT RUN checks block progression.
+Deterministic Lint result is PASS / FAIL / PARTIAL. Every deterministic check is PASS / FAIL / PARTIAL / NOT RUN with scope and reason. After deterministic PASS, the same Skill invocation automatically performs AI Review. The unified quality gate is PASS only when deterministic checks pass and AI Review completes with decision PASS. There is no mandatory entity inventory or per-entity page coverage gate. Required NOT RUN checks block progression.
 
 Before any gate that relies on a frozen snapshot, validate the binding under docs/snapshot-binding.md. A required corrupt/missing binding blocks advancement rather than being accepted as an alternative snapshot. Publication and retry additionally require docs/publication-recovery.md; labels alone do not establish completion.
 
-## 6. AI Review
+## 6. AI Review phase inside Lint
 
-After Lint PASS, the current Agent MUST perform an explicit AI Review pass using `skills/code-wiki-review/SKILL.md` in the current context. The Agent must re-open the candidate and pinned source evidence rather than relying on generation conclusions.
+After deterministic Lint PASS, code-wiki-lint MUST perform AI Review automatically in the current Agent context. The Agent must re-open the candidate and pinned source evidence rather than relying on generation conclusions.
 
-No Subagent or second conversation is required. This is same-context self-review, not independent verification; the report must disclose this limitation. If the Agent does not perform the Review pass, record it as `NOT_RUN` and do not proceed to human approval.
+No Subagent or second conversation is required. This is same-context self-review, not independent verification; the unified Lint Report must disclose this limitation. If the phase is not performed or its result is invalid, record execution as NOT_RUN / INVALID and do not proceed to human approval.
 
 The current Agent must:
 - receive exact source revisions, relevant source excerpts, candidate pages, Claim-Evidence mapping, Page-Source Map, and prior findings;
@@ -64,7 +63,7 @@ The current Agent must:
 - challenge broad terms such as always, never, all platforms, required, and guaranteed;
 - report exact claim, evidence, problem, severity, and correction.
 
-The current Agent performs the review itself. It must re-open the exact candidate and source snapshots, bind the report to those revisions, and state that the review shares context with generation. See docs/ai-review-execution.md and references/review-report-template.md.
+The current Agent performs the review itself. It must re-open the exact candidate and source snapshots, bind the unified Lint Report to those revisions, and state that the review shares context with generation. See docs/ai-review-execution.md and references/ai-review-checklist.md.
 
 ## 7. Severity
 
@@ -91,9 +90,9 @@ Follow docs/human-escalation-policy.md.
 
 Human decisions are approve / request_changes / reject. Prepare the review package with references/human-review-summary-template.md before presenting it to the human reviewer.
 
-The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, both gate reports, the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, code symbol, or relation that passed deterministic checks and AI Review.
+The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source commits, the unified Lint Report (including its deterministic and AI Review sections), the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, code symbol, or relation that passed deterministic checks and AI Review.
 
-Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and report IDs. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
+Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and the unified Lint Report ID/digest. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
 
 ## 10. Publication
 
@@ -101,16 +100,14 @@ Only the human may authorize publication/merge. The publication record links the
 
 ## 11. Required reports
 
-Each run stores the appropriate Init, Ingestion, or Update report, plus Lint report, AI Review report, and human decision record when those gates apply. Cross-repository synthesis is covered by the Ingest Analysis Plan and run summary. Reports include exact source revisions, scope, checks not run, limitations, findings, and recovery actions.
+Each run stores the appropriate Init, Ingestion, or Update report, one unified Lint Report containing deterministic and AI Review results, and the human decision record when those gates apply. Cross-repository synthesis is covered by the Ingest Analysis Plan and run summary. Reports include exact source revisions, scope, checks not run, limitations, findings, and recovery actions.
 
-The orchestrator records observed gate events under docs/wiki-maintenance.md. Lint/Review remain read-only, and reports/events produced after candidate freeze must not alter the reviewed snapshot. Their persistence location or deferred status is reported explicitly.
+The orchestrator records the observed Lint event under docs/wiki-maintenance.md. Lint remains read-only, and reports/events produced after candidate freeze must not alter the reviewed snapshot. Their persistence location or deferred status is reported explicitly.
 
 Templates:
 - references/init-report-template.md
 - references/update-report-template.md
 - references/lint-report-template.md
 - references/analysis-plan-template.md
-- references/ai-review-task-template.md
-- references/review-report-template.md
 - references/human-review-summary-template.md
 - references/human-decision-template.md

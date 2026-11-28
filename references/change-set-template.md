@@ -1,6 +1,6 @@
 # Change Set Record Template
 
-A Change Set groups one proposed Wiki update through Lint, AI Review, human decision, and publication.
+A Change Set groups one proposed Wiki update through the unified Lint gate (deterministic checks plus AI Review), human decision, and publication.
 
 ```yaml
 change_id: <stable-change-id>
@@ -40,7 +40,7 @@ reports:
   init_report_id: null
   update_report_id: null
   lint_report_id: null
-  review_report_id: null
+  lint_report_digest: null
 human_decision_id: null
 publication:
   authorized: false
@@ -55,7 +55,7 @@ supersedes_change_id: null
 - Create a new Change Set for each materially new candidate attempt.
 - Include administrative changes in the exact candidate diff and changed_artifact_paths.
 - Keep rejected Change Sets immutable; retries use a new ID and link to the rejected predecessor.
-- Bind approval to candidate/base revisions, diff digest, changed pages, Source Manifest version/digest, relevant source commits, and gate report IDs.
+- Bind approval to candidate/base revisions, diff digest, changed pages, Source Manifest version/digest, relevant source commits, and the unified Lint Report ID/digest.
 - Any material post-approval change makes approval stale.
 - Do not authorize publication or set published_commit until a human explicitly authorizes publication.
 - A candidate is not accepted knowledge until publication is recorded.

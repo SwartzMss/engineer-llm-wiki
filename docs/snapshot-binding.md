@@ -1,6 +1,6 @@
 # Snapshot Binding and Recovery
 
-Use this contract before AI Review, human approval, publication, or resuming any of those operations. It defines durable files and Git checks, not a runtime. The record shape is references/snapshot-binding-template.md.
+Use this contract before running the unified Lint Skill (including its AI Review phase), human approval, publication, or resuming any of those operations. It defines durable files and Git checks, not a runtime. The record shape is references/snapshot-binding-template.md.
 
 ## 1. Identity, storage, and references
 
@@ -23,13 +23,13 @@ The binding also records Source Manifest path/version/digest, source repository 
 
 ## 3. Verification at each required gate and whenever execution resumes
 
-1. Resolve the registry and exact binding reference from the task/handoff or Change Set. Check registry identity, schema version, binding ID, and Change ID. Obtain the expected binding digest from the completed upstream report/decision or authorized handoff; do not silently replace it with a newly calculated value. When freezing, the current Agent establishes the expected digest and supplies it to the AI Review phase.
+1. Resolve the registry and exact binding reference from the task/handoff or Change Set. Check registry identity, schema version, binding ID, and Change ID. Obtain the expected binding digest from the completed upstream report/decision or authorized handoff; do not silently replace it with a newly calculated value. When freezing, the current Agent establishes the expected digest and the Lint Skill uses it for both deterministic checks and its AI Review phase.
 2. Hash binding.yaml and every referenced immutable payload before use. Check payload paths stay within the bundle. A digest stored next to modified payloads is not permission to update an upstream report's expected digest.
 3. Resolve the base commit from the identified Wiki repository. Reconstruct the candidate in an isolated disposable worktree/index, apply the exact patch, and verify its complete tree OID. For commit-backed bindings, also verify the candidate commit resolves to that same tree and the declared base-to-candidate patch. Do not apply recovery patches over the user's working tree.
 4. Compare the actual changed-path set, before/after blob bytes and modes with the binding. Check the reconstructed manifest digest/version, original source commits, page/Claim scope, and plan digest. A patch that applies cleanly is insufficient if the reconstructed tree or scope differs.
-5. Verify Lint/Review/Human Decision records all identify this same reference and digest plus matching candidate/source values. Record a verification result with checked timestamp, verifier/execution identity, resolved locations, and limitations in the execution workspace. Reuse findings only for this verified snapshot; never infer completed gates from a filename or an unverified prior run.
+5. Verify the unified Lint Report and Human Decision records identify this same reference and digest plus matching candidate/source values. Record a verification result with checked timestamp, verifier/execution identity, resolved locations, and limitations in the execution workspace. Reuse findings only for this verified snapshot; never infer completed gates from a filename or an unverified prior run.
 
-Missing registry/payload/commit, unsupported schema, digest mismatch, conflicting IDs, out-of-bundle paths, or scope/tree mismatch blocks continuation. Do not guess a replacement path/branch or update hashes to make altered content pass. Report `run_outcome: BLOCKED`; invalidate a returned mismatched Review as `INVALID` with null decision, and mark an existing approval `approval_stale` when its binding is violated. Keep the last valid workflow state otherwise. Recovery requires the exact original bundle or a new binding with the applicable gates rerun.
+Missing registry/payload/commit, unsupported schema, digest mismatch, conflicting IDs, out-of-bundle paths, or scope/tree mismatch blocks continuation. Do not guess a replacement path/branch or update hashes to make altered content pass. Report `run_outcome: BLOCKED`; mark the AI Review phase in a mismatched Lint Report as `INVALID` with null decision, and mark an existing approval `approval_stale` when its binding is violated. Keep the last valid workflow state otherwise. Recovery requires the exact original bundle or a new binding with the applicable gates rerun.
 
 ## 4. Handoff and archival
 

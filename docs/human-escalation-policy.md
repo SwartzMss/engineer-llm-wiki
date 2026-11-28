@@ -58,7 +58,7 @@ Do not promote unknown content to verified merely to reduce the number of escala
 1. **Investigate first.** The Generation Agent performs bounded source/configuration/test inspection and checks existing accepted knowledge.
 2. **Record uncertainty precisely.** Preserve competing interpretations, source locators, configuration/scope, impact, and why the evidence is insufficient.
 3. **Run AI Review.** The current Agent critically challenges its generated material claims and classifies whether a human decision is genuinely required.
-4. **Remediate automatically where possible.** Fix mechanical and evidence defects, remove unsupported claims, narrow scope, or retain an explicit Unknown. Rerun Lint and AI Review against the new snapshot when content changes.
+4. **Remediate automatically where possible.** Fix mechanical and evidence defects, remove unsupported claims, narrow scope, or retain an explicit Unknown. Rerun the complete Lint Skill against the new snapshot when content changes.
 5. **Consolidate questions.** Present all genuine decisions together in the Human Review Summary. Each item states the decision needed, impact, evidence, and safe fallback if no decision is supplied.
 6. **Do not block unrelated work.** A localized unresolved item limits only the affected claim/task/configuration scope unless it invalidates the declared Change Set acceptance criteria.
 7. **If no decision is supplied.** Keep the item candidate/unknown and report the resulting scope limitation. Do not infer an answer or repeatedly ask for the same confirmation.
@@ -72,8 +72,8 @@ Human approval is performed once for the exact immutable Change Set, not separat
 The Human Review Summary MUST lead with:
 
 1. Change purpose, scope, and exact candidate diff/binding.
-2. Lint and AI Review outcomes, including any blocking findings and checks not run.
-3. A concise summary of what was mechanically validated and what the AI reviewer checked.
+2. The unified Lint outcome and both internal phase results, including blocking findings and checks not run.
+3. A concise summary of what Deterministic Lint validated and what the AI Review phase checked.
 4. Only the decisions that genuinely require a human, grouped by topic/owner where practical.
 5. Non-blocking Unknowns, unresolved relations, excluded scope, and accepted limitations.
 6. Links/references to detailed Claim-Evidence and source records for drill-down.

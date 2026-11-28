@@ -10,15 +10,14 @@
 - **证据优先**：重要事实关联精确源码位置、仓库身份和完整 commit SHA；区分事实、推断、未知、过期和冲突。
 - **渐进式深入**：先理解仓库目的、主要结构、关键入口和核心执行路径；只有问题需要时才分析函数、调用关系、时序、并发或安全细节。
 - **增量维护**：通过 Page-Source Map 将源码变化映射到受影响的 Claim 和 Wiki 页面。
-- **安全发布**：候选知识经过 Lint、AI Review、人工批准和显式发布后，才能成为正式知识。
+- **安全发布**：候选知识经过统一 Lint（确定性检查 + AI Review）、人工批准和显式发布后，才能成为正式知识。
 
 ## 工作流
 
 ```text
 Init（确认仓库、版本与 Wiki 工作区）
   -> Ingest（理解仓库并生成第一版知识）
-  -> Lint
-  -> AI Review
+  -> Lint（Deterministic Checks -> AI Review）
   -> Human Approval
   -> Explicit Publication
 ```
@@ -61,7 +60,7 @@ wiki/
 - 不因知识结构需要而臆造任何实体、架构层级或关系。
 - 保留未知项、证据冲突和分析范围限制。
 - 不覆盖人工修改；遇到冲突先停止并报告。
-- 不通过 Lint、AI Review、人工批准和显式授权，不发布候选知识。
+- 不通过统一 Lint（包含 AI Review）、人工批准和显式授权，不发布候选知识。
 
 ## 使用方式
 
@@ -96,27 +95,26 @@ Wiki 目录：<wiki-path>
 | `code-wiki-ingest` | 理解仓库并生成证据驱动的 Wiki |
 | `code-wiki-query` | 查询已发布知识，默认只读 |
 | `code-wiki-update` | 增量更新或按请求保存知识 |
-| `code-wiki-lint` | 确定性结构和来源检查 |
-| `code-wiki-review` | 同上下文 AI Review |
+| `code-wiki-lint` | 完整质量检查：确定性结构/来源检查 + 同上下文 AI Review，统一输出 Lint Report |
 
 完整的 Skill 调用方式、可复制示例、分析范围控制、阶段边界和常见问题见 [Skill 使用指南](docs/skill-usage-guide.md)。
 
 ### 3. 质量审核与发布
 
-默认候选变更按以下顺序处理：
+默认候选变更只需调用一次 `code-wiki-lint`，内部自动执行两个阶段：
 
-1. **Lint**：检查结构、Schema、引用、源码版本和证据映射。
-2. **AI Review**：Lint PASS 后，由当前 Agent 在同一上下文执行 Review。
-3. **Human Approval**：人工检查候选差异和审核报告，决定是否批准。
+1. **Deterministic Lint**：检查结构、Schema、引用、源码版本、证据映射和工作流状态。
+2. **AI Review**：确定性检查 PASS 后，由当前 Agent 在同一上下文重新检查候选 Wiki、Claim/Evidence 和固定版本源码，重点发现事实错误、证据不匹配、主流程遗漏和页面矛盾。
+3. **Human Approval**：人工检查候选差异和统一 Lint Report，决定是否批准。
 4. **Explicit Publication**：只有获得明确授权后，才发布 Wiki 变更。
 
-AI Review 由当前 Agent 在原对话/上下文中执行。Agent 必须重新打开候选 Wiki、Claim/Evidence 和固定版本源码进行检查，并明确承认这是自检，不是独立审核。审核结果为 `PASS`、`REVISE` 或 `REJECT`：
+Deterministic Lint 与 AI Review 各自保留独立结果，但合并在同一份 Lint Report 中。AI Review 结果为 `PASS`、`REVISE` 或 `REJECT`：
 
 - `PASS`：没有 BLOCKER / MAJOR 问题，可以进入人工审批。
-- `REVISE`：主 Agent 修复问题，重新执行 Lint，并对新的候选版本启动一次全新的 Review。
-- `REJECT`：当前 Change Set 终止，保留审核记录。
+- `REVISE`：主 Agent 修复问题，对新候选版本重新执行完整 Lint（两个阶段都重跑）。
+- `REJECT`：当前 Change Set 终止，保留统一 Lint Report。
 
-**Review 边界：** 当前版本不要求 Subagent、第二个对话或独立模型。AI Review 与生成共用同一上下文，因此只能视为 AI 自检，不能声称具备独立审核能力。未执行 Review 时必须标记 `NOT_RUN`，不得进入人工审批或发布。详见 `docs/ai-review-execution.md`。
+**Review 边界：** AI Review 与生成共用同一上下文，只能视为 AI 自检，不能声称具备独立审核能力。不要求 Subagent、第二个对话或独立模型。只有用户明确要求 deterministic-only 诊断时才允许跳过 AI Review；此时不能得到总体质量门禁 PASS，也不得进入人工审批或发布。详见 `docs/ai-review-execution.md`。
 
 人工审批和发布授权始终由用户掌握；AI Review 的 PASS 不等于人工批准。
 

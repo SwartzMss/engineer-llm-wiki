@@ -9,7 +9,7 @@ This applies to:
 - architecture descriptions and build/runtime/configuration comparisons;
 - repository analysis and optional cross-repository synthesis findings;
 - update summaries and change-impact reports;
-- AI Review reports and quality-gate findings;
+- Unified Lint Reports, including their AI Review findings;
 - query answers derived from the Wiki.
 - generated destination AGENTS.md prose, index summaries, operation logs, and query-capture records.
 

@@ -28,15 +28,14 @@ Optional entity types are not mandatory deliverables. No Skill may require any o
 | ingest | Manifest, selected repository/repositories or bounded scope, pinned commits, instructions, existing Wiki | Analysis Plan, repository overview pages, optional cross-repository synthesis, Claims/Evidence, Page-Source Map | Candidate Wiki only |
 | query | User question, accepted Wiki, pinned source checkout when available | Answer by combining Wiki retrieval and bounded source inspection, with evidence and uncertainty | Read-only by default |
 | update | Manifest, Page-Source Map, source changes or requested capture | Impact assessment, proposed Wiki diff, Update Report | Candidate Wiki only |
-| lint | Candidate Wiki, Manifest, Change Set, Claim/Evidence, Page-Source Map | Deterministic Lint Report | Read-only |
-| review | Exact candidate, source revisions, evidence package | Same-context AI Review report with PASS/REVISE/REJECT | Read-only |
+| lint | Candidate Wiki, Manifest, Change Set, Claim/Evidence, Page-Source Map, pinned source access | One Lint Report containing deterministic check results and same-context AI Review findings/decision | Read-only |
 
 ## 3. Lifecycle
 
 - **Init** is a one-time lightweight bootstrap. It records repository identity, revisions, applicable instructions, and navigation hints. It does not enumerate every code entity or make substantive architecture claims.
 - **Ingest** is the first substantive knowledge-production operation. It understands the repository at a useful level and writes evidence-backed pages. It is not a mandatory per-Process pipeline.
 - **Ingest** handles both single-repository understanding and bounded cross-repository synthesis when the task requires it; no separate Integrate stage exists.
-- **Lint, AI Review, Human Approval, and Publication** are the quality gates for candidate changes.
+- **Lint (deterministic checks + AI Review), Human Approval, and Publication** are the quality gates for candidate changes.
 - **Query** is read-only by default.
 - **Update** handles source changes and explicitly requested knowledge capture.
 
@@ -48,4 +47,4 @@ The Source Manifest is the source-repository identity/revision record. It is not
 
 ## 5. Execution boundary
 
-Respect user-requested stop boundaries. Candidate-only output remains unpublished. After Lint PASS, invoke the Review Skill in the current Agent context as a deliberate AI Review phase. No Subagent, second conversation, separate model invocation, or context isolation is required. If the Review phase is not performed, record NOT_RUN and block progression.
+Respect user-requested stop boundaries. Candidate-only output remains unpublished. The code-wiki-lint Skill runs deterministic checks and, after deterministic PASS, performs the AI Review phase automatically in the same Agent context. No separate Review Skill, Subagent, second conversation, separate model invocation, or context isolation is required. If the AI Review phase is not performed or is invalid, record NOT_RUN / INVALID in the unified Lint Report and block progression.

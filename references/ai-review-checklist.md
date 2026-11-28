@@ -1,5 +1,7 @@
 # AI Review Checklist
 
+This checklist is an internal reference used by the AI Review phase inside skills/code-wiki-lint/SKILL.md. It is not a separately invoked Skill or a separate report. Use sections A-E for semantic review; deterministic checks are reported in the same Lint Report.
+
 ## A. Provenance and Claim-Evidence
 
 - [ ] Snapshot binding identity/digest and complete patch/tree reconstruction match the review package.
@@ -47,27 +49,3 @@
 - [ ] Findings are classified BLOCKER, MAJOR, MINOR, or INFO.
 - [ ] BLOCKER/MAJOR findings prevent PASS.
 - [ ] Reviewer limitations and uninspected scope are explicit.
-
-## F. Human approval and publication
-
-Check completed steps only; before human review, approval/publication items below are pending rather than prerequisites for the AI Review PASS. Follow docs/human-escalation-policy.md: human review is decision-focused and batch-level, not per-record confirmation.
-
-- [ ] Human reviewer inspected the exact bound Wiki Diff and changed-page scope.
-- [ ] Source Manifest and relevant source revisions are available and the reviewer inspected the scope relevant to any escalated decision.
-- [ ] Lint and AI Review reports were inspected.
-- [ ] Genuine human decisions are consolidated with impact, evidence, and safe fallback; non-blocking Unknowns are explicitly listed.
-- [ ] The reviewer did not need to manually re-validate every optional entity, symbol, relationship, or locator that passed deterministic checks and AI Review.
-- [ ] One human decision applies to the exact Change Set: approve / request_changes / reject.
-- [ ] Decision record binds reviewer, timestamp, diff/Wiki commit, source snapshot, reports, comments, and waivers.
-- [ ] Publication waits for explicit human authorization.
-- [ ] The publication plan/progress references bind the same candidate, target, and actual authorization; interrupted publication cannot become query-visible before a verified completion receipt.
-- [ ] Rejected candidates and prior decisions remain in audit history.
-
-## G. Maintenance and captured knowledge
-
-- [ ] Destination instructions locate the Wiki and full workflow package and preserve the same trust/publication boundaries.
-- [ ] Index summaries add no unsupported claims; page/change visibility matches the reviewed snapshot.
-- [ ] Related knowledge pages are navigable through contextual links, with intentional standalone pages explained.
-- [ ] Operation history preserves prior entries and does not claim unobserved outcomes or modify frozen snapshots.
-- [ ] Captured query findings have an authorized scope, avoid duplicate pages, and use original evidence rather than treating the prior answer as proof.
-- [ ] Query-capture changes retain ordinary candidate/review/publication states even when source commits are unchanged.

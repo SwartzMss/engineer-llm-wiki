@@ -22,7 +22,7 @@ Follow docs/wiki-maintenance.md for navigation, logging, and query capture. Use 
 
 Both modes use a candidate branch/worktree and the shared finish below. If the Wiki has no prior initialized manifest/base, route to Init before attempting capture; do not invent a baseline.
 
-Respect an explicit candidate-only or no-Review request under docs/skill-contracts.md. Prepare the requested diff and record later gates as not run; candidate delivery is not publication readiness. Snapshot binding, including uncommitted candidates, follows docs/human-review.md section 4.
+Respect an explicit candidate-only or deterministic-only request under docs/skill-contracts.md. Candidate-only stops before Lint. Deterministic-only runs Phase 1 but marks the internal AI Review phase NOT_RUN; it is not a complete quality-gate PASS. Record later gates as not run; candidate delivery is not publication readiness. Snapshot binding, including uncommitted candidates, follows docs/human-review.md section 4.
 
 ## Preconditions
 
@@ -64,8 +64,8 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 ## Shared finish
 
 1. Synchronize contextual page links and wiki/index.md in the candidate diff. Include actual content/change state and keep unpublished findings out of accepted navigation. Record changed administrative paths as well as knowledge pages.
-2. Persist the update report and an observed update or capture event. Freeze the candidate snapshot; Lint/Review and later publication events are returned to the orchestrator and persisted outside that frozen snapshot under docs/wiki-maintenance.md.
-3. Recheck the execution boundary in docs/skill-contracts.md: candidate-only stops before Lint; an explicit no-Review request skips the AI Review phase. Declare the affected repository/page scope in the Change Set; Lint validates references and evidence without requiring exhaustive entity coverage. After PASS, verify the binding under docs/snapshot-binding.md and, when Review is in scope, invoke skills/code-wiki-review/SKILL.md in the current Agent context using references/ai-review-task-template.md. Re-open the exact candidate and pinned source evidence, then persist a report bound to the same snapshot. Do not delegate a Subagent or start another conversation. For requested Review that cannot execute, use execution NOT_RUN, decision null, Change Status pending_llm_review, and run outcome BLOCKED; a user-selected stop is reported separately as scoped completion with later gates not run.
+2. Persist the update report and an observed update or capture event. Freeze the candidate snapshot; the unified Lint event (including both internal phases) and later publication events are returned to the orchestrator and persisted outside that frozen snapshot under docs/wiki-maintenance.md.
+3. Recheck the execution boundary in docs/skill-contracts.md: candidate-only stops before Lint; deterministic-only runs only Phase 1 and marks AI Review NOT_RUN. Declare the affected repository/page scope in the Change Set. Invoke skills/code-wiki-lint/SKILL.md once; it validates references and evidence, then automatically performs AI Review after deterministic PASS. The unified Lint Report binds both phases to the same candidate/source snapshot. Do not delegate a Subagent or start another conversation. If the internal AI Review phase cannot execute or its result is invalid, record execution NOT_RUN / INVALID, decision null, Change Status pending_llm_review, and run outcome BLOCKED; a user-selected deterministic-only stop is reported separately as scoped completion and cannot proceed to human approval.
 4. Present the source revision summary, impact/capture report, actual diff, findings, open questions, and the reached stop boundary. Proceed to human review only when it is in scope and the required gates passed. Retain existing approval/publication boundaries.
 
 ## Required outputs
@@ -77,7 +77,7 @@ If the previous mapping is missing or incomplete, report impact analysis as PART
 - Human-edit conflict report, if any.
 - Approval invalidation assessment.
 - Lint Report with repository scope, source provenance, evidence, links, and state results.
-- Reports for gates actually requested and run. For a user-selected stop, list omitted gates as NOT RUN due to scope without fabricating reports. If requested AI Review is not performed or its report is invalid after Lint PASS, record execution NOT_RUN or INVALID, decision null, Change Status pending_llm_review, and Run outcome BLOCKED.
+- One unified Lint Report for both phases. For a user-selected deterministic-only stop, mark AI Review NOT_RUN and state that the complete quality gate did not pass. If the internal AI Review phase is not performed or its result is invalid, record execution NOT_RUN or INVALID, decision null, Change Status pending_llm_review, and Run outcome BLOCKED.
 - Proposed Git diff and update report.
 - Update origin (source_update or query_capture), capture record when applicable, synchronized index/cross-links, and operation event persistence status.
 

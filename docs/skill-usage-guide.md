@@ -25,8 +25,7 @@
 | `code-wiki-ingest` | 理解一个或多个仓库，生成有源码证据的 Wiki | 首次建立知识、理解新仓库或深入特定模块 |
 | `code-wiki-query` | 检索已发布 Wiki，必要时检查固定版本源码并回答问题 | 日常工程问答；默认只读 |
 | `code-wiki-update` | 根据源码变化更新知识，或保存用户明确要求沉淀的查询结果 | 源码升级、接口变化、补充 Wiki 知识 |
-| `code-wiki-lint` | 检查结构、Schema、引用、证据映射、版本和状态 | 检查候选 Wiki 的确定性规则 |
-| `code-wiki-review` | 对候选知识做语义复核，检查事实、证据、遗漏和矛盾 | Lint PASS 后的 AI Review 阶段 |
+| `code-wiki-lint` | 完整质量检查：先做确定性结构/来源检查，再做同上下文 AI Review，输出统一报告 | 所有候选知识变更的默认质量门禁 |
 
 根入口负责选择和协调流程。通常不需要用户逐个拼接子 Skill；显式调用子 Skill 主要用于阶段控制、专项执行和调试。
 
@@ -75,9 +74,8 @@ Wiki 工作区；不要开始 Ingest，不要提交或发布。
 1. 检查现有 Init 结果、Source Manifest 和源码 commit。
 2. 如果初始化信息缺失或过期，先完成必要的 Init。
 3. 执行 Ingest，生成有源码证据的候选 Wiki。
-4. 执行 Lint。
-5. Lint PASS 后执行同一 Agent 上下文中的 AI Review。
-6. 汇总 Wiki Diff、Lint 报告、AI Review 报告和未解决问题。
+4. 调用一次 Lint；其内部先执行确定性检查，通过后自动执行同一 Agent 上下文中的 AI Review。
+5. 汇总 Wiki Diff、统一 Lint Report（包含两个阶段结果）和未解决问题。
 
 不要替我进行 Human Approval，不要 push、merge 或发布。
 ```
@@ -151,7 +149,7 @@ Init 是轻量准备，不负责解释完整架构，也不应批量生成模块
 ```text
 这个问题的结论值得长期保留。请使用 Update 的 Query Capture 模式，
 检查原始源码证据，选择合适的现有页面进行补充，
-生成候选变更并走正常 Lint / AI Review / 人工审批流程。
+生成候选变更并走正常 Lint（内部包含 AI Review）/ 人工审批流程。
 不要直接把当前回答当成已验证知识。
 ```
 
@@ -160,14 +158,13 @@ Init 是轻量准备，不负责解释完整架构，也不应批量生成模块
 ### 质量检查
 
 ```text
-对当前候选 Wiki 执行 Lint 和 AI Review。
+对当前候选 Wiki 执行完整 Lint。
 
-检查 Schema、引用、源码版本、Claim-Evidence 对应关系、
-页面来源映射，以及重要事实是否被源码支持。
-列出问题、证据和修复建议。不要批准或发布。
+默认包含确定性检查和 AI Review 两个阶段。检查 Schema、引用、源码版本、Claim-Evidence 对应关系、页面来源映射，以及重要事实是否被源码支持。
+输出一份包含两个阶段结果的报告，列出问题、证据和修复建议。不要批准或发布。
 ```
 
-Lint 是确定性结构与来源检查；AI Review 是当前 Agent 在同一上下文执行的语义自检，不是独立审核。两者都不能代替人工批准。
+Lint 是统一质量检查入口，内部依次执行确定性结构/来源检查和 AI Review。AI Review 是当前 Agent 在同一上下文执行的语义自检，不是独立审核。统一报告通过后仍需人工批准。
 
 ## 5. 控制分析范围和深度
 
@@ -196,7 +193,7 @@ Lint 是确定性结构与来源检查；AI Review 是当前 Agent 在同一上�
 
 - **Init only**：只初始化，不生成 Wiki 知识。
 - **Candidate only**：生成候选内容和 Diff，不执行后续质量门禁。
-- **No Review**：仅在明确要求缩小执行范围时跳过 AI Review，并如实标记后续阶段未运行；这不代表候选内容可以被批准或发布。
+- **Deterministic-only**：仅在明确要求诊断时跳过 Lint 内部的 AI Review，并标记 AI Review 为 NOT_RUN；这不代表完整质量门禁通过，也不能进入人工审批或发布。
 - **Read-only**：只查询，不修改 Wiki。
 - **No publication**：完成要求的检查和报告，但不进行人工批准、Git push、merge 或发布。
 
@@ -214,6 +211,10 @@ Lint 是确定性结构与来源检查；AI Review 是当前 Agent 在同一上�
 
 ## 8. 常见问题
 
+**AI Review 还需要单独调用吗？**
+
+不需要。它已经合并进 `code-wiki-lint`，确定性检查 PASS 后会在同一次调用中自动执行，并与确定性检查结果写入同一份 Lint Report。
+
 **必须每次都手动指定 Skill 吗？**
 
 不需要。先让 Agent 读取根 `SKILL.md`，普通任务直接用自然语言描述即可。只有需要明确限定阶段或专项执行时，才指定子 Skill 路径。
@@ -228,7 +229,7 @@ Lint 是确定性结构与来源检查；AI Review 是当前 Agent 在同一上�
 
 **AI Review 是独立模型或 Subagent 吗？**
 
-不是。当前实现由生成内容的同一个 Coding Agent 在同一上下文执行显式 AI Review，并重新打开候选 Wiki 和源码证据。它是自检，不具备独立审核保证。
+不是。当前实现由生成内容的同一个 Coding Agent 在 `code-wiki-lint` 内部执行 AI Review，并重新打开候选 Wiki 和源码证据。它是自检，不具备独立审核保证。
 
 **AI Review PASS 后会自动发布吗？**
 
@@ -243,6 +244,6 @@ Lint 是确定性结构与来源检查；AI Review 是当前 Agent 在同一上�
 - [根入口 Skill](../SKILL.md)
 - [Skill Contracts](skill-contracts.md)
 - [架构说明](architecture.md)
-- [AI Review 执行规范](ai-review-execution.md)
+- [Lint 内部 AI Review 执行规范](ai-review-execution.md)
 - [质量门禁](quality-gate.md)
 - [语言规范](language-policy.md)

@@ -21,8 +21,8 @@ source_manifest_digest: <digest>
 source_revisions:
   - repository_id: <repository-id>
     commit: <full-40-character-commit-sha>
-lint_report_id: <report-id>
-review_report_id: <report-id>
+lint_report_id: <unified-report-id>
+lint_report_digest: <sha256-of-unified-report>
 comments: "<decision rationale>"
 requested_changes: []
 waivers:
@@ -45,4 +45,4 @@ publication:
 - Waivers cannot override fabricated evidence, BLOCKER findings, or mandatory checks that did not run.
 - Approval is invalid if its bound candidate, relevant source snapshot, or review scope changes.
 - Publication is a separate explicit action and must record the resulting commit.
-- Verify the binding under docs/snapshot-binding.md and match the same reference/digest in the Review report. Publication authorization and progress follow docs/publication-recovery.md and references/publication-progress-template.md; they must not introduce self-digests into this decision record.
+- Verify the binding under docs/snapshot-binding.md and match the same reference/digest in the unified Lint Report. Publication authorization and progress follow docs/publication-recovery.md and references/publication-progress-template.md; they must not introduce self-digests into this decision record.

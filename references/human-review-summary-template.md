@@ -10,8 +10,8 @@
 - Source Manifest version/digest:
 - Candidate Change Set status:
 - Review package timestamp:
-- Lint result / report ID:
-- AI Review result / report ID:
+- Unified Lint result / report ID and digest (includes deterministic and AI Review sections):
+- AI Review decision within that report:
 - Overall gate status: READY FOR HUMAN DECISION / NOT READY
 - Blocking findings remaining:
 - Human decisions required: <count; 0 when none>
@@ -63,8 +63,7 @@ Keep unresolved items explicitly Unknown; do not imply they were verified.
 - Full Claim-Evidence mapping:
 - Page-Source Map entries:
 - Snapshot binding reconstruction and integrity result:
-- Detailed Lint report:
-- Detailed AI Review report:
+- Unified Lint Report (deterministic checks and AI Review findings):
 - Prior requests, findings, waivers, and dispositions:
 
 The complete diff and source/evidence records must be available to the reviewer. The human reviewer is not expected to manually re-parse every code symbol or re-open every mechanically validated locator.

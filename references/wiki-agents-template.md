@@ -40,9 +40,9 @@ For frozen candidates, load docs/snapshot-binding.md and verify the stable regis
 
 ### Checks and publication
 
-Keep generated content candidate until Lint, a completed same-context AI Review, human approval, and explicitly authorized publication. AI Review re-opens the candidate and pinned source evidence but shares the generation context; it is not independent verification. Missing checks are NOT RUN, not PASS. Preserve exact Wiki/source snapshot binding; never self-approve or silently push/merge.
+Keep generated content candidate until the unified Lint Skill completes both deterministic checks and its same-context AI Review phase, followed by human approval and explicitly authorized publication. AI Review re-opens the candidate and pinned source evidence but shares the generation context; it is not independent verification. Missing checks are NOT RUN, not PASS. Preserve exact Wiki/source snapshot binding; never self-approve or silently push/merge.
 
-Update navigation with candidate page changes. Log observed operations by append-only event ID. Lint/Review return events to the orchestrator; they do not edit their input. Write post-freeze events outside the reviewed snapshot and reconcile them later under existing authorization. Never change an approved diff merely to add a log entry.
+Update navigation with candidate page changes. Log observed operations by append-only event ID. The unified Lint Skill returns one event with both phase results to the orchestrator; it does not edit its input. Write post-freeze events outside the reviewed snapshot and reconcile them later under existing authorization. Never change an approved diff merely to add a log entry.
 
 Human-facing knowledge and reports default to Simplified Chinese. Preserve identifiers, paths, schema keys, status enums, and source excerpts verbatim.
 <!-- CODE_LLM_WIKI_END -->

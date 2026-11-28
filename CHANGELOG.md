@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 将 AI Review 合并为 `code-wiki-lint` 内部的默认第二阶段：确定性 Lint PASS 后自动执行同上下文语义复核；统一输出一份包含两个阶段结果的 Lint Report。删除独立 `code-wiki-review` Skill、AI Review Task Template 和独立 Review Report Template；保留内部 AI Review Checklist、审核决策状态，以及人工批准和显式发布边界。
+
 - 将当前产品范围通用化，面向任意软件代码仓库：不限定编程语言、框架、操作系统、平台、部署拓扑或仓库数量，也不要求预先建立 Process 分类或完整的 System Wiki。多仓库、Git Submodule 和配置变体仅在实际分析范围需要时启用；此前的领域专用 ADR 仅作为历史记录保留。
 
 - 将当前质量流程统一为同上下文 AI Review；移除对隔离 Subagent Review、全新 Reviewer 上下文和第二个对话的强制要求。人工批准与显式发布授权仍然相互独立。
