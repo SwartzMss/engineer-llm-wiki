@@ -42,7 +42,7 @@
 
 - [ ] Lint checks and NOT RUN checks are explicitly reported.
 - [ ] Review mode is recorded as `same_context_self_review`; the report does not claim independence.
-- [ ] Reviewer independently inspected source evidence.
+- [ ] The current Agent re-opened and inspected source evidence directly.
 - [ ] No unsupported certainty, invented rationale, or material contradiction.
 - [ ] Findings are classified BLOCKER, MAJOR, MINOR, or INFO.
 - [ ] BLOCKER/MAJOR findings prevent PASS.
