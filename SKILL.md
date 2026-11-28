@@ -50,18 +50,17 @@ Unless requested otherwise, generated Wiki pages, reports, query answers, and us
 - Understand one or more repositories or a bounded code scope: use skills/code-wiki-ingest/SKILL.md.
 - Answer an engineering question: use skills/code-wiki-query/SKILL.md. Query is read-only by default.
 - Refresh knowledge after source changes or save a requested query result: use skills/code-wiki-update/SKILL.md.
-- Check structure, links, evidence, mappings, and state consistency: use skills/code-wiki-lint/SKILL.md.
-- Perform semantic review: run skills/code-wiki-review/SKILL.md in the current context after Lint PASS.
+- Run the complete candidate quality gate (deterministic checks + same-context AI semantic review): use skills/code-wiki-lint/SKILL.md.
 
 ## Required quality workflow
 
-Init -> Ingest (single- or multi-repository scope) -> Lint -> AI Review -> Human Approval -> Explicit Publication.
+Init -> Ingest (single- or multi-repository scope) -> Lint (Deterministic Checks -> AI Review) -> Human Approval -> Explicit Publication.
 
 Init is a one-time lightweight bootstrap. Ingest is the first substantive repository-understanding and knowledge-production operation. It handles both repository-level understanding and question-driven synthesis across repositories when the selected task requires it. Cross-repository synthesis is a task within Ingest, not a separate Skill or mandatory stage.
 
 Honor an explicitly requested stage boundary, such as Init-only or candidate-only. Complete that scope and report later gates as not run because they were not requested. Candidate-only output remains unpublished. Without a stop boundary, run applicable gates.
 
-After Lint PASS, the current Agent MUST perform an explicit AI Review pass using skills/code-wiki-review/SKILL.md in the same conversation/context. Re-open the candidate and pinned source evidence; do not rely only on generation conclusions. Record that this is same-context self-review, not independent verification. If Review is not performed, record it as NOT RUN; do not claim PASS or proceed to human approval. A missing check is NOT RUN, not PASS.
+The code-wiki-lint Skill is the single quality-check entry point. It first runs deterministic structural/provenance checks. Only after those checks PASS, the same invocation MUST perform the AI Review phase in the current Agent context, re-opening the exact candidate and pinned source evidence rather than trusting generation conclusions. Record same_context_self_review; this is not independent verification. The unified Lint Report contains both phase results. If the AI Review phase is not performed or its result is invalid, record NOT_RUN / INVALID; do not claim overall PASS or proceed to human approval. A missing required phase is NOT RUN, not PASS.
 
 ## Wiki-local maintenance
 
