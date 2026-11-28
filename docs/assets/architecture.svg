@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780" role="img" aria-labelledby="title desc">
-  <title id="title">Engineer LLM Wiki architecture</title>
+  <title id="title">Engineer LLM Wiki 系统架构图</title>
   <desc id="desc">工程来源通过 Git Source Adapter 提供固定版本和精确定位；工程问题通过 Knowledge Profile 提供理解视角；两者共同进入 Wiki Core，管理知识页面、Claims、Evidence、来源映射和变更。</desc>
   <defs>
     <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#5276C8"/></marker>
