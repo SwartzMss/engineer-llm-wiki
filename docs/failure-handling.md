@@ -41,10 +41,10 @@ A failure in one selected source scope may allow independent scopes to continue,
 |---|---|---|---|
 | Lint finds blocking structural/provenance errors | Change `lint_failed`; fix and rerun | Do not invoke human approval as a bypass | Lint findings with exact paths/locations; return to draft |
 | Lint cannot execute a required check | Lint result `PARTIAL` / check `NOT RUN`; do not enter `pending_llm_review`; Change Status remains `draft` (or `lint_failed` if blocking findings exist); Run outcome `PARTIAL` or `BLOCKED` | Do not convert unavailable checks to PASS or write `BLOCKED` into Change Status | Record capability limitation; restore capability or obtain an explicit scope decision if the check is truly out of scope |
-| AI Review was not performed | Review execution status `NOT_RUN`; Review decision null; Change Status remains `pending_llm_review`; Run outcome `BLOCKED` | Do not claim PASS or proceed to human approval | Run the Review Skill in the current Agent context and record its report |
+| AI Review phase inside Lint was not performed | Unified Lint Report records Review execution `NOT_RUN`; Review decision null; Change Status remains `pending_llm_review`; Run outcome `BLOCKED` | Do not claim overall PASS or proceed to human approval | Rerun code-wiki-lint and complete its AI Review phase in the current Agent context |
 
-| AI Review report does not match candidate/source revisions | Review execution status `INVALID`; Review decision null; Change Status remains `pending_llm_review`; Run outcome `BLOCKED` | Do not reuse the report against another candidate/source snapshot | Re-open the exact candidate and pinned sources, then rerun AI Review |
-| AI Review returns REVISE | Change `llm_changes_requested` | Do not proceed to human approval | Preserve report; fix findings; rerun Lint and AI Review in the current context |
+| AI Review section in the unified Lint Report does not match candidate/source revisions | Review execution status `INVALID`; Review decision null; Change Status remains `pending_llm_review`; Run outcome `BLOCKED` | Do not reuse the result against another candidate/source snapshot | Re-open the exact candidate and pinned sources, then rerun the complete Lint Skill |
+| AI Review phase returns REVISE | Change `llm_changes_requested` | Do not proceed to human approval | Preserve the unified Lint Report; fix findings; rerun the complete Lint Skill |
 | AI Review returns REJECT | Change `rejected` | Do not relabel the same candidate PASS | Preserve rejection report; a new attempt requires a new change ID |
 | BLOCKER or MAJOR finding exists | PASS prohibited | Do not override with numeric score or waiver | Resolve finding or reject candidate |
 | Human requests changes | Change `human_changes_requested`, then draft after acknowledgement | Do not publish or reuse prior approval | Record actionable requests; rerun affected gates and obtain a new decision |
@@ -75,7 +75,7 @@ Use one overall run outcome, stored separately from Change Set status:
 
 - `PASS`: all required in-scope work and checks completed with no blocking findings.
 - `PARTIAL`: some independent scopes or optional checks could not complete; limitations are explicit.
-- `BLOCKED`: a required prerequisite or quality gate prevents safe continuation. The Change Set retains its current canonical status; for a post-Lint Review block this is `pending_llm_review`.
+- `BLOCKED`: a required prerequisite or quality gate prevents safe continuation. The Change Set retains its current canonical status; for a blocked AI Review phase after deterministic Lint this is `pending_llm_review`.
 - `FAIL`: a required deterministic check found a violation that has not been corrected.
 
 `BLOCKED` is not a Change Set status, Review execution status, or AI Review decision. A PARTIAL or BLOCKED run cannot create accepted Wiki knowledge. An unavailable optional analysis tool alone does not make otherwise complete source understanding fail.
