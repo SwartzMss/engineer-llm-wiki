@@ -15,7 +15,7 @@ Start by understanding what each selected repository is for, how it is organized
 
 Follow docs/context-management.md, docs/skill-contracts.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/source-evidence.md, docs/state-machine.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md.
 
-Use references/repository-template.md, references/claim-template.md, references/analysis-plan-template.md, and references/analysis-task-template.md. Create optional entity pages only when justified.
+Use references/claim-template.md, references/analysis-plan-template.md, and references/analysis-task-template.md. Create optional entity pages only when justified.
 
 ## Required inputs
 
@@ -75,7 +75,7 @@ Use atomic Claims for material factual statements, not every sentence or navigat
 
 ### 4. Write the repository Wiki
 
-1. Create or update an overview page for each selected repository with only supported knowledge: purpose, boundaries, major areas, entry points, main paths, important dependencies/interfaces, build/test conventions, constraints, and unknowns as relevant.
+1. Create or update one `overview.md` page for each selected repository as its default human-readable entry point. Cover only supported knowledge: purpose, boundaries, major areas, entry points, main paths, important dependencies/interfaces, build/test conventions, constraints, and unknowns as relevant. Keep structured repository identity and provenance (remote, source path, pinned commits, checkout state, and submodule pins) in the Source Manifest; do not duplicate that inventory in the overview or create a separate Repository Inventory Page.
 2. When a multi-repository task needs a durable shared explanation, add one higher-level page describing only the evidenced relationships and boundaries. Do not create it merely because multiple repositories were selected.
 3. Add Module, Component, Interface, Workflow, Code Relation, Configuration Variant, or Diagram pages only when the task and evidence justify durable value.
 4. Split material factual statements into atomic Claims and map them to exact Evidence records with repository, full commit, path, locator, evidence type, and supports/contradicts/qualifies relation.
