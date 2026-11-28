@@ -10,7 +10,7 @@
 - Source Manifest version/digest:
 - Candidate Change Set status:
 - Review package timestamp:
-- Unified Lint result / report ID (includes deterministic and AI Review sections):
+- Unified Lint result / report ID and digest (includes deterministic and AI Review sections):
 - AI Review decision within that report:
 - Overall gate status: READY FOR HUMAN DECISION / NOT READY
 - Blocking findings remaining:
