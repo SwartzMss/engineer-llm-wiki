@@ -1,61 +1,65 @@
-# Language Policy
+# 语言规范
 
-## 1. Default output language
+## 1. 默认输出语言
 
-Unless the user explicitly requests another language, all generated engineering knowledge and user-facing deliverables must use **Simplified Chinese**.
+除非用户明确要求其他语言，所有生成的工程知识和面向用户的交付内容都必须使用**简体中文**。
 
-This applies to:
-- repository, module, component, interface, and workflow pages when applicable;
-- architecture descriptions and build/runtime/configuration comparisons;
-- repository analysis and optional cross-repository synthesis findings;
-- update summaries and change-impact reports;
-- Unified Lint Reports, including their AI Review findings;
-- query answers derived from the Wiki.
-- generated destination AGENTS.md prose, index summaries, operation logs, and query-capture records.
+适用范围包括：
 
-## 2. Skill and prompt language
+- 仓库、模块、组件、接口和工作流页面（适用时）；
+- 架构说明以及构建 / 运行时 / 配置比较；
+- 仓库分析和可选的跨仓库综合发现；
+- 更新摘要和变更影响报告；
+- 统一 Lint Report，包括其中的 AI Review 发现；
+- 从 Wiki 得出的 Query 答案；
+- 生成的目标 AGENTS.md 正文、索引摘要、操作日志和 Query capture 记录。
 
-The canonical Skill instructions and reusable prompt templates in this repository are written in **English**. Keep them concise, explicit, and portable across agent environments.
+## 2. Skill 与 Prompt 语言
 
-English Skill instructions do not imply that generated Wiki content should be English. Every workflow Skill must follow this language policy.
+本仓库中的规范 Skill 指令和可复用 Prompt 模板使用**英文**编写。保持简洁、明确，并能在不同 Agent 环境中复用。
 
-## 3. Preserve source identifiers verbatim
+Skill 指令使用英文，并不意味着生成的 Wiki 内容也应使用英文。每个工作流 Skill 都必须遵循本语言规范。
 
-Never translate or rewrite identifiers needed to locate or understand the source. Preserve the original spelling and casing of:
-- function, class, type, variable, namespace, and symbol names;
-- API names, system calls, compiler flags, macros, and enum values;
-- file paths, repository names, commit SHAs, branch names, and URLs;
-- configuration keys, XML attributes, JSON/YAML keys, service names, and build target names;
-- commands, log fragments, protocol fields, and source excerpts.
+## 3. 原样保留来源标识
 
-Keep source evidence exact. Do not translate code excerpts or alter line references.
+不得翻译或改写用于定位或理解来源的标识。以下内容必须保留原始拼写和大小写：
 
-## 4. Technical terminology
+- 函数、类、类型、变量、命名空间和符号名称；
+- API 名称、系统调用、编译器标志、宏和枚举值；
+- 文件路径、仓库名称、commit SHA、分支名称和 URL；
+- 配置 Key、XML 属性、JSON / YAML Key、服务名称和构建目标名称；
+- 命令、日志片段、协议字段和来源摘录。
 
-Use natural Simplified Chinese for explanations. Retain established English technical terms where they are clearer or are the terms engineers use in source code.
+来源证据必须保持精确。不得翻译代码摘录或修改行号引用。
 
-At first mention, introduce an English term with a concise Chinese explanation when helpful, for example:
+## 4. 技术术语
+
+解释内容使用自然的简体中文。在中文不够清晰，或工程师通常使用英文术语时，保留成熟的英文技术术语。
+
+首次出现时，在有帮助的情况下用简短中文解释英文术语，例如：
+
 - 进程间通信（IPC）
 - 休眠与恢复（Suspend/Resume）
 - 构建依赖（Build Dependency）
 - 运行时依赖（Runtime Dependency）
 
-Avoid awkward word-for-word translation and unnecessary Chinese/English duplication.
+避免生硬的逐词翻译和不必要的中英文重复。
 
-## 5. Machine-readable metadata
+## 5. 机器可读元数据
 
-Keep schema keys, stable IDs, variant identifiers, relationship types, status enums, and other machine-readable values in their canonical English form. Human-readable titles, descriptions, findings, and explanatory text should be Simplified Chinese by default.
+Schema Key、稳定 ID、变体标识、关系类型、状态枚举及其他机器可读值，都必须使用规范英文形式。面向人的标题、描述、发现和解释文本默认使用简体中文。
 
-Examples:
-- `build_configuration: release`
-- `status: verified`
-- `relationship: runtime_depends_on`
-- `title: Release 构建启动流程`
+示例：
 
-## 6. Diagrams and tables
+- \`build_configuration: release\`
+- \`status: verified\`
+- \`relationship: runtime_depends_on\`
+- \`title: Release 构建启动流程\`
 
-Use Simplified Chinese for explanatory labels and descriptions. Preserve API names, runtime component identifiers, service names, protocol fields, and other source identifiers verbatim.
+## 6. 图示与表格
 
-## 7. Explicit user preference overrides
+解释性标签和描述使用简体中文。API 名称、运行时组件标识、服务名称、协议字段及其他来源标识必须原样保留。
 
-If the user explicitly requests English, bilingual output, or another language for a particular task or Wiki, follow that request for the specified scope. Do not silently change the default policy for unrelated content.
+## 7. 用户明确偏好的优先级
+
+如果用户针对某个任务或 Wiki 明确要求英文、双语或其他语言，则在指定范围内遵循该要求。不得静默改变其他内容的默认语言策略。

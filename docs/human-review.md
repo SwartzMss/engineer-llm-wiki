@@ -1,148 +1,158 @@
-# Human Review, Approval, and Publication
+# 人工审核、批准与发布
 
-## 1. Responsibility boundary
+## 1. 职责边界
 
-The quality gates have different responsibilities. The single wiki-lint invocation contains deterministic checks and a same-context AI Review phase; this is a self-review, not independent verification:
+不同质量门禁承担不同职责。一次 wiki-lint 调用包含确定性检查和同上下文 AI Review 阶段；这是自我审核，不是独立验证：
 
-| Gate | Owner | Responsibility | Can approve publication? |
+| 门禁 | 负责方 | 职责 | 能否批准发布？ |
 |---|---|---|---|
-| Unified Lint | wiki-lint / current Agent | Deterministic structure/provenance checks plus AI semantic review | No |
-| Human Review | Authorized human reviewer | Judge engineering correctness, usefulness, unresolved risk, and exact proposed diff | Yes, for the reviewed snapshot |
+| 统一 Lint | wiki-lint / 当前 Agent | 确定性结构 / 溯源检查，以及 AI 语义审核 | 否 |
+| Human Review | 获授权的人工审核者 | 判断工程正确性、实用性、未解决风险和精确拟议 Diff | 可以，但仅适用于已审核快照 |
 
-An AI Review PASS recorded inside the unified Lint Report is not a human approval. A human approval does not excuse missing required evidence or a skipped AI Review phase. The current Agent must complete the phase and disclose that it shares context with generation. If it is not performed, set Review execution status to NOT_RUN, leave Review decision null, keep Change Status at pending_llm_review, and set Run outcome to BLOCKED; do not present the candidate for human approval.
+统一 Lint Report 中记录的 AI Review PASS 不是人工批准。人工批准不能豁免缺失的必需证据，也不能豁免被跳过的 AI Review 阶段。当前 Agent 必须完成该阶段，并披露它与生成过程共享上下文。如果未执行，则将 Review execution status 设置为 NOT_RUN，Review decision 保持 null，Change Status 保持 pending_llm_review，Run outcome 设置为 BLOCKED；不得将候选提交人工批准。
 
-## 2. Required review package
+## 2. 必需审核包
 
-Before human review, present one immutable candidate package using references/human-review-summary-template.md. It must contain:
+人工审核前，使用 references/human-review-summary-template.md 提交一份不可变候选包。它必须包含：
 
-- change ID and purpose;
-- base Wiki commit and candidate Wiki commit, or exact patch digest;
-- changed page list and page IDs;
-- Source Manifest version/digest;
-- relevant Source IDs and immutable Revision IDs;
-- Claim-Evidence mapping and Page-Source Map entries for all material changed claims, available for drill-down;
-- Lint report, blocking findings, and checks not executable;
-- AI Review findings and disposition from the unified Lint Report;
-- one consolidated list of genuine human decisions, with impact, evidence, and safe fallback;
-- non-blocking Unknowns, unresolved relations, stale evidence, contradictions, and explicitly excluded scope;
-- impact analysis for dependent pages;
-- prior human decisions and change-request dispositions, if any;
-- administrative changes (entry instructions, index, and pre-freeze log events), query-capture origin when applicable, and intended publication metadata transitions. Index summaries must not promote candidate content before publication.
+- change ID 和变更目的；
+- 基础 Wiki commit 和候选 Wiki commit，或精确 patch 摘要；
+- 变更页面列表和 page ID；
+- Source Manifest 版本 / 摘要；
+- 相关 Source ID 和不可变 Revision ID；
+- 所有重要变更 Claim 对应的 Claim-Evidence 映射和 Page-Source Map 条目，并可进一步检查；
+- Lint 报告、阻断性问题和无法执行的检查；
+- 统一 Lint Report 中的 AI Review 发现及其处理结果；
+- 真正需要人工决策的汇总清单，包含影响、证据和安全回退方案；
+- 非阻断 Unknown、未解决关系、过期证据、矛盾和明确排除的范围；
+- 下游依赖页面的影响分析；
+- 此前的人工决策和修改请求处理结果（如有）；
+- 管理性变更（入口指令、索引和冻结前日志事件）、适用时的 Query capture 来源，以及预期发布元数据转换。索引摘要不得在发布前提升候选内容的可见状态。
+- 按页面列出 Page-Source Map `content_status` 的精确变更，并纳入审核过的发布计划。最终化时必须与页面 / Change / 索引状态一起原子更新，同时保留所有知识和依赖字段；页面与 Map 状态不一致时阻止完成。
 
-The exact diff and supporting evidence must be accessible. The summary is a navigation and decision aid, not a substitute for the bound candidate.
+精确 Diff 和支撑证据必须可访问。摘要只是导航和决策辅助，不是绑定候选的替代品。
 
-## 3. Batch-level review; no item-by-item confirmation
+## 3. 批量审核，不逐项确认
 
-Human approval applies once to the exact immutable Change Set. Do not request separate approval for every page, Claim, Module, Component, Function, or Relation.
+人工批准针对精确且不可变的 Change Set 执行一次。不得要求逐个批准每个页面、Claim、Module、Component、Function 或 Relation。
 
-The reviewer should:
-- review the exact diff and changed-page scope at Change Set level;
-- focus detailed source/evidence inspection on escalated or high-impact decisions, material contradictions, and prior unresolved findings;
-- use the deterministic and AI Review sections of the unified Lint Report for routine mechanical and semantic checks;
-- review the consolidated Unknowns and limitations, deciding whether any violates the stated acceptance criteria;
-- make one approve, request_changes, or reject decision for the bound Change Set.
+审核者应当：
 
-Routine source findings and source locators that pass deterministic validation do not need manual reconfirmation. A non-blocking Unknown can remain Unknown; the human is not required to invent or resolve an answer. If a required decision is not supplied, preserve the affected item as candidate/unknown and limit only the dependent scope. Do not repeatedly ask for the same non-blocking confirmation.
+- 在 Change Set 层面审核精确 Diff 和变更页面范围；
+- 将详细来源 / 证据检查集中在已升级或高影响决策、重要矛盾和此前未解决问题上；
+- 使用统一 Lint Report 中的确定性检查和 AI Review 部分处理常规机械检查和语义检查；
+- 审核汇总后的 Unknown 和限制，判断它们是否违反声明的验收标准；
+- 对绑定的 Change Set 作出一次 approve、request_changes 或 reject 决策。
 
-Follow docs/human-escalation-policy.md for escalation triggers and non-escalation cases.
+通过确定性验证的常规来源发现和 Locator 不需要人工重新确认。非阻断 Unknown 可以继续保持 Unknown；不要求人工凭空创造或解决答案。如果没有提供必需决策，应将受影响事项保留为 candidate / unknown，并仅限制依赖该事项的范围。不得反复询问相同的非阻断确认。
 
-## 4. Human decisions
+升级条件和无需升级的情况遵循 docs/human-escalation-policy.md。
+
+## 4. 人工决策
 
 ### Approve
 
-Use only when the reviewer has inspected the exact diff and review package, all required gates have passed, and remaining limitations are explicitly accepted.
+只有当审核者检查过精确 Diff 和审核包、所有必需门禁都已通过，并且剩余限制均已明确接受时，才使用 approve。
 
-Record the approval binding described in docs/state-machine.md. Approval applies only to that exact snapshot and scope.
+记录 docs/state-machine.md 定义的批准绑定。批准只适用于该精确快照和范围。
 
 ### Request Changes
 
-Use when the candidate is potentially acceptable but needs correction or more evidence.
+当候选内容可能被接受，但仍需要修正或补充证据时，使用 request_changes。
 
-The decision record MUST include actionable findings, affected pages/claims, expected correction, and whether source investigation is required. Return the change set to `draft`; retain the request and previous reports. After changes, rerun the complete Lint Skill for the impact scope and request a new human decision.
+决策记录**必须**包含可执行的问题、受影响页面 / Claims、预期修正，以及是否需要重新调查来源。将 Change Set 退回 \`draft\`；保留修改请求和此前报告。完成修改后，针对影响范围重新运行完整 Lint Skill，并请求新的人工决策。
 
 ### Reject
 
-Use when the candidate is unsuitable, the underlying analysis is unreliable, or the proposed scope should not be accepted.
+当候选不适合接受、底层分析不可靠，或拟议范围不应被接受时，使用 reject。
 
-A rejected candidate is immutable audit history. Do not silently reopen or rewrite it. A materially new attempt gets a new change ID and links to the rejected predecessor.
+被拒绝的候选是不可变审计历史。不得静默重新打开或改写它。实质性的新尝试必须创建新的 change ID，并关联到被拒绝的前序变更。
 
-## 5. Approval binding
+## 5. 批准绑定
 
-The canonical format, durable registry, references, per-gate validation, and archival rules are in docs/snapshot-binding.md and references/snapshot-binding-template.md. They apply to both commit-backed and patch-backed candidates. Resolve and verify the exact binding before running the Lint Skill, human approval, or publication; missing/damaged bindings block those gates.
+规范格式、持久化登记、引用、逐门禁验证和归档规则，定义在 docs/snapshot-binding.md 与 references/snapshot-binding-template.md 中。它们同时适用于 commit-backed 和 patch-backed 候选。
 
-A human approval record MUST include:
+执行 Lint Skill、人工批准或发布前，必须解析并验证精确绑定；绑定缺失 / 损坏时阻止这些门禁。
 
-- `human_decision_id`;
-- `change_id`;
-- `snapshot_binding_ref` and externally recorded `snapshot_binding_sha256`;
-- `decision`;
-- `reviewer` (human identity as configured by the project);
-- `timestamp`;
-- `base_wiki_commit`;
-- `candidate_wiki_commit` or `diff_digest`;
-- `changed_page_ids`;
-- `source_manifest_version` and `source_manifest_digest`;
-- relevant `source_revisions` (Source IDs and immutable Revision IDs);
-- `lint_report_id` and `lint_report_digest` for the unified report containing both deterministic and AI Review results;
-- `comments`;
-- `waivers` with explicit reason, scope, and expiry/revalidation condition where applicable.
+人工批准记录**必须**包含：
 
-A waiver cannot override fabricated evidence, a BLOCKER, or a mandatory gate that did not run.
+- \`human_decision_id\`
+- \`change_id\`
+- \`snapshot_binding_ref\` 和外部记录的 \`snapshot_binding_sha256\`
+- \`decision\`
+- \`reviewer\`（按项目配置的人类身份）
+- \`timestamp\`
+- \`base_wiki_commit\`
+- \`candidate_wiki_commit\` 或 \`diff_digest\`
+- \`changed_page_ids\`
+- \`source_manifest_version\` 和 \`source_manifest_digest\`
+- 相关 \`source_revisions\`（Source ID 和不可变 Revision ID）
+- \`lint_report_id\` 和 \`lint_report_digest\`，指向同时包含确定性检查和 AI Review 结果的统一报告
+- \`comments\`
+- \`waivers\`，在适用时包含明确理由、范围和失效 / 重新验证条件
 
-For reproducible binding, compute `source_manifest_digest` as SHA-256 over the exact UTF-8 bytes (LF line endings) of the committed `wiki/_meta/source-manifest.yaml`. Compute `diff_digest` as SHA-256 over the exact output bytes of `git diff --binary --no-ext-diff --no-renames <base_wiki_commit> <candidate_wiki_commit>`. The Change Set and Human Decision record must store the same values.
+豁免不能覆盖伪造证据、BLOCKER，或未执行的强制门禁。
 
-### Uncommitted candidates and binding storage
+为保证绑定可复现，按以下规则计算：
 
-For an uncommitted candidate, hash the exact manifest bytes in the frozen candidate. Build the complete binary patch against the base commit using an **isolated temporary Git index**, seeded from that base and populated with every in-scope candidate addition, modification, and deletion. Generate `git diff --cached --binary --no-ext-diff --no-renames <base_wiki_commit>` with that temporary index, save its exact bytes, and hash those bytes with SHA-256. Do not alter the user's staging area. A plain worktree diff that omits untracked files is not a complete binding.
+- \`source_manifest_digest\`：对已提交的 \`wiki/_meta/source-manifest.yaml\` 的精确 UTF-8 字节（LF 换行）计算 SHA-256。
+- \`diff_digest\`：对以下命令的精确输出字节计算 SHA-256：\`git diff --binary --no-ext-diff --no-renames <base_wiki_commit> <candidate_wiki_commit>\`。
 
-Store the patch, base revision, patch digest, manifest digest, file scope, and source revisions in an immutable **binding record outside the candidate snapshot**. The candidate Change Set may name this record with `snapshot_binding_ref` established before freezing; its inline `candidate_wiki_commit` and `diff_digest` may remain null to avoid embedding a digest inside its own preimage. Review and human decision records must reference and repeat the resolved binding values, not interpret null as proof. If no complete binding is available, candidate-only output is allowed but cannot proceed to approval/publication.
+Change Set 和 Human Decision 记录必须保存相同的值。
 
-The same external-record rule applies to commit-backed candidates: candidate content and report/state progress are distinct. After freezing, write reports and live Change Set progress to the authorized registry resolved from `snapshot_binding_ref`. The frozen draft Change Set is an initial snapshot, not a mutable progress file. Canonical `_meta/changes/<change-id>/` paths are archival destinations when those records can be incorporated without rewriting the reviewed snapshot. Do not attempt to include a commit's own SHA or a patch's own digest inside that frozen commit/patch.
+### 未提交候选与绑定存储
 
-Any candidate content change requires a new binding and revalidation. Reports must identify which binding they reviewed; a subsequent audit commit does not silently become the reviewed candidate.
+对于未提交候选，对冻结候选中的精确 Manifest 字节计算摘要。使用**隔离的临时 Git index**构建相对于基础 commit 的完整二进制 patch：以基础 commit 初始化临时 index，再加入范围内所有新增、修改和删除项。使用该临时 index 生成 \`git diff --cached --binary --no-ext-diff --no-renames <base_wiki_commit>\`，保存精确字节，并使用 SHA-256 计算摘要。不得修改用户的暂存区。遗漏未跟踪文件的普通 worktree diff 不是完整绑定。
 
-## 6. Approval invalidation
+将 patch、基础 Revision、patch 摘要、Manifest 摘要、文件范围和来源版本，存储在候选快照**之外的不可变绑定记录**中。候选 Change Set 可以在冻结前通过 \`snapshot_binding_ref\` 指向该记录；其内嵌的 \`candidate_wiki_commit\` 和 \`diff_digest\` 可以保持 null，以避免在自己的输入字节中嵌入自身摘要。Review 和人工决策记录必须引用并重复解析出的绑定值；不得将 null 解释为已证明。没有完整绑定时，允许输出 candidate-only，但不能进入批准 / 发布。
 
-Set change status to `approval_stale` if:
+Commit-backed 候选同样遵循外部记录规则：候选内容与报告 / 状态进度是两类不同内容。冻结后，将报告和 Change Set 实时进度写入通过 \`snapshot_binding_ref\` 解析得到的授权登记目录。冻结的 draft Change Set 是初始快照，不是可变进度文件。规范的 \`_meta/changes/<change-id>/\` 路径用于归档；只有在不重写已审核快照的前提下才能纳入这些记录。不得将某个 commit 自身的 SHA 或某个 patch 自身的摘要嵌入其冻结内容。
 
-- candidate content, diff digest, or candidate commit changes;
-- a changed page is added/removed or the reviewed scope changes;
-- a relevant source revision or Evidence locator changes;
-- relevant Source Manifest mappings change;
-- a new contradiction or blocking finding appears;
-- the base revision changes in a way that alters the reviewed result.
+候选内容任何变化都需要新的绑定和重新验证。报告必须标识它审核的是哪个绑定；后续审计 commit 不会静默变成已审核候选。
 
-If only unrelated Sources change, preserve approval only after recording a dependency-impact assessment proving that the approved pages and their Source snapshots are unaffected. When uncertain, invalidate conservatively.
+## 6. 批准失效
 
-An approval is never transferred to a new commit merely because the text appears similar.
+出现以下情况时，将 Change Status 设置为 \`approval_stale\`：
 
-## 7. AI edits and human edits
+- 候选内容、Diff 摘要或候选 commit 发生变化；
+- 增加 / 删除变更页面，或审核范围发生变化；
+- 相关来源 Revision 或 Evidence Locator 发生变化；
+- 相关 Source Manifest 映射发生变化；
+- 出现新的矛盾或阻断性问题；
+- 基础 Revision 发生变化，并影响已审核结果。
 
-- AI-generated changes MUST be prepared as a proposed diff on a separate Wiki branch/worktree.
-- Never overwrite uncommitted human changes.
-- Never discard a human-authored section merely because it is absent from generated output.
-- Before applying an update, compare the current page with the last accepted base and identify human modifications.
-- If AI and human edits touch the same semantic section or claim, stop automatic application and report a merge conflict.
-- If edits are disjoint, a three-way merge may be proposed, but the resulting diff must be reviewed as a new candidate.
-- Preserve human wording and decisions unless the human explicitly authorizes replacement.
-- Record the origin of substantive human edits in the page-source map or decision history when it affects future update behavior.
+如果只有无关 Source 发生变化，只有在记录了依赖影响评估并证明已批准页面及其来源快照未受影响后，才能保留批准。存在不确定性时，应保守地使批准失效。
 
-## 8. Publication and rollback
+不能仅仅因为新 commit 的文本看起来相似，就将批准转移到新 commit。
 
-Execute and resume publication under docs/publication-recovery.md using the immutable plan and durable external progress record. Record the target, approval/authorization, prepared and observed commits before/after side effects. A retry verifies actual Git state and completes only missing steps; it never repeats incorporation or creates a duplicate publication event. Every published change carries `publication_record_ref`; Query withholds its knowledge until the matching receipt is complete and verified.
+## 7. AI 编辑与人工编辑
 
-Approval and publication are separate events. Approval alone does not start publication or create a publication progress record.
+- AI 生成的变更**必须**作为独立 Wiki branch / worktree 上的拟议 Diff 准备。
+- 绝不覆盖未提交的人工修改。
+- 绝不因为某个人工编写章节没有出现在生成结果中，就丢弃它。
+- 应用更新前，对比当前页面与上次已接受的基础版本，识别人工修改。
+- 如果 AI 和人工编辑触及同一语义章节或 Claim，应停止自动应用并报告合并冲突。
+- 如果编辑互不重叠，可以提出三方合并，但合并后的 Diff 必须作为新候选重新审核。
+- 除非人工明确授权替换，否则保留人工措辞和决策。
+- 当重要人工编辑会影响后续更新行为时，在 Page-Source Map 或决策历史中记录其来源。
 
-- Approval means the exact candidate is accepted by a human.
-- Publication means the approved candidate is explicitly incorporated into the accepted Wiki branch.
-- No Skill may push, merge, or publish without explicit authorization for that action.
-- Record the publication commit and link it to the approval decision.
-- Include exact per-page Page-Source Map `content_status` transitions in the reviewed publication plan. Finalize them atomically with page/change/index states, preserving all knowledge and dependency fields; page/Map status mismatch blocks completion.
-- Finalize only the administrative transitions declared in the reviewed package and covered by publication authorization: page/change publication status, the corresponding index placement/status, and bound decision/report/publication records. Preserve the frozen candidate and its binding; retain these transitions as a separately identifiable audit change. Do not alter page bodies, Claim/Evidence, source revisions, scope, or index summary wording under this allowance. Any such knowledge change requires a new candidate and review. If finalization is incomplete, report publication as incomplete rather than serving the new content as accepted knowledge.
-- Record the observed publication event only after success. Follow docs/wiki-maintenance.md to keep post-freeze log/report writes outside the approved candidate; never append an event and silently treat the altered diff as already approved.
-- If a published change is later found incorrect, create a corrective change or revert commit. Do not rewrite published Git history.
-- Mark a previous published Change Set superseded only after replacements/reverts are published and no current accepted or stale page version still names that Change Set as its owner. A partial replacement leaves the old Change Set published so its remaining pages stay queryable; replace ownership only on the pages actually updated. Retain prior publication receipts and history.
+## 8. 发布与回滚
 
-## 9. Audit retention
+根据 docs/publication-recovery.md，使用不可变计划和持久化外部进度记录执行或恢复发布。记录目标、批准 / 授权，以及副作用前后的已准备和已观察 commit。重试时验证实际 Git 状态，只完成缺失步骤；绝不重复纳入操作或创建重复发布事件。
 
-Keep rejected candidates and unified Lint Reports (including AI Review findings), request-change decisions, approvals, waivers, and publication records. Do not delete failed history to make the current Wiki appear clean. Apply the repository's Private visibility and secret-redaction rules to all audit artifacts.
+每个已发布变更都必须携带 \`publication_record_ref\`；Query 在匹配回执完成并通过验证前，必须隐藏对应知识。
+
+批准与发布是两个独立事件。仅仅批准不会启动发布，也不会创建发布进度记录。
+
+- 批准表示人工接受了精确候选。
+- 发布表示已获批准的候选被显式纳入已接受的 Wiki 分支。
+- 没有针对该操作的明确授权，任何 Skill 都不得 push、merge 或 publish。
+- 记录发布 commit，并将其关联到批准决策。
+- 只完成审核包中声明且获得发布授权覆盖的管理性转换：页面 / Change 发布状态、对应索引位置 / 状态，以及绑定的决策 / 报告 / 发布记录。保留冻结候选及其绑定；这些转换作为可单独识别的审计变更保留。此授权不允许修改页面正文、Claim / Evidence、来源 Revision、范围或索引摘要措辞。任何此类知识变化都需要新候选和重新审核。如果最终化未完成，应报告发布未完成，而不是将新内容作为已接受知识提供。
+- 只有成功后才记录观察到的发布事件。遵循 docs/wiki-maintenance.md，将冻结后的日志 / 报告写入已批准候选之外；绝不能追加事件后，又静默地将已变化的 Diff 当作已批准。
+- 如果后来发现已发布变更错误，应创建修正变更或 revert commit。不得改写已发布 Git 历史。
+- 只有替代 / revert 已发布，且没有当前 accepted 或 stale 页面版本仍将该 Change Set 作为 owner 时，才将之前的已发布 Change Set 标记为 superseded。部分替代不会使旧 Change Set 失效：其仍拥有的页面继续可查询；只在实际更新的页面上替换 owner。
+
+## 9. 审计保留
+
+保留被拒绝的候选、统一 Lint Report（包括 AI Review 发现）、修改请求决策、批准、豁免和发布记录。不得删除失败历史来让当前 Wiki 看起来干净。所有审计产物都遵循仓库 Private 可见性和秘密信息脱敏规则。

@@ -12,10 +12,9 @@
 
 ![Engineer LLM Wiki 架构图](docs/assets/architecture.svg)
 
-
 Source 与 Profile 是两个独立维度：同一个 Git Source 可以包含代码、需求、设计资料、测试和配置，并根据不同知识目标应用不同 Profile。Profile 由问题决定，而不是由文件扩展名决定。
 
-## Knowledge Profiles
+## 知识分析视角
 
 | Profile ID | 分析视角 | 典型问题 |
 |---|---|---|
@@ -30,7 +29,6 @@ Profile 是领域理解指导，不是独立解析器、工作流引擎或单独
 ## 工作流
 
 ![Engineer LLM Wiki 工作流图](docs/assets/workflow.svg)
-
 
 - **Init**：登记 Source 身份、不可变 Revision 和 Wiki 工作区，完成轻量初始化。
 - **Ingest**：围绕用户目标理解来源主线，选择 Profile，提取 Claims / Evidence，并生成候选 Wiki 内容。跨来源综合属于有界 Ingest 任务。
@@ -125,15 +123,16 @@ Wiki 目录：<wiki-path>
 ## 文档
 
 - [总体架构](docs/architecture.md)
-- [Source Model 与 Adapter 契约](docs/source-model.md)
-- [Knowledge Profile 契约](docs/knowledge-profiles.md)
+- [来源模型与适配器契约](docs/source-model.md)
+- [知识分析视角契约](docs/knowledge-profiles.md)
 - [Skill 使用指南](docs/skill-usage-guide.md)
-- [问题驱动抽取](docs/question-driven-extraction.md)
+- [问题驱动知识抽取](docs/question-driven-extraction.md)
 - [Claim / Evidence 模型](docs/claim-evidence-model.md)
-- [Wiki 数据结构](docs/wiki-schema.md)
+- [Wiki 页面 Schema](docs/wiki-schema.md)
 - [质量门禁](docs/quality-gate.md)
-- [状态机](docs/state-machine.md)
+- [工作流状态模型](docs/state-machine.md)
 - [Wiki 维护规范](docs/wiki-maintenance.md)
+- [架构决策记录（ADR）](docs/decisions.md)
 
 ### Profile 指导
 

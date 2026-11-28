@@ -1,69 +1,73 @@
-# Wiki Maintenance
+# Wiki 维护规范
 
-## 1. Purpose
+## 1. 目的
 
-The Wiki is a source-grounded, incrementally maintained knowledge base. Keep the workflow source-first: identify the relevant Sources, understand the question-relevant material through the selected Profile, record Claims with source Evidence, and publish reviewed changes. Optional domain concepts are introduced only when the question and evidence justify them.
+Wiki 是一个以来源为依据、支持增量维护的知识库。工作流应以来源为先：识别相关 Source，通过选定 Profile 理解与问题相关的材料，使用来源 Evidence 记录 Claims，并发布经过审核的变更。只有当问题和证据能够证明其价值时，才引入可选领域概念。
 
-It adapts [Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) to source-grounded engineering knowledge. Sources at immutable revisions serve as the raw-source layer; copying all source material into a `raw/` directory is unnecessary.
+本项目将 [Karpathy 的 LLM Wiki 模式](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) 应用于有来源依据的工程知识。固定版本的 Source 就是原始来源层；不需要将所有来源材料复制到 \`raw/\` 目录。
 
-## 2. Wiki-local entry point
+## 2. Wiki 本地入口
 
-Init creates `AGENTS.md` at the **destination Wiki repository root** using references/wiki-agents-template.md. Preserve existing instructions: add or update a clearly delimited Engineering LLM Wiki section using the existing managed-section delimiters, propose the diff, and report conflicting instructions rather than replacing the file. Do not edit source-repository instructions.
+Init 使用 references/wiki-agents-template.md，在**目标 Wiki 仓库根目录**创建 \`AGENTS.md\`。必须保留已有指令：使用现有受管章节分隔符，新增或更新边界清晰的 Engineering LLM Wiki 章节，提出 Diff；如果指令冲突，应报告冲突，而不是替换整个文件。不得修改 Source 仓库的指令文件。
 
-The rendered entry point must contain:
-- the actual Wiki root, index, log, manifest, map, and change-record paths;
-- the read-only Query procedure, accepted/published trust policy, and citation rules;
-- the candidate write, human-edit preservation, and quality/publication boundaries;
-- the query capture and logging policy;
-- a reproducible locator for the full Skill package: repository URL plus exact inspected revision and entry path, or a versioned bundled copy. A machine-specific installation path may be an additional convenience, never the only locator.
+生成后的入口文件必须包含：
 
-Fill these values from inspected inputs. Do not fabricate a package revision. If the package is modified locally, record its base commit and dirty status and use a preserved full package snapshot/digest or an explicitly identified pending locator; do not claim the base commit contains uncommitted changes. Reading published knowledge can use the self-contained local instructions; a workflow whose full rules are unavailable must report that limitation before mutating knowledge.
+- 实际 Wiki 根目录、索引、日志、Manifest、Map 和 Change 记录路径；
+- 只读 Query 流程、accepted / published 信任策略和引用规则；
+- 候选写入、人工编辑保留以及质量 / 发布边界；
+- Query capture 和日志策略；
+- 完整 Skill 包的可复现 Locator：仓库 URL + 精确检查过的 Revision 和入口路径，或带版本的打包副本。机器专属安装路径可以作为额外便利信息，但不能是唯一 Locator。
 
-The local entry point is an instruction file, not a factual engineering page. Generated prose defaults to Simplified Chinese; preserve keys, paths, IDs, and status values.
+这些值必须来自实际检查过的输入。不得编造 Skill 包 Revision。如果 Skill 包在本地被修改，应记录其基础 commit 和 dirty 状态，并使用保留的完整包快照 / 摘要，或明确标识的 pending Locator；不得声称基础 commit 包含未提交修改。读取已发布知识可以使用自包含的本地指令；如果某个工作流无法获得完整规则，则在修改知识前必须报告该限制。
 
-## 3. Content index and page links
+本地入口是指令文件，不是事实性工程页面。生成正文默认使用简体中文；Key、路径、ID 和状态值保持原样。
 
-Maintain `wiki/index.md` using references/wiki-index-template.md. Each substantive page present in the selected Wiki snapshot has one canonical entry with its stable page ID, relative Markdown link, one-line summary, entity type, optional scope labels when relevant, page content status, owning Change ID, and publication state resolved from that Change Set.
+## 3. 内容索引与页面链接
 
-- Group entries by useful knowledge scope or Profile. The Code Profile may group entries by repository; other Profiles may use a different source-neutral organization. Add optional knowledge categories only when pages exist and improve navigation. Do not impose a domain-specific taxonomy. Separate current accepted/published entries from candidate, stale, and historical entries. State explicitly when there is no published knowledge yet.
-- Derive summaries from the linked pages; do not introduce new engineering claims in the index. If a page and its Change Set disagree, flag the inconsistency instead of assigning a more trusted status.
-- Synchronize entries whenever Init, Ingest, Update, or query capture adds, changes, moves, or supersedes pages. Put index edits in the same candidate diff as the page edits. Update publication visibility with the authorized publication state transition, and include the intended metadata transition in the review package.
-- Query reads the index of the selected accepted snapshot first, then verifies page/change status and evidence. An index entry is navigation, not proof or an approval. If the index is missing/incomplete, fall back to scoped page discovery, disclose the limitation, and do not repair it during a read-only query.
-- Add contextual relative Markdown links between related knowledge pages. Source / Profile pages should link to relevant optional knowledge pages when those pages exist. A bare ID in YAML is not a navigable page link. Standard Markdown links are sufficient; Obsidian-specific syntax is optional.
+使用 references/wiki-index-template.md 维护 \`wiki/index.md\`。选定 Wiki 快照中的每个实质性页面都必须有一条规范索引记录，包含稳定 page ID、相对 Markdown 链接、一行摘要、实体类型、相关时的可选范围标签、页面内容状态、所属 Change ID，以及从该 Change Set 解析出的发布状态。
 
-The index must reach every substantive page. Lint also reports pages with no meaningful inbound link outside the index, missing cross-references, and important concepts that may merit a page. These are maintenance findings, not a requirement to invent content or create empty pages; an intentionally standalone page can have a recorded rationale.
+- 按有用的知识范围或 Profile 对条目分组。Code Profile 可以按仓库分组；其他 Profile 可以采用不同的、与来源类型无关的组织方式。只有当可选知识分类已有页面且能够改善导航时才增加。不得强制使用领域专属分类体系。将当前 accepted / published 条目与 candidate、stale 和历史条目分开。如果尚无已发布知识，必须明确说明。
+- 从链接页面推导摘要；不得在索引中引入新的工程 Claim。如果页面与其 Change Set 不一致，应标记不一致，而不是赋予其中一方更高的可信状态。
+- 每当 Init、Ingest、Update 或 Query capture 新增、修改、移动或替代页面时，都要同步索引。索引编辑必须与页面编辑放在同一个候选 Diff 中。发布可见性必须通过获授权的发布状态转换更新，并在审核包中包含预期元数据转换。
+- Query 首先读取选定 accepted 快照的索引，然后验证页面 / Change 状态和 Evidence。索引条目只是导航，不是证明或批准。如果索引缺失 / 不完整，则回退到有界页面发现，披露限制，并且不得在只读 Query 期间修复索引。
+- 在相关知识页面之间添加上下文相关的相对 Markdown 链接。Source / Profile 页面应链接到已经存在的相关可选知识页面。YAML 中单独的 ID 不是可导航页面链接。标准 Markdown 链接足够；Obsidian 专属语法可选。
 
-## 4. Operation log
+索引必须能够触达每个实质性页面。Lint 还会报告索引以外没有有意义入链的页面、缺失的交叉引用，以及可能值得创建页面的重要概念。这些属于维护发现，不代表必须编造内容或创建空页面；有明确理由的独立页面可以保留。
 
-Maintain `wiki/log.md` with references/wiki-log-template.md. It is an append-only operation timeline, distinct from the detailed reports under `_meta/changes/`. Use a stable event ID, timestamp with timezone, operation, scope, actual outcome, relevant Wiki/source revisions, and links to pages/reports. New operations include `init`, `ingest`, `query`, `capture`, `update`, `lint`, and `publish`. The `lint` event records both deterministic checks and the internal AI Review phase. Existing historical `review` and `integrate` log entries remain unchanged under the append-only history rule.
+## 4. 操作日志
 
-- Log completion, partial work, or failure after the outcome is observed. Never pre-record PASS, approval, or publication. A correction is a new event referencing the old event ID; retries use new event IDs, while retrying the same append must not duplicate an existing ID.
-- Logs summarize activity and link to findings; they are not engineering evidence or an alternative publication registry. Do not copy full conversations or sensitive inputs into them.
-- For workflows already authorized to write the candidate Wiki, the orchestrator appends the event in that writable scope. The unified Lint Skill remains read-only; it returns one event containing both phase results to the orchestrator rather than editing the candidate.
-- Ordinary Query remains read-only, including the log. Query logging is opt-in through an explicit request or an existing Wiki-local policy authorizing log-only writes. The default generated policy is `query_logging: disabled`. When disabled, return a compact event in the answer only when requested; do not write a file or ask for permission on every query. An enabled policy authorizes only log append, not page/index/claim changes, commits, or publication. A strictly read-only request overrides logging policy.
-- Freeze the candidate snapshot before checks/review. Events and reports produced after freezing go to an authorized execution/report workspace outside that snapshot, or are returned to the caller if none exists. Reconcile pending events into the log as a subsequent audit change under existing authorization. Do not amend the frozen candidate, silently exclude log edits from its digest, or claim pending events were persisted. Publication must still match the approved candidate; any knowledge or index-summary change requires normal revalidation.
-- Snapshot binding, live state records, and narrowly scoped publication metadata finalization follow docs/human-review.md sections 4 and 7. Canonical report paths describe archival placement, not permission to edit a frozen tree. An explicitly requested candidate-only run may stop before later gates, with their non-execution reported honestly.
-- Use docs/snapshot-binding.md for portable records and fresh-session checks, and docs/publication-recovery.md for interruption recovery and once-only publication events. A retry of the same publication reuses its event ID; it is not a new publish operation.
-- Serialize appends through one orchestrator. On concurrent changes, reread and merge events by ID without replacing or reordering existing history; report unresolved conflicts.
+使用 references/wiki-log-template.md 维护 \`wiki/log.md\`。它是只追加的操作时间线，与 \`_meta/changes/\` 下的详细报告不同。使用稳定 event ID、带时区的时间戳、操作类型、范围、实际结果、相关 Wiki / Source Revision，以及页面 / 报告链接。
 
-This policy intentionally allows an unlogged read-only query. It does not promise a complete query history when logging is disabled.
+新增操作类型包括 \`init\`、\`ingest\`、\`query\`、\`capture\`、\`update\`、\`lint\` 和 \`publish\`。\`lint\` 事件记录确定性检查和内部 AI Review 阶段。根据只追加历史规则，已有历史 \`review\` 和 \`integrate\` 日志条目保持不变。
 
-## 5. Query-to-knowledge capture
+- 观察到结果后再记录完成、部分工作或失败。不得提前记录 PASS、批准或发布。修正应创建引用旧 event ID 的新事件；重试使用新的 event ID，而对同一追加操作的重试不得产生重复 ID。
+- 日志只总结活动并链接到发现；它不是工程证据，也不是替代发布登记表。不得复制完整对话或敏感输入。
+- 对已获授权写入候选 Wiki 的工作流，编排方在可写范围内追加事件。统一 Lint Skill 保持只读；它将包含两个阶段结果的单个事件返回给编排方，而不是编辑候选内容。
+- 普通 Query 保持只读，包括日志。只有用户明确请求，或现有 Wiki 本地策略授权仅写日志时，才启用 Query 日志记录。默认生成策略为 \`query_logging: disabled\`。禁用时，只有用户要求才在答案中返回简短事件；不得写入文件，也不得每次 Query 都询问权限。启用策略只授权追加日志，不授权修改页面 / 索引 / Claim、提交 commit 或发布。严格只读请求优先于日志策略。
+- 在检查 / 审核前冻结候选快照。冻结后生成的事件和报告写入快照之外的获授权执行 / 报告工作区；如果不存在这样的工作区，则返回给调用者。根据现有授权，将待处理事件作为后续审计变更同步到日志。不得修改冻结候选、静默地将日志编辑排除在摘要之外，或声称待处理事件已经持久化。发布仍必须匹配已批准候选；任何知识或索引摘要变化都需要正常重新验证。
+- 快照绑定、实时状态记录和范围严格受限的发布元数据最终化，遵循 docs/human-review.md 第 4、7 节。规范报告路径描述的是归档位置，不代表有权编辑冻结树。明确要求 candidate-only 的运行可以在后续门禁前停止，但必须如实报告未执行的阶段。
+- 可移植记录和新会话检查使用 docs/snapshot-binding.md；中断恢复和只执行一次的发布事件使用 docs/publication-recovery.md。同一发布的重试复用其 event ID，不算新的 publish 操作。
+- 追加操作由一个编排方串行执行。发生并发变更时，重新读取并按 ID 合并事件，不得替换或重排已有历史；报告未解决的冲突。
 
-Query answers first. If the user requests saving, documenting, or updating the Wiki, route that authorized scope to the query-capture mode of `wiki-update`. Existing authorization persists; do not ask for the same permission again. Otherwise keep the answer read-only and, when useful, identify a concrete page that could be improved without creating a draft file.
+本策略有意允许不记录日志的只读 Query。当日志被禁用时，不承诺存在完整 Query 历史。
 
-Capture proceeds as follows:
-1. Verify the accepted Wiki base, current source revisions, destination, and human edits. Use references/query-capture-template.md to record the question, bounded findings, source/Claim references, and intended page changes under a **new draft Change Set**.
-2. Search the index and existing pages. Extend the most relevant existing source / Profile page before creating a duplicate Q&A page. A question spanning Sources may belong in an optional higher-level architecture or workflow page when that synthesis adds value; otherwise keep it in the relevant Source / Profile pages.
-3. Distinguish reused facts from new conclusions. Existing claims retain their IDs and evidence; a newly derived conclusion gets its own Claim and original source evidence with inference/assumptions where applicable. A chat answer or Wiki summary is not primary evidence.
-4. Inspect missing evidence through bounded Ingest tasks if that read scope is authorized. Otherwise record the gap and leave the claim unknown. Never turn a plausible answer into a verified claim merely because the user wants to save it.
-5. Prepare candidate page, Claim/Evidence, Page-Source Map, cross-link, and index changes. Preserve accepted pages and human text. Record the capture event and update report.
-6. Run the same Lint (deterministic checks + AI Review) → Human Review → authorized Publication sequence as a source-driven Update. Source revisions may be unchanged; the knowledge diff still requires review. A no-op capture is reported as such, without inventing a new claim or publishing an empty change.
+## 5. Query 到知识的沉淀
 
-## 6. Administrative files and validation
+Query 首先回答问题。如果用户要求保存、记录或更新 Wiki，则将获授权范围路由到 \`wiki-update\` 的 Query-capture 模式。已有授权持续有效；不得重复询问相同权限。否则保持只读回答，并在有帮助时指出可以改进的具体页面，但不要创建 draft 文件。
 
-`AGENTS.md`, `wiki/index.md`, and `wiki/log.md` are administrative files, not substantive knowledge pages. They do not need artificial Claim/Evidence records or Page-Source Map entries. Their links, status summaries, preserved history, and instructions are still checked. Substantive claims belong in evidence-backed pages, not in these files.
+沉淀步骤：
 
-Use the same snapshot for index/page/state comparisons. Lint's deterministic phase validates the local entry point, index coverage and links, log append-only behavior against the base revision, and capture provenance where applicable. Its internal AI Review phase checks semantic accuracy of index summaries and captured conclusions. No maintenance artifact grants approval or changes the canonical state enums.
+1. 验证已接受 Wiki 基础版本、当前来源 Revision、目标位置和人工编辑。使用 references/query-capture-template.md，在**新的 draft Change Set** 下记录问题、有界发现、来源 / Claim 引用和拟议页面变更。
+2. 搜索索引和现有页面。优先扩展最相关的现有 Source / Profile 页面，而不是创建重复 Q&A 页面。跨 Source 问题如果综合有价值，可以放在可选的高层架构或工作流页面；否则保留在相关 Source / Profile 页面。
+3. 区分复用事实与新结论。已有 Claims 保留其 ID 和 Evidence；新推导的结论必须创建自己的 Claim，并使用原始来源证据，适用时包含推断 / 假设。聊天答案或 Wiki 摘要不是一手证据。
+4. 如果有界 Ingest 读取范围已获授权，则通过相应任务检查缺失证据；否则记录缺口，并将 Claim 保留为 unknown。不得仅仅因为用户想保存答案，就将合理猜测变成 verified Claim。
+5. 准备候选页面、Claim / Evidence、Page-Source Map、交叉链接和索引变更。保留已接受页面和人工文本。记录 capture 事件和 Update Report。
+6. 与来源驱动的 Update 一样，执行 Lint（确定性检查 + AI Review）→ Human Review → 获授权 Publication 的流程。来源 Revision 可以不变；知识 Diff 仍然需要审核。没有实际变化的 capture 应如实报告，不得编造新 Claim 或发布空变更。
 
-For an existing Wiki, propose missing entry/index/log files in a bounded maintenance change; preserve existing pages, IDs, human instructions, and history. Do not backfill fictitious operation events. Historical events may be imported only from actual records, with their origin and original event time distinguished from the import time. A missing maintenance artifact may permit a disclosed read-only query, but required maintenance checks must pass before publishing a new knowledge change.
+## 6. 管理文件与校验
+
+\`AGENTS.md\`、\`wiki/index.md\` 和 \`wiki/log.md\` 是管理文件，不是实质性知识页面。它们不需要虚构 Claim / Evidence 记录或 Page-Source Map 条目，但仍需检查其中的链接、状态摘要、历史保留和指令。实质性 Claims 应位于有证据支撑的页面中，而不是这些文件里。
+
+索引 / 页面 / 状态比较必须使用同一个快照。Lint 的确定性阶段验证本地入口、索引覆盖与链接、相对于基础 Revision 的日志只追加行为，以及适用时的 capture 溯源。其内部 AI Review 阶段检查索引摘要和沉淀结论的语义准确性。任何维护产物都不会授予批准，也不会改变规范状态枚举。
+
+对于已有 Wiki，在有界维护变更中提出缺失的入口 / 索引 / 日志文件；保留现有页面、ID、人工指令和历史。不得补写虚构操作事件。只有来自真实记录的历史事件才可以导入，并且必须区分事件原始来源和原始事件时间与导入时间。维护产物缺失时，可以允许明确披露限制的只读 Query；但在发布新的知识变更前，必需维护检查必须通过。

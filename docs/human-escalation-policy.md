@@ -1,99 +1,99 @@
-# Risk-Based Human Escalation and Batch Review
+# 基于风险的人工升级与批量审核
 
-## 1. Purpose
+## 1. 目的
 
-Human-in-the-loop is a decision and governance boundary, not a requirement for a person to validate every generated symbol, relation, claim, or page.
+Human-in-the-loop 是决策与治理边界，不意味着人必须验证每个生成的符号、关系、Claim 或页面。
 
-The workflow MUST use available deterministic checks to automate repeatable validation where possible, use a deliberate same-context AI Review pass for semantic challenge, and involve a human only for material engineering decisions, unresolved high-impact risks, and the final Change Set decision.
+工作流**必须**尽可能使用现有确定性检查自动完成可重复验证，使用有意执行的同上下文 AI Review 进行语义挑战，并且只在重要工程决策、尚未解决的高影响风险和最终 Change Set 决策时引入人工。
 
-This policy does not weaken source evidence, mandatory checks, snapshot binding, AI Review, human approval, or explicit publication authorization. It introduces no new canonical workflow states.
+本策略不会削弱来源证据、必需检查、快照绑定、AI Review、人工批准或显式发布授权，也不会引入新的规范工作流状态。
 
-## 2. Three assurance layers
+## 2. 三层保障
 
-| Layer | Owner | Responsibility | Human action |
+| 层级 | 负责方 | 职责 | 人工动作 |
 |---|---|---|---|
-| Deterministic validation | Extractor, Git, available scripts/tools, and Lint | Verify syntax facts, revisions, paths/locators, schemas, IDs, references, checksums, links, and other mechanically decidable constraints | None for checks that pass |
-| Semantic verification | Current Agent after generation, in a read-only same-context AI Review pass | Interpret responsibilities, module boundaries, call targets, relationships, lifecycle, configuration differences, and evidence fit; identify omissions and contradictions | Only unresolved decisions that meet an escalation trigger |
-| Engineering decision and governance | Authorized human | Resolve domain decisions that cannot be established from available evidence; approve/reject the exact Change Set; authorize publication separately | One batch-level decision per immutable Change Set, plus any explicitly listed domain decisions |
+| 确定性验证 | Extractor、Git、可用脚本 / 工具和 Lint | 验证语法事实、版本、路径 / Locator、Schema、ID、引用、校验和、链接及其他可机械判定的约束 | 对已通过的检查无需人工介入 |
+| 语义验证 | 生成后执行只读同上下文 AI Review 的当前 Agent | 解释职责、模块边界、调用目标、关系、生命周期、配置差异和证据匹配情况；识别遗漏与矛盾 | 仅处理满足升级条件的未解决决策 |
+| 工程决策与治理 | 获授权的人 | 解决现有证据无法确定的领域决策；批准 / 拒绝精确 Change Set；单独授权发布 | 每个不可变 Change Set 作出一次批量决策，并处理明确列出的领域决策 |
 
-A deterministic check that was required but could not run remains NOT RUN and blocks the relevant gate. Human approval cannot waive missing mandatory checks or turn an unverified fact into a verified one.
+必需的确定性检查如果无法执行，必须保持 NOT RUN，并阻止相关门禁。人工批准不能豁免缺失的强制检查，也不能将未验证事实变成已验证事实。
 
-The Generation Agent MUST correct fixable findings itself and rerun the required gates. A finding is not automatically a human question merely because it is classified as MAJOR or BLOCKER. Blocking findings must be corrected or the candidate rejected; a human cannot waive fabricated evidence or a mandatory check that did not run.
+生成 Agent **必须**自行修复可解决的问题，并重新运行必需门禁。问题不会仅仅因为被标记为 MAJOR 或 BLOCKER 就自动变成人工问题。阻断性问题必须修复，否则拒绝候选；人工不能豁免伪造证据或未运行的强制检查。
 
-## 3. Human escalation criteria
+## 3. 人工升级条件
 
-Escalate an item only when bounded source inspection and AI Review cannot resolve it, and a human decision is necessary to establish the intended engineering model or accept a material risk.
+只有当有界来源检查和 AI Review 都无法解决问题，并且需要人工决策来确定预期工程模型或接受重要风险时，才升级该事项。
 
-| Escalate when | Examples | Expected human decision |
+| 升级条件 | 示例 | 预期人工决策 |
 |---|---|---|
-| A material ownership or boundary decision cannot be derived from source | A module/component boundary changes responsibility, API ownership, or an external contract | Confirm the authoritative boundary, or keep the mapping unknown |
-| Configuration or environment applicability needs authoritative project knowledge | Support for a build, runtime, or deployment configuration cannot be established from inspected source/configuration and the Wiki must make a support claim | Confirm the applicable configuration or leave its scope Unknown |
-| A high-impact architecture interpretation remains ambiguous | Lifecycle ownership, API contract, startup sequence, security boundary, privilege model, concurrency, or resource ownership has conflicting evidence | Select/confirm the engineering interpretation, or defer the claim |
-| Authoritative sources conflict | Source, build/runtime configuration, tests/traces, and maintained engineering documentation materially disagree | Identify the authoritative source or leave the claim contradicted/unknown |
-| A destructive or historical decision is proposed | Module/service retirement, identity replacement, accepted-page deletion, or incompatible migration | Confirm the lifecycle/migration decision |
-| Human-authored content conflicts with generated changes | AI and human edits overlap semantically and cannot be safely three-way merged | Resolve or authorize the proposed merge |
-| Scope or acceptance criteria require owner input | The requested result depends on an unstated project scope, supported version, target environment, or unavailable project decision | Clarify the minimum required scope |
+| 无法从来源推导重要归属或边界决策 | 模块 / 组件边界会改变职责、API 所有权或外部契约 | 确认权威边界，或保持映射为 unknown |
+| 配置或环境适用性需要项目权威知识 | 从已检查来源 / 配置无法确定某构建、运行时或部署配置是否受支持，而 Wiki 必须作出支持性声明 | 确认适用配置，或将范围保留为 Unknown |
+| 高影响架构解释仍有歧义 | 生命周期归属、API 契约、启动顺序、安全边界、权限模型、并发或资源归属存在冲突证据 | 选择 / 确认工程解释，或暂缓该 Claim |
+| 权威来源相互冲突 | Source、构建 / 运行时配置、测试 / 跟踪记录和维护中的工程文档存在实质分歧 | 指明权威来源，或将 Claim 保留为 contradicted / unknown |
+| 提出破坏性或历史性决策 | 模块 / 服务退役、身份替换、删除已接受页面或不兼容迁移 | 确认生命周期 / 迁移决策 |
+| 人工编写内容与生成变更冲突 | AI 和人工编辑在语义上重叠，无法安全进行三方合并 | 解决冲突，或授权拟议合并 |
+| 范围或验收标准需要负责人输入 | 请求结果依赖未说明的项目范围、支持版本、目标环境或尚未作出的项目决策 | 澄清最小必需范围 |
 
-Do not escalate a question solely because the model is uncertain. First inspect the smallest relevant source/configuration/test scope, record the evidence and limitation, and let the AI reviewer challenge the conclusion.
+不要仅仅因为模型不确定就升级问题。应先检查最小相关来源 / 配置 / 测试范围，记录证据和限制，再由 AI Reviewer 挑战结论。
 
-## 4. Cases that do not require individual human confirmation
+## 4. 不需要逐项人工确认的情况
 
-The following MUST remain in the automated or AI-reviewed workflow unless they trigger a material decision above:
+除非触发上述重要决策条件，否则以下内容**必须**留在自动化或 AI 审核工作流中：
 
-- Parser-extracted files, namespaces, classes, declarations, definitions, and source locators whose provenance and integrity checks pass.
-- Routine Components, Functions, and Relations do not require separate human confirmation.
-- Routine Module / Component groupings whose uncertain boundary does not change ownership, interface, lifecycle, or another material architecture decision.
-- Unresolved syntactic call sites, overloads, virtual dispatch, callbacks, function pointers, macro branches, or include targets. Preserve them as unresolved/unknown with exact scope and evidence; do not guess.
-- Uninspected build, runtime, or deployment variants. Keep them Unknown and do not generalize findings to them.
-- Relevance-scoped inventory omissions that are explicitly declared and do not violate the task's acceptance criteria.
-- Non-blocking detail gaps, optional diagrams, wording, or presentation improvements.
-- Findings that the Generation Agent can correct using available evidence and tools.
+- 解析器提取的文件、命名空间、类、声明、定义和来源 Locator，只要其来源信息和完整性检查已通过。
+- 常规 Component、Function 和 Relation 不需要单独人工确认。
+- 常规 Module / Component 分组，如果边界不确定性不会改变归属、接口、生命周期或其他重要架构决策。
+- 尚未解决的语法调用点、重载、虚函数分派、回调、函数指针、宏分支或 include 目标。保留为 unresolved / unknown，并记录精确范围和证据；不得猜测。
+- 未检查的构建、运行时或部署变体。保持 Unknown，不得将发现泛化到这些变体。
+- 已明确声明且不违反任务验收标准的相关性范围内清单遗漏。
+- 非阻断细节缺口、可选图示、措辞或展示改进。
+- 生成 Agent 能够使用现有证据和工具自行修复的问题。
 
-An unknown, candidate, ambiguous, or unresolved value is not by itself a request for human input and is not automatically a gate failure. It becomes blocking only when it prevents a declared acceptance criterion, makes a material claim misleading, or leaves a required high-impact decision unresolved.
+Unknown、candidate、ambiguous 或 unresolved 值本身不构成人工输入请求，也不会自动导致门禁失败。只有当它阻止声明的验收标准、使重要 Claim 产生误导，或留下必需的高影响决策未解决时，才构成阻断。
 
-Do not promote unknown content to verified merely to reduce the number of escalations.
+不得为了减少升级数量而将 unknown 内容提升为 verified。
 
-## 5. Escalation workflow
+## 5. 升级工作流
 
-1. **Investigate first.** The Generation Agent performs bounded source/configuration/test inspection and checks existing accepted knowledge.
-2. **Record uncertainty precisely.** Preserve competing interpretations, source locators, configuration/scope, impact, and why the evidence is insufficient.
-3. **Run AI Review.** The current Agent critically challenges its generated material claims and classifies whether a human decision is genuinely required.
-4. **Remediate automatically where possible.** Fix mechanical and evidence defects, remove unsupported claims, narrow scope, or retain an explicit Unknown. Rerun the complete Lint Skill against the new snapshot when content changes.
-5. **Consolidate questions.** Present all genuine decisions together in the Human Review Summary. Each item states the decision needed, impact, evidence, and safe fallback if no decision is supplied.
-6. **Do not block unrelated work.** A localized unresolved item limits only the affected claim/task/configuration scope unless it invalidates the declared Change Set acceptance criteria.
-7. **If no decision is supplied.** Keep the item candidate/unknown and report the resulting scope limitation. Do not infer an answer or repeatedly ask for the same confirmation.
+1. **先调查。** 生成 Agent 执行有界的来源 / 配置 / 测试检查，并检查已有已接受知识。
+2. **精确记录不确定性。** 保留不同解释、来源 Locator、配置 / 范围、影响，以及证据不足的原因。
+3. **执行 AI Review。** 当前 Agent 批判性检查生成的重要内容，并判断是否确实需要人工决策。
+4. **尽可能自动修复。** 修复机械和证据缺陷，删除无依据 Claim，缩小范围，或保留明确的 Unknown。内容变化后，针对新快照重新运行完整 Lint Skill。
+5. **汇总问题。** 在 Human Review Summary 中集中呈现所有真正需要决策的问题。每项说明所需决策、影响、证据，以及未提供决策时的安全回退方案。
+6. **不要阻塞无关工作。** 局部未解决问题只限制受影响的 Claim / Task / 配置范围，除非它使声明的 Change Set 验收标准失效。
+7. **未提供决策时。** 将事项保留为 candidate / unknown，并报告由此产生的范围限制。不得推断答案，也不得反复询问相同确认。
 
-The workflow SHOULD avoid interrupting generation for non-blocking questions. Ask during execution only when the missing answer is a hard prerequisite and no safe bounded continuation exists.
+工作流**应**避免因非阻断问题打断生成。只有当缺失答案是硬性前置条件且不存在安全的有界续接方式时，才应在执行过程中提问。
 
-## 6. Batch-level human review
+## 6. 批量人工审核
 
-Human approval is performed once for the exact immutable Change Set, not separately for each page, Claim, Component, or Relation.
+人工批准针对精确且不可变的 Change Set 执行一次，不按页面、Claim、Component 或 Relation 分别批准。
 
-The Human Review Summary MUST lead with:
+Human Review Summary **必须**首先展示：
 
-1. Change purpose, scope, and exact candidate diff/binding.
-2. The unified Lint outcome and both internal phase results, including blocking findings and checks not run.
-3. A concise summary of what Deterministic Lint validated and what the AI Review phase checked.
-4. Only the decisions that genuinely require a human, grouped by topic/owner where practical.
-5. Non-blocking Unknowns, unresolved relations, excluded scope, and accepted limitations.
-6. Links/references to detailed Claim-Evidence and source records for drill-down.
+1. 变更目的、范围和精确候选 Diff / 绑定。
+2. 统一 Lint 结果和两个内部阶段的结果，包括阻断问题和未运行检查。
+3. 确定性 Lint 验证了什么，以及 AI Review 检查了什么的简明摘要。
+4. 仅列出确实需要人工处理的决策；在可行时按主题 / 负责人分组。
+5. 非阻断 Unknown、未解决关系、排除范围和已接受限制。
+6. 指向详细 Claim-Evidence 和来源记录的链接 / 引用，供进一步检查。
 
-The human reviewer MUST have access to the exact diff and supporting records. The reviewer should focus detailed evidence inspection on escalated/high-impact items and use the gate reports for routine checks; the reviewer is not expected to manually re-parse every Component or reopen every mechanically validated locator.
+人工审核者必须能够访问精确 Diff 和支撑记录。详细证据检查应聚焦于已升级 / 高影响事项，并依赖门禁报告处理常规检查；审核者不需要手动重新解析每个 Component 或重新打开每个已通过机械验证的 Locator。
 
-If a Change Set combines unrelated scopes that require different engineering authorities or independent approval decisions, split it before freezing where practical. Do not turn a single Change Set into per-page approvals.
+如果一个 Change Set 合并了需要不同工程负责人或独立批准决策的无关范围，应尽可能在冻结前拆分。不得将单个 Change Set 变成逐页面批准。
 
-One human approve, request_changes, or reject decision applies to the bound Change Set snapshot and its declared scope. Approval remains bound to the exact diff, base/candidate revision, Source Manifest, relevant source revisions, and report IDs.
+一次人工 approve、request_changes 或 reject 决策，适用于绑定的 Change Set 快照及其声明范围。批准始终绑定精确 Diff、基础 / 候选 Revision、Source Manifest、相关来源版本和报告 ID。
 
-## 7. Approval and publication remain mandatory
+## 7. 批准与发布仍然是必需门禁
 
-A Change Set may be presented for human approval only when all required deterministic checks pass and AI Review returns a valid PASS. No unresolved BLOCKER or MAJOR finding may remain.
+只有当所有必需确定性检查通过且 AI Review 返回有效 PASS 时，Change Set 才能提交人工批准。不得遗留未解决的 BLOCKER 或 MAJOR 问题。
 
-A human may accept explicitly disclosed non-blocking Unknowns and bounded limitations when they do not violate the Change Set's acceptance criteria. The decision record must identify material accepted limitations; it must not relabel them as verified.
+当非阻断 Unknown 和有界限制不违反 Change Set 验收标准时，人工可以接受明确披露的这些限制。决策记录必须指出重要的已接受限制；不得将它们重新标记为 verified。
 
-Human approval and publication authorization are separate:
+人工批准和发布授权是两个独立事项：
 
-- approve accepts the exact reviewed Change Set.
-- Explicit publication authorization permits the approved snapshot to be published.
-- No Skill or Coding Agent may self-approve, merge, or publish.
+- approve 表示人工接受精确审核过的 Change Set。
+- 显式发布授权允许发布已批准的快照。
+- 任何 Skill 或 Coding Agent 都不得自行批准、合并或发布。
 
-Follow docs/quality-gate.md, docs/human-review.md, docs/state-machine.md, and docs/publication-recovery.md for the canonical gate and state transitions.
+规范门禁和状态转换遵循 docs/quality-gate.md、docs/human-review.md、docs/state-machine.md 和 docs/publication-recovery.md。
