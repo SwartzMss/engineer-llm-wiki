@@ -45,7 +45,7 @@ A failure in one selected source scope may allow independent scopes to continue,
 
 | AI Review section in the unified Lint Report does not match candidate/source revisions | Review execution status `INVALID`; Review decision null; Change Status remains `pending_llm_review`; Run outcome `BLOCKED` | Do not reuse the result against another candidate/source snapshot | Re-open the exact candidate and pinned sources, then rerun the complete Lint Skill |
 | AI Review phase returns REVISE | Change `llm_changes_requested` | Do not proceed to human approval | Preserve the unified Lint Report; fix findings; rerun the complete Lint Skill |
-| AI Review returns REJECT | Change `rejected` | Do not relabel the same candidate PASS | Preserve rejection report; a new attempt requires a new change ID |
+| AI Review phase returns REJECT | Change `rejected` | Do not relabel the same candidate PASS | Preserve the unified Lint Report; a new attempt requires a new change ID |
 | BLOCKER or MAJOR finding exists | PASS prohibited | Do not override with numeric score or waiver | Resolve finding or reject candidate |
 | Human requests changes | Change `human_changes_requested`, then draft after acknowledgement | Do not publish or reuse prior approval | Record actionable requests; rerun affected gates and obtain a new decision |
 | Human rejects | Change `rejected` (terminal) | Do not silently reopen or erase history | Preserve decision; create a new linked change ID for a materially new attempt |
