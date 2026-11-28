@@ -1,21 +1,21 @@
-# Wiki Operation Log Template
+# Wiki 操作日志模板
 
-Create `wiki/log.md` with a short introduction explaining append-only operational history. Render prose in Simplified Chinese. Append one entry per observed operation outcome; do not populate fictional history at initialization.
+创建 `wiki/log.md`，简要说明只追加操作历史。正文使用简体中文，每个实际观察到的操作结果追加一条；初始化不填虚构历史。
 
 ```markdown
-## [<ISO-8601 timestamp with timezone>] <operation> | <short description>
+## [<ISO-8601 timestamp with timezone>] <operation> | <简短描述>
 
-- Event ID: <unique-stable-event-id>
-- Run / Change ID: <actual-ID-or-none>
-- Outcome: <observed-run-outcome-and-specific-operation-result>
-- Scope: <Source / Profile / knowledge page / bounded task scope>
-- Wiki snapshot: <actual-revision-or-uncommitted-worktree-identifier>
-- Source revisions: <relevant-Source-IDs-and-Revision-IDs-or-Manifest-reference>
-- Pages / reports: <relative-links-to-existing-artifacts-or-explicitly-not-persisted>
-- Summary: <what-completed-what-remains-unknown-and-next-action>
-- Corrects event: <prior-event-id-only-for-a-correction>
+- Event ID：<unique-stable-event-id>
+- Run / Change ID：<actual-ID-or-none>
+- 结果：<实际运行结果及具体操作结果>
+- 范围：<来源 / Profile / 知识页 / 有界任务范围>
+- Wiki 快照：<actual-revision-or-uncommitted-worktree-identifier>
+- 来源版本：<relevant-Source-IDs-and-Revision-IDs-or-Manifest-reference>
+- 页面 / 报告：<现有产物相对链接或明确未保存状态>
+- 摘要：<已完成内容、剩余未知和下一步>
+- 修正事件：<prior-event-id-only-for-a-correction>
 ```
 
-Operations: `init`, `ingest`, `query`, `capture`, `update`, `lint`, `publish`. A `lint` event records both deterministic checks and the internal AI Review phase. Use actual outcomes: invoking Lint is not proof that both phases completed or passed.
+操作类型：`init`、`ingest`、`query`、`capture`、`update`、`lint`、`publish`。`lint` 事件记录确定性检查和内部 AI Review。使用真实结果，调用 Lint 不证明两阶段已完成或通过。
 
-Do not change old entries. Deduplicate an append by Event ID; append a correction rather than editing history. For deferred events retain the actual event timestamp and record when it was later persisted. If no authorized write location is available, return the event without claiming it is saved. Query logging and frozen-snapshot handling follow docs/wiki-maintenance.md.
+不改旧条目。追加按 Event ID 去重；纠错通过新事件，不编辑历史。延后事件保留实际发生时间，并记录后续保存时间。无获授权写入位置时返回事件，不声称已保存。查询日志与冻结快照处理遵循 docs/wiki-maintenance.md。

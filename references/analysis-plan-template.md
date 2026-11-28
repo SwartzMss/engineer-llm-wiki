@@ -1,44 +1,44 @@
-# Analysis Plan Template
+# 分析计划模板
 
-Use one compact Analysis Plan per Ingest run. It is the task registry, run summary, and normal continuation record.
+每次 Ingest 使用一份精简 Analysis Plan，作为任务登记表、运行摘要及常规续作记录。
 
-## Metadata
+## 元数据
 
-- Change ID:
-- Selected Profile IDs:
-- Source IDs / immutable Revision IDs:
+- Change ID：
+- 选定 Profile ID：
+- Source ID / 不可变 Revision ID：
 
-## Task registry
+## 任务登记表
 
-Create only tasks needed for the requested knowledge objectives and their Source / Profile scope. Do not create one task per Source or Profile by default. A first-pass Ingest normally uses one task for the requested knowledge objective; a task may cover multiple Sources and Profiles. Split only for independent objectives, materially different acceptance criteria, or when scope is too large.
+只为请求的知识目标及来源 / Profile 范围创建必要任务，不默认按来源或 Profile 逐一建任务。首轮 Ingest 通常针对知识目标建立一个任务，可覆盖多个来源和 Profile。只因目标独立、验收标准实质不同或范围过大而拆分。
 
-| Order | Task ID | Profile ID(s) | Source IDs / immutable Revision IDs | Objective | Source scope / candidate units | Depends on | Acceptance criteria | Status | Output refs / next action |
-|---|---|---|---|---|---|---|---|---|
+| 顺序 | Task ID | Profile ID | Source ID / 不可变 Revision ID | 目标 | 来源范围 / 候选单元 | 依赖任务 | 验收标准 | 状态 | 输出引用 / 下一步 |
+|---|---|---|---|---|---|---|---|---|---|
 
-Task status: pending / in_progress / complete / partial / blocked.
+任务状态：pending / in_progress / complete / partial / blocked。
 
-## Run summary
+## 运行摘要
 
-- Started / completed:
-- Sources inspected / skipped:
-- Targeted discovery refreshes and reasons:
-- Pages created / updated:
-- Claims / Evidence created or updated:
+- 开始 / 完成时间：
+- 已检查 / 跳过的来源：
+- 定向发现更新及理由：
+- 创建 / 更新的页面：
+- 创建 / 更新的 Claim / Evidence：
 
-### Gaps and next actions
+### 缺口与下一步
 
-| Source / Task | Gap or blocker | Impact | Next action |
+| 来源 / 任务 | 缺口或阻断项 | 影响 | 下一步 |
 |---|---|---|---|
 
-### Proposed next action
+### 建议下一步
 
-Keep concise. Derive task counts from the registry. The Analysis Plan owns task definitions, statuses, gaps, and continuation actions. The Source Manifest owns Source identity and immutable revisions; canonical pages and Claim/Evidence records own findings; the Lint Report owns deterministic gate results.
+保持简洁，任务计数从登记表推导。Plan 负责任务定义、状态、缺口和续作；Manifest 负责来源身份和不可变版本；规范页面与 Claim/Evidence 保存发现；Lint Report 保存确定性门禁结果。
 
-## Rules
+## 规则
 
-- Do not create one task per Source, Profile, directory, file, function, or optional topic.
-- Completed findings live in canonical Wiki pages and Claim/Evidence records; link those outputs here.
-- Do not create a Detailed Task Record for routine tasks or simply because the Analysis Plan contains multiple tasks. Use references/analysis-task-template.md only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in this Plan and canonical Wiki outputs.
-- Record the Profile IDs actually applied to the run and each task. Do not record Profiles merely considered and rejected.
-- Profile IDs are descriptive run scope, not new fields in the canonical Wiki Schema.
-- The Analysis Plan is not a checklist of all possible domain entities or engineering concerns.
+- 不按来源、Profile、目录、文件、函数或可选主题逐一创建任务。
+- 已完成发现保存在规范页面和 Claim/Evidence 中，此处引用输出。
+- 普通任务或仅因 Plan 有多任务，不创建详细 Task Record。只有复杂任务级约定或部分完成 / 阻塞 / 中断发现无法充分保存在 Plan 和规范输出时，才使用 references/analysis-task-template.md。
+- 记录运行及各任务实际应用的 Profile ID，不记录考虑过但未采用的 Profile。
+- Profile ID 描述运行范围，不是规范 Wiki Schema 新字段。
+- Plan 不是所有领域实体或工程问题的检查清单。

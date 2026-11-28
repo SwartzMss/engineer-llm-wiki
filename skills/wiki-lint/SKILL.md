@@ -1,200 +1,200 @@
 ---
 name: wiki-lint
-description: Run the shared Wiki quality gate for a declared Source / Knowledge Profile scope: deterministic structure/provenance checks followed by same-context AI semantic review.
+description: 对声明的来源与 Knowledge Profile 范围执行共享 Wiki 质量门禁，先做确定性结构与溯源检查，再做同上下文 AI 语义审核。
 ---
 
 # wiki-lint
 
-## Goal
+## 目标
 
-Run the complete quality gate for a candidate Engineering Wiki through one entry point, using the exact Source / Profile / question scope declared by the Ingest or Update run.
+通过一个入口，对 Ingest 或 Update 声明的精确来源 / Profile / 问题范围执行完整候选质量门禁。
 
-Lint consists of two ordered internal phases:
-1. **Deterministic Lint** — validate structure, schema, provenance, evidence references, mappings, links, and workflow state.
-2. **AI Review** — after Deterministic Lint PASS, critically re-open the exact candidate and pinned source evidence to challenge factual correctness, evidence fit, omissions, scope, and contradictions.
+Lint 包含两个有序内部阶段：
+1. **确定性 Lint**：验证结构、Schema、溯源、证据引用、映射、链接和工作流状态。
+2. **AI Review**：确定性 PASS 后，重新打开精确候选和固定来源证据，检查事实正确性、证据匹配、遗漏、范围与矛盾。
 
-Both phases run by default in one invocation of this Skill and produce one unified Lint Report. AI Review is a same-context self-review by the current Agent, not independent verification.
+默认在同一次调用中执行两阶段，输出一份统一 Lint Report。AI Review 是当前 Agent 的同上下文自查，不是独立验证。
 
-## Normative references
+## 规范性引用
 
-Follow docs/skill-contracts.md, docs/knowledge-profiles.md, docs/ai-review-execution.md, docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-escalation-policy.md, docs/failure-handling.md, docs/language-policy.md, and docs/wiki-maintenance.md. Load only the Profile guidance files identified by the candidate Change Set and its Analysis Plan. This Skill is Profile-neutral.
+遵循 docs/skill-contracts.md、docs/knowledge-profiles.md、docs/ai-review-execution.md、docs/wiki-schema.md、docs/question-driven-extraction.md、docs/claim-evidence-model.md、docs/state-machine.md、docs/quality-gate.md、docs/human-escalation-policy.md、docs/failure-handling.md、docs/language-policy.md 和 docs/wiki-maintenance.md。只加载候选 Change Set 及其 Analysis Plan 指明的 Profile 指导。本 Skill 不限定 Profile。
 
-Use:
-- references/lint-report-template.md for the single combined report;
-- references/ai-review-checklist.md for the internal AI Review phase.
+使用：
+- references/lint-report-template.md：统一报告。
+- references/ai-review-checklist.md：内部 AI Review 检查清单。
 
-Follow docs/snapshot-binding.md to verify the exact candidate before relying on frozen-snapshot data.
+依赖冻结快照数据前，按 docs/snapshot-binding.md 验证精确候选。
 
-## Inputs
+## 输入
 
-- Candidate Wiki tree and base revision.
-- Source Manifest schema v4 (source-neutral), with valid Source IDs and immutable Revision IDs.
-- Claim-Evidence records.
-- Page-Source Map.
-- Change Set and declared Source / Profile / page scope, using the Profile IDs recorded by the Ingest / Update run.
-- Source Adapter access or source locator access when available.
-- Snapshot binding reference and expected digest when the candidate is frozen.
+- 候选 Wiki 树和基础版本。
+- Source Manifest v4，包含有效 Source ID 和不可变 Revision ID。
+- Claim-Evidence 记录。
+- Page-Source Map。
+- Change Set 和声明的来源 / Profile / 页面范围，Profile ID 来自 Ingest / Update 运行记录。
+- 可用时提供 Source Adapter 或来源定位访问。
+- 已冻结候选的快照绑定引用及预期摘要。
 
-Missing required inputs make affected deterministic checks FAIL or PARTIAL according to whether the missing input is a schema violation or an unavailable capability. A missing/corrupt/mismatched snapshot binding blocks any phase that relies on that frozen candidate.
+缺少必需输入时，根据属于 Schema 违规还是能力不可用，将受影响确定性检查标为 FAIL 或 PARTIAL。绑定缺失、损坏或不匹配会阻止依赖冻结候选的阶段。
 
-## Execution
+## 执行
 
-### 0. Establish scope and snapshot
+### 0. 确定范围和快照
 
-1. Confirm the requested candidate, Change Set, Source / Profile / page scope, and any explicit stop boundary.
-2. Resolve selected Profile IDs from the Analysis Plan for Ingest, or from the Update Report for Update. If the same run records Profile IDs in another report, they must agree. Confirm that the Change Set's affected Source / page scope is consistent with the participating tasks. Do not require a new Profile field in the Change Set schema. Load only the selected Profile documents and verify each frontmatter `profile_id` exactly matches its selected ID; an unknown Profile ID, missing guidance, identity mismatch, or inconsistent scope blocks AI Review and must be reported.
-3. Confirm every selected Profile's task scope and acceptance criteria. Do not require optional concepts from inactive Profiles.
-4. Freeze or resolve the candidate snapshot. Verify its binding and exact source revisions under docs/snapshot-binding.md before using frozen records.
-5. Keep the candidate and source inputs read-only. Do not repair source files, change source revisions, or modify Adapter metadata during this Skill.
+1. 确认请求的候选、Change Set、来源 / Profile / 页面范围和明确停止边界。
+2. Ingest 从 Analysis Plan、Update 从 Update Report 解析 Profile ID。同次运行其他报告中的 ID 必须一致。确认 Change Set 影响范围与参与任务一致，不要求新增 Profile 字段。只加载选定文档，验证 frontmatter 的 `profile_id` 完全匹配。未知 ID、缺失指导、身份不符或范围不一致均阻止 AI Review，必须报告。
+3. 确认各 Profile 任务范围和验收标准，不要求非活动 Profile 的可选概念。
+4. 冻结或解析候选快照。使用冻结记录前，按 docs/snapshot-binding.md 验证绑定和精确来源版本。
+5. 候选和来源保持只读。本 Skill 不修复来源文件、不改变来源版本或 Adapter 元数据。
 
-A candidate-only request stops before this Skill. If the user explicitly requests **deterministic-only Lint**, run Phase 1 only, mark AI Review execution NOT_RUN, and clearly state that the complete quality gate did not pass and the candidate is not ready for human approval or publication.
+仅候选请求在本 Skill 前停止。明确要求**仅确定性 Lint**时只执行 Phase 1，AI Review 标 NOT_RUN，说明完整门禁未通过，候选不能进入人工批准或发布。
 
-### Phase 1. Deterministic Lint
+### Phase 1：确定性 Lint
 
-Run the full required deterministic checks for the declared scope.
+执行声明范围的全部必需确定性检查。
 
-#### 1. Source provenance
+#### 1. 来源溯源
 
-- Source Manifest exists and conforms to schema v4.
-- Source IDs are unique; each Source has a valid Adapter identifier, an allowed access_status, and unique immutable Revision IDs.
-- Revision status is selected / historical / inaccessible / mismatch. An accessible, inspected v4 Source has at least one selected revision; inaccessible or unresolved sources disclose why no selected revision exists.
-- Every referenced Source ID and Revision ID resolves; v4 revisions referenced by Evidence remain in the Manifest as selected or historical.
-- Every Evidence record uses schema_version 2 with source_id / revision_id / locator, and Page-Source Map uses schema_version 2 with source_id / revision_id / evidence_ids.
-- Every Evidence Source / Revision pair resolves in the Manifest; Page-Source Map references resolve to Evidence IDs with the same Source / Revision pair.
-- Any missing, unsupported, or mismatched schema generation is INVALID. Do not attempt migration or infer legacy aliases.
-- Every locator has a structurally valid Adapter-defined shape. Evidence with status valid must resolve at the exact referenced revision. Unverified, stale, inaccessible, or conflicting Evidence must state its limitation and cannot count as current support for a verified Claim. Redacted Evidence must retain a safe locator and explicit redaction reason in its associated limitation / report. It may support a verified Claim only when the exact Source / Revision / Locator was actually resolved and inspected; the omitted excerpt itself is not evidence.
-- For Git Adapter sources, full commit SHAs, checkout state, and relevant submodule pins are validated.
-- Validate `git.line_range` against docs/source-model.md: repository-relative path, integer 1-based inclusive start/end lines, and bounds at the pinned revision. Reject the unsupported `range` alias rather than guessing its meaning.
-- Dirty, mismatched, uninitialized, or inaccessible source states are disclosed.
-- Adapter-specific discovery and instruction records are checked only when applicable to the selected Adapter.
-- No credentials, tokens, private keys, or sensitive payloads are copied.
+- Source Manifest 存在并符合 schema v4。
+- Source ID 唯一；每个来源有有效 Adapter 标识、合法 access_status 和唯一不可变 Revision ID。
+- Revision 状态为 selected / historical / inaccessible / mismatch。可访问且已检查的 v4 来源至少有一个 selected 版本；不可访问或未解析来源说明无 selected 版本的原因。
+- 引用的 Source ID / Revision ID 均可解析；Evidence 引用版本在 Manifest 中保留为 selected 或 historical。
+- 每条 Evidence 使用 schema_version 2 和 source_id / revision_id / locator；Map 使用 schema_version 2 和 source_id / revision_id / evidence_ids。
+- Evidence 来源 / 版本对存在于 Manifest；Map 引用对应相同来源 / 版本的 Evidence。
+- 缺失、不支持或不匹配的 Schema 代际均为 INVALID，不迁移或推断旧别名。
+- Locator 结构符合 Adapter 定义。valid Evidence 必须在精确版本解析。unverified、stale、inaccessible、conflicting Evidence 说明限制，不计为 verified Claim 的当前支持。redacted Evidence 保留安全定位和关联限制 / 报告中的脱敏理由；仅在精确来源 / 版本 / 定位实际解析并检查后才可支持 verified Claim，被省略摘录本身不是证据。
+- Git 来源验证完整 SHA、检出状态及相关 submodule 固定版本。
+- 按 docs/source-model.md 验证 `git.line_range`：仓库相对路径、整数且从 1 开始的闭区间行号、固定版本范围；拒绝不支持的 `range` 别名，不猜测其含义。
+- 披露 dirty、不匹配、未初始化或不可访问状态。
+- 仅适用时检查 Adapter 专属发现和指令记录。
+- 不复制凭据、令牌、私钥或敏感内容。
 
-#### 2. Page and metadata integrity
+#### 2. 页面与元数据完整性
 
-- Every substantive page has stable ID, title, type, content status, owning Change Set, and source revisions as required by docs/wiki-schema.md.
-- Optional entity types are validated only when present.
-- Do not require any domain-specific entity or page type.
-- No empty placeholder sections or unsupported entity references.
-- IDs are unique and all declared references resolve.
+- 实质性页面按 docs/wiki-schema.md 包含稳定 ID、标题、类型、内容状态、所属 Change Set 和来源版本。
+- 可选实体类型仅在存在时验证。
+- 不强制领域专属实体或页面类型。
+- 无空占位章节或缺乏依据的实体引用。
+- ID 唯一，全部声明引用可解析。
 
-#### 3. Claim-Evidence integrity
+#### 3. Claim-Evidence 完整性
 
-- Every material factual Claim is atomic, scoped, and has a valid status.
-- Every non-unknown material Claim has one or more Evidence references.
-- Evidence identifies Source ID, immutable Revision ID, Adapter-defined locator, evidence type, and status.
-- Evidence supports the exact wording of the Claim.
-- Inferred Claims expose reasoning and relevant assumptions.
-- Unknown Claims identify the missing evidence or unresolved question.
-- Stale or contradicted Claims are not presented as current facts.
+- 重要事实 Claim 原子化、范围明确、状态有效。
+- 非 unknown 的重要 Claim 至少引用一个 Evidence。
+- Evidence 标识 Source ID、不可变 Revision ID、Locator、证据类型与状态。
+- 证据支持 Claim 的精确措辞。
+- inferred Claim 展示推理和相关假设。
+- unknown Claim 指出缺失证据或未解决问题。
+- stale 或 contradicted Claim 不作为当前事实。
 
-#### 4. Page-Source Map and incremental update
+#### 4. Map 与增量更新
 
-- Every substantive page has one matching Page-Source Map entry.
-- Page ID/path/type/content status and Claim IDs match.
-- When publication is in scope, the bound plan includes matching page and Map status transitions for every affected page, with unique page-ID selection and exact before/after values. It must preserve all other Map fields and unrelated entries.
-- Source refs identify exact Source / Revision pairs and relevant Evidence IDs; dependency locators are checked by their Adapter.
-- Dependencies are included only when known and inspected.
-- Stale evidence propagates to affected Claims and pages.
-- Approval binding matches the candidate diff, Wiki revision, Manifest, and relevant source revisions.
+- 每个实质性页面有匹配 Map 条目。
+- 页面 ID / 路径 / 类型 / 内容状态和 Claim ID 匹配。
+- 发布在范围内时，绑定计划为各影响页面包含匹配的页面与 Map 状态转换，按唯一 page ID 选择并给出精确前后值，保留其他 Map 字段及无关条目。
+- 来源引用标明精确来源 / 版本及相关 Evidence ID；dependency locator 由 Adapter 校验。
+- 仅包含已知且实际检查的依赖。
+- 过期 Evidence 传播到受影响 Claim 和页面。
+- 批准绑定与候选 Diff、Wiki 版本、Manifest 和相关来源版本一致。
 
-#### 5. Relationships and optional entities
+#### 5. 关系与可选实体
 
-- Every relationship has resolvable endpoints, explicit type/direction, evidence, and status.
-- Relationship semantics are interpreted according to the selected Profile guidance and are not conflated across perspectives.
-- Optional Profile-specific concepts and artifacts are validated when present, but their absence is never a failure unless the declared task acceptance criteria explicitly require them.
-- Relationship meaning and direction are evaluated against the active Profile guidance and exact source Evidence; do not infer meaning from names, headings, directory structure, or visual proximity alone.
+- 每条关系端点可解析，类型 / 方向、证据和状态明确。
+- 按所选 Profile 解释语义，不混淆不同视角。
+- 存在的可选概念和产物须验证；除非任务验收明确要求，否则缺少可选项不构成失败。
+- 根据活动 Profile 和精确来源证据判断关系含义与方向，不从名称、标题、目录或视觉邻近推断。
 
-#### 6. Links, navigation, and state
+#### 6. 链接、导航和状态
 
-- Internal Markdown links resolve.
-- Index covers substantive pages once with working links, summaries, and accurate candidate/accepted/published status.
-- No broken or orphaned high-value pages.
-- Change, Review, Human Decision, and Publication states follow docs/state-machine.md.
-- Wiki-local AGENTS.md, index, log, package provenance, and snapshot-isolation rules follow docs/wiki-maintenance.md.
-- Query-capture scope and evidence are validated when applicable.
+- 内部 Markdown 链接可解析。
+- 索引对每个实质性页面覆盖一次，链接、摘要和 candidate / accepted / published 状态准确。
+- 无失效或孤立的高价值页面。
+- Change、Review、Human Decision、Publication 状态符合 docs/state-machine.md。
+- 本地 AGENTS.md、索引、日志、包溯源和快照隔离符合 docs/wiki-maintenance.md。
+- 适用时验证 Query Capture 范围和证据。
 
-#### 7. Sensitive data
+#### 7. 敏感数据
 
-- Scan candidate content and excerpts for credentials, private keys, tokens, personal data, and sensitive payloads.
-- Redacted evidence keeps the locator but not the secret value.
+- 扫描候选内容和摘录中的凭据、私钥、令牌、个人信息或敏感内容。
+- 脱敏证据保留定位，不保留秘密值。
 
-#### Phase 1 result and stop conditions
+#### Phase 1 结果与停止条件
 
-- **PASS:** all required deterministic checks ran and passed. Continue automatically to Phase 2 in this same Skill invocation.
-- **FAIL:** a deterministic check found a required structural, schema, provenance, evidence, link, or state violation. Record findings and stop; do not run AI Review against a candidate that has not passed deterministic validation. The candidate must be corrected and the complete Lint Skill rerun.
-- **PARTIAL:** a required source or validation capability was unavailable or scope was only partially inspected. Record exact limitations and stop; do not claim overall PASS.
-- **NOT RUN:** a required deterministic check was not executed. Explain why; it blocks progression.
+- **PASS**：全部必需检查已运行并通过，在本次调用自动进入 Phase 2。
+- **FAIL**：存在必需结构、Schema、溯源、证据、链接或状态违规。记录发现并停止，不对未通过确定性检查的候选做 AI Review。修正候选后重跑完整 Lint。
+- **PARTIAL**：必需来源 / 校验能力不可用，或范围只部分检查。记录精确限制并停止，不声称整体 PASS。
+- **NOT RUN**：必需检查未执行，解释原因并阻止继续。
 
-### Phase 2. AI Review
+### Phase 2：AI Review
 
-Run this phase automatically after Phase 1 PASS. Do not ask the user to invoke another Skill.
+Phase 1 PASS 后自动执行，不要求用户调用另一个 Skill。
 
-#### Review mode
+#### 审核模式
 
-- Record review_mode: same_context_self_review.
-- Record same_context_as_generation: true and independent_verification: false.
-- This is the same Agent context that generated or updated the candidate. Do not claim independent verification.
-- Switch to a critical reviewer stance. Treat all generator-authored descriptions and claims as untrusted hypotheses.
-- Remain read-only. Do not fix candidate files, approve, publish, merge, or modify Git state.
+- 记录 review_mode: same_context_self_review。
+- 记录 same_context_as_generation: true 和 independent_verification: false。
+- 使用生成 / 更新候选的同一 Agent 上下文，不声称独立验证。
+- 切换到批判性审核视角，将生成者描述和结论作为待验证假设。
+- 保持只读，不修复候选、不批准、发布、合并或修改 Git 状态。
 
-#### Review package
+#### 审核包
 
-Use the exact candidate Wiki snapshot/diff and base commit, verified snapshot binding, Source Manifest and immutable source revisions, Claim-Evidence mapping, Page-Source Map, relevant source excerpts/locators, related accepted pages, and previous findings/dispositions.
+使用精确候选快照 / Diff、基础 commit、已验证绑定、Manifest 与不可变来源版本、Claim-Evidence 映射、Map、相关原文摘录 / Locator、关联已接受页面和先前发现及处理结果。
 
-Re-open the actual candidate and source locations at the pinned revisions. Do not rely only on generation summaries, prior answers, comments, filenames, or directory names.
+重新打开候选和固定版本原始位置，不只依赖生成摘要、先前答案、注释、文件名或目录名。
 
-#### Review procedure
+#### 审核步骤
 
-Use references/ai-review-checklist.md and every selected Profile document to review completeness against the declared Source / Profile / question scope and task-specific acceptance criteria. Do not require concepts from inactive Profiles. Do not flag absent optional entities or pages unless required by the declared scope or their omission leaves a material claim unsupported.
+使用 references/ai-review-checklist.md 和各选定 Profile，按声明的来源 / Profile / 问题范围及验收标准检查完整性。不要求非活动 Profile 可选概念；仅当声明范围要求或其缺失导致重要 Claim 无依据时才指出。
 
-1. Enumerate material Claims and relationships in the changed scope.
-2. Resolve each cited Source / Revision pair and locator through its responsible Adapter.
-3. Verify that evidence supports the exact wording, scope, relationship type, and direction.
-4. Challenge broad terms such as always, never, all configurations, required, and guaranteed.
-5. Inspect the source units and context relevant to the active Profiles and acceptance criteria. Depending on the task, this may include requirements, rationale, design sections, diagrams, interfaces, implementations, configuration, tests, or deployment evidence; inspect only what the Adapter can actually reopen at the pinned revision.
-6. Check responsibilities, interfaces, dependencies, workflows, lifecycle, applicability, and execution ordering only where relevant to the declared scope and active Profile semantics.
-7. Check Claim status against Evidence status and source freshness.
-8. Check Page-Source Map coverage and whether affected dependent pages are included.
-9. Check that human edits, accepted content, approval records, and Change Set state have not been overwritten or reused for another snapshot.
-10. Compare related pages for contradictions, duplicate concepts, stale claims, and unsupported generalizations.
-11. Check index summaries and page/change visibility against the candidate snapshot. For Query Capture, verify new findings against original evidence; the generator's prior answer is not evidence.
-12. Return concise, verifiable findings with exact Claim ID, page/locator, source evidence, problem, severity, and required correction.
+1. 枚举变化范围内重要 Claim 和关系。
+2. 通过 Adapter 解析各引用来源 / 版本及 Locator。
+3. 验证证据支持精确措辞、范围、关系类型和方向。
+4. 质疑 always、never、all configurations、required、guaranteed 等绝对化措辞及对应中文表达。
+5. 检查活动 Profile 相关来源单元和上下文：按需涉及需求、理由、设计章节、图示、接口、实现、测试或部署证据，只检查 Adapter 实际可重开的内容。
+6. 仅在与任务及 Profile 语义相关时检查职责、接口、依赖、工作流、生命周期、适用性和执行顺序。
+7. 将 Claim 状态与 Evidence 状态、来源新鲜度对照。
+8. 检查 Map 覆盖及受影响依赖页面是否纳入。
+9. 检查人工编辑、已接受内容、批准记录和 Change Set 状态未被覆盖或复用于其他快照。
+10. 比较关联页面中的矛盾、重复概念、过期 Claim 和无依据泛化。
+11. 检查索引摘要与候选页面 / 变更可见性。Capture 的新发现对照原始证据，生成者先前答案不是证据。
+12. 返回简明可验证发现，包含精确 Claim ID、页面 / Locator、来源证据、问题、严重度和必需修正。
 
-#### Severity and decision
+#### 严重度与决策
 
-- **BLOCKER:** fabricated evidence, a materially false system model, unsupported security assertion, or false material behavior / design relationship.
-- **MAJOR:** material claim without adequate evidence, incorrect configuration/variant scope, major lifecycle/interface omission, broken provenance, or approval/state integrity failure.
-- **MINOR:** weak locator, small inconsistency, or missing non-critical detail.
-- **INFO:** optional improvement or follow-up investigation.
+- **BLOCKER**：伪造证据、实质错误系统模型、无依据安全断言或错误的重要行为 / 设计关系。
+- **MAJOR**：重要 Claim 证据不足、配置 / 变体范围错误、主要生命周期 / 接口遗漏、溯源断裂或批准 / 状态完整性失败。
+- **MINOR**：较弱定位、小型不一致或非关键细节缺失。
+- **INFO**：可选改进或后续调查。
 
-Decision:
-- **PASS:** no BLOCKER or MAJOR findings; material claims are supported and correctly scoped.
-- **REVISE:** fixable issues remain. Return findings to the generation/update workflow; fix them and rerun the complete Lint Skill against the new candidate.
-- **REJECT:** fundamental reliability problems exist. Preserve the report and terminate the current Change Set.
+决策：
+- **PASS**：无 BLOCKER / MAJOR，重要 Claim 有充分依据且范围正确。
+- **REVISE**：存在可修复问题。交回生成 / 更新流程，修正后以新候选重跑完整 Lint。
+- **REJECT**：存在根本可靠性问题，保留报告并终止当前 Change Set。
 
-A numeric score cannot override a BLOCKER or MAJOR finding. A required scope that could not be inspected prevents PASS and must be disclosed.
+评分不能覆盖阻断问题。必需范围无法检查时不得 PASS，必须披露。
 
-#### AI Review execution failure
+#### AI Review 执行失败
 
-If this phase is not performed, interrupted, or its output fails scope/snapshot validation:
-- execution status is NOT_RUN or INVALID;
-- AI Review decision is null;
-- Change Status remains pending_llm_review;
-- run outcome is BLOCKED;
-- the unified Lint Report must explain the failure;
-- do not proceed to human approval.
+本阶段未执行、中断或未通过范围 / 快照验证时：
+- 执行状态 NOT_RUN 或 INVALID。
+- 决策 null。
+- Change Status 保持 pending_llm_review。
+- 运行结果 BLOCKED。
+- 统一报告解释失败。
+- 不进入人工批准。
 
-### Unified output
+### 统一输出
 
-Use references/lint-report-template.md. The single Lint Report must contain:
-- deterministic check-by-check results and findings;
-- AI Review execution metadata, same-context limitation, reviewed scope, findings, triage, and PASS / REVISE / REJECT decision;
-- exact candidate/source snapshot binding and source revisions;
-- explicit NOT RUN / PARTIAL checks and their impact;
-- overall quality-gate recommendation and next safe action.
+按 references/lint-report-template.md 输出：
+- 确定性逐项结果及发现。
+- AI Review 执行元数据、同上下文限制、审核范围、发现、分诊和 PASS / REVISE / REJECT。
+- 精确候选 / 来源绑定和版本。
+- 明确 NOT RUN / PARTIAL 检查及影响。
+- 整体门禁建议和下一安全操作。
 
-The overall quality gate is PASS only when Phase 1 is PASS and Phase 2 execution is COMPLETED with AI Review decision PASS. Map deterministic-only diagnostics or incomplete scope to PARTIAL; map an unexpectedly missing or invalid required AI Review phase to BLOCKED; map unresolved deterministic failures or AI Review REVISE / REJECT to FAIL. None of these outcomes is an overall PASS.
+只有 Phase 1 PASS 且 Phase 2 COMPLETED、决策 PASS 时整体 PASS。仅确定性诊断或不完整范围映射为 PARTIAL；意外缺失 / 无效必需 AI Review 映射为 BLOCKED；未解决确定性失败或 REVISE / REJECT 映射为 FAIL。这些情况均不是整体 PASS。
 
-## Authority boundary
+## 权限边界
 
-Lint and its AI Review phase are read-only. The Skill does not approve, merge, publish, or modify the candidate. Human approval is a separate mandatory gate, and publication requires separate explicit authorization.
+Lint 及内部 AI Review 只读，不批准、合并、发布或修改候选。人工批准是独立必需门禁，发布还需要单独明确授权。

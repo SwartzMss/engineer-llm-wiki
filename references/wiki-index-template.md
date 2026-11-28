@@ -1,28 +1,28 @@
-# Wiki Index Template
+# Wiki 索引模板
 
-Render at `wiki/index.md` in Simplified Chinese by default. All links are relative to this file. This is a shape to fill, not example project knowledge. Remove placeholder rows and empty groups; an empty Wiki explicitly states that no published knowledge exists.
+默认以简体中文渲染到 `wiki/index.md`。链接相对此文件。这是待填写结构，不是项目知识示例。删除占位行和空分组；空 Wiki 明确说明没有已发布知识。
 
 ```markdown
-# <Wiki or knowledge-scope name>
+# <Wiki 或知识范围名称>
 
-<Scope of this Wiki and how to identify published versus candidate knowledge.>
+<Wiki 范围，以及如何区分已发布与候选知识。>
 
-Maintenance instructions: [AGENTS.md](../AGENTS.md)
-Operation history: [Log](log.md)
+维护指令：[AGENTS.md](../AGENTS.md)
+操作历史：[日志](log.md)
 
-## Accepted and published knowledge
+## 已接受并发布的知识
 
-### <Knowledge category>
+### <知识类别>
 
-| Page ID | Page | One-line summary | Optional scope | Content status | Owning change / publication state |
+| Page ID | 页面 | 一句话摘要 | 可选范围 | 内容状态 | 所属变更 / 发布状态 |
 |---|---|---|---|---|---|
-| <stable-page-id> | [<title>](<relative-page-path>) | <summary supported by this page> | <Source / Profile / variant scope, if relevant> | accepted | [<change-id>](<relative-change-record-path>) / published |
+| <stable-page-id> | [<标题>](<relative-page-path>) | <页面支持的摘要> | <相关 Source / Profile / 变体范围> | accepted | [<change-id>](<relative-change-record-path>) / published |
 
-## Candidate, stale, and historical knowledge
+## 候选、过期和历史知识
 
-| Knowledge category / Page ID | Page | One-line summary | Optional scope | Content status | Owning change / publication state |
+| 知识类别 / Page ID | 页面 | 一句话摘要 | 可选范围 | 内容状态 | 所属变更 / 发布状态 |
 |---|---|---|---|---|---|
-| <category> / <stable-page-id> | [<title>](<relative-page-path>) | <bounded summary> | <Source / Profile / variant scope, if relevant> | <actual-status> | [<change-id>](<relative-change-record-path>) / <actual-change-status> |
+| <类别> / <stable-page-id> | [<标题>](<relative-page-path>) | <有界摘要> | <相关 Source / Profile / 变体范围> | <actual-status> | [<change-id>](<relative-change-record-path>) / <actual-change-status> |
 ```
 
-Index every substantive page in this snapshot once. Do not list each `_meta` record, Analysis Plan run summary, or operational recovery record as a knowledge page. Retained historical pages remain labeled and linked; pending deletions must not make accepted pages vanish from accepted navigation. Derive visibility from page **and** Change Set state, not from a Claim's `verified` status. Follow docs/wiki-maintenance.md for publication transitions and missing-index fallback.
+快照中每个实质性页面索引一次，不把各 `_meta` 记录、Plan 运行摘要或操作恢复记录当知识页。保留的历史页保持标签与链接；待删除操作不能让已接受页面提前退出导航。可见性由页面**和** Change Set 状态决定，不能只看 Claim 的 `verified`。发布转换与缺失索引回退遵循 docs/wiki-maintenance.md。

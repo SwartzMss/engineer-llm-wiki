@@ -1,25 +1,25 @@
 ---
 name: wiki-ingest
-description: Build or extend a source-grounded Engineering Wiki by applying the smallest useful Knowledge Profile set to one or more pinned Sources through their available Source Adapters.
+description: 通过可用 Source Adapter，对一个或多个固定版本来源应用最小有用 Knowledge Profile 集合，构建或扩展有来源依据的工程 Wiki。
 ---
 
 # wiki-ingest
 
-## Goal
+## 目标
 
-Produce durable, evidence-backed engineering knowledge for the user's declared objective, using the selected Sources and Knowledge Profiles that the current execution environment can actually support.
+针对用户声明的目标，使用当前环境实际支持的来源和 Knowledge Profile，生成可持续维护且有证据支撑的工程知识。
 
-Ingest is Source-driven and Profile-driven, not Repository-first:
+Ingest 由 Source 和 Profile 驱动，不以仓库为唯一中心：
 
-- A **Source** is the logical origin being inspected; it may be a repository, document set, individual asset, or another Adapter-supported source.
-- A **Profile** defines the knowledge perspective to apply; it is selected from the user's knowledge objective, not from the Source type or file extension.
-- An **Ingest task** is a bounded knowledge objective. One task may use multiple Sources and Profiles. Do not create one task per Source, Profile, file, or entity by default.
+- **Source** 是被检查的逻辑来源，可以是仓库、文档集、单份资料或其他 Adapter 支持的来源。
+- **Profile** 定义知识视角，按用户知识目标选择，不按来源类型或文件扩展名选择。
+- **Ingest 任务** 是有界知识目标，一个任务可以使用多个来源和 Profile。默认不按来源、Profile、文件或实体逐一建任务。
 
-The current executable Source Adapter is Git. This Skill can apply the `code`, `spec-design`, and `architecture-synthesis` Profiles when the selected Git-backed source units can actually be read and located by the current host. It does not implement external non-Git Sources or promise that every binary / structured format is readable. Report unsupported access or extraction as PARTIAL / BLOCKED; never infer successful coverage.
+当前可执行 Adapter 是 Git。选定 Git 来源单元确实可被宿主读取并定位时，可应用 `code`、`spec-design`、`architecture-synthesis`。不支持外部非 Git 来源，也不承诺所有二进制 / 结构化格式可读。访问或抽取不受支持时报告 PARTIAL / BLOCKED，不得推断已成功覆盖。
 
-## Normative references
+## 规范性引用
 
-Follow:
+遵循：
 
 - `docs/architecture.md`
 - `docs/source-model.md`
@@ -35,122 +35,122 @@ Follow:
 - `docs/language-policy.md`
 - `docs/wiki-maintenance.md`
 
-Load only the Profile guidance selected for this task from `profiles/`. Do not load unrelated Profiles.
+只从 `profiles/` 加载本任务选定的指导，不加载无关 Profile。
 
-Use `references/claim-template.md`, `references/evidence-template.md`, and `references/analysis-plan-template.md` for normal Ingest. `references/analysis-task-template.md` is optional; do not create a Task Record by default.
+常规 Ingest 使用 `references/claim-template.md`、`references/evidence-template.md`、`references/analysis-plan-template.md`。`references/analysis-task-template.md` 可选，不默认创建 Task Record。
 
-## Required inputs
+## 必需输入
 
-- A valid Source Manifest v4 with the selected Source IDs and immutable Revision IDs.
-- The user's knowledge objective, or an explicit request for a general first-pass understanding.
-- The smallest relevant Source scope and the authorized Wiki destination / base revision.
-- Access to `docs/knowledge-profiles.md` and `profiles/` so the Skill can select and load the appropriate guidance; honor explicitly supplied Profile IDs when consistent with the objective.
-- Access to each selected Source through its responsible Adapter, including exact locator creation / reopening for source-backed Evidence.
-- Existing accepted Wiki knowledge and matching Init Discovery Snapshots when available.
-- Applicable source instructions, read through the responsible Adapter.
-- A prior Analysis Plan and relevant optional Task Records only when continuing interrupted work.
+- 有效 Source Manifest v4，包含选定 Source ID 和不可变 Revision ID。
+- 用户知识目标，或明确的一般性首轮理解请求。
+- 最小相关来源范围、获授权 Wiki 目标和基础版本。
+- 可访问 `docs/knowledge-profiles.md` 和 `profiles/` 以选择指导；用户明确提供的 Profile ID 与目标一致时应遵循。
+- 通过对应 Adapter 访问选定来源，并为来源 Evidence 创建 / 重新打开精确 Locator。
+- 可用时提供已接受 Wiki 知识及匹配的 Init Discovery Snapshot。
+- 通过对应 Adapter 读取适用来源指令。
+- 仅在续接中断工作时提供原 Analysis Plan 和相关可选 Task Record。
 
-Before writing, require a valid Manifest v4 and Page-Source Map v2, and validate every existing Evidence record as schema v2. An empty Evidence collection is valid. Missing required artifacts or malformed, unsupported, or mismatched records are INVALID; stop and report the offending artifact. Do not infer aliases, repair records, or migrate another schema generation.
+写入前要求有效 Manifest v4、Page-Source Map v2，并验证已有 Evidence 均为 schema v2。空 Evidence 集合有效。必需产物缺失、格式错误、版本不受支持或不匹配均为 INVALID；停止并指出问题产物。不推断别名、修复记录或迁移其他代际。
 
-If source identity, immutable revision, required Adapter operations, or the authorized Wiki base cannot be established, do not begin evidence-backed extraction. Route to the applicable Init workflow only when it supports that Source; otherwise report the exact missing capability.
+无法确定来源身份、不可变版本、必需 Adapter 操作或获授权 Wiki 基础版本时，不开始证据抽取。仅当 Init 支持该来源时才路由到 Init，否则报告精确缺失能力。
 
-## Procedure
+## 步骤
 
-### 0. Resolve the knowledge objective and select Profiles
+### 0. 确定知识目标并选择 Profile
 
-1. Interpret what the user wants to understand, compare, explain, or preserve. If the user asks for a general first-pass Wiki, derive the initial questions from the selected Profile guidance.
-2. Identify the knowledge perspective needed for the answer. Select the smallest Profile set using `docs/knowledge-profiles.md`.
-3. Select Profiles by the knowledge objective, never merely because a Source is a Git repository, a document, an image, or has a particular file extension.
-4. Typical routing:
-   - Software behavior, repository / module responsibilities, execution paths, and implementation facts: `code`.
-   - Requirements, intended behavior, design rationale, constraints, assumptions, and verification intent: `spec-design`.
-   - A material comparison across design intent, implementation, tests, or multiple Source boundaries: the relevant domain Profile(s) plus `architecture-synthesis`.
-5. Treat `architecture-synthesis` as an additional synthesis lens, not a standalone domain Profile. Activate it only when at least two distinct Source boundaries or knowledge perspectives must be related, and pair it with the relevant domain Profile(s).
-6. Load the selected Profile documents and verify that each document's frontmatter `profile_id` exactly matches the selected ID. Record the selected Profile IDs in the Analysis Plan and the task(s) that actually apply them.
-7. If the task is materially ambiguous between different knowledge objectives, ask one focused clarification. Otherwise choose the narrowest defensible Profile set and disclose it.
-8. Do not silently substitute a different Profile when the requested perspective is unsupported.
+1. 理解用户想了解、比较、解释或保留的内容。一般性首轮 Wiki 请求根据 Profile 指导推导初始问题。
+2. 确定答案需要的视角，使用 `docs/knowledge-profiles.md` 选择最小集合。
+3. 按知识目标选择，不得仅因来源是 Git 仓库、文档、图片或某种扩展名而选择。
+4. 常见路由：
+   - 软件行为、仓库 / 模块职责、执行路径、实现事实：`code`。
+   - 需求、预期行为、设计理由、约束、假设、验证意图：`spec-design`。
+   - 跨设计意图、实现、测试或多个来源边界的重要比较：相关领域 Profile 加 `architecture-synthesis`。
+5. `architecture-synthesis` 是附加综合视角，不是独立领域 Profile。至少需要关联两个不同来源边界或知识视角时才启用，并搭配相关领域 Profile。
+6. 加载选定文档，验证 frontmatter 的 `profile_id` 与选定 ID 完全一致。在 Analysis Plan 及实际应用它的任务中记录 ID。
+7. 不同知识目标之间存在实质歧义时，提出一个聚焦澄清问题；否则选取有依据的最小集合并披露。
+8. 请求视角不受支持时不得静默替换 Profile。
 
-### 1. Validate Sources and Adapter capability
+### 1. 验证来源与 Adapter 能力
 
-For each selected Source:
+对每个选定来源：
 
-1. Resolve its stable Source ID, Adapter identity, access state, and exact immutable Revision ID through the responsible Adapter. A mutable branch, tag, filename, title, URL, or checkout path is not an immutable revision.
-2. Confirm that the Adapter can perform the required operations from `docs/source-model.md`: bounded reads, exact locator creation / reopening, and explicit limitation reporting. Check optional search, structured extraction, or revision comparison only when the task needs them.
-3. Reuse an Init Discovery Snapshot only when Source identity, Adapter, immutable Revision ID, locator semantics, and relevant access state still match.
-4. Treat discovery results, filenames, directory names, titles, headings, symbols, and diagram labels as navigation hints, not behavioral or design evidence.
-5. Read applicable source instructions through the Adapter. For Git Sources, read applicable `AGENTS.md` instructions at their recorded paths; do not assume this convention applies to other Adapter types.
-6. If the Snapshot is missing or stale, perform only the targeted discovery needed for this task and record why. Do not rebuild an exhaustive source inventory.
-7. If a Source is dirty, mismatched, inaccessible, or cannot reopen its pinned revision, stop evidence analysis for that Source. Do not cite uncommitted changes as evidence for a pinned revision.
+1. 通过对应 Adapter 解析稳定 Source ID、Adapter 身份、访问状态和精确不可变 Revision ID。可变分支、标签、文件名、标题、URL 或检出路径都不是不可变版本。
+2. 确认满足 `docs/source-model.md` 的必需操作：有界读取、精确定位创建 / 重开、明确限制报告。仅任务需要时检查可选搜索、结构化抽取或版本比较。
+3. 只有来源身份、Adapter、不可变 Revision ID、定位语义和相关访问状态仍匹配时才复用 Init Discovery Snapshot。
+4. 发现结果、文件名、目录名、标题、符号和图示标签仅作导航提示，不是行为或设计证据。
+5. 通过 Adapter 读取适用来源指令。Git 来源按记录路径读取适用 `AGENTS.md`；不假定其他 Adapter 也使用该约定。
+6. Snapshot 缺失或过期时，仅进行任务必要的定向发现并记录理由，不重建完整来源清单。
+7. 来源 dirty、不匹配、不可访问或无法重开固定版本时，停止该来源的证据分析，不得把未提交变更引用为固定版本证据。
 
-A Git Source may contain many kinds of files, but the Git Adapter does not guarantee that every embedded, binary, rendered, or structured asset can be interpreted. Use only source units that the host can actually inspect and the Adapter can locate reproducibly. Record unsupported units and their impact; do not imply they were covered.
+Git 来源可包含多类文件，但 Adapter 不保证每种嵌入式、二进制、渲染或结构化资料可解释。只使用宿主确实可检查且 Adapter 可复现定位的单元；记录不支持单元及影响，不暗示已覆盖。
 
-### 2. Build one compact Analysis Plan
+### 2. 建立一份精简 Analysis Plan
 
-Create one Analysis Plan for the Ingest run.
+为本次 Ingest 创建一份 Analysis Plan。
 
-- Define tasks by distinct knowledge objectives, not by Source count, Profile count, directories, files, or entities.
-- A task may include one or more Source IDs / immutable Revision IDs and one or more Profile IDs when they jointly answer the same objective.
-- Keep different evidence perspectives distinct within a task. For example, specified behavior and observed implementation remain separate Claims even when compared.
-- Split tasks only for independent objectives, materially different acceptance criteria, or an unmanageable scope.
-- If a task needs multiple fields, a structured comparison, or relationship tracing, derive a task-local extraction contract. Otherwise the objective and acceptance criteria are enough.
-- Use Profile first-pass questions as prompts, not mandatory headings or exhaustive checklists.
+- 按不同知识目标划分任务，不按来源数、Profile 数、目录、文件或实体划分。
+- 多个 Source ID / Revision ID 和 Profile ID 共同回答同一目标时可在一个任务中。
+- 任务内区分证据视角，例如规定行为和实际实现即使被比较也保持独立 Claim。
+- 只因目标独立、验收标准实质不同或范围无法管理而拆分任务。
+- 需要多个字段、结构化比较或关系追踪时，推导任务级抽取约定；否则目标和验收标准即可。
+- Profile 首轮问题是提示，不是强制标题或穷举清单。
 
-Each task records its objective, applicable Profile IDs, participating Source IDs / immutable Revision IDs, relevant source scope, exclusions, dependencies, acceptance criteria, status, output references, and next action.
+每个任务记录目标、适用 Profile ID、参与 Source ID / Revision ID、相关来源范围、排除项、依赖、验收标准、状态、输出引用及下一步。
 
-### 3. Execute bounded, Profile-guided analysis
+### 3. 执行有界、Profile 指导的分析
 
-For each task:
+对每个任务：
 
-1. Build a minimal working context from applicable instructions, matching Init Snapshot entries, accepted Wiki knowledge, the task objective, selected Profile guidance, and only required source inputs.
-2. Use the Adapter's bounded search / discovery when available. Treat search results as navigation hints until the original source units are read.
-3. Read the smallest useful logical units for the selected Profile and task. These may include source sections, requirements, tables, diagrams, code declarations / implementations, configurations, tests, or other Adapter-exposed structures; do not assume every Adapter exposes all of them.
-4. Expand the read scope only when current evidence shows that additional source units are needed to meet acceptance criteria.
-5. Record exact Adapter-defined locators, Source IDs, and immutable Revision IDs while inspecting. If output is truncated, inspect the missing range; never cite truncated output as complete evidence.
-6. Preserve parser / extractor / renderer provenance and warnings when transformed views materially affect the locator or observation.
-7. Keep Profile-specific reasoning separate. Do not import Code Profile assumptions into Spec / Design analysis or vice versa.
-8. For multi-Profile or multi-Source synthesis, first establish the Claims and Evidence for each perspective independently. Then use `architecture-synthesis` to test only the relationships required by the task. Verify both sides where possible; otherwise record the gap, contradiction, or unresolved endpoint.
-9. Stop when acceptance criteria are met. Do not expand into exhaustive inventories or unrelated engineering concerns. Create a focused follow-up task for a genuinely separate objective.
-10. Persist completed findings in canonical Profile-appropriate pages and shared Claim / Evidence records. Create an optional Task Record only when partial / blocked / interrupted findings or a complex task-local extraction contract cannot be represented adequately in the Analysis Plan and canonical outputs.
+1. 从适用指令、匹配 Init Snapshot、已接受知识、任务目标、选定 Profile 和必需来源输入构建最小上下文。
+2. 可用时使用 Adapter 有界搜索 / 发现；读取原文前，搜索结果只作导航。
+3. 读取 Profile 和任务所需的最小有用逻辑单元，如章节、需求、表格、图示、代码声明 / 实现、配置、测试及其他 Adapter 暴露结构；不假定每个 Adapter 都提供全部结构。
+4. 只有当前证据表明验收需要额外来源单元时扩大范围。
+5. 检查时记录精确 Locator、Source ID 和不可变 Revision ID。输出截断时补读缺失部分，不将截断输出引用为完整证据。
+6. 转换视图实质影响定位或观察时，保留解析器 / 抽取器 / 渲染器来源信息与警告。
+7. 区分 Profile 推理，不将 Code 假设带入规范 / 设计分析，反之亦然。
+8. 多 Profile / 多来源综合先独立建立各视角 Claim 和 Evidence，再用 `architecture-synthesis` 检验任务必需关系。尽可能核验双方，否则记录缺口、矛盾或未解决端点。
+9. 达到验收标准时停止，不扩展到穷举或无关工程问题。真正独立的目标建立聚焦后续任务。
+10. 已完成发现写入适合 Profile 的规范页面与共享 Claim / Evidence。仅当部分完成 / 阻塞 / 中断发现或复杂任务级约定无法充分保存在 Plan 和规范输出时，创建可选 Task Record。
 
-Use atomic Claims for material factual statements, not every sentence or navigation hint. Inferred Claims require explicit reasoning. Unknowns require a concrete gap. Preserve normative strength, applicability, uncertainty, conflicts, and the difference between design intent, observed implementation, and test results.
+重要事实使用原子 Claim，不把每句话或导航提示都变成 Claim。推断需要明确推理，未知需要具体缺口。保留规范强度、适用范围、不确定性、冲突，以及设计意图、实现观察、测试结果的区别。
 
-### 4. Persist Profile-appropriate knowledge
+### 4. 持久化适合 Profile 的知识
 
-1. Follow the selected Profile guidance for page organization. Do not default to a repository overview unless the Code Profile is active and a repository-level overview is useful.
-2. Prefer extending a relevant existing page over creating a new page. Create additional pages only when the task, evidence, and future navigation justify durable value.
-3. Do not force all Profiles into a common set of domain entities. Keep optional Profile concepts optional and one-off attributes in ordinary prose or task-local structures.
-4. Split material factual statements into atomic Claims and map them to Evidence v2 records containing Source ID, immutable Revision ID, Adapter-defined locator, evidence type, status, and the supports / contradicts / qualifies relationship.
-5. Update Page-Source Map entries only for pages and Sources actually inspected. Preserve accepted content, human edits, and existing history.
-6. Synchronize the Wiki index and contextual links. Complete the Analysis Plan run summary, gaps / next actions, and observed operation event before freezing the candidate.
-7. Produce a candidate Change Set and return its exact diff / evidence package to the orchestrator. Ingest does not self-approve, publish, or bypass the required Lint / AI Review gate.
+1. 按选定 Profile 组织页面。只有 Code Profile 生效且仓库概览有用时才默认采用仓库概览。
+2. 优先扩展相关已有页面；任务、证据与未来导航证明持续价值时才增加页面。
+3. 不把所有 Profile 强制装入统一领域实体集合。可选概念保持可选，一次性属性保留在普通正文或任务级结构中。
+4. 将重要事实拆成原子 Claim，映射到 Evidence v2：Source ID、不可变 Revision ID、Locator、证据类型、状态及 supports / contradicts / qualifies 关系。
+5. 只更新实际检查页面和来源的 Map 条目，保留已接受内容、人工编辑和已有历史。
+6. 同步索引与上下文链接。冻结候选前完成 Plan 运行摘要、缺口 / 下一步和实际操作事件。
+7. 生成候选 Change Set，将精确 Diff / 证据包交给编排方。Ingest 不自行批准、发布或绕过必需 Lint / AI Review。
 
-## Interruption and continuation
+## 中断与续作
 
-If interrupted, mark incomplete tasks `partial` or `blocked` and record the exact next action in the Analysis Plan. Save a partial Task Record only when verified findings or continuation details cannot be preserved in canonical outputs and the Plan. Resume only after revalidating all participating Source revisions and the Wiki base / candidate revision.
+中断时把未完成任务标为 `partial` 或 `blocked`，在 Plan 记录精确下一步。只有已验证发现或续作细节无法保存在规范输出和 Plan 时才保存部分 Task Record。恢复前重新验证所有参与来源版本及 Wiki 基础 / 候选版本。
 
-## Required outputs
+## 必需输出
 
-- Selected Profile IDs and participating Source IDs / immutable Revision IDs.
-- Reused Init Snapshot references or concise, targeted discovery refreshes with reasons.
-- One Analysis Plan with bounded knowledge tasks, acceptance criteria, statuses, outputs, gaps, and next actions.
-- Profile-appropriate Wiki pages and only-when-needed cross-Source / cross-Profile synthesis.
-- Atomic Claims and exact Evidence v2 records for material facts.
-- Page-Source Map entries for pages and Sources actually inspected.
-- Updated index and contextual links.
-- Completed Analysis Plan run summary, candidate Change Set, and proposed Wiki diff.
-- Explicitly reported inaccessible Sources, unsupported structures, uninspected scope, extraction warnings, conflicts, and remaining unknowns.
+- 选定 Profile ID、参与 Source ID / 不可变 Revision ID。
+- 复用 Init Snapshot 引用，或带理由的精简定向发现更新。
+- 一份包含有界知识任务、验收标准、状态、输出、缺口和下一步的 Analysis Plan。
+- 适合 Profile 的页面及仅在需要时的跨来源 / 跨视角综合。
+- 重要事实的原子 Claim 和精确 Evidence v2。
+- 实际检查页面和来源的 Map 条目。
+- 更新后的索引和上下文链接。
+- 完成的 Plan 运行摘要、候选 Change Set 和拟议 Wiki Diff。
+- 明确披露不可访问来源、不支持结构、未检查范围、抽取警告、冲突及剩余未知项。
 
-## Failure behavior
+## 失败处理
 
-Follow `docs/failure-handling.md`. Report inaccessible Sources, revision mismatches, unsupported Adapter operations, unresolvable locators, truncated reads, unresolved conflicts, and partial scope honestly. Do not summarize only a README, title, or small subset of source units and claim the entire declared scope was understood.
+遵循 `docs/failure-handling.md`。如实报告不可访问来源、版本不匹配、不支持操作、无法解析定位、截断读取、未解决冲突和部分范围。不得只概括 README、标题或少数来源单元就声称理解全部声明范围。
 
-## Prohibited shortcuts
+## 禁止的捷径
 
-- Do not bulk-read an entire repository, document set, or Source into one context.
-- Do not repeat full discovery when a matching Init Snapshot is available.
-- Do not treat filenames, titles, headings, directory structure, symbols, build dependencies, comments, or diagram proximity alone as evidence of meaning.
-- Do not create mandatory domain inventories or one-task-per-Source / Profile / entity breakdowns.
-- Do not infer implementation from design intent, design intent from implementation, or test success from a test plan.
-- Do not invent unsupported architecture, behavior, ownership, relationships, ordering, or source coverage.
-- Do not copy secrets or sensitive payloads into Wiki pages or evidence excerpts.
-- Do not overwrite human-authored content or self-approve the candidate.
+- 不将完整仓库、文档集或来源一次性读入一个上下文。
+- 有匹配 Init Snapshot 时不重复完整发现。
+- 不仅凭文件名、标题、目录结构、符号、构建依赖、注释或图示邻近推断含义。
+- 不创建强制领域清单，不按每个来源 / Profile / 实体机械拆任务。
+- 不从设计意图推断实现，不从实现推断设计意图，不从测试计划推断测试成功。
+- 不虚构架构、行为、归属、关系、顺序或来源覆盖。
+- 不向页面或证据摘录复制秘密或敏感内容。
+- 不覆盖人工内容或自行批准候选。

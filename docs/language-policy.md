@@ -16,9 +16,9 @@
 
 ## 2. Skill 与 Prompt 语言
 
-本仓库中的规范 Skill 指令和可复用 Prompt 模板使用**英文**编写。保持简洁、明确，并能在不同 Agent 环境中复用。
+本仓库中的 Skill 指令、description、Knowledge Profile 指导，以及可复用 Prompt / 模板的说明、标题和解释性注释统一使用**简体中文**。保持简洁、明确，并能在不同 Agent 环境中复用。
 
-Skill 指令使用英文，并不意味着生成的 Wiki 内容也应使用英文。每个工作流 Skill 都必须遵循本语言规范。
+Skill 的 name、profile_id、文件路径、Schema 字段、稳定 ID、状态枚举、命令、代码与来源摘录保持规范原值，不随说明文字翻译。模板中的机器占位标识保持稳定。每个工作流 Skill 都必须遵循本语言规范。
 
 ## 3. 原样保留来源标识
 

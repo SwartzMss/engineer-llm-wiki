@@ -1,4 +1,4 @@
-# Human Review Decision Record
+# 人工审核决策记录
 
 ```yaml
 human_decision_id: <stable-decision-id>
@@ -34,15 +34,15 @@ publication:
   authorized: false
   published_commit: null
   timestamp: null
-  authorization_ref: null # separate immutable authorization matching the reviewed plan and target
+  authorization_ref: null # 匹配已审核计划和目标的独立不可变授权
 ```
 
-## Decision rules
+## 决策规则
 
-- `approve` requires review of the exact diff and all required gate reports.
-- `request_changes` requires actionable findings and returns the candidate to draft after acknowledgement.
-- `reject` is terminal for this change ID; preserve the record and create a linked new ID for a new attempt.
-- Waivers cannot override fabricated evidence, BLOCKER findings, or mandatory checks that did not run.
-- Approval is invalid if its bound candidate, relevant source snapshot, or review scope changes.
-- Publication is a separate explicit action and must record the resulting commit.
-- Verify the binding under docs/snapshot-binding.md and match the same reference/digest in the unified Lint Report. Publication authorization and progress follow docs/publication-recovery.md and references/publication-progress-template.md; they must not introduce self-digests into this decision record.
+- `approve` 要求检查精确 Diff 和全部必需门禁报告。
+- `request_changes` 要求可执行发现，确认后候选返回 draft。
+- `reject` 为该 Change ID 的终态；保留记录，新尝试创建关联的新 ID。
+- 豁免不能覆盖伪造证据、BLOCKER 或未执行的必需检查。
+- 绑定候选、相关来源快照或审核范围变化时批准失效。
+- 发布是独立明确操作，必须记录结果 commit。
+- 按 docs/snapshot-binding.md 验证绑定，与统一报告使用相同引用 / 摘要。发布授权和进度遵循 docs/publication-recovery.md 与 references/publication-progress-template.md，不在本记录加入自身摘要。

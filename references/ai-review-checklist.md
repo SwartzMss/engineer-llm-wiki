@@ -1,51 +1,51 @@
-# AI Review Checklist
+# AI Review 检查清单
 
-This checklist is an internal reference used by the AI Review phase inside skills/wiki-lint/SKILL.md. It is not a separately invoked Skill or a separate report. Use sections A-E for semantic review; deterministic checks are reported in the same Lint Report.
+本清单用于 skills/wiki-lint/SKILL.md 内部 AI Review，不是独立 Skill 或报告。A–E 用于语义审核；确定性结果记录在同一 Lint Report。
 
-## A. Provenance and Claim-Evidence
+## A. 溯源与 Claim-Evidence
 
-- [ ] Snapshot binding identity/digest and complete patch/tree reconstruction match the review package.
-- [ ] Every material claim is atomic, scoped, and has a stable Claim ID.
-- [ ] Every material claim maps to specific supporting/contradicting/qualifying evidence.
-- [ ] Source IDs and immutable Revision IDs are valid.
-- [ ] Adapter-defined locators resolve at the exact pinned Revision ID.
-- [ ] Evidence supports the exact claim, applicable scope, and relationship type.
-- [ ] No fabricated source units, symbols, revisions, or locators.
-- [ ] Sensitive source excerpts are omitted or safely redacted.
+- [ ] 快照绑定身份 / 摘要及完整补丁 / 树重建与审核包一致。
+- [ ] 每条重要结论原子化、范围明确且 Claim ID 稳定。
+- [ ] 每条重要结论映射到具体支持 / 反驳 / 限定证据。
+- [ ] Source ID 和不可变 Revision ID 有效。
+- [ ] Adapter Locator 在精确固定版本可解析。
+- [ ] 证据支持精确结论、适用范围和关系类型。
+- [ ] 未虚构来源单元、符号、版本或定位。
+- [ ] 敏感摘录已省略或安全脱敏。
 
-## B. Profile and task understanding
+## B. Profile 与任务理解
 
-- [ ] For Ingest, selected Profile IDs match the Analysis Plan; for Update, they match the Update Report. The Change Set's affected Source / page scope is consistent with those tasks, and only the selected Profile guidance is applied.
-- [ ] The system, product, source set, or scope is explained at the level required by the task and active Profiles.
-- [ ] The main responsibilities, boundaries, workflows, interfaces, or behavior relevant to the objective are supported by source Evidence.
-- [ ] Requirements, rationale, design proposals, implementation observations, and test results remain distinct kinds of Claims.
-- [ ] Profile-specific concepts are included only when the task requires them and Evidence supports them; absent optional concepts are not treated as failures.
-- [ ] The Wiki does not claim exhaustive Source, document, symbol, diagram, or relationship coverage without evidence.
+- [ ] Ingest 的 Profile ID 匹配 Plan，Update 匹配 Update Report。Change Set 来源 / 页面范围与任务一致，且仅应用选定指导。
+- [ ] 对系统、产品、来源集或范围的解释达到任务与活动 Profile 要求。
+- [ ] 目标相关主要职责、边界、流程、接口或行为有原始 Evidence 支撑。
+- [ ] 区分需求、理由、设计提案、实现观察和测试结果。
+- [ ] 可选概念仅在任务需要且有证据时纳入，缺失可选概念不算失败。
+- [ ] 不在无证据时声称完整覆盖来源、文档、符号、图示或关系。
 
-## C. Variants and optional architecture
+## C. 变体与可选架构
 
-- [ ] Claims are scoped to the inspected Source revision and relevant Profile variants.
-- [ ] Uninspected variants are not treated as equivalent to inspected variants.
-- [ ] Optional domain-specific entities and architecture concepts are created only when the task requires them and evidence supports them.
-- [ ] Cross-source relationships, when explicitly in scope, identify endpoints, direction, semantics, and source evidence.
-- [ ] Different relationship semantics (such as build dependency, runtime dependency, communication, ownership, conformance, and lifecycle order) are not conflated.
-- [ ] Diagrams and other derived / visual sources are interpreted according to their stated role and are qualified when their material elements cannot be supported.
+- [ ] Claim 限定于已检查版本和相关 Profile 变体。
+- [ ] 不把未检查变体等同于已检查变体。
+- [ ] 可选领域实体和架构概念仅按任务与证据需要创建。
+- [ ] 范围内跨来源关系明确端点、方向、语义和证据。
+- [ ] 不混淆构建依赖、运行时依赖、通信、归属、符合性和生命周期顺序。
+- [ ] 按声明用途解释图示及派生 / 可视来源；重要元素缺少支持时明确限定。
 
-## D. State and incremental update
+## D. 状态与增量更新
 
-- [ ] Claim and Evidence statuses are not confused with approval status.
-- [ ] Page-Source Map links pages to Claims, Source / Revision pairs, and known source-native dependencies.
-- [ ] Stale evidence invalidates affected claims/pages until revalidated.
-- [ ] Approval is bound to the exact candidate diff/commit and relevant Source / Revision snapshots.
-- [ ] Any material post-approval change invalidates approval.
-- [ ] AI updates preserve human edits and stop on overlapping conflicts.
+- [ ] Claim / Evidence 状态不与批准状态混淆。
+- [ ] Map 关联页面、Claim、来源 / 版本及已知原生依赖。
+- [ ] 过期证据使相关 Claim / 页面失效，直到重验。
+- [ ] 批准绑定精确候选 Diff / commit 和相关来源 / 版本快照。
+- [ ] 批准后任何实质变化使批准失效。
+- [ ] AI 更新保留人工编辑，重叠冲突时停止。
 
-## E. AI Review quality and limitations
+## E. 审核质量与限制
 
-- [ ] Lint checks and NOT RUN checks are explicitly reported.
-- [ ] Review mode is recorded as `same_context_self_review`; the report does not claim independence.
-- [ ] The current Agent re-opened and inspected source evidence directly.
-- [ ] No unsupported certainty, invented rationale, or material contradiction.
-- [ ] Findings are classified BLOCKER, MAJOR, MINOR, or INFO.
-- [ ] BLOCKER/MAJOR findings prevent PASS.
-- [ ] Reviewer limitations and uninspected scope are explicit.
+- [ ] 明确报告 Lint 检查和 NOT RUN 项。
+- [ ] 模式记录为 `same_context_self_review`，不声称独立性。
+- [ ] 当前 Agent 直接重开并检查了来源证据。
+- [ ] 无缺少依据的确定性、虚构理由或重要矛盾。
+- [ ] 发现分为 BLOCKER、MAJOR、MINOR、INFO。
+- [ ] BLOCKER / MAJOR 阻止 PASS。
+- [ ] 明确审核限制和未检查范围。

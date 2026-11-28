@@ -1,34 +1,34 @@
-# Query Capture Record
+# Query Capture 记录
 
-Use only when the user explicitly requests a Wiki writeback. Save under `wiki/_meta/changes/<change-id>/query-capture.md`. A normal read-only question creates no capture file. Render prose in Simplified Chinese and omit sensitive conversation details.
+仅用户明确要求写回 Wiki 时使用，保存到 `wiki/_meta/changes/<change-id>/query-capture.md`。普通只读问题不创建文件。正文使用简体中文，省略敏感对话细节。
 
-## Scope and authorization
-- Change ID:
-- Request to save / update (bounded summary; no full transcript):
-- Question and affected Source / Profile knowledge scope:
-- Accepted Wiki base revision:
-- Source Manifest version/digest and relevant source revisions:
-- Intended page edits or new pages, with rationale:
+## 范围与授权
+- Change ID：
+- 保存 / 更新请求（有界摘要，不含完整对话）：
+- 问题及影响的来源 / Profile 知识范围：
+- 已接受 Wiki 基础版本：
+- Manifest 版本 / 摘要和相关来源版本：
+- 拟编辑或新增页面及理由：
 
-## Findings to retain
-| Finding | Existing / new Claim ID | Fact / inference / unknown | Original Evidence refs | Limitations / missing inspection |
+## 待保留发现
+| 发现 | 已有 / 新 Claim ID | 事实 / 推断 / 未知 | 原始 Evidence 引用 | 限制 / 缺失检查 |
 |---|---|---|---|---|
 
-## Existing knowledge and duplication check
-- Index entries and pages inspected:
-- Existing page(s) to extend:
-- Reason a new page is needed, if applicable:
-- Related pages needing contextual links or updates:
-- No-op reason, if nothing new needs retaining:
+## 已有知识与重复检查
+- 已检查索引和页面：
+- 待扩展页面：
+- 适用时的新页理由：
+- 需上下文链接或更新的关联页：
+- 无需新增内容时的无操作理由：
 
-## Candidate and validation
-- Candidate page paths and metadata:
-- Claim/Evidence and Page-Source Map changes:
-- Index and cross-link changes:
-- Human edits preserved / conflicts:
-- Capture event ID and persistence location:
-- Update report path:
-- Unified Lint Report reference and actual execution state (including AI Review phase):
-- Remaining unknowns and next action:
+## 候选与验证
+- 候选页面路径和元数据：
+- Claim/Evidence 与 Map 变化：
+- 索引和交叉链接变化：
+- 人工编辑保留情况 / 冲突：
+- Capture 事件 ID 和保存位置：
+- Update Report 路径：
+- 统一 Lint Report 引用及实际执行状态（包括 AI Review）：
+- 剩余未知和下一步：
 
-A prior answer is input to a proposed change, not proof. Reuse original evidence and inspect new claims. The Update workflow owns the Change Set and ordinary review/publication gates; this record creates no additional approval state.
+先前答案是变更输入，不是证明。复用原证据并检查新 Claim。Update 负责 Change Set 及常规审核 / 发布门禁；本记录不创建额外批准状态。

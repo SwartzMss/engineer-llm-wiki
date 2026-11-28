@@ -5,6 +5,7 @@
 项目尚未发布首个版本。本节概括当前能力；正式发布后按版本记录影响使用者的变化。
 
 - 提供 `wiki-init`、`wiki-ingest`、`wiki-query`、`wiki-update` 和 `wiki-lint` 五个工作流。
+- Skill、Profile 和模板说明统一使用简体中文；机器标识、字段、状态值、命令和来源摘录保留原值。
 - 通过 Git Adapter 读取固定版本的代码和可读取的工程文档，并使用 Code、Spec / Design、Architecture Synthesis 视角组织知识。
 - 使用来源无关的 Page、Claim、Evidence、Source Manifest 和 Page-Source Map，保存精确来源定位与增量更新依赖。
 - 统一存储格式为 Manifest v4、Evidence v2 和 Page-Source Map v2；按明确规则检查来源版本、Locator 与记录一致性。

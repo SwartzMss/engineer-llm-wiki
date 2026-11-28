@@ -1,46 +1,46 @@
-# Initialization Report
+# 初始化报告
 
-## Run metadata
+## 运行元数据
 
-- Run ID:
-- Timestamp:
-- Source scope / access context:
-- Selected Sources and immutable revisions:
-- Wiki destination/base commit:
-- Outcome: PASS / PARTIAL / BLOCKED / FAIL
+- Run ID：
+- 时间戳：
+- 来源范围 / 访问上下文：
+- 选定来源及不可变版本：
+- Wiki 目标 / 基础 commit：
+- 结果：PASS / PARTIAL / BLOCKED / FAIL
 
-## Source inventory
+## 来源清单
 
-| Source ID | Name | Adapter | Reference | Selected revision(s) | Access status | Adapter-specific status |
+| Source ID | 名称 | Adapter | 引用 | 选定版本 | 访问状态 | Adapter 专属状态 |
 |---|---|---|---|---|---|---|
 
-## Source Discovery Snapshot
+## 来源发现快照
 
-Record compact, Adapter-provided navigation hints tied to exact source revisions. This is not an exhaustive index or behavioral evidence. The hint types and granularity depend on the Adapter and selected scope.
+记录 Adapter 提供的精简导航提示并绑定精确版本。这不是完整索引或行为证据；提示类型与粒度取决于 Adapter 和选定范围。
 
-| Source ID | Kind | Candidate locator | Why it may matter | Status |
+| Source ID | 类型 | 候选 Locator | 潜在用途 | 状态 |
 |---|---|---|---|---|
 
-Kinds may include entry_point, section, requirement, public_interface, maintained_documentation, table, diagram, test, configuration, and deployment_configuration when relevant.
+相关时，类型可包括 entry_point、section、requirement、public_interface、maintained_documentation、table、diagram、test、configuration、deployment_configuration。
 
-## Skipped / inaccessible scope
+## 跳过 / 不可访问范围
 
-| Source / locator | Reason | Impact | Recovery action |
+| 来源 / Locator | 原因 | 影响 | 恢复操作 |
 |---|---|---|---|
 
-## Open questions
+## 待解决问题
 
-Record only material source-access, source-identity, or scope questions. Do not require a fixed domain taxonomy or ownership assignment unless the selected scope needs it.
+只记录实质性的访问、来源身份或范围问题。除非选定范围需要，否则不要求固定领域分类或归属分配。
 
-## Generated artifacts
+## 生成产物
 
-- Source Manifest:
-- Wiki skeleton/index:
-- Destination AGENTS.md:
-- Initialization report:
-- Query logging policy:
-- Init event persistence status:
+- Source Manifest：
+- Wiki 骨架 / 索引：
+- 目标 AGENTS.md：
+- 初始化报告：
+- 查询日志策略：
+- Init 事件保存状态：
 
-## Result
+## 结果
 
-Explain PASS / PARTIAL / BLOCKED / FAIL. An inaccessible in-scope Source cannot be represented as fully inspected.
+解释 PASS / PARTIAL / BLOCKED / FAIL。范围内不可访问来源不能描述为已完整检查。

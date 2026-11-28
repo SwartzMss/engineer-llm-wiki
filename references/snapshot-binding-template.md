@@ -1,6 +1,6 @@
-# Snapshot Binding Record
+# 快照绑定记录
 
-Write immutable UTF-8/LF YAML at `bindings/<binding-id>/binding.yaml` in the external records registry. Payload paths below are relative to this file. Fill only inspected values. Hash the final bytes externally; do not add a self-digest to this record. Follow docs/snapshot-binding.md for storage, recovery, validation, and archival.
+在外部 Registry 的 `bindings/<binding-id>/binding.yaml` 写入不可变 UTF-8/LF YAML。下列载荷路径相对此文件。只填实际检查值，最终字节在外部计算摘要，不加入自身摘要。存储、恢复、验证和归档遵循 docs/snapshot-binding.md。
 
 ```yaml
 schema_version: 1
@@ -9,14 +9,14 @@ change_id: <change-id>
 created_at: <ISO-8601-with-timezone>
 wiki_repository_id: <stable-wiki-repository-id>
 base_wiki_commit: <full-commit-sha>
-candidate_wiki_commit: null # full commit when commit-backed; null when patch-backed
+candidate_wiki_commit: null # 基于 commit 时填完整 SHA，基于 patch 时为 null
 candidate_tree_oid: <exact-git-tree-oid>
 patch:
   path: candidate.patch
   sha256: <sha256-of-exact-binary-patch-bytes>
 source_manifest:
   path: wiki/_meta/source-manifest.yaml
-  version: 4 # Source Manifest schema_version; digest identifies content
+  version: 4 # Source Manifest schema_version，摘要标识内容
   sha256: <sha256-of-manifest-bytes-in-candidate>
 source_revisions:
   - source_id: <source-id>
@@ -25,23 +25,23 @@ changed_page_ids: []
 changed_claim_ids: []
 files:
   - path: <wiki-repository-relative-path>
-    before: # null for an added path
+    before: # 新增路径时为 null
       mode: "100644"
       sha256: <sha256-of-base-git-blob-bytes>
-    after: # null for a deleted path
+    after: # 删除路径时为 null
       mode: "100644"
       sha256: <sha256-of-candidate-git-blob-bytes>
-publication_plan: null # or {path: publication-plan.yaml, sha256: <exact-bytes-digest>}
+publication_plan: null # 或 {path: publication-plan.yaml, sha256: <exact-bytes-digest>}
 ```
 
-The common reference shape in Change Set, Review, Human Decision, and publication progress is:
+Change Set、Review、Human Decision 和发布进度中的共同引用形状：
 
 ```yaml
 snapshot_binding_ref:
   registry_id: <authorized-registry-id>
   binding_id: <binding-id>
   record_path: bindings/<binding-id>/binding.yaml
-snapshot_binding_sha256: <expected-record-digest> # external reports/decisions; null in frozen self-referencing content
+snapshot_binding_sha256: <expected-record-digest> # 外部报告 / 决策使用；冻结的自引用内容中为 null
 ```
 
-Use the Git blob byte hash for all supported modes; absent sides are YAML null, not an empty file hash. List exactly the patch's changed paths. No-op or excluded paths cannot conceal candidate changes. Verification reports repeat the resolved candidate/source values and record whether each integrity/recovery check actually ran; missing checks cannot become PASS.
+所有受支持模式都使用 Git blob 字节摘要；不存在的一侧为 YAML null，不是空文件摘要。精确列出补丁变化路径，无操作或排除路径不能隐藏候选变更。验证报告复述解析出的候选 / 来源值，记录各完整性 / 恢复检查是否实际执行；缺失检查不能变成 PASS。

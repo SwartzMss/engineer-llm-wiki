@@ -1,17 +1,17 @@
 ---
 name: wiki-query
-description: Answer engineering questions from accepted Engineering Wiki knowledge and bounded source inspection using the smallest applicable Knowledge Profile set.
+description: 使用最小适用 Knowledge Profile 集合，基于已接受工程 Wiki 知识及有界来源检查回答工程问题。
 ---
 
 # wiki-query
 
-## Goal
+## 目标
 
-Answer the user's engineering question from accepted, published Wiki knowledge first, then perform bounded read-only source inspection when the Wiki is insufficient or the user explicitly requests verification. Apply the smallest Knowledge Profile set required by the question. Preserve source provenance, uncertainty, conflicts, and publication state.
+优先使用已接受、已发布的 Wiki 知识回答工程问题；知识不足或用户明确要求验证时，进行有界只读来源检查。应用问题所需的最小 Profile 集合，保留来源溯源、不确定性、冲突和发布状态。
 
-## Normative references
+## 规范性引用
 
-Follow:
+遵循：
 
 - `docs/skill-contracts.md`
 - `docs/knowledge-profiles.md`
@@ -24,110 +24,105 @@ Follow:
 - `docs/wiki-maintenance.md`
 - `docs/publication-recovery.md`
 
-Load only the selected Profile guidance from `profiles/`. Do not load unrelated Profiles.
+只从 `profiles/` 加载选定指导，不加载无关 Profile。
 
-## Inputs
+## 输入
 
-- The user's question and any explicit scope / comparison constraints.
-- The accepted Wiki snapshot, `AGENTS.md`, `wiki/index.md`, Source Manifest, Page-Source Map, Claims, Evidence, and owning Change Sets / reports as relevant.
-- Optional access to the exact pinned Source revisions through their responsible Adapters when Wiki evidence is insufficient or source verification is requested.
-- Access to `docs/knowledge-profiles.md` and `profiles/` to select and load the appropriate Profile guidance.
+- 用户问题及明确范围 / 比较约束。
+- 已接受 Wiki 快照，以及相关的 `AGENTS.md`、`wiki/index.md`、Source Manifest、Page-Source Map、Claim、Evidence 和所属 Change Set / 报告。
+- Wiki 证据不足或要求来源核验时，可选提供通过对应 Adapter 对精确固定来源版本的访问。
+- 可访问 `docs/knowledge-profiles.md` 和 `profiles/`，以选择指导。
 
-The current executable Source Adapter is Git. Do not imply that external non-Git Sources or unreadable Git-tracked assets can be inspected.
+当前可执行 Adapter 是 Git。不暗示可检查外部非 Git 来源或不可读的 Git 跟踪资料。
 
-## Profile selection
+## Profile 选择
 
-1. Interpret the knowledge objective: what kind of answer would actually resolve the question?
-2. Select the smallest Profile set from `docs/knowledge-profiles.md`, based on the knowledge objective rather than Source type, file extension, page path, or repository presence.
-3. Typical routing:
-   - Observed software behavior, implementation, module responsibility, execution path, or code-level cause: `code`.
-   - Requirements, intended behavior, design rationale, constraints, assumptions, or verification intent: `spec-design`.
-   - A material comparison across design intent, implementation, tests, or Source boundaries: the relevant domain Profile(s) plus `architecture-synthesis`.
-4. Treat `architecture-synthesis` as an additional synthesis lens, not a standalone domain Profile. Use it only when the answer must relate at least two distinct Source boundaries or knowledge perspectives.
-5. Load each selected Profile and verify its frontmatter `profile_id` exactly matches the selected ID.
-6. If the question spans multiple perspectives, keep each perspective distinct until the relationship is evidenced. Do not silently substitute Code Profile reasoning for a Spec / Design question.
-7. If the requested Profile or Source capability is unavailable, answer only the supported portion and state the exact limitation. Ask one focused clarification only when the knowledge objective itself is materially ambiguous.
+1. 理解知识目标：什么类型的答案才能解决问题？
+2. 根据知识目标，通过 `docs/knowledge-profiles.md` 选择最小集合，不按来源类型、扩展名、页面路径或是否存在仓库选择。
+3. 常见路由：
+   - 软件行为观察、实现、模块职责、执行路径或代码原因：`code`。
+   - 需求、预期行为、设计理由、约束、假设或验证意图：`spec-design`。
+   - 跨设计意图、实现、测试或来源边界的重要比较：相关领域 Profile 加 `architecture-synthesis`。
+4. `architecture-synthesis` 是附加综合视角，不是独立领域 Profile；至少需要关联两个不同来源边界或知识视角时使用。
+5. 加载选定 Profile，验证 frontmatter 的 `profile_id` 完全匹配所选 ID。
+6. 问题跨多个视角时，在关系获得证据前保持区分。不静默用代码推理替代规范 / 设计问题。
+7. Profile 或来源能力不可用时，只回答受支持部分并说明精确限制。仅当知识目标存在实质歧义时，提出一个聚焦澄清问题。
 
-Profile IDs are query execution scope, not new fields on Pages, Claims, Evidence, the Source Manifest, or Page-Source Map. Where an originating Analysis Plan or Update Report records Profile IDs, use it as provenance context; do not require a new Profile field in the canonical schema. If historical Profile attribution is unavailable, do not invent it. Select the lens needed for the current question and disclose any material attribution gap.
+Profile ID 属于查询执行范围，不是 Page、Claim、Evidence、Manifest 或 Map 的新增字段。原 Analysis Plan 或 Update Report 中的 ID 可作为溯源上下文，不要求新 Schema 字段。历史归属不可得时不得虚构；选择当前问题需要的视角并披露实质归属缺口。
 
-## Preconditions and trust policy
+## 前置条件与信任策略
 
-- Require Source Manifest v4 and Page-Source Map v2, and validate every existing Evidence record as schema v2 before relying on it. An empty Evidence collection is valid. A missing required artifact or unsupported / mismatched record is INVALID; identify it and do not guess, repair, migrate, or fall back to an older schema.
-- Query Pages with `content_status: accepted` whose owning Change Set is `published` by default.
-- A partial replacement does not supersede the entire owning Change Set: unchanged pages retain their original owner and receipt. Resolve ownership at the selected Wiki snapshot, not from the newest change affecting another page in the batch.
-- Exclude draft, pending, rejected, superseded, stale, and contradicted Claims from unqualified factual answers.
-- A verified Claim is not proof that its Page or Change Set is approved / published. Check page, Change Set, and publication state separately.
-- For every published change used, verify its completed receipt, binding, and observed finalization commit under `docs/publication-recovery.md`. Accepted / published labels alone cannot bypass a missing, incomplete, or corrupt receipt.
-- If the user explicitly asks for candidate or historical knowledge, label its state, owning Change Set, and revision. Never present it as accepted knowledge.
-- Derive a task-specific extraction contract only when the question requires multiple fields, a structured comparison, or relationship tracing. Do not add a global schema field for a one-off query.
+- 要求 Manifest v4、Map v2，依赖已有 Evidence 前验证每条为 schema v2。空集合有效。必需产物缺失、版本不支持或记录不匹配均为 INVALID；指出问题，不猜测、修复、迁移或回退。
+- 默认只查询 `content_status: accepted` 且所属 Change Set 为 `published` 的页面。
+- 部分替换不使整批 Change Set 变为 superseded；未改页面保留原 owner 和回执。按选定 Wiki 快照解析归属，不按影响同批其他页面的最新变更判断。
+- draft、pending、rejected、superseded、stale 和 contradicted Claim 不得作为未加限定的事实回答。
+- verified Claim 不能证明页面或变更已批准 / 发布；分别检查页面、Change Set 和发布状态。
+- 对每个使用的已发布变更，根据 `docs/publication-recovery.md` 验证完整回执、绑定及已观察到的最终提交。accepted / published 标签不能绕过缺失、不完整或损坏回执。
+- 明确请求候选或历史知识时，标明状态、所属 Change Set 和版本，不作为已接受知识呈现。
+- 仅问题需要多个字段、结构化比较或关系追踪时推导任务级约定，不为一次性查询增加全局字段。
 
-## Procedure
+## 步骤
 
-### 1. Establish the accepted Wiki snapshot
+### 1. 确定已接受 Wiki 快照
 
-1. Read the destination Wiki's `AGENTS.md` and `wiki/index.md` at the selected accepted snapshot.
-2. Use the index for navigation. If it is missing or incomplete, perform scoped page discovery and disclose the navigation gap; do not repair files during Query.
-3. Validate the canonical Source Manifest, Page-Source Map, Evidence records, and any relevant Claim / Change Set / report records.
-4. Resolve each relevant Page's owning Change Set and publication state. Verify publication receipts before exposing the corresponding new knowledge.
-5. Do not infer approval, publication, or Profile identity from a title, filename, path, directory, or index summary alone.
+1. 在选定快照读取目标 `AGENTS.md` 和 `wiki/index.md`。
+2. 用索引导航；索引缺失或不完整时进行有界页面发现并披露缺口，不在 Query 中修复文件。
+3. 验证规范 Manifest、Map、Evidence 以及相关 Claim / Change Set / 报告。
+4. 解析相关页面的所属 Change Set 和发布状态；暴露对应新知识前验证发布回执。
+5. 不从标题、文件名、路径、目录或索引摘要推断批准、发布或 Profile 身份。
 
-### 2. Select and load Profiles
+### 2. 选择并加载 Profile
 
-1. Select the smallest Profile set for the user's question using the routing rules above.
-2. Load only those Profile documents and verify their IDs.
-3. Identify relevant accepted Wiki pages and Claims using the index, their actual content, their evidence, and their owning change records.
-4. Use originating Analysis Plans / Update Reports as useful Profile provenance when available. A page path or page type is only a navigation hint, not proof of its Profile.
-5. If accepted knowledge contains multiple perspectives, preserve their distinct Claim statements and evidence. Add `architecture-synthesis` only when the question asks for a material relationship between them.
+1. 按上述路由选择问题所需最小集合。
+2. 只加载选定文档并验证 ID。
+3. 根据索引、实际内容、证据和所属变更记录定位相关已接受页面与 Claim。
+4. 可用时使用原 Plan / Update Report 作为 Profile 溯源；路径或页面类型只是导航提示，不能证明 Profile。
+5. 知识包含多个视角时保留各自 Claim 和证据。仅问题需要重要跨视角关系时增加 `architecture-synthesis`。
 
-### 3. Retrieve and assess Wiki evidence
+### 3. 检索与评估 Wiki 证据
 
-1. Read the smallest relevant published Pages, Claims, Evidence records, and Page-Source Map entries.
-2. Check Claim status, Evidence status, Source / Revision validity, page content status, owning Change Set state, and publication receipt.
-3. Check whether Evidence still refers to the exact Source Revision and whether a newer selected revision makes the knowledge potentially stale.
-4. Distinguish:
-   - supported facts;
-   - inferred conclusions with explicit reasoning;
-   - unknowns and missing evidence;
-   - stale or inaccessible evidence;
-   - contradictions between Claims or Sources.
-5. Do not treat an index summary, Wiki prose, or prior chat answer as original source evidence.
+1. 读取最小相关已发布页面、Claim、Evidence 和 Map 条目。
+2. 检查 Claim / Evidence 状态、来源与版本有效性、页面状态、所属 Change Set 及回执。
+3. 检查 Evidence 是否仍指向精确来源版本，以及更新的 selected 版本是否使知识可能过期。
+4. 区分有依据事实、带明确推理的推断、未知与缺失证据、过期或不可访问证据，以及 Claim / 来源间的矛盾。
+5. 不将索引摘要、Wiki 正文或先前聊天答案当作原始来源证据。
 
-### 4. Decide whether source inspection is needed
+### 4. 判断是否需要来源检查
 
-1. Answer from accepted Wiki evidence when it fully supports the requested scope and the user did not request fresh source verification.
-2. If evidence is insufficient, stale, ambiguous, or explicitly requested for verification, resolve the exact immutable Revision ID for the relevant Source through its responsible Adapter.
-3. Confirm that the Adapter can reopen the required locators at that exact revision. A mutable branch, tag, path, filename, title, or URL alone is not an immutable revision.
-4. Read only the smallest source units needed, guided by the selected Profile and question. Use bounded search / discovery when available, then read original source units; search results are navigation hints, not evidence.
-5. Preserve Adapter-defined locators, Source IDs, immutable Revision IDs, and extraction provenance. If a locator cannot be reopened or the source is inaccessible, report the limitation rather than substituting a nearby unit or current revision.
-6. The current Git Adapter is the only executable Adapter. If a question depends on an external non-Git Source or an unsupported / unreadable asset, identify the missing capability and answer only the supported portion.
+1. 已接受证据充分支持范围且用户未要求重新核验时，直接据此回答。
+2. 证据不足、过期、有歧义或用户要求验证时，通过 Adapter 解析相关来源的精确不可变 Revision ID。
+3. 确认 Adapter 能在该精确版本重开所需 Locator；可变分支、标签、路径、文件名、标题或 URL 都不是不可变版本。
+4. 按 Profile 和问题只读最小必要来源单元。可做有界搜索 / 发现，再读原文；搜索结果只是导航。
+5. 保留 Locator、Source ID、Revision ID 和抽取溯源。无法重开或访问时报告限制，不替换成相邻单元或当前版本。
+6. Git Adapter 是唯一可执行 Adapter；依赖外部非 Git 来源或不可读资料时，指出缺失能力，只回答受支持部分。
 
-### 5. Synthesize only when required
+### 5. 仅在需要时综合
 
-1. Establish evidence for each domain perspective independently before connecting them.
-2. Keep requirements, design rationale, observed implementation, and test results as separate Claims.
-3. State the exact relationship being assessed, its direction, applicability, and evidence on each side.
-4. Use `architecture-synthesis` only for material cross-Source / cross-Profile reasoning. Do not infer conformance from similar names, diagrams, or structural resemblance.
-5. If sources conflict, disclose the conflict and do not choose an authority without an explicit human decision or documented precedence.
+1. 先独立建立各领域视角证据，再关联。
+2. 需求、设计理由、实现观察和测试结果保持独立 Claim。
+3. 陈述要评估的精确关系、方向、适用范围及双方证据。
+4. `architecture-synthesis` 只用于重要跨来源 / 跨 Profile 推理，不从相似名称、图示或结构推断符合性。
+5. 来源冲突时披露，不在缺少明确人工决策或已记录优先级时选择权威。
 
-### 6. Answer and preserve read-only behavior
+### 6. 回答并保持只读
 
-1. Give a direct answer at the level requested; do not expand into unrelated concerns.
-2. Cite the relevant Wiki Page / Claim and, for material factual statements, the original Source ID, immutable Revision ID, and Adapter-defined locator.
-3. For Git, include repository, full commit SHA, and path / line / symbol / configuration locator where available.
-4. State whether the answer relies on accepted Wiki Evidence, whether the original Source was reopened during this Query, and any remaining unknown or uninspected scope.
-5. Keep Query read-only, including Wiki files and the operation log. Read-only source inspection does not authorize Wiki writes.
-6. Append a redacted query event only when explicitly requested or an existing Wiki-local `query_logging` policy authorizes log-only writes. A strict read-only request overrides that policy. An enabled policy never authorizes Page / Claim / Evidence changes, commits, or publication.
-7. If the user explicitly requests saving / documenting / updating the finding, route only that authorized writeback to `skills/wiki-update/SKILL.md` in Query Capture mode. A normal question is not permission to write. Capture is a separate candidate change with the ordinary quality gates; it does not make this answer accepted knowledge.
+1. 按请求层次直接回答，不扩展到无关问题。
+2. 引用相关页面 / Claim；重要事实还需原始 Source ID、不可变 Revision ID 和 Locator。
+3. Git 来源在可用时包含仓库、完整 SHA、路径 / 行号 / 符号 / 配置定位。
+4. 说明答案是否依赖已接受 Evidence、本次是否重开来源，以及剩余未知和未检查范围。
+5. Query 保持只读，包括 Wiki 文件和操作日志。只读来源检查不授权 Wiki 写入。
+6. 仅明确请求或 Wiki 本地 `query_logging` 策略授权时追加脱敏查询事件。严格只读请求优先。日志策略不授权 Page / Claim / Evidence 修改、提交或发布。
+7. 用户明确要求保存 / 记录 / 更新发现时，只把获授权写回路由到 `skills/wiki-update/SKILL.md` 的 Query Capture。普通问题不授权写入；capture 是经过常规门禁的独立候选，不使本答案直接成为已接受知识。
 
-## Output format
+## 输出格式
 
-- Direct answer.
-- Selected Profile IDs and why they apply.
-- Relevant accepted Wiki Pages / Claims and their actual publication state.
-- Relevant Source IDs / immutable Revision IDs / Adapter-defined locators.
-- Whether source units were reopened during this Query.
-- Verified facts, inferences, unknowns, stale evidence, conflicts, and uninspected scope.
-- Query event reference only if actually persisted, or an explicit not-persisted status when a requested event could not be saved.
-- If Query Capture was explicitly requested: candidate Change ID, affected pages, and actual gate status, clearly separated from the direct answer.
+- 直接答案。
+- 选定 Profile ID 及理由。
+- 相关已接受页面 / Claim 及实际发布状态。
+- Source ID / 不可变 Revision ID / Locator。
+- 本次是否重开来源单元。
+- 已验证事实、推断、未知、过期证据、冲突和未检查范围。
+- 仅实际持久化时提供查询事件引用；被要求但未保存时明确未保存状态。
+- 明确请求 Query Capture 时给出候选 Change ID、影响页面和实际门禁状态，与直接答案区分。
 
-Do not cite a Wiki summary as if it were the original Source. Preserve the underlying source provenance.
+不得把 Wiki 摘要引用为原始来源，保留底层溯源。
