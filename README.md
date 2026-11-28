@@ -65,7 +65,51 @@ wiki/
 
 ## 使用方式
 
-让具备文件读写、Git 和隔离 Subagent 能力的 Coding Agent 读取根目录 `SKILL.md`，提供源码仓库工作区和独立 Wiki 工作区，并说明希望理解的范围。可以从整个仓库开始，也可以指定模块或具体问题。
+### 1. 准备工作区
+
+准备以下内容：
+
+- **源码仓库**：需要分析的 Git 仓库。开始前确认工作区干净，并记录希望分析的 commit。
+- **Wiki 工作区**：用于保存生成知识的独立目录或仓库。不要把 Wiki 输出直接写回源码仓库，除非你明确选择这种布局。
+- **Coding Agent**：能够读取根目录 `SKILL.md`，并具备所需目录的读写和 Git 操作能力。
+
+完整自动质量流程还要求 Coding Agent 宿主支持 **原生 Subagent / 独立 Agent 委托**，能够启动一个全新上下文、读取指定源码和候选 Wiki，并将审核报告返回给主 Agent。具体能力要求见 `docs/independent-review-execution.md`。
+
+### 2. 开始使用
+
+让 Coding Agent 先读取项目根目录的 `SKILL.md`。它是统一入口，会根据任务选择对应 Skill；通常不需要用户手动拼接所有 Prompt。
+
+常见任务可以直接用自然语言提出：
+
+| 任务 | 示例 |
+|---|---|
+| 初始化 | “对源码目录 `<source-path>` 初始化 Code Wiki，Wiki 保存到 `<wiki-path>`。先完成 Init，不要开始 Ingest。” |
+| 首次理解 | “基于已初始化的 Source Manifest，对指定仓库执行 Ingest。先解释仓库目的、主要模块、关键入口和核心执行路径。” |
+| 指定问题 | “重点理解这个模块的职责、它与其他模块的边界，以及主流程如何运行；只在必要时深入源码细节。” |
+| 查询 | “基于已发布 Wiki 回答这个问题；如果 Wiki 证据不足，再检查固定 commit 的源码。保持只读。” |
+| 增量更新 | “根据源码从旧 commit 到新 commit 的变化，分析受影响的 Wiki 页面并提出更新。” |
+| 质量检查 | “对当前候选 Wiki 执行 Lint 和独立 Review，报告问题；不要自行批准或发布。” |
+
+路径、仓库 ID、commit 和分析范围应以实际工作区为准，不要使用示例占位符作为真实输入。
+
+### 3. 质量审核与发布
+
+默认候选变更按以下顺序处理：
+
+1. **Lint**：检查结构、Schema、引用、源码版本和证据映射。
+2. **Independent Review**：Lint PASS 后，由主 Agent 自动委托独立 Reviewer。
+3. **Human Approval**：人工检查候选差异和审核报告，决定是否批准。
+4. **Explicit Publication**：只有获得明确授权后，才发布 Wiki 变更。
+
+Review 不是主 Agent 在原对话里重新检查自己的答案。Reviewer 必须使用新的隔离上下文，独立检查候选 Wiki、Claim/Evidence 和固定版本源码，并返回 `PASS`、`REVISE` 或 `REJECT`：
+
+- `PASS`：没有 BLOCKER / MAJOR 问题，可以进入人工审批。
+- `REVISE`：主 Agent 修复问题，重新执行 Lint，并对新的候选版本启动一次全新的 Review。
+- `REJECT`：当前 Change Set 终止，保留审核记录。
+
+**宿主能力限制：** Skill / Prompt 本身不能创建新的模型上下文。如果 IDE 或 Coding Agent 不支持原生 Subagent 委托，或无法证明 Reviewer 使用了独立上下文，Review 状态必须记为 `NOT_RUN`，整体结果为 `BLOCKED`。不得把同一上下文的自我检查冒充独立 Review，也不得在 Review 未通过时进入人工审批或发布。详见 `docs/independent-review-execution.md`。
+
+人工审批和发布授权始终由用户掌握；AI Review 的 PASS 不等于人工批准。
 
 当前项目以 Skills / Prompts 作为工作流入口，不提供独立 CLI 或后台服务。Skill 指令和可复用 Prompt 使用英文维护；生成的 Wiki 和面向用户的报告默认使用简体中文。
 
