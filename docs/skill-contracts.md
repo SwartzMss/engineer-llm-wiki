@@ -1,3 +1,5 @@
+> **Scope:** These are the execution contracts for the currently implemented Code Profile Skills. They remain repository-oriented until the source-neutral storage and Adapter migration is implemented. The target boundary is defined in [Architecture](architecture.md), [Source Model](source-model.md), and [Knowledge Profiles](knowledge-profiles.md).
+
 # Skill Contracts
 
 The shared rules live in docs/wiki-schema.md, docs/question-driven-extraction.md, docs/claim-evidence-model.md, docs/state-machine.md, docs/quality-gate.md, docs/human-review.md, docs/human-escalation-policy.md, and docs/failure-handling.md.
