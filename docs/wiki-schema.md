@@ -140,7 +140,7 @@ When a source repository changes:
 5. Traverse Page-Source Map dependencies to find affected pages.
 6. Reinspect the changed source and necessary surrounding context.
 7. Update only affected pages and preserve unrelated human edits.
-8. Rerun applicable Lint and independent Review.
+8. Rerun applicable Lint and AI Review.
 9. Require a new human decision for the new candidate snapshot.
 
 If changed paths cannot be mapped reliably, mark impact scope unknown and broaden review conservatively.
