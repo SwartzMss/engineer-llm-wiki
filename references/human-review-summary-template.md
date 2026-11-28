@@ -11,12 +11,12 @@
 - Candidate Change Set status:
 - Review package timestamp:
 - Lint result / report ID:
-- Independent Review result / report ID:
+- AI Review result / report ID:
 - Overall gate status: READY FOR HUMAN DECISION / NOT READY
 - Blocking findings remaining:
 - Human decisions required: <count; 0 when none>
 
-Do not preselect a human decision. READY FOR HUMAN DECISION requires all mandatory checks to have run and passed, a valid independent Review PASS, and no unresolved BLOCKER/MAJOR findings.
+Do not preselect a human decision. READY FOR HUMAN DECISION requires all mandatory checks to have run and passed, a valid AI Review PASS, and no unresolved BLOCKER/MAJOR findings.
 
 ## 2. What was checked automatically
 | Area | Result | Scope / count | Report or evidence |
@@ -28,7 +28,7 @@ Do not preselect a human decision. READY FOR HUMAN DECISION requires all mandato
 
 List checks that were NOT RUN and why. A required NOT RUN check means NOT READY; it cannot be waived by the human reviewer.
 
-## 3. Independent semantic review
+## 3. AI Review summary
 - Pages / Claims / relationships reviewed:
 - Repositories and relevant configuration variants covered:
 - Review decision:
@@ -37,7 +37,7 @@ List checks that were NOT RUN and why. A required NOT RUN check means NOT READY;
 - Remaining MINOR / INFO findings:
 - Reviewer limitations:
 
-The independent reviewer must classify fixable findings separately from genuine human decisions. Do not reproduce every passing Claim or code symbol in this summary.
+The same-context AI Review pass must classify fixable findings separately from genuine human decisions. Do not reproduce every passing Claim or code symbol in this summary.
 
 ## 4. Change scope
 | Page ID | Path | Change summary | Affected Claims | Dependent pages | Risk / impact |
@@ -64,7 +64,7 @@ Keep unresolved items explicitly Unknown; do not imply they were verified.
 - Page-Source Map entries:
 - Snapshot binding reconstruction and integrity result:
 - Detailed Lint report:
-- Detailed independent Review report:
+- Detailed AI Review report:
 - Prior requests, findings, waivers, and dispositions:
 
 The complete diff and source/evidence records must be available to the reviewer. The human reviewer is not expected to manually re-parse every code symbol or re-open every mechanically validated locator.
