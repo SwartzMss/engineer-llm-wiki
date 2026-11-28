@@ -28,7 +28,7 @@ Use only when the user explicitly requests a Wiki writeback. Save under `wiki/_m
 - Human edits preserved / conflicts:
 - Capture event ID and persistence location:
 - Update report path:
-- Lint / AI Review report references and actual execution state:
+- Unified Lint Report reference and actual execution state (including AI Review phase):
 - Remaining unknowns and next action:
 
 A prior answer is input to a proposed change, not proof. Reuse original evidence and inspect new claims. The Update workflow owns the Change Set and ordinary review/publication gates; this record creates no additional approval state.
