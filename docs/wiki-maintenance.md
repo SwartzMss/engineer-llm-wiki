@@ -38,7 +38,7 @@ Init 使用 references/wiki-agents-template.md，在**目标 Wiki 仓库根目�
 
 使用 references/wiki-log-template.md 维护 \`wiki/log.md\`。它是只追加的操作时间线，与 \`_meta/changes/\` 下的详细报告不同。使用稳定 event ID、带时区的时间戳、操作类型、范围、实际结果、相关 Wiki / Source Revision，以及页面 / 报告链接。
 
-新增操作类型包括 \`init\`、\`ingest\`、\`query\`、\`capture\`、\`update\`、\`lint\` 和 \`publish\`。\`lint\` 事件记录确定性检查和内部 AI Review 阶段。根据只追加历史规则，已有历史 \`review\` 和 \`integrate\` 日志条目保持不变。
+操作类型包括 \`init\`、\`ingest\`、\`query\`、\`capture\`、\`update\`、\`lint\` 和 \`publish\`。\`lint\` 事件记录确定性检查和内部 AI Review 阶段。
 
 - 观察到结果后再记录完成、部分工作或失败。不得提前记录 PASS、批准或发布。修正应创建引用旧 event ID 的新事件；重试使用新的 event ID，而对同一追加操作的重试不得产生重复 ID。
 - 日志只总结活动并链接到发现；它不是工程证据，也不是替代发布登记表。不得复制完整对话或敏感输入。

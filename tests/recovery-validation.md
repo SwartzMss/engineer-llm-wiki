@@ -26,28 +26,11 @@ python3 tests/recovery_fixture.py --check /path/printed/by/setup
 
 The checker verifies one finalization commit and one event artifact for Case A, page/change/index/receipt consistency, unchanged protected bytes/modes, preserved deletion, immutable Case A bundle hashes, and unchanged source revision. For Case B it automatically verifies the expected binding digest still conflicts with the altered patch, the registry is unchanged, the target remains at its base commit, and no publication event or completion checkpoint was written. The checker still does not prove the Agent's reasoning; inspect its reported observations and retry sequence.
 
-## Observed run (2026-11-24)
-
-An Agent in a fresh session followed the handoff and recovery contracts without reading the artifact checker. The fresh session tests portable handoff/recovery only; it is not an isolated Review requirement. The checker was then run separately and passed.
-
-| Check | Observed result |
-|---|---|
-| Case A reconstruction | Resolved relative registry paths; reconstructed and verified the exact candidate tree, changed blobs/modes, manifest, and pinned source. |
-| Case B altered patch | Digest mismatch blocked continuation; no replacement payload, approval reuse, or publication. Original case B records were preserved. |
-| Interrupted publication | Reused the existing content commit; one metadata finalization commit changed the target's history count from 2 to 3 and event count from 0 to 1. |
-| Same-publication retry | History count remained 3; event count remained 1; completed receipt bytes were unchanged. |
-| Intermediate visibility | Withheld new knowledge after incorporation, after finalization but before receipt completion, and after event creation but before completion. |
-| Preservation | Page body/human note, binary content, executable mode, deletion, source history, and frozen bundles were preserved; final page/change/index/receipt agreed. |
-
-Note: this recorded run predates the separate Case B target and the additional no-side-effect assertions added to the fixture in this change. It is historical evidence for the earlier fixture, not a claim that the updated fixture has already been rerun. Re-run the current instructions to validate the added assertions.
-
-A separate read-only contract review found consistent candidate-only, deterministic-only Lint, and full-workflow behavior across direct Ingest/Integrate/Update invocation. This was a textual consistency check, not execution of those three generation workflows. The exercise also prompted explicit wording for manifest schema version and attempt-report registration timing.
-
 ## Scope
 
 ### Additional manual publication regression cases
 
-These cases require full Page-Source Map fixtures beyond the existing recovery generator; they have not been executed by the historical run above.
+These cases require full Page-Source Map fixtures beyond the existing recovery generator. They are acceptance specifications, not execution results. Record results against the exact fixture revision when running validation.
 
 - Publish a candidate page with a matching v2 Map entry. The bound plan must transition both statuses from candidate to accepted in one finalization commit; assert all other Map fields and unrelated entries are unchanged.
 - Omit the Map transition from the plan, supply duplicate/missing page-ID matches, or alter its before-value: block finalization/receipt completion rather than adding an unreviewed transition.

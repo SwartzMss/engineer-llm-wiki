@@ -132,7 +132,7 @@ Wiki 目录：<wiki-path>
 - [质量门禁](docs/quality-gate.md)
 - [工作流状态模型](docs/state-machine.md)
 - [Wiki 维护规范](docs/wiki-maintenance.md)
-- [架构决策记录（ADR）](docs/decisions.md)
+- [当前设计原则](docs/decisions.md)
 
 ### Profile 指导
 
