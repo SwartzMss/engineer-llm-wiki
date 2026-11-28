@@ -4,7 +4,7 @@
 
 项目的目标不是把所有来源压进同一种领域模型，而是统一知识生产流程和证据治理方式，同时允许不同来源类型、不同工程知识领域保留各自需要的结构。
 
-> **当前实现状态：** Wiki 工作区统一采用 Source Manifest v4、Evidence v2 和 Page-Source Map v2；不提供旧版 Schema 兼容或自动迁移。当前 Source Adapter 仅实现 Git。通用 `wiki-ingest` / `wiki-lint` 已支持 Code、Spec / Design、Architecture Synthesis 三种 Profile，但仅限宿主能够读取且 Git Adapter 能精确定位的 Git-backed 来源单元；外部非 Git 来源仍未接入。Query / Update 暂时仍是 Code-specific。
+> **当前实现状态：** Wiki 工作区统一采用 Source Manifest v4、Evidence v2 和 Page-Source Map v2；不提供旧版 Schema 兼容或自动迁移。当前 Source Adapter 仅实现 Git。通用 `wiki-ingest` / `wiki-query` / `wiki-update` / `wiki-lint` 已支持 Code、Spec / Design、Architecture Synthesis 三种 Profile，但仅限宿主能够读取且 Git Adapter 能精确定位的 Git-backed 来源单元；外部非 Git 来源仍未接入。
 
 ## 架构概览
 
@@ -76,11 +76,10 @@ Update : 识别来源变化，更新受影响知识并进入相同质量门禁
 |---|---|---|
 | Git Source Adapter | <strong>已实现</strong> | 当前唯一可执行 Adapter；Init / Ingest / Query / Update / Lint 仍依赖 Git 来源 |
 | Source-neutral Core records | <strong>已实现</strong> | 统一使用 Manifest v4 / Evidence v2 / Page-Source Map v2；不支持旧版 Schema 兼容 |
-| Code Knowledge Profile | <strong>已实现</strong> | 通用 Ingest / Lint，以及现有 Code Query / Update |
-| Spec / Design Profile | <strong>Ingest / Lint 已实现</strong> | 可分析 Git 来源中宿主可读取、Adapter 可定位的规范与设计资料；不承诺所有二进制格式 |
-| Architecture Synthesis Profile | <strong>Ingest / Lint 已实现</strong> | 可在同一次 Ingest 中进行有界跨 Source / Profile 综合，限当前可执行来源 |
+| Code Knowledge Profile | <strong>已实现</strong> | 通用 Ingest / Query / Update / Lint |
+| Spec / Design Profile | <strong>已实现</strong> | 支持 Git 来源中宿主可读取、Adapter 可定位的规范与设计资料；不承诺所有二进制格式 |
+| Architecture Synthesis Profile | <strong>已实现</strong> | 可在 Ingest / Query / Update 中进行有界跨 Source / Profile 综合，限当前可执行来源 |
 | Non-Git Source Adapters | 设计阶段 | 尚未接入其他来源的运行时读取、版本解析和定位能力 |
-| Query / Update 的 Profile 泛化 | 待处理 | 当前仍只支持 Code Profile 工作流 |
 
 Wiki Core 统一使用 Source ID、Revision ID 和 Adapter-defined Locator；Git Adapter 使用 Git commit 与路径作为自身的版本和定位语义。当前只接受 Manifest v4 / Evidence v2 / Page-Source Map v2，不提供旧版读取或迁移。
 
@@ -113,12 +112,12 @@ Wiki 目录：<wiki-path>
 | 根入口 `SKILL.md` | 任务识别、自动路由和公共约束 |
 | `code-wiki-init` | 初始化当前支持的 Git Source 和 Wiki 工作区 |
 | `wiki-ingest` | 按用户目标选择 Source / Profile，生成证据驱动的知识 |
-| `code-wiki-query` | 查询 Code Profile 知识，默认只读 |
-| `code-wiki-update` | 更新 Code Profile 知识或按请求保存查询结果 |
+| `wiki-query` | 按问题选择 Profile，查询已发布知识，默认只读 |
+| `wiki-update` | 按受影响知识的 Profile 更新内容或保存明确授权的查询结果 |
 | `wiki-lint` | 对声明的 Source / Profile 范围执行确定性检查 + 同上下文 AI Review |
-| `code-wiki-ingest` / `code-wiki-lint` | 兼容旧路径，分别委托给通用 Ingest / Lint |
+| `code-wiki-ingest` / `code-wiki-query` / `code-wiki-update` / `code-wiki-lint` | 兼容旧路径，委托给通用工作流 |
 
-Init、Query、Update 暂时保留历史 `code-wiki-*` 名称；Ingest 和 Lint 已提供通用入口。旧的 `code-wiki-ingest` / `code-wiki-lint` 路径保留为兼容入口。
+Init 暂时保留历史 `code-wiki-init` 名称；Ingest、Query、Update 和 Lint 均已提供通用入口。原有 `code-wiki-*` 路径保留为兼容入口。
 
 完整的调用方式、可复制示例、Source / Profile 选择、分析范围控制和常见问题见 [Skill 使用指南](docs/skill-usage-guide.md)。
 

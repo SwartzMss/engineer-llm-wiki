@@ -12,7 +12,7 @@ This is a synthesis lens over evidence already obtained through the relevant Sou
 
 ## Current execution status
 
-The shared `skills/wiki-ingest/SKILL.md` can apply this Profile inside a bounded task when the objective requires synthesis across selected Sources or domain Profiles. `skills/wiki-lint/SKILL.md` reviews the declared combined scope. Current Source Adapter support is limited to Git-backed Sources, and every participating source unit must be readable and locatable at its pinned revision. Non-Git Source support is not implemented; Query and Update remain Code-specific.
+The shared `skills/wiki-ingest/SKILL.md`, `skills/wiki-query/SKILL.md`, and `skills/wiki-update/SKILL.md` can apply this Profile inside a bounded task when the objective requires synthesis across selected Sources or domain Profiles. `skills/wiki-lint/SKILL.md` reviews the declared combined scope. Current Source Adapter support is limited to Git-backed Sources, and every participating source unit must be readable and locatable at its pinned revision. Non-Git Source support is not implemented.
 
 ## When to apply
 

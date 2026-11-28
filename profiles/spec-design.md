@@ -12,7 +12,7 @@ This Profile is source-format-neutral. It can interpret any source that an avail
 
 ## Current execution status
 
-The shared `skills/wiki-ingest/SKILL.md` can execute this Profile, and `skills/wiki-lint/SKILL.md` can review its declared scope. Current source access is limited to the Git Adapter. A selected source unit is in scope only when the host can actually read it and the Adapter can create and reopen its locator at the pinned revision. This does not guarantee support for every binary, embedded, or structured format. Query and Update routes remain Code-specific.
+The shared `skills/wiki-ingest/SKILL.md`, `skills/wiki-query/SKILL.md`, `skills/wiki-update/SKILL.md`, and `skills/wiki-lint/SKILL.md` can execute or review this Profile when the task objective requires it. Current source access is limited to the Git Adapter. A selected source unit is in scope only when the host can actually read it and the Adapter can create and reopen its locator at the pinned revision. This does not guarantee support for every binary, embedded, or structured format.
 
 ## When to apply
 

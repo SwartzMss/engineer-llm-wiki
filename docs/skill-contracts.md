@@ -1,4 +1,4 @@
-> **Scope:** The shared Ingest / Lint Skills support the `code`, `spec-design`, and `architecture-synthesis` Profiles over readable, locatable Git-backed Sources. The current Adapter remains Git; Query / Update are still Code-specific. Every Wiki workspace uses the single source-neutral storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2.
+> **Scope:** The shared Ingest / Query / Update / Lint Skills support the `code`, `spec-design`, and `architecture-synthesis` Profiles over readable, locatable Git-backed Sources. The current Adapter remains Git. Every Wiki workspace uses the single source-neutral storage contract: Manifest v4 / Evidence v2 / Page-Source Map v2.
 
 # Skill Contracts
 
@@ -24,7 +24,7 @@ Every independently invokable Skill MUST:
 
 Optional entity types are not mandatory deliverables. No Skill may require an optional entity type unless the task explicitly needs it and source evidence supports it.
 
-Adapter operation names are logical responsibilities, not a required API or runtime. The shared Ingest / Lint Skills realize Adapter operations through available host capabilities and load the selected Profile guidance. The current source boundary remains Git Adapter; Query / Update remain Code-specific, and external non-Git Sources are not executable.
+Adapter operation names are logical responsibilities, not a required API or runtime. The shared Ingest / Query / Update / Lint Skills realize Adapter operations through available host capabilities and load the selected Profile guidance. The current source boundary remains Git Adapter; external non-Git Sources are not executable.
 
 ## 2. Skill contract matrix
 
@@ -32,11 +32,11 @@ Adapter operation names are logical responsibilities, not a required API or runt
 |---|---|---|---|
 | init | Currently supported Git Source(s), Wiki destination, Adapter access and revision information | Source Manifest, selected revision inventory, lightweight discovery snapshot, Wiki skeleton, Init Report | Authorized Wiki inventory artifacts only |
 | wiki-ingest | Manifest, selected Source IDs / revisions or bounded scope, selected Profile IDs, applicable instructions, existing Wiki | Analysis Plan, Profile-appropriate knowledge pages, bounded cross-Source / cross-Profile synthesis, Claims / Evidence, Page-Source Map | Candidate Wiki only |
-| query | User question, accepted Wiki, source access when available | Evidence-backed answer with uncertainty and source references; currently Code Profile-specific | Read-only by default |
-| update | Manifest, Page-Source Map, source revision changes or requested capture; currently Code Profile-specific | Adapter-derived impact assessment, proposed Wiki diff, Update Report | Candidate Wiki only |
+| wiki-query | User question, accepted Wiki, selected Profile scope, source access when available | Profile-aware evidence-backed answer with uncertainty, publication state, and source references | Read-only by default; optional policy-authorized query log append only |
+| wiki-update | Manifest, Page-Source Map, source revision changes or explicitly requested capture, affected Profile scope | Profile-aware impact assessment, revalidated knowledge, proposed Wiki diff, Update Report | Candidate Wiki only |
 | wiki-lint | Candidate Wiki, Manifest, Change Set, Claims / Evidence, Page-Source Map, declared Profile scope and source access | One Lint Report containing deterministic checks and same-context AI Review | Read-only |
 
-The table describes the shared contract. Current executable Source support is limited to the Git Adapter. Shared Ingest / Lint can apply all three documented Profiles when the selected Git-backed source units are readable and locatable; Query / Update remain Code-specific.
+The table describes the shared contract. Current executable Source support is limited to the Git Adapter. Shared Ingest / Query / Update / Lint can apply all three documented Profiles when the selected Git-backed source units are readable and locatable.
 
 ## 3. Canonical storage contract
 
@@ -56,8 +56,8 @@ Historical Change Sets, Human Decisions, Lint Reports, and publication records r
 - **Ingest** is the first substantive knowledge-production operation. It applies the selected Knowledge Profile and writes evidence-backed pages. It is not a mandatory per-entity or per-source-file pipeline.
 - **Ingest** handles bounded synthesis across multiple selected sources when the task requires it; no separate Integrate stage exists.
 - **Lint (deterministic checks + AI Review), Human Approval, and Publication** are the quality gates for candidate changes.
-- **Query** is read-only by default.
-- **Update** handles source revision changes and explicitly requested knowledge capture.
+- **Query** selects the smallest applicable Profile set, reads accepted / published knowledge first, and remains read-only by default.
+- **Update** preserves the Profile scope of affected knowledge while handling Source revision changes and explicitly requested knowledge capture.
 
 ## 5. Context and records
 
