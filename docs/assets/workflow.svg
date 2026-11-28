@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600" role="img" aria-labelledby="title desc">
-  <title id="title">Engineer LLM Wiki workflow</title>
-  <desc id="desc">Init、Ingest、Lint、Human Approval、Explicit Publication 构成知识生产主流程。Query 默认只读；Update 重新验证受影响知识并生成候选变更，进入同一 Lint 门禁。</desc>
+  <title id="title">Engineer LLM Wiki 工作流图</title>
+  <desc id="desc">Init、Ingest、Lint、人工批准和显式发布 构成知识生产主流程。Query 默认只读；Update 重新验证受影响知识并生成候选变更，进入同一 Lint 门禁。</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7185A5"/></marker>
     <marker id="arrow-teal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#15968B"/></marker>
@@ -8,7 +8,7 @@
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#243B61" flood-opacity=".08"/></filter>
   </defs>
   <rect width="1280" height="600" rx="24" fill="url(#bg)"/>
-  <text x="64" y="58" fill="#667994" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="13" font-weight="700" letter-spacing="2.2">ENGINEER LLM WIKI  /  WORKFLOW</text>
+  <text x="64" y="58" fill="#667994" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="13" font-weight="700" letter-spacing="2.2">ENGINEER LLM WIKI  /  工作流</text>
   <text x="64" y="105" fill="#172B4D" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="31" font-weight="750">知识生产与维护流程</text>
   <text x="64" y="135" fill="#64748B" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="16">候选知识经过质量检查、人工批准和显式授权后，才进入正式 Wiki。</text>
 
@@ -52,16 +52,16 @@
   <g filter="url(#shadow)">
     <rect x="790" y="170" width="192" height="134" rx="16" fill="#FFFFFF" stroke="#E6D8B9"/>
     <circle cx="817" cy="199" r="13" fill="#FBF3E4"/><text x="817" y="204" text-anchor="middle" fill="#A46C16" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="12" font-weight="800">4</text>
-    <text x="814" y="244" fill="#1D3152" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="21" font-weight="700">Human Approval</text>
+    <text x="814" y="244" fill="#1D3152" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="21" font-weight="700">人工批准</text>
     <text x="814" y="272" fill="#64748B" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="13">人工审核候选变更</text>
     <text x="814" y="291" fill="#8A98AB" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="11">批准绑定精确候选</text>
   </g>
 
-  <!-- Publication -->
+  <!-- 发布 -->
   <g filter="url(#shadow)">
     <rect x="1030" y="170" width="186" height="134" rx="16" fill="#FFFFFF" stroke="#C9D8F7"/>
     <circle cx="1057" cy="199" r="13" fill="#EAF0FE"/><text x="1057" y="204" text-anchor="middle" fill="#315DB6" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="12" font-weight="800">5</text>
-    <text x="1054" y="244" fill="#1D3152" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="19" font-weight="700">Publication</text>
+    <text x="1054" y="244" fill="#1D3152" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="19" font-weight="700">发布</text>
     <text x="1054" y="272" fill="#64748B" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="13">明确授权后发布</text>
     <text x="1054" y="291" fill="#8A98AB" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="11">进入正式 Wiki</text>
   </g>
@@ -74,7 +74,7 @@
   <g filter="url(#shadow)">
     <rect x="64" y="410" width="470" height="116" rx="16" fill="#FFFFFF" stroke="#D8E2F1"/>
     <rect x="88" y="431" width="88" height="23" rx="11.5" fill="#EAF0FE"/>
-    <text x="132" y="447" text-anchor="middle" fill="#315DB6" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="10" font-weight="800" letter-spacing="1">READ ONLY</text>
+    <text x="132" y="447" text-anchor="middle" fill="#315DB6" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="10" font-weight="800" letter-spacing="1">只读</text>
     <text x="88" y="485" fill="#1D3152" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="22" font-weight="700">Query</text>
     <text x="190" y="483" fill="#64748B" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="13">查询已发布知识，必要时核验来源</text>
     <text x="88" y="508" fill="#8A98AB" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="11">默认不修改 Wiki</text>
@@ -84,7 +84,7 @@
   <g filter="url(#shadow)">
     <rect x="650" y="410" width="566" height="116" rx="16" fill="#FFFFFF" stroke="#B9DDD9"/>
     <rect x="674" y="431" width="108" height="23" rx="11.5" fill="#E9F6F4"/>
-    <text x="728" y="447" text-anchor="middle" fill="#087D74" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="10" font-weight="800" letter-spacing="1">INCREMENTAL</text>
+    <text x="728" y="447" text-anchor="middle" fill="#087D74" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="10" font-weight="800" letter-spacing="1">增量维护</text>
     <text x="674" y="485" fill="#1D3152" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="22" font-weight="700">Update</text>
     <text x="786" y="483" fill="#64748B" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="13">定位变化 → 重新验证受影响知识 → 生成候选变更</text>
     <text x="674" y="508" fill="#8A98AB" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="11">候选变更回到上方 Lint 门禁，复用相同审核流程</text>
