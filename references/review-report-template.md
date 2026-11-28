@@ -20,7 +20,7 @@
 - Reviewer model identifier (when available):
 - Review mode: `same_context_self_review`
 - Same context as generation: true
-- Independent verification: false (same-context AI self-review):
+- Independent verification: false (same-context AI self-review)
 - Read-only: true / false:
 - Review decision: PASS / REVISE / REJECT / null
 
