@@ -1,56 +1,40 @@
 # Architecture Decision Records
 
-## ADR-001: Skill/Prompt-first implementation
+## ADR-001：以 Skill / Prompt 为首选实现形式
 
-**Status:** Accepted for v0.1.0
+**状态：** v0.1.0 已接受
 
-Use portable Agent Skills and Prompts as the complete implementation form for the initial workflow. Keep each operation focused and reusable. Do not introduce a separate application runtime or orchestration framework in phase one.
+初始工作流完全使用可移植的 Agent Skills 和 Prompts 实现。每个操作都应聚焦且可复用。第一阶段不引入独立应用运行时或编排框架。## ADR-002：以 Process 为中心的知识模型
 
-## ADR-002: Process-centric knowledge model
+**状态：** 默认知识模型已由 ADR-027 替代；作为历史记录保留
 
-**Status:** Superseded by ADR-027 for the default knowledge model; retained as history
+将 Process 作为主要知识实体，将 System 作为跨 Process 综合层。Repository 和 Process 是不同概念，二者为多对多关系。一个仓库可以包含多个 Process；一个 Process 也可以跨越多个仓库。## ADR-003：原子化 Platform Profile
 
-Use Process as the primary knowledge entity and System as the cross-process synthesis layer. Repository and Process are distinct and have a many-to-many relationship. A repository may contain multiple processes; a process may span repositories.
+**状态：** 默认知识模型已由 ADR-027 替代；作为历史记录保留
 
-## ADR-003: Atomic Platform Profiles
+第一阶段的 Profile 为 qnx、android 和 linux-tbox。每个 Profile 绑定 OS 和已知部署上下文。不得生成不受限制的 OS × 产品矩阵。QNX 和 Android 的产品上下文必须从真实项目中发现，不得预设为 IVI 或 TBOX。Linux-TBOX 是一个绑定后的 Profile。
 
-**Status:** Superseded by ADR-027 for the default knowledge model; retained as history
+Process 与 Profile 的适用关系应独立于 Repository 清单，因为同一仓库中的不同 Process 可能具有不同平台支持范围。## ADR-004：暂缓引入 AST
 
-Phase-one profiles are qnx, android, and linux-tbox. Bind OS and known deployment context in each profile. Do not generate an unrestricted OS × product matrix. QNX and Android product context must be discovered from the real project; do not assume IVI or TBOX. Linux-TBOX is one bound profile.
+**状态：** 已由 ADR-018 替代
 
-Process-to-Profile applicability is separate from Repository inventory because processes in one repository may have different platform support.
+v0.1.0 的原始决策：在第一轮仅使用 Skill / Prompt 的实现中，不引入 Tree-sitter、Clang AST 或其他 AST 抽取。ADR-018 至 ADR-020 记录了后续 Tree-sitter 实验；ADR-024 又替代了这些解析器决策，并将抽取器从当前实现中移除。Clang AST 和基于编译器的语义分析仍然暂缓。## ADR-005：支持可选的 CMake Graphviz DOT
 
-## ADR-004: Defer AST
+**状态：** 已由 ADR-027 替代；CMake DOT 不属于当前默认工作流
 
-**Status:** Superseded by ADR-018
+当项目使用 CMake 且能够生成具有代表性的配置时，将 CMake Graphviz DOT 作为可选的构建目标依赖证据。DOT 不能证明运行时依赖、IPC、启动顺序或调用关系。DOT 生成失败或不可用，不得阻塞无关的 Ingest 工作。## ADR-006：严格的知识质量门禁
 
-Original v0.1.0 decision: do not introduce Tree-sitter, Clang AST, or other AST extraction in the first Skill/Prompt-only iteration. ADR-018 through ADR-020 document a later Tree-sitter experiment; ADR-024 supersedes those parser decisions and removes the extractor from the current implementation. Clang AST and compiler-backed semantic analysis remain deferred.
+**状态：** Review 执行模式已由 ADR-029 替代；来源证据、Lint 和人工批准要求仍然有效
 
-## ADR-005: Include optional CMake Graphviz DOT
+要求提供来源证据、执行结构 / 溯源 Lint、在独立上下文中进行独立 LLM Review，并取得人工批准。BLOCKER 或 MAJOR 问题会阻止 PASS。数值评分不能覆盖关键事实 / 证据问题。必需检查缺失时状态为 NOT RUN，并阻止流程继续。## ADR-007：使用独立的 Private Engineering Wiki 仓库
 
-**Status:** Superseded by ADR-027; CMake DOT is not part of the current default workflow
+**状态：** v0.1.0 已接受
 
-Support CMake Graphviz DOT as optional build-target dependency evidence when CMake is used and a representative configuration can be generated. DOT does not prove runtime dependencies, IPC, startup ordering, or call relationships. Failure/unavailability must not block unrelated ingestion.
+将生成的工程知识存储在独立的 Private Git 仓库中。源码 superproject 仍然是事实来源。Wiki 更新以 Diff 形式提出，只有在人工批准并明确授权发布后才发布。## ADR-008：分离知识状态与批准状态
 
-## ADR-006: Strict knowledge quality gate
+**状态：** v0.1.0 已接受
 
-**Status:** Superseded by ADR-029 for Review execution mode; source-evidence, Lint, and human-approval requirements remain accepted
-
-Require source evidence, structural/provenance Lint, independent LLM review in a separate context, and human approval. BLOCKER or MAJOR findings prevent PASS. A numeric score cannot override critical factual/evidence failures. A missing required check is NOT RUN and blocks progression.
-
-## ADR-007: Separate Private Engineering Wiki repository
-
-**Status:** Accepted for v0.1.0
-
-Store generated engineering knowledge in a separate Private Git repository. The source superproject remains the source of truth. Wiki updates are proposed as diffs and published only after human approval and explicit publication authorization.
-
-## ADR-008: Separate knowledge and approval state domains
-
-**Status:** Accepted for v0.1.0
-
-Claim status, Evidence status, Change Set status, LLM Review decision, Human decision, and Publication status are independent. A verified claim is not necessarily approved; LLM PASS is not human approval; approval is not publication. See docs/state-machine.md.
-
-## ADR-009: Atomic Claim-Evidence mapping
+Claim status、Evidence status、Change Set status、LLM Review decision、Human decision 和 Publication status 相互独立。Claim 为 verified 不代表已批准；LLM PASS 不代表人工批准；批准也不代表发布。参见 docs/state-machine.md。## ADR-009: Atomic Claim-Evidence mapping
 
 **Status:** Accepted for v0.1.0
 
