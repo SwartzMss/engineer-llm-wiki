@@ -122,10 +122,10 @@ Canonical values:
 
 Review execution status is separate from both Change Set status and the LLM review decision. Use exactly:
 
-- `NOT_RUN`: AI Review was not performed or did not complete. This includes an unavailable host capability, failed/timed-out invocation, or no completed report.
-- `RUNNING`: the host has launched the isolated Subagent and the invocation has not completed.
-- `COMPLETED`: a report was returned and the orchestrator validated reviewer isolation, required scope, and exact candidate/source snapshot binding.
-- `INVALID`: a report was returned but failed validation (for example, wrong snapshot, unproven isolation, reviewer write access, or missing mandatory scope).
+- `NOT_RUN`: AI Review was not performed or did not complete.
+- `RUNNING`: the current Agent is performing the AI Review pass.
+- `COMPLETED`: the current Agent completed the report and checked required scope and exact candidate/source snapshot binding.
+- `INVALID`: a report was returned but failed validation (for example, wrong snapshot, unauthorized edits, or missing mandatory scope).
 
 The LLM review decision is a separate field and has exactly `PASS`, `REVISE`, or `REJECT`. It MUST be null unless Review execution status is `COMPLETED` with a valid report. `NOT_RUN`, `RUNNING`, and `INVALID` are not review decisions.
 
@@ -134,10 +134,10 @@ Review execution transitions:
 | From | To | Condition |
 |---|---|---|
 | `NOT_RUN` | `RUNNING` | The current Agent starts the AI Review phase after Lint PASS. |
-| `RUNNING` | `COMPLETED` | A report is returned and the orchestrator validates isolation, required scope, and exact candidate/source snapshot binding. |
-| `RUNNING` | `NOT_RUN` | The invocation fails or times out, or no completed report is returned. |
+| `RUNNING` | `COMPLETED` | The current Agent completes the report and validates required scope and exact candidate/source snapshot binding. |
+| `RUNNING` | `NOT_RUN` | The review pass is interrupted or no completed report is produced. |
 | `RUNNING` | `INVALID` | A report is returned but fails scope, read-only, or snapshot validation. |
-| `INVALID` | `RUNNING` | A new invocation starts after the review package or host issue is corrected. |
+| `INVALID` | `RUNNING` | The current Agent restarts Review after correcting the candidate or report inputs. |
 
 A materially changed candidate or source snapshot requires a new review attempt; reset the current execution status to `NOT_RUN` and clear the current decision while retaining prior reports in audit history.
 
@@ -145,7 +145,7 @@ Run outcome is execution-level and has exactly `PASS`, `PARTIAL`, `BLOCKED`, or 
 
 If Lint has not returned a full required-scope PASS, do not transition the Change Set to `pending_llm_review`: keep it `draft` (or `lint_failed` when blocking Lint findings exist) and set the run outcome to `PARTIAL` or `BLOCKED` as appropriate. After Lint PASS, the Change Set enters `pending_llm_review`. The current Agent performs AI Review in the same context. If it is not performed or the report is invalid, keep Change Status at `pending_llm_review`, set Review execution status to `NOT_RUN` or `INVALID`, set Review decision to null, and set Run outcome to `BLOCKED`. Do not advance to human review.
 
-A required check that is NOT RUN or PARTIAL cannot satisfy the Lint PASS guard. LLM Review must run independently; a missing independent context leaves the run blocked, not the Change Set status. Human approval is never inferred from an LLM decision.
+A required check that is NOT RUN or PARTIAL cannot satisfy the Lint PASS guard. AI Review must run as a deliberate phase after generation; same-context execution is expected and must be disclosed. Human approval is never inferred from an LLM decision.
 
 A failed or unavailable check MUST NOT be represented as PASS. If a required check cannot run, the candidate remains at its current Change Set status and the run is `PARTIAL` or `BLOCKED`; it cannot advance to human approval.
 
