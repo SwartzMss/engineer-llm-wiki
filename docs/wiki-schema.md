@@ -12,7 +12,7 @@ Default to a repository-first model:
 - Evidence identifies the exact source location supporting or challenging a Claim.
 - Page-Source Map connects knowledge pages to source paths and revisions for incremental updates.
 
-Do not require a domain-specific taxonomy such as processes, platform profiles, system layers, or predefined module/interface/workflow catalogs. Optional concepts are created only when the repository and question make them useful. Optional pages use the common page metadata and evidence model; derive their content structure from the actual question and source material. Dedicated templates are not required.
+Do not require a predeclared domain-specific entity taxonomy or architecture hierarchy. Optional concepts are created only when the repository and question make them useful. Optional pages use the common page metadata and evidence model; derive their content structure from the actual question and source material. Dedicated templates are not required.
 
 ## 2. Core knowledge records
 
@@ -39,7 +39,7 @@ A directory, build target, executable, or repository name does not automatically
 
 ## 3. Initialization and analysis
 
-Init records source repository identity, working-tree state, full commit SHA, submodule pins where applicable, and useful navigation hints. It does not need to identify all processes, services, modules, functions, or relationships.
+Init records source repository identity, working-tree state, full commit SHA, submodule pins where applicable, and useful navigation hints. It does not need to identify all runtime components, modules, functions, or relationships.
 
 Ingest builds a useful first explanation of the selected repository or requested scope. It should answer, as applicable:
 
