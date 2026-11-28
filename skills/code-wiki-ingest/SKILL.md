@@ -77,7 +77,7 @@ Use atomic Claims for material factual statements, not every sentence or navigat
 
 1. Create or update an overview page for each selected repository with only supported knowledge: purpose, boundaries, major areas, entry points, main paths, important dependencies/interfaces, build/test conventions, constraints, and unknowns as relevant.
 2. When a multi-repository task needs a durable shared explanation, add one higher-level page describing only the evidenced relationships and boundaries. Do not create it merely because multiple repositories were selected.
-3. Add Module, Component, Interface, Workflow, Process, System, Profile, Code Relation, or Diagram pages only when the task and evidence justify durable value.
+3. Add Module, Component, Interface, Workflow, Code Relation, Configuration Variant, or Diagram pages only when the task and evidence justify durable value.
 4. Split material factual statements into atomic Claims and map them to exact Evidence records with repository, full commit, path, locator, evidence type, and supports/contradicts/qualifies relation.
 5. Update Page-Source Map entries only for pages and sources actually inspected. Preserve human edits and existing content state.
 6. Synchronize index and contextual links. Complete the Analysis Plan run summary and observed operation event before freezing the candidate.
@@ -106,7 +106,7 @@ Report inaccessible paths, source mismatches, truncated reads, unresolved confli
 - Do not bulk-read an entire repository into one context.
 - Do not repeat full discovery when a matching Init Snapshot is available.
 - Do not infer behavior from names, directory structure, build dependencies, or comments alone.
-- Do not create mandatory Process inventories, per-Process tasks, or per-Process pages.
-- Do not invent architecture, call flow, runtime dependencies, startup order, or platform support.
+- Do not create mandatory domain inventories or one-task-per-entity/page breakdowns.
+- Do not invent architecture, call flow, runtime dependencies, startup order, or configuration/environment support.
 - Do not copy secrets into Wiki pages or evidence excerpts.
 - Do not overwrite human-authored content or self-approve the candidate.
