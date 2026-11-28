@@ -1,6 +1,6 @@
 ---
 name: code-wiki-review
-description: Independently audit Code LLM Wiki claims against pinned source code and configuration, checking factual accuracy, Claim-Evidence fit, applicable scope, optional relationships, completeness, state consistency, and contradictions.
+description: Review Code LLM Wiki claims against pinned source code and configuration, checking factual accuracy, Claim-Evidence fit, applicable scope, optional relationships, completeness, state consistency, and contradictions.
 ---
 
 # code-wiki-review
@@ -15,7 +15,7 @@ Follow docs/skill-contracts.md, docs/independent-review-execution.md, docs/wiki-
 
 Follow docs/wiki-maintenance.md when checking navigation, captured findings, and operation history. Return the review report to the current Agent workflow; follow the normal report persistence and log rules.
 
-## Invocation and independence requirement
+## Invocation and review mode
 
 Run this Skill in the current Agent context after Lint PASS. Do not launch or require a Subagent, second conversation, or separate model invocation.
 
