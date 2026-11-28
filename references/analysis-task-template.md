@@ -29,4 +29,4 @@ Do not duplicate Claims, Evidence, or page content already persisted in canonica
 - Exact next action:
 - Tool/output limitations:
 
-Task status is workflow metadata only. `complete` means this task's stated acceptance criteria are met; it does not imply exhaustive repository coverage.
+Task status is workflow metadata only. `complete` means this task's stated acceptance criteria are met; it does not imply exhaustive Source, Profile, or Wiki coverage.

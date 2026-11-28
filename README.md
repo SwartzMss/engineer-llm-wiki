@@ -85,7 +85,7 @@ Wiki Core 统一使用 Source ID、Revision ID 和 Adapter-defined Locator；Git
 
 ## 当前使用方式
 
-1. 准备源码仓库和独立 Wiki 工作区，确认源码 commit。
+1. 准备一个当前支持的 Git Source 和独立 Wiki 工作区，确认目标 commit。代码与设计资料可以同属一个 Git Source。
 2. 让 Coding Agent 读取本项目根目录的 `SKILL.md`。
 3. 直接用自然语言描述任务；根 Skill 会根据目标选择当前已实现的 Skill。
 
@@ -99,7 +99,7 @@ Wiki Core 统一使用 Source ID、Revision ID 和 Adapter-defined Locator；Git
 需要精确控制阶段时，可以显式指定对应的 Skill：
 
 ```text
-请使用 skills/code-wiki-init/SKILL.md。
+请使用 skills/wiki-init/SKILL.md。
 Git Source：<source-path>
 Wiki 目录：<wiki-path>
 本次只执行 Init，不要开始 Ingest。
@@ -110,14 +110,11 @@ Wiki 目录：<wiki-path>
 | Skill | 用途 |
 |---|---|
 | 根入口 `SKILL.md` | 任务识别、自动路由和公共约束 |
-| `code-wiki-init` | 初始化当前支持的 Git Source 和 Wiki 工作区 |
+| `wiki-init` | 初始化当前支持的 Git Source 和 Wiki 工作区 |
 | `wiki-ingest` | 按用户目标选择 Source / Profile，生成证据驱动的知识 |
 | `wiki-query` | 按问题选择 Profile，查询已发布知识，默认只读 |
 | `wiki-update` | 按受影响知识的 Profile 更新内容或保存明确授权的查询结果 |
 | `wiki-lint` | 对声明的 Source / Profile 范围执行确定性检查 + 同上下文 AI Review |
-| `code-wiki-ingest` / `code-wiki-query` / `code-wiki-update` / `code-wiki-lint` | 兼容旧路径，委托给通用工作流 |
-
-Init 暂时保留历史 `code-wiki-init` 名称；Ingest、Query、Update 和 Lint 均已提供通用入口。原有 `code-wiki-*` 路径保留为兼容入口。
 
 完整的调用方式、可复制示例、Source / Profile 选择、分析范围控制和常见问题见 [Skill 使用指南](docs/skill-usage-guide.md)。
 

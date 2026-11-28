@@ -66,7 +66,7 @@ Keep unresolved items explicitly Unknown; do not imply they were verified.
 - Unified Lint Report (deterministic checks and AI Review findings):
 - Prior requests, findings, waivers, and dispositions:
 
-The complete diff and source/evidence records must be available to the reviewer. The human reviewer is not expected to manually re-parse every code symbol or re-open every mechanically validated locator.
+The complete diff and source/evidence records must be available to the reviewer. The human reviewer is not expected to manually re-parse every source unit or re-open every mechanically validated locator.
 
 ## 8. Human decision
 - Decision: approve / request_changes / reject

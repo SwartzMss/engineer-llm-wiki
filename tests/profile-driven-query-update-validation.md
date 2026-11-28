@@ -29,9 +29,8 @@ This is a manual acceptance matrix for `skills/wiki-query/SKILL.md` and `skills/
 | QUP-013 | Page-Source Map is missing or incomplete | Profiles of affected knowledge | Report impact analysis PARTIAL; do not assume unlisted Pages are unaffected. |
 | QUP-014 | Existing knowledge has no recoverable Profile attribution and its semantics are materially ambiguous during Update | No guessed Profile | Leave affected semantic Claims stale and report PARTIAL / BLOCKED pending clarification. Do not silently reclassify. |
 | QUP-015 | Human edits overlap semantically with proposed Update | Profiles of affected knowledge | Stop affected Page writes and report conflict; preserve both versions. |
-| QUP-016 | Invoke legacy `code-wiki-query` or `code-wiki-update` paths | Based on objective / affected knowledge | Each legacy entry delegates to the shared workflow and does not force Code Profile solely because of its path name. |
-| QUP-017 | Run Update on supported Git-backed Sources containing readable Spec / Design material | `spec-design` or combined set as required | Generic Update can revalidate and update the Profile-appropriate knowledge; no external non-Git capability is implied. |
-| QUP-018 | Run unified Lint after Update | IDs recorded in Update Report | `wiki-lint` loads only the Profile guidance actually applied and checks the Change Set's Source / Page scope against the Update Report. |
+| QUP-016 | Run Update on supported Git-backed Sources containing readable Spec / Design material | `spec-design` or combined set as required | Generic Update can revalidate and update the Profile-appropriate knowledge; no external non-Git capability is implied. |
+| QUP-017 | Run unified Lint after Update | IDs recorded in Update Report | `wiki-lint` loads only the Profile guidance actually applied and checks the Change Set's Source / Page scope against the Update Report. |
 
 ## Pass criteria
 
@@ -44,11 +43,10 @@ This is a manual acceptance matrix for `skills/wiki-query/SKILL.md` and `skills/
 - Update Report records only Profile IDs actually applied; no Profile fields are added to canonical Page, Claim, Evidence, Source Manifest, Page-Source Map, or Change Set schemas.
 - Cross-Profile synthesis is used only when the task requires a material relationship between perspectives.
 - Human edits and accepted history are preserved; ambiguous Profile attribution, incomplete impact, inaccessible Sources, and conflicts remain explicit.
-- Legacy paths delegate to the shared Skills without duplicating procedures.
 - External non-Git Source support is not claimed.
 
 ## Execution record
 
 - Status: NOT RUN
 - Reason: this PR changes Skill instructions and workflow documentation; it does not execute Query / Update end-to-end in the target IDE / Coding Agent environment.
-- Required next validation: run QUP-001, QUP-002, QUP-003, QUP-005, QUP-010, QUP-011, and QUP-018 in the target Coding Agent environment before claiming full workflow validation.
+- Required next validation: run QUP-001, QUP-002, QUP-003, QUP-005, QUP-010, QUP-011, and QUP-017 in the target Coding Agent environment before claiming full workflow validation.

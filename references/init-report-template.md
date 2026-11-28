@@ -4,8 +4,8 @@
 
 - Run ID:
 - Timestamp:
-- Source workspace:
-- Source revision:
+- Source scope / access context:
+- Selected Sources and immutable revisions:
 - Wiki destination/base commit:
 - Outcome: PASS / PARTIAL / BLOCKED / FAIL
 
@@ -16,12 +16,12 @@
 
 ## Source Discovery Snapshot
 
-Record compact, Adapter-provided navigation hints tied to exact source revisions. This is not an exhaustive index or behavioral evidence. The current Code workflow supplies Git repository hints.
+Record compact, Adapter-provided navigation hints tied to exact source revisions. This is not an exhaustive index or behavioral evidence. The hint types and granularity depend on the Adapter and selected scope.
 
 | Source ID | Kind | Candidate locator | Why it may matter | Status |
 |---|---|---|---|---|
 
-Kinds may include entry_point, build_configuration, public_interface, maintained_documentation, test, and deployment_configuration when relevant.
+Kinds may include entry_point, section, requirement, public_interface, maintained_documentation, table, diagram, test, configuration, and deployment_configuration when relevant.
 
 ## Skipped / inaccessible scope
 
@@ -30,7 +30,7 @@ Kinds may include entry_point, build_configuration, public_interface, maintained
 
 ## Open questions
 
-Record only material source-access, source-identity, or scope questions. Do not require Process boundaries, Profile support, or ownership decisions.
+Record only material source-access, source-identity, or scope questions. Do not require a fixed domain taxonomy or ownership assignment unless the selected scope needs it.
 
 ## Generated artifacts
 

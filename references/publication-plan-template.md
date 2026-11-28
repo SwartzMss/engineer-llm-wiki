@@ -7,11 +7,11 @@ schema_version: 1
 plan_id: <stable-plan-id>
 change_id: <change-id>
 target:
-  repository_id: <wiki-repository-id>
+  repository_id: <wiki-git-repository-id> # publication target; not a Source ID
   branch: <exact-target-branch>
   expected_commit: <full-pre-publication-commit>
 transitions:
-  - path: wiki/repositories/<repository-id>/overview.md
+  - path: <candidate-page-path> # exact Profile-appropriate page path
     selector: frontmatter.content_status
     before: candidate
     after: accepted

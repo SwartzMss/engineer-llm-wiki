@@ -57,7 +57,7 @@ def commit(repo, files, message, parent=None):
 
 
 def setup():
-    root = Path(tempfile.mkdtemp(prefix="code-wiki-recovery-"))
+    root = Path(tempfile.mkdtemp(prefix="llm-wiki-recovery-"))
     source, wiki = root / "source.git", root / "wiki.git"
     for repo in (source, wiki):
         subprocess.run(["git", "init", "--bare", "--quiet", str(repo)], check=True)
@@ -66,7 +66,7 @@ def setup():
     registry = root / "records"
     ref = {"registry_id": "synthetic-records", "binding_id": "binding-001", "record_path": "bindings/binding-001/binding.yaml"}
     pubref = {"registry_id": "synthetic-records", "publication_id": "publish-001", "record_path": "publications/publish-001/progress.yaml"}
-    page = "wiki/processes/telemetry/overview.md"
+    page = "wiki/knowledge/telemetry.md"
     manifest_path = "wiki/_meta/source-manifest.yaml"
     change_path = "wiki/_meta/changes/change-001/change-set.yaml"
     manifest = {"schema_version": 4, "manifest_id": "synthetic", "generated_at": "2026-11-24T16:00:00+08:00",
@@ -75,8 +75,8 @@ def setup():
                              "adapter_metadata": {"workspace_path": "source.git", "checkout_status": "clean"}}]}
     source_revisions = [{"source_id": "source", "revision_id": source_commit}]
     page_body = b'# Telemetry\n\nThe wake function returns "ready".\n\n<!-- HUMAN_NOTE_PRESERVE -->\n'
-    page_bytes = b"---\nid: process.telemetry.overview\ncontent_status: candidate\nchange_id: change-001\n---\n" + page_body
-    index = b"# Synthetic Wiki\n\n## Accepted and published\n\n## Candidate\n\n| page_id | page | summary | content_status | change_status |\n|---|---|---|---|---|\n| process.telemetry.overview | [Telemetry](processes/telemetry/overview.md) | Wake return value | candidate | draft |\n"
+    page_bytes = b"---\nid: knowledge.telemetry.overview\ncontent_status: candidate\nchange_id: change-001\n---\n" + page_body
+    index = b"# Synthetic Wiki\n\n## Accepted and published\n\n## Candidate\n\n| page_id | page | summary | content_status | change_status |\n|---|---|---|---|---|\n| knowledge.telemetry.overview | [Telemetry](knowledge/telemetry.md) | Wake return value | candidate | draft |\n"
     base_files = {manifest_path: ("100644", encoded(manifest)), "obsolete.md": ("100644", b"Synthetic obsolete page\n"), "helper.sh": ("100644", b"#!/bin/sh\nexit 0\n")}
     base, _ = commit(wiki, base_files, "Synthetic Wiki baseline")
     git(wiki, "update-ref", "refs/heads/base", base)
@@ -99,7 +99,7 @@ def setup():
                    {"path": change_path, "selector": "publication.published_commit", "before": None, "after_from": "observed_content_commit"}]
     plan = {"schema_version": 1, "plan_id": "plan-001", "change_id": "change-001",
             "target": {"repository_id": "wiki", "branch": "published", "expected_commit": base},
-            "transitions": transitions, "index_transitions": [{"path": "wiki/index.md", "page_id": "process.telemetry.overview",
+            "transitions": transitions, "index_transitions": [{"path": "wiki/index.md", "page_id": "knowledge.telemetry.overview",
                 "before_content_status": "candidate", "after_content_status": "accepted", "before_change_status": "draft",
                 "after_change_status": "published", "move_to": "accepted-and-published"}], "artifacts": []}
     bundle = registry / "bindings/binding-001"
@@ -113,7 +113,7 @@ def setup():
                "wiki_repository_id": "wiki", "base_wiki_commit": base, "candidate_wiki_commit": None, "candidate_tree_oid": candidate_tree,
                "patch": {"path": "candidate.patch", "sha256": sha(patch)},
                "source_manifest": {"path": manifest_path, "version": 4, "sha256": sha(encoded(manifest))},
-               "source_revisions": source_revisions, "changed_page_ids": ["process.telemetry.overview"], "changed_claim_ids": [],
+               "source_revisions": source_revisions, "changed_page_ids": ["knowledge.telemetry.overview"], "changed_claim_ids": [],
                "files": files, "publication_plan": {"path": "publication-plan.yaml", "sha256": sha(encoded(plan))}}
     write(registry / "registry.yaml", {"schema_version": 1, "registry_id": "synthetic-records", "wiki_repository_id": "wiki"})
     write(bundle / "binding.yaml", binding)

@@ -59,7 +59,7 @@ No Subagent or second conversation is required. This is same-context self-review
 The current Agent must:
 - receive exact source revisions, relevant source excerpts, candidate pages, Claim-Evidence mapping, Page-Source Map, and prior findings;
 - enumerate material claims and verify evidence fit;
-- check Source / Profile scope, code boundaries, interface direction, relationship types, lifecycle, failure paths, security, and deployment where applicable;
+- check Source / Profile scope, relevant domain boundaries, interface direction, relationship types, lifecycle, failure paths, security, and deployment where applicable;
 - challenge broad terms such as always, never, all platforms, required, and guaranteed;
 - report exact claim, evidence, problem, severity, and correction.
 
@@ -80,7 +80,7 @@ Follow docs/human-escalation-policy.md.
 
 - Human-in-the-loop is for material engineering decisions and governance, not manual validation of every generated record.
 - Deterministic checks validate repeatable facts; the Generation Skill resolves fixable findings; the AI Review pass challenges material semantic claims.
-- Do not request per-page, per-Claim, per-code-symbol, or per-relationship confirmation.
+- Do not request per-page, per-Claim, per-source-unit, or per-relationship confirmation.
 - A valid Unknown / unresolved item is not automatically blocking. Escalate only when it affects a declared acceptance criterion or a material ownership, lifecycle, interface, security, concurrency, or historical decision.
 - Consolidate genuine questions in one Human Review Summary. Human approval is one decision for the exact immutable Change Set, not a series of item-level approvals.
 - The human reviewer has access to the full diff and evidence package, but should focus detailed inspection on escalated/high-impact items and rely on passed gates for routine mechanical checks.
@@ -90,7 +90,7 @@ Follow docs/human-escalation-policy.md.
 
 Human decisions are approve / request_changes / reject. Prepare the review package with references/human-review-summary-template.md before presenting it to the human reviewer.
 
-The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source revisions, the unified Lint Report (including its deterministic and AI Review sections), the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, code symbol, or relation that passed deterministic checks and AI Review.
+The human reviewer must inspect the exact Wiki Diff and changed-page scope, the Source Manifest and relevant source revisions, the unified Lint Report (including its deterministic and AI Review sections), the consolidated human-decision items, and disclosed limitations/waivers. The complete Claim-Evidence and source records must be available for drill-down. The reviewer is not expected to manually re-validate every routine source locator, source unit, or relation that passed deterministic checks and AI Review.
 
 Approval MUST bind to the candidate Wiki commit or diff digest, base commit, changed page scope, Source Manifest version/digest, relevant source revisions, and the unified Lint Report ID/digest. Any material change invalidates approval. Full rules and the decision record are in docs/human-review.md and references/human-decision-template.md.
 
@@ -100,7 +100,7 @@ Only the human may authorize publication/merge. The publication record links the
 
 ## 11. Required reports
 
-Each run stores the appropriate Init, Ingestion, or Update report, one unified Lint Report containing deterministic and AI Review results, and the human decision record when those gates apply. Cross-source synthesis is covered by the Ingest Analysis Plan and run summary. Reports include exact source revisions, scope, checks not run, limitations, findings, and recovery actions.
+Each run stores the appropriate Init Report, Ingest Analysis Plan, or Update Report, one unified Lint Report containing deterministic and AI Review results, and the human decision record when those gates apply. The Analysis Plan is the Ingest task registry, run summary, and continuation record; do not create a separate Ingestion Report. Cross-source synthesis is recorded within the relevant Ingest tasks and Analysis Plan. Reports include exact source revisions, scope, checks not run, limitations, findings, and recovery actions.
 
 The orchestrator records the observed Lint event under docs/wiki-maintenance.md. Lint remains read-only, and reports/events produced after candidate freeze must not alter the reviewed snapshot. Their persistence location or deferred status is reported explicitly.
 

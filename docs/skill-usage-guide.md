@@ -4,7 +4,7 @@
 
 ## 1. 使用前准备
 
-- **源码仓库**：待分析的 Git 仓库。尽量使用干净工作区，并确认目标 commit。
+- **Source（当前仅 Git Adapter）**：待分析的 Git 仓库。代码、规范和设计资料可以同属一个 Git Source；使用干净工作区并确认目标 commit。
 - **Wiki 工作区**：用于保存知识的独立目录或 Git 仓库。源码和 Wiki 应是两个明确的工作区。
 - **Coding Agent**：能够读取 Skill 文件，并具备访问源码、读写指定 Wiki 目录和执行必要 Git 操作的权限。
 
@@ -14,19 +14,18 @@
 请先读取当前项目根目录的 SKILL.md，并按照其中的任务路由和安全边界执行。
 ```
 
-不要把 Wiki 输出写回源码仓库，除非你明确选择这种布局。
+不要把 Wiki 输出写回 Git Source 仓库，除非你明确选择这种布局。
 
 ## 2. Skill 清单
 
 | Skill | 职责 | 什么时候使用 |
 |---|---|---|
 | `llm-wiki`（根入口） | 识别任务、路由到具体 Skill、执行公共约束 | 默认入口；不确定选哪个 Skill 时 |
-| `code-wiki-init` | 初始化当前支持的 Git Source、版本和 Wiki 工作区 | 首次接入 Git 来源，或重新核对源码基线 |
+| `wiki-init` | 初始化当前支持的 Git Source、版本和 Wiki 工作区 | 首次接入 Git 来源，或重新核对来源基线 |
 | `wiki-ingest` | 按知识目标选择 Source / Profile，生成证据驱动的 Wiki | 首次建立知识、理解代码、分析设计资料或跨来源问题 |
 | `wiki-query` | 按问题选择 Profile，检索已发布知识并在必要时检查固定版本 Source | 日常工程问答；默认只读 |
 | `wiki-update` | 按受影响知识的 Profile 更新内容，或保存明确授权的查询结果 | Source 变化、知识修正、查询结果沉淀 |
 | `wiki-lint` | 对声明的 Source / Profile 范围执行确定性检查和同上下文 AI Review | 所有候选知识变更的默认质量门禁 |
-| `code-wiki-ingest` / `code-wiki-query` / `code-wiki-update` / `code-wiki-lint` | 兼容旧调用路径，委托给通用工作流 | 兼容已有 Prompt / 工作流 |
 
 根入口负责选择和协调流程。通常不需要用户逐个拼接子 Skill；显式调用子 Skill 主要用于阶段控制、专项执行和调试。
 
@@ -46,7 +45,7 @@
 当你希望限定执行阶段，或不希望 Agent 自行扩大任务时，直接给出 Skill 路径。
 
 ```text
-请使用 skills/code-wiki-init/SKILL.md。
+请使用 skills/wiki-init/SKILL.md。
 
 Git Source 目录：<source-path>
 Wiki 目录：<wiki-path>
@@ -94,7 +93,7 @@ Profile：code
 Source: <source-path>
 Wiki: <wiki-path>
 
-检查源码仓库、commit、Submodule 和适用的 AGENTS.md，
+检查 Git Source 身份、commit、Submodule 和适用的 AGENTS.md，
 创建必要的 Wiki 工作区文件，并输出 Init Report。
 本次只做 Init。
 ```
