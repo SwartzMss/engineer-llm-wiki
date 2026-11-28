@@ -12,8 +12,8 @@ The workflow MUST NOT use one status field to represent both the truth of a clai
 | Evidence status | One source locator | Can this exact source reference be resolved and trusted at its pinned revision? |
 | Page content status | One Wiki page | Is this page a candidate, accepted, stale, or superseded? |
 | Change status | One proposed Wiki change set | Where is this candidate in the quality and approval workflow? |
-| Review execution status | One independent LLM review attempt | Was the isolated reviewer launched and did it return a valid, snapshot-bound report? |
-| Review decision | One valid, completed LLM review report | What is the independent review outcome? |
+| Review execution status | One AI Review attempt | Was the AI Review pass completed and was its report bound to the candidate/source snapshot? |
+| Review decision | One valid, completed LLM review report | What is the AI Review outcome? |
 | Human decision | One human decision record | What did the authorized human decide? |
 | Publication status | One accepted Wiki revision | Is this revision part of the accepted/published Wiki history? |
 | Run outcome | One workflow execution | Did this execution pass, partially complete, become blocked, or fail? |
@@ -88,7 +88,7 @@ Canonical values:
 |---|---|---|
 | `draft` | Candidate is being generated or revised | `lint_failed`, `pending_llm_review`, `rejected` |
 | `lint_failed` | Deterministic checks found blocking errors | `draft`, `rejected` |
-| `pending_llm_review` | Lint passed; awaiting a valid independent review result. If review cannot run, the Change Set stays here while the run outcome is BLOCKED. | `llm_changes_requested`, `pending_human_review`, `rejected` |
+| `pending_llm_review` | Lint passed; awaiting a valid AI Review result. If review cannot run, the Change Set stays here while the run outcome is BLOCKED. | `llm_changes_requested`, `pending_human_review`, `rejected` |
 | `llm_changes_requested` | Reviewer returned REVISE | `draft`, `rejected` |
 | `pending_human_review` | Independent review returned PASS; awaiting a human | `human_changes_requested`, `approved`, `rejected` |
 | `human_changes_requested` | Human requested changes | `draft`, `rejected` |
@@ -122,7 +122,7 @@ Canonical values:
 
 Review execution status is separate from both Change Set status and the LLM review decision. Use exactly:
 
-- `NOT_RUN`: no valid isolated Review Subagent execution completed. This includes an unavailable host capability, failed/timed-out invocation, or no completed report.
+- `NOT_RUN`: AI Review was not performed or did not complete. This includes an unavailable host capability, failed/timed-out invocation, or no completed report.
 - `RUNNING`: the host has launched the isolated Subagent and the invocation has not completed.
 - `COMPLETED`: a report was returned and the orchestrator validated reviewer isolation, required scope, and exact candidate/source snapshot binding.
 - `INVALID`: a report was returned but failed validation (for example, wrong snapshot, unproven isolation, reviewer write access, or missing mandatory scope).
@@ -133,17 +133,17 @@ Review execution transitions:
 
 | From | To | Condition |
 |---|---|---|
-| `NOT_RUN` | `RUNNING` | The host successfully launches a fresh, isolated Subagent invocation. |
+| `NOT_RUN` | `RUNNING` | The current Agent starts the AI Review phase after Lint PASS. |
 | `RUNNING` | `COMPLETED` | A report is returned and the orchestrator validates isolation, required scope, and exact candidate/source snapshot binding. |
 | `RUNNING` | `NOT_RUN` | The invocation fails or times out, or no completed report is returned. |
-| `RUNNING` | `INVALID` | A report is returned but fails isolation, scope, read-only, or snapshot validation. |
+| `RUNNING` | `INVALID` | A report is returned but fails scope, read-only, or snapshot validation. |
 | `INVALID` | `RUNNING` | A new invocation starts after the review package or host issue is corrected. |
 
 A materially changed candidate or source snapshot requires a new review attempt; reset the current execution status to `NOT_RUN` and clear the current decision while retaining prior reports in audit history.
 
 Run outcome is execution-level and has exactly `PASS`, `PARTIAL`, `BLOCKED`, or `FAIL`, as defined in docs/failure-handling.md. `BLOCKED` means a required prerequisite or gate prevents safe continuation; it is never a Change Set status or an LLM review decision.
 
-If Lint has not returned a full required-scope PASS, do not transition the Change Set to `pending_llm_review`: keep it `draft` (or `lint_failed` when blocking Lint findings exist) and set the run outcome to `PARTIAL` or `BLOCKED` as appropriate. After Lint PASS, the Change Set enters `pending_llm_review`. If the Review Subagent cannot be launched or a valid report cannot be obtained, keep Change Status at `pending_llm_review`, set Review execution status to `NOT_RUN` or `INVALID`, set Review decision to null, and set Run outcome to `BLOCKED`. Do not advance to human review.
+If Lint has not returned a full required-scope PASS, do not transition the Change Set to `pending_llm_review`: keep it `draft` (or `lint_failed` when blocking Lint findings exist) and set the run outcome to `PARTIAL` or `BLOCKED` as appropriate. After Lint PASS, the Change Set enters `pending_llm_review`. The current Agent performs AI Review in the same context. If it is not performed or the report is invalid, keep Change Status at `pending_llm_review`, set Review execution status to `NOT_RUN` or `INVALID`, set Review decision to null, and set Run outcome to `BLOCKED`. Do not advance to human review.
 
 A required check that is NOT RUN or PARTIAL cannot satisfy the Lint PASS guard. LLM Review must run independently; a missing independent context leaves the run blocked, not the Change Set status. Human approval is never inferred from an LLM decision.
 
@@ -172,8 +172,8 @@ Only an authorized human can create a human decision. LLM PASS is a recommendati
 1. Generate candidate pages and reports.
 2. Run structural/provenance Lint.
 3. Resolve all blocking Lint findings.
-4. After Lint PASS, the orchestrator automatically delegates a fresh host-native Review Subagent and waits for its completed, snapshot-bound report.
-5. Resolve REVISE findings and repeat Lint + a new independent Subagent invocation for the affected scope.
+4. After Lint PASS, the current Agent performs AI Review and binds its report to the exact candidate/source snapshot.
+5. Resolve REVISE findings and repeat Lint + AI Review in the current context for the affected scope.
 6. Present the exact candidate snapshot and review materials to a human.
 7. Record a human decision bound to the candidate snapshot.
 8. Publish only after explicit human approval and authorization for the publication action.
@@ -188,7 +188,7 @@ Invariants:
 - Frozen candidate records are snapshots; live state progress and post-freeze reports use the external binding/execution record until archival. Publication metadata finalization follows docs/human-review.md and cannot change reviewed knowledge content.
 - Any material change after approval invalidates that approval.
 - No Skill may approve its own generated content or silently publish/merge it.
-- A missing, failed, or non-isolated automatic Review Subagent invocation sets Review execution status to `NOT_RUN` or `INVALID`, Review decision to null, and Run outcome to `BLOCKED`; Change Status remains `pending_llm_review`. There is no manual second-agent or same-context fallback.
+- A missing or invalid AI Review pass sets Review execution status to `NOT_RUN` or `INVALID`, Review decision to null, and Run outcome to `BLOCKED`; Change Status remains `pending_llm_review`. AI Review runs in the current Agent context.
 - An explicitly scoped stop follows docs/skill-contracts.md rather than the capability-failure rule: candidate-only stays draft before Lint; a scoped Lint PASS with Review omitted stays pending_llm_review, execution NOT_RUN, decision null, and overall workflow PARTIAL with the requested stage completion described separately.
 
 ## 8. Approval binding and invalidation
