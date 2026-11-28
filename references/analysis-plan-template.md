@@ -37,5 +37,5 @@ Keep concise. Derive task counts from the registry. The Analysis Plan owns task 
 
 - Do not create one task per directory, file, function, or optional topic.
 - Completed findings live in canonical Wiki pages and Claim/Evidence records; link those outputs here.
-- Use references/analysis-task-template.md only for a complex task-specific extraction contract or partial/blocked/interrupted findings not represented elsewhere.
+- Do not create a Detailed Task Record for routine tasks or simply because the Analysis Plan contains multiple tasks. Use references/analysis-task-template.md only when a complex task-specific extraction contract or partial/blocked/interrupted findings cannot be represented adequately in this Plan and canonical Wiki outputs.
 - The Analysis Plan is not a checklist of all possible code entities or engineering concerns.
