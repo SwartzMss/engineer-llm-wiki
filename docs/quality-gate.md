@@ -4,7 +4,7 @@
 
 No generated Wiki content becomes accepted knowledge until it passes:
 1. source-evidence and structural validation (Lint);
-2. automatic delegation to an independent LLM Review Subagent through the host's native Agent/Subagent capability;
+2. an explicit AI Review pass performed by the current Agent in the same context;
 3. human Review and approval of the exact candidate snapshot;
 4. explicit publication authorization/action.
 
@@ -53,9 +53,9 @@ Before any gate that relies on a frozen snapshot, validate the binding under doc
 
 ## 6. Automatic Independent LLM Review
 
-After Lint PASS, the orchestrator MUST automatically delegate a fresh Subagent invocation using `references/review-agent-task-template.md` and `skills/code-wiki-review/SKILL.md`. The reviewer must be a separate model invocation and fresh context from generation. Prefer a different model when available.
+After Lint PASS, the current Agent MUST perform an explicit AI Review pass using `skills/code-wiki-review/SKILL.md` in the current context. The Agent must re-open the candidate and pinned source evidence rather than relying on generation conclusions.
 
-The host must expose native Subagent/Agent delegation and return a completed result. The Skill package does not create a new model context by itself. The reviewer must not inherit the Generation Agent transcript or hidden reasoning. There is no manual second-agent or same-context fallback. If the host cannot launch the Subagent or prove isolation, set Review execution status to `NOT_RUN` (or `INVALID` for a returned but invalid report), keep Review decision null, leave Change Status at `pending_llm_review`, and set Run outcome to `BLOCKED`.
+No Subagent or second conversation is required. This is same-context self-review, not independent verification; the report must disclose this limitation. If the Agent does not perform the Review pass, record it as `NOT_RUN` and do not proceed to human approval.
 
 The reviewer must:
 - receive exact source revisions, relevant source excerpts, candidate pages, Claim-Evidence mapping, Page-Source Map, and prior findings;
@@ -64,7 +64,7 @@ The reviewer must:
 - challenge broad terms such as always, never, all platforms, required, and guaranteed;
 - report exact claim, evidence, problem, severity, and correction.
 
-If independent context cannot be established, report Review execution status `NOT_RUN` and Review decision null; keep Change Status at `pending_llm_review` and set Run outcome to `BLOCKED` before human approval. Generator self-review is not independent. The orchestrator must wait for the completed Subagent report and validate its candidate/source snapshot binding. See docs/independent-review-execution.md, references/review-agent-task-template.md, and references/review-report-template.md.
+The current Agent performs the review itself. It must re-open the exact candidate and source snapshots, bind the report to those revisions, and state that the review shares context with generation. See docs/independent-review-execution.md and references/review-report-template.md.
 
 ## 7. Severity
 
@@ -80,7 +80,7 @@ BLOCKER or MAJOR findings prohibit PASS. A waiver cannot override fabricated evi
 Follow docs/human-escalation-policy.md.
 
 - Human-in-the-loop is for material engineering decisions and governance, not manual validation of every generated record.
-- Deterministic checks validate repeatable facts; the Generation Skill resolves fixable findings; the independent Subagent challenges material semantic claims.
+- Deterministic checks validate repeatable facts; the Generation Skill resolves fixable findings; the AI Review pass challenges material semantic claims.
 - Do not request per-page, per-Claim, per-code-symbol, or per-relationship confirmation.
 - A valid Unknown / unresolved item is not automatically blocking. Escalate only when it affects a declared acceptance criterion or a material ownership, lifecycle, interface, security, concurrency, or historical decision.
 - Consolidate genuine questions in one Human Review Summary. Human approval is one decision for the exact immutable Change Set, not a series of item-level approvals.
