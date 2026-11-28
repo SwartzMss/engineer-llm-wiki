@@ -44,7 +44,7 @@ A failure in one independent repository may allow work on other repositories to 
 | AI Review was not performed | Review execution status `NOT_RUN`; Review decision null; Change Status remains `pending_llm_review`; Run outcome `BLOCKED` | Do not claim PASS or proceed to human approval | Run the Review Skill in the current Agent context and record its report |
 
 | AI Review report does not match candidate/source revisions | Review execution status `INVALID`; Review decision null; Change Status remains `pending_llm_review`; Run outcome `BLOCKED` | Do not reuse the report against another candidate/source snapshot | Re-open the exact candidate and pinned sources, then rerun AI Review |
-| LLM Review returns REVISE | Change `llm_changes_requested` | Do not proceed to human approval | Preserve report; fix findings; rerun Lint and AI Review in the current context |
+| AI Review returns REVISE | Change `llm_changes_requested` | Do not proceed to human approval | Preserve report; fix findings; rerun Lint and AI Review in the current context |
 | LLM Review returns REJECT | Change `rejected` | Do not relabel the same candidate PASS | Preserve rejection report; a new attempt requires a new change ID |
 | BLOCKER or MAJOR finding exists | PASS prohibited | Do not override with numeric score or waiver | Resolve finding or reject candidate |
 | Human requests changes | Change `human_changes_requested`, then draft after acknowledgement | Do not publish or reuse prior approval | Record actionable requests; rerun affected gates and obtain a new decision |
