@@ -32,6 +32,15 @@ This is a manual acceptance matrix for `skills/wiki-query/SKILL.md` and `skills/
 | QUP-016 | Run Update on supported Git-backed Sources containing readable Spec / Design material | `spec-design` or combined set as required | Generic Update can revalidate and update the Profile-appropriate knowledge; no external non-Git capability is implied. |
 | QUP-017 | Run unified Lint after Update | IDs recorded in Update Report | `wiki-lint` loads only the Profile guidance actually applied and checks the Change Set's Source / Page scope against the Update Report. |
 
+## Additional gate and handoff cases
+
+| Scenario | Expected behavior |
+|---|---|
+| An atomic Claim has a valid reference and a reopenable locator, but the pinned source says the opposite | Phase 1 passes if all mechanical checks pass. In a full Lint run Phase 2 reports the contradiction and blocks overall PASS. A deterministic-only run makes no semantic decision. |
+| A fresh Agent receives a frozen draft, valid bound Lint PASS, and matching approval, but progress is one transition behind | Verify the same binding and artifact digests before recording approved. Keep the frozen tree unchanged. |
+| The progress record points to an approval from a different binding | Block advancement and report the mismatch. |
+| Verified publication receipt is already complete and bound, but Change Set progress still says approved | Reconcile progress to published without replaying target updates or events. |
+
 ## Pass criteria
 
 Additional regression cases:

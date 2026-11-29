@@ -82,7 +82,7 @@ Lint 包含两个有序内部阶段：
 - 重要事实 Claim 原子化、范围明确、状态有效。
 - 非 unknown 的重要 Claim 至少引用一个 Evidence。
 - Evidence 标识 Source ID、不可变 Revision ID、Locator、证据类型与状态。
-- 证据支持 Claim 的精确措辞。
+- 校验 Evidence 引用、关系枚举和状态组合。
 - inferred Claim 展示推理和相关假设。
 - unknown Claim 指出缺失证据或未解决问题。
 - stale 或 contradicted Claim 不作为当前事实。
@@ -100,22 +100,19 @@ Lint 包含两个有序内部阶段：
 #### 5. 关系与可选实体
 
 - 每条关系端点可解析，类型 / 方向、证据和状态明确。
-- 按所选 Profile 解释语义，不混淆不同视角。
 - 存在的可选概念和产物须验证；除非任务验收明确要求，否则缺少可选项不构成失败。
-- 根据活动 Profile 和精确来源证据判断关系含义与方向，不从名称、标题、目录或视觉邻近推断。
 
 #### 6. 链接、导航和状态
 
 - 内部 Markdown 链接可解析。
-- 索引对每个实质性页面覆盖一次，链接、摘要和 candidate / accepted / published 状态准确。
-- 无失效或孤立的高价值页面。
+- 索引对每个实质性页面覆盖一次，链接可解析，摘要字段存在，candidate / accepted / published 状态与声明记录一致。
 - Change、Review、Human Decision、Publication 状态符合 docs/state-machine.md。
 - 本地 AGENTS.md、索引、日志、包溯源和快照隔离符合 docs/wiki-maintenance.md。
 - 适用时验证 Query Capture 范围和证据。
 
 #### 7. 敏感数据
 
-- 扫描候选内容和摘录中的凭据、私钥、令牌、个人信息或敏感内容。
+- 用明确规则扫描候选内容及摘录，记录命中和扫描范围。需要上下文解释的命中交由 AI Review。
 - 脱敏证据保留定位，不保留秘密值。
 
 #### Phase 1 结果与停止条件
@@ -154,10 +151,10 @@ Phase 1 PASS 后自动执行，不要求用户调用另一个 Skill。
 5. 检查活动 Profile 相关来源单元和上下文：按需涉及需求、理由、设计章节、图示、接口、实现、测试或部署证据，只检查 Adapter 实际可重开的内容。
 6. 仅在与任务及 Profile 语义相关时检查职责、接口、依赖、工作流、生命周期、适用性和执行顺序。
 7. 将 Claim 状态与 Evidence 状态、来源新鲜度对照。
-8. 检查 Map 覆盖及受影响依赖页面是否纳入。
+8. 判断是否遗漏应记录的来源依赖或受影响页面。
 9. 检查人工编辑、已接受内容、批准记录和 Change Set 状态未被覆盖或复用于其他快照。
 10. 比较关联页面中的矛盾、重复概念、过期 Claim 和无依据泛化。
-11. 检查索引摘要与候选页面 / 变更可见性。Capture 的新发现对照原始证据，生成者先前答案不是证据。
+11. 检查索引摘要是否忠实、重要页面是否缺少有用导航，以及敏感内容是否在上下文中实际暴露。Capture 的新发现对照原始证据，生成者先前答案不是证据。
 12. 返回简明可验证发现，包含精确 Claim ID、页面 / Locator、来源证据、问题、严重度和必需修正。
 
 #### 严重度与决策
@@ -185,6 +182,8 @@ Phase 1 PASS 后自动执行，不要求用户调用另一个 Skill。
 - 不进入人工批准。
 
 ### 统一输出
+
+按 references/change-progress-template.md 在快照外持久化阶段状态及对应产物。候选树保持只读。
 
 按 references/lint-report-template.md 输出：
 - 确定性逐项结果及发现。

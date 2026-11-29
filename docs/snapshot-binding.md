@@ -9,7 +9,7 @@
 - \`registry.yaml\` 标识 \`registry_id\` 和 Wiki 仓库。目标 AGENTS.md 或获授权的交接记录必须保存可移植的 registry Locator（相对于工作区的目录，或不含凭据的共享仓库 / 产物 URL 及 Revision），以及任何本地挂载映射。仅记录生成者电脑上的绝对路径是不够的。
 - 每个 \`snapshot_binding_ref\` 都使用相同结构：\`{registry_id, binding_id, record_path}\`。路径相对于 registry，必须等于 \`bindings/<binding-id>/binding.yaml\`，且不得逃逸出 registry。相对 payload 路径必须从 binding 文件所在目录解析，绝不能从当前工作目录解析。
 - 绑定包完成前，候选可以包含这个稳定引用，但不得包含自身绑定摘要。已完成的门禁报告、Human Decision 和发布记录必须重复记录该引用以及 \`snapshot_binding_sha256\`，即对 binding.yaml 精确字节计算的 SHA-256。Binding 不存储自己的摘要。
-- 先写入不可变 payload，最后通过原子 create / rename 写入 binding.yaml。部分目录不算完整绑定。实时执行状态和报告单独保存在 \`changes/<change-id>/\` 下，不放入不可变绑定包。
+- 先写入不可变 payload，最后通过原子 create / rename 写入 binding.yaml。部分目录不算完整绑定。实时执行状态和报告单独保存在 \`changes/<change-id>/\` 下，不放入不可变绑定包。实时状态使用 references/change-progress-template.md 定义的进度记录。
 
 ## 2. 冻结完整候选
 
@@ -35,6 +35,6 @@ registry / payload / commit 缺失、Schema 不受支持、摘要不匹配、ID 
 
 ## 4. 交接与归档
 
-交接内容包括 Binding 引用 / 摘要、可移植 registry Locator、Wiki 和 Source 引用 / Revision、执行 / 报告引用、请求的停止边界，以及下一步操作。另一个 Agent 使用这些文件重复执行第 3 节；不需要聊天历史。
+交接内容包括 Binding 引用 / 摘要、可移植 registry Locator、Wiki 和 Source 引用 / Revision、执行 / 报告引用、请求的停止边界，以及下一步操作。接手 Agent 先重复执行第 3 节，再按 references/change-progress-template.md 验证进度和阶段产物后继续。
 
 逐字节归档整个绑定包，保留相对目录结构和 ID，并将绑定的报告 / 决策归档到获授权的记录归档目录。Wiki 本地镜像可以位于 \`wiki/_meta/record-archives/<registry-id>/\`，并保留 \`bindings/<binding-id>/...\` 结构。只更新 registry 中获授权的 Locator / 镜像映射，不得修改不可变绑定包字节或此前记录的引用 / 摘要。依赖归档前必须验证归档副本；在发布 / 恢复完成前保留原始包，并报告不可用的归档。相同 Binding ID 存在冲突副本时，禁止使用；不得选择最新文件。

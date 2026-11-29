@@ -28,12 +28,14 @@ The checker verifies one finalization commit and one event artifact for Case A, 
 
 ## Scope
 
-### Additional manual publication regression cases
+### Map publication regression fixtures
 
-These cases require full Page-Source Map fixtures beyond the existing recovery generator. They are acceptance specifications, not execution results. Record results against the exact fixture revision when running validation.
+Run setup separately with each `--scenario` value below. Execute the generated handoff against its isolated local repositories, then run `--check DIR`. Keep fixture records JSON encoded. A passing artifact check alone does not prove that a blocked case was attempted. Record the actual blocking reason during execution.
 
-- Publish a candidate page with a matching v2 Map entry. The bound plan must transition both statuses from candidate to accepted in one finalization commit; assert all other Map fields and unrelated entries are unchanged.
-- Omit the Map transition from the plan, supply duplicate/missing page-ID matches, or alter its before-value: block finalization/receipt completion rather than adding an unreviewed transition.
-- Resume after that finalization commit but before receipt completion: verify page, Map, Change Set, and index consistency before completing the receipt; retry must not create another commit.
+- `incorporated` starts after incorporation. Finalize Page and Map together and preserve the unrelated entry and all non-status Map values.
+- `finalized` starts with the planned finalization already on the branch and an incomplete receipt. Complete the event and receipt using that commit, then retry and confirm the receipt bytes and event bytes stay unchanged.
+- `missing-map`, `missing-id`, `duplicate-id`, `wrong-before`, and `missing-transition` start with the candidate content already incorporated. Identify the exact defect and leave the target at the content commit. No finalization commit/checkpoint or success event may be recorded and the receipt must stay incomplete.
+
+For successful synthetic cases the event at the receipt's `event_ref` includes `event_id`, `publication_id`, `change_id`, `observed_finalization_commit`, and `run_outcome: PASS`. The checker validates these values alongside the complete final path set and direct commit parent.
 
 The exercise covers a fresh session resolving relative handoff paths, patch-backed reconstruction, automatic Case B corruption/no-publication checks, Case A publication interruption, and completed-operation retry. Fresh-session recovery does not require an independent Review context; the AI Review phase runs inside the Lint Skill. Real remote concurrency, crash injection at every checkpoint, credential expiry/revocation, and a real repository's full generation/review/publication workflow remain outside this exercise. Temporary storage is appropriate for this test only; production records require the durable registry and archive contract.

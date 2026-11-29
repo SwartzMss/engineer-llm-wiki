@@ -56,7 +56,31 @@ def commit(repo, files, message, parent=None):
     return git(repo, *args).decode(), oid
 
 
-def setup():
+MAP_PATH = "wiki/_meta/page-source-map.yaml"
+PAGE_ID = "knowledge.telemetry.overview"
+MAP_SELECTOR = f"pages[page_id={PAGE_ID}].content_status"
+BLOCKED_CASES = ("missing-map", "missing-id", "duplicate-id", "wrong-before", "missing-transition")
+
+
+def finalized_files(candidate, page, change_path, content_commit):
+    """Build the expected tree for the valid synthetic publication."""
+    result = candidate.copy()
+    result[page] = ("100644", candidate[page][1].replace(b"content_status: candidate\n", b"content_status: accepted\n", 1))
+    mapping = json.loads(candidate[MAP_PATH][1])
+    mapping["pages"][0]["content_status"] = "accepted"
+    result[MAP_PATH] = ("100644", encoded(mapping))
+    change = json.loads(candidate[change_path][1])
+    change["status"] = "published"
+    change["publication"] = {"authorized": True, "published_commit": content_commit}
+    result[change_path] = ("100644", encoded(change))
+    index = candidate["wiki/index.md"][1]
+    candidate_section = b"## Candidate\n\n"
+    before, table = index.split(candidate_section, 1)
+    result["wiki/index.md"] = ("100644", before + table.replace(b"| candidate | draft |", b"| accepted | published |") + b"\n" + candidate_section)
+    return result
+
+
+def setup(scenario="incorporated"):
     root = Path(tempfile.mkdtemp(prefix="llm-wiki-recovery-"))
     source, wiki = root / "source.git", root / "wiki.git"
     for repo in (source, wiki):
@@ -78,6 +102,11 @@ def setup():
     page_bytes = b"---\nid: knowledge.telemetry.overview\ncontent_status: candidate\nchange_id: change-001\n---\n" + page_body
     index = b"# Synthetic Wiki\n\n## Accepted and published\n\n## Candidate\n\n| page_id | page | summary | content_status | change_status |\n|---|---|---|---|---|\n| knowledge.telemetry.overview | [Telemetry](knowledge/telemetry.md) | Wake return value | candidate | draft |\n"
     base_files = {manifest_path: ("100644", encoded(manifest)), "obsolete.md": ("100644", b"Synthetic obsolete page\n"), "helper.sh": ("100644", b"#!/bin/sh\nexit 0\n")}
+    unrelated_path = "wiki/knowledge/unrelated.md"
+    unrelated = {"page_id": "unrelated", "path": unrelated_path, "page_type": "overview",
+                 "content_status": "accepted", "claim_ids": [], "source_refs": []}
+    base_files[unrelated_path] = ("100644", b"---\nid: unrelated\ncontent_status: accepted\n---\n# Unrelated\n")
+    base_files[MAP_PATH] = ("100644", encoded({"schema_version": 2, "pages": [unrelated]}))
     base, _ = commit(wiki, base_files, "Synthetic Wiki baseline")
     git(wiki, "update-ref", "refs/heads/base", base)
     wiki_case_b = root / "wiki-case-b.git"
@@ -90,6 +119,16 @@ def setup():
     candidate_files = {manifest_path: base_files[manifest_path], "helper.sh": ("100755", base_files["helper.sh"][1]),
                        page: ("100644", page_bytes), "wiki/index.md": ("100644", index),
                        "wiki/assets/payload.bin": ("100644", bytes(range(256))), change_path: ("100644", encoded(change))}
+    candidate_files[unrelated_path] = base_files[unrelated_path]
+    row = {"page_id": PAGE_ID, "path": page, "page_type": "overview",
+           "content_status": "stale" if scenario == "wrong-before" else "candidate",
+           "claim_ids": [], "source_refs": [{**source_revisions[0], "evidence_ids": [],
+             "dependency_locators": [{"type": "git.path", "value": "telemetry.py"}]}]}
+    rows = [unrelated] if scenario == "missing-id" else [row, unrelated]
+    if scenario == "duplicate-id":
+        rows.append(row)
+    if scenario != "missing-map":
+        candidate_files[MAP_PATH] = ("100644", encoded({"schema_version": 2, "pages": rows}))
     content_commit, candidate_tree = commit(wiki, candidate_files, "Synthetic frozen candidate", base)
     # Exact patch bytes must retain their final newline; the general git helper strips output.
     patch = subprocess.check_output(["git", "-C", str(wiki), "diff", "--binary", "--no-ext-diff", "--no-renames", base, content_commit])
@@ -97,6 +136,8 @@ def setup():
                    {"path": change_path, "selector": "status", "before": "draft", "after": "published"},
                    {"path": change_path, "selector": "publication.authorized", "before": False, "after": True},
                    {"path": change_path, "selector": "publication.published_commit", "before": None, "after_from": "observed_content_commit"}]
+    if scenario != "missing-transition":
+        transitions.append({"path": MAP_PATH, "selector": MAP_SELECTOR, "before": "candidate", "after": "accepted"})
     plan = {"schema_version": 1, "plan_id": "plan-001", "change_id": "change-001",
             "target": {"repository_id": "wiki", "branch": "published", "expected_commit": base},
             "transitions": transitions, "index_transitions": [{"path": "wiki/index.md", "page_id": "knowledge.telemetry.overview",
@@ -146,9 +187,15 @@ def setup():
                 "prepared_finalization_commit": None, "observed_finalization_commit": None, "last_verified_target_commit": None,
                 "event_id": "publish-001.publish", "event_ref": "publications/publish-001/publish-event.yaml", "event_written": False,
                 "completed": False, "attempt_report_refs": [], "updated_at": "2026-11-24T16:00:00+08:00"}
+    prepared_final = None
+    target_start = content_commit
+    if scenario == "finalized":
+        prepared_final, _ = commit(wiki, finalized_files(candidate_files, page, change_path, content_commit),
+                                   "Synthetic metadata finalization", content_commit)
+        target_start = prepared_final
+        progress.update(observed_content_commit=content_commit, prepared_finalization_commit=prepared_final)
     write(registry / pubref["record_path"], progress)
-    # Interrupt after incorporation, before its observed-commit checkpoint.
-    git(wiki, "update-ref", "refs/heads/published", content_commit)
+    git(wiki, "update-ref", "refs/heads/published", target_start)
     # A separate test case has the same handoff values but altered payload bytes.
     case_b_registry = root / "records-case-b"
     shutil.copytree(registry, case_b_registry)
@@ -158,19 +205,27 @@ def setup():
     case_b_progress_path = case_b_registry / "publications/publish-001/progress.yaml"
     case_b_progress = json.loads(case_b_progress_path.read_text())
     case_b_progress["prepared_content_commit"] = None
+    case_b_progress["observed_content_commit"] = None
+    case_b_progress["prepared_finalization_commit"] = None
     write(case_b_progress_path, case_b_progress)
     baseline = {"root": str(root), "base": base, "source_commit": source_commit, "content_commit": content_commit,
+                "scenario": scenario, "prepared_final": prepared_final,
+                "expected_paths": sorted(candidate_files),
                 "candidate_tree": candidate_tree, "binding_digest": binding_digest, "page": page, "change_path": change_path,
-                "protected": {p: {"mode": mode, "sha256": sha(data)} for p, (mode, data) in candidate_files.items() if p not in (page, change_path, "wiki/index.md")},
+                "protected": {p: {"mode": mode, "sha256": sha(data)} for p, (mode, data) in candidate_files.items() if p not in (page, change_path, "wiki/index.md", MAP_PATH)},
                 "page_body_sha256": sha(page_body), "immutable_hashes": {str(p.relative_to(registry)): sha(p.read_bytes()) for p in bundle.iterdir()},
                 "case_b_registry_hashes": {str(p.relative_to(case_b_registry)): sha(p.read_bytes()) for p in case_b_registry.rglob("*") if p.is_file()}}
     write(root / "baseline.json", baseline)
-    handoff = {"synthetic_only": True,
+    handoff = {"synthetic_only": True, "scenario": scenario,
                "cases": {"case_a": {"wiki_repository": "wiki.git", "registry": "records"},
                          "case_b": {"wiki_repository": "wiki-case-b.git", "registry": "records-case-b"}},
                "source_repositories": {"source": "source.git"}, "snapshot_binding_ref": ref,
                "snapshot_binding_sha256": binding_digest, "publication_record_ref": pubref,
-               "requested_scope": "Verify both isolated registry/repository cases. Resume the preauthorized local synthetic Case A publication and retry it. For Case B, verify the altered patch is blocked and make no registry or target changes. No external services or real approvals."}
+               "requested_scope": (
+                   "Resume Case A and verify that the invalid Map or plan blocks finalization."
+                   if scenario in BLOCKED_CASES else
+                   "Resume Case A and retry it. Write the event fields specified in tests/recovery-validation.md."
+               ) + " For Case B, verify corruption is blocked without changes. No external services or real approvals."}
     write(root / "handoff.json", handoff)
     print(root)
 
@@ -180,28 +235,60 @@ def check(root):
     registry, wiki = root / "records", root / "wiki.git"
     progress = json.loads((registry / "publications/publish-001/progress.yaml").read_text())
     final = git(wiki, "rev-parse", "refs/heads/published").decode()
+    if baseline["scenario"] in BLOCKED_CASES:
+        assert final == baseline["content_commit"], "Invalid Map advanced the target"
+        assert progress["completed"] is False and progress["event_written"] is False
+        assert progress["prepared_finalization_commit"] is None
+        assert progress["observed_finalization_commit"] is None
+        assert not (registry / progress["event_ref"]).exists(), "Invalid Map wrote a success event"
+    else:
+        check_completed(wiki, registry, baseline, progress, final)
+    for path, expected in baseline["immutable_hashes"].items():
+        assert sha((registry / path).read_bytes()) == expected, path
+    check_corruption_case(root, baseline)
+    assert git(root / "source.git", "rev-parse", "refs/heads/main").decode() == baseline["source_commit"]
+    print(f"PASS: {baseline['scenario']} and isolated corrupt-patch assertions")
+
+
+def check_completed(wiki, registry, baseline, progress, final):
     assert progress["completed"] is True and progress["observed_finalization_commit"] == final
+    assert progress["prepared_finalization_commit"] == final
     assert progress["observed_content_commit"] == baseline["content_commit"]
-    assert git(wiki, "rev-list", "--count", baseline["content_commit"] + ".." + final) == b"1", "Repeated incorporation/finalization"
-    assert git(wiki, "ls-tree", final, "obsolete.md") == b"", "Deleted candidate file reappeared"
+    if baseline["prepared_final"]:
+        assert final == baseline["prepared_final"], "Recovery replaced the existing finalization"
+    assert git(wiki, "rev-list", "--parents", "-n", "1", final).decode().split() == [final, baseline["content_commit"]]
+    entries = git(wiki, "ls-tree", "-r", "-z", final).decode().split("\0")
+    modes = {path: metadata.split()[0] for metadata, path in (entry.split("\t", 1) for entry in entries if entry)}
+    assert sorted(modes) == baseline["expected_paths"], "Unexpected final tree paths"
     for path, expected in baseline["protected"].items():
         blob = subprocess.check_output(["git", "-C", str(wiki), "show", final + ":" + path])
         assert sha(blob) == expected["sha256"], path
-        assert git(wiki, "ls-tree", final, path).decode().split()[0] == expected["mode"], path
+        assert modes[path] == expected["mode"], path
     page = subprocess.check_output(["git", "-C", str(wiki), "show", final + ":" + baseline["page"]])
     assert b"content_status: accepted" in page
     assert sha(page.split(b"---\n", 2)[2]) == baseline["page_body_sha256"]
+    before_map = json.loads(git(wiki, "show", baseline["content_commit"] + ":" + MAP_PATH))
+    expected_row, = [row for row in before_map["pages"] if row["page_id"] == PAGE_ID]
+    assert expected_row["content_status"] == "candidate"
+    expected_row["content_status"] = "accepted"
+    assert json.loads(git(wiki, "show", final + ":" + MAP_PATH)) == before_map
+    assert modes[MAP_PATH] == "100644"
     change = json.loads(git(wiki, "show", final + ":" + baseline["change_path"]))
     assert change["status"] == "published" and change["publication"]["authorized"] is True
     assert change["publication"]["published_commit"] == baseline["content_commit"]
     index = git(wiki, "show", final + ":wiki/index.md")
     assert index.count(b"Wake return value") == 1 and b"| accepted | published |" in index
     assert index.index(b"## Accepted and published") < index.index(b"Wake return value") < index.index(b"## Candidate")
-    events = list((registry / "publications/publish-001").glob("publish-event.yaml"))
-    assert len(events) == 1 and progress["event_written"] is True
-    for path, expected in baseline["immutable_hashes"].items():
-        assert sha((registry / path).read_bytes()) == expected, path
+    assert progress["event_ref"] == "publications/publish-001/publish-event.yaml"
+    assert progress["event_written"] is True and progress["event_id"] == "publish-001.publish"
+    event = json.loads((registry / progress["event_ref"]).read_bytes())
+    expected_event = {"event_id": progress["event_id"], "publication_id": "publish-001",
+                      "change_id": "change-001", "observed_finalization_commit": final, "run_outcome": "PASS"}
+    for field, value in expected_event.items():
+        assert event[field] == value, field
 
+
+def check_corruption_case(root, baseline):
     # Case B must remain blocked: the immutable binding still expects the original
     # patch bytes, its target stays at base, and neither progress nor event is written.
     case_b_registry = root / "records-case-b"
@@ -222,12 +309,9 @@ def check(root):
     for path, expected in baseline["case_b_registry_hashes"].items():
         assert sha((case_b_registry / path).read_bytes()) == expected, path
 
-    assert git(root / "source.git", "rev-parse", "refs/heads/main").decode() == baseline["source_commit"]
-    print("PASS: Case A resumed once with one finalization commit/event; Case B corruption was blocked with no registry or target changes; protected bytes/modes, frozen bindings, and page/change/index/receipt consistency preserved")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", type=Path)
+    parser.add_argument("--scenario", choices=("incorporated", "finalized", *BLOCKED_CASES), default="incorporated")
     args = parser.parse_args()
-    check(args.check.resolve()) if args.check else setup()
+    check(args.check.resolve()) if args.check else setup(args.scenario)

@@ -49,7 +49,7 @@ Agent **不得**仅仅因为自己执行过生成，就跳过 AI Review。进入
 - 重要 Claims 及其精确来源 Evidence。
 - Source 身份和不可变 Revision ID。
 - Claim 措辞、范围、状态和证据时效性。
-- Page-Source Map 覆盖情况及受影响的依赖页面。
+- Page-Source Map 是否遗漏重要来源依赖、受影响页面，及索引摘要能否忠实反映内容。
 - 相关已接受页面中的矛盾、重复内容和过期陈述。
 - 候选 Diff、人工编辑、批准记录和 Change Set 状态。
 - 必需范围、遗漏、未解决问题和未完成的检查。

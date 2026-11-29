@@ -188,7 +188,7 @@ AI Review 只能使用：
 - Query capture 是一个新的 draft Change Set，必须经过相同门禁，即使来源 Revision 没有变化。索引可见性由页面 / 变更状态决定；日志事件本身不会授予批准或发布权限。只读 Query 日志记录和冻结快照处理见 docs/wiki-maintenance.md。
 - 被拒绝的候选和此前报告必须作为不可变审计历史保留。
 - 每次 Review / Approval 都必须绑定精确版本和范围。
-- 冻结后的候选记录是快照；冻结后的实时状态进度和报告通过外部绑定 / 执行记录保存，直到归档。发布元数据最终化遵循 docs/human-review.md，且不得改变已审核的知识内容。
+- 冻结后的候选记录是快照；冻结后的实时状态进度和报告按 references/change-progress-template.md 在外部 Registry 保存进度及阶段引用，直到归档。发布元数据最终化遵循 docs/human-review.md，且不得改变已审核的知识内容。
 - 批准后任何实质性变化都会使该批准失效。
 - 任何 Skill 都不得批准自己生成的内容，也不得静默发布 / 合并。
 - AI Review 缺失或无效时，Review execution status 设置为 \`NOT_RUN\` 或 \`INVALID\`，Review decision 设置为 null，Run outcome 设置为 \`BLOCKED\`；Change Status 保持 \`pending_llm_review\`。AI Review 在当前 Agent 上下文中执行。
