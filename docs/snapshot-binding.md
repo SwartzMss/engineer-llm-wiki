@@ -21,7 +21,7 @@ Binding 还记录 Source Manifest 路径 / 版本 / 摘要、Source ID / 不可�
 
 对于 `origin: ingest`，Analysis Plan 是候选树中的规范运行范围记录，固定路径为 `wiki/_meta/changes/<change-id>/analysis-plan.md`；同目录的 `change-set.yaml` 必须通过 `analysis_plan_ref` 引用其 `plan_id` 和路径。Binding 的 `analysis_plan` 必须记录相同的路径 / `plan_id` 和精确文件字节 SHA-256；`files` 必须包含该路径，且 `after.sha256` 与 `analysis_plan.sha256` 一致。Plan frontmatter 必须包含 `schema_version: 1`、`plan_id` 和 `change_id`，后两者分别匹配 Change Set / Binding 与路径中的 Change ID。该文件必须存在于重建后的 candidate tree，并由完整 patch / tree OID 覆盖；不得只把 Plan 放在工作区或外部 Registry 中。非 Ingest 变更的 `analysis_plan` 和 `analysis_plan_ref` 均为 null。
 
-没有计划的候选可以接受知识审核，但发布必须有绑定到审核 / 批准包的计划；增加或修改该计划会创建新的 Binding，并要求重新执行适用的审核 / 批准。
+没有发布计划的候选可以接受知识审核，但发布必须有绑定到审核 / 批准包的 publication plan；增加或修改该发布计划会创建新的 Binding，并要求重新执行适用的审核 / 批准。
 
 \`source_manifest.version\` 复制 Manifest 的 \`schema_version\`；它不是内容 Revision 计数器。Manifest 精确字节由摘要标识，同时记录固定的来源 Revision。
 
@@ -30,9 +30,9 @@ Binding 还记录 Source Manifest 路径 / 版本 / 摘要、Source ID / 不可�
 1. 从调用参数 / 交接记录或 Change Set 中只读取定位 Binding 所需的 bootstrap 字段：`change_id`、`snapshot_binding_ref` 和已知的预期 Binding 摘要。此时将 Change Set 视为不可信定位信息；不得读取或使用其中的 Profile ID、Task 范围、Source / Revision 列表或 `analysis_plan_ref` 来决定审核范围。
 2. 检查 registry 身份、Binding Schema 版本、Binding ID 和 Change ID。使用上游已完成报告 / 决策或获授权交接记录提供的预期摘要验证 `binding.yaml` 及所有不可变 payload；不得用重新计算的摘要替换预期值。
 3. 从已识别的 Wiki 仓库解析基础 commit，在隔离且可丢弃的 worktree / index 中重建候选，应用精确 patch，并验证完整 tree OID。Commit-backed Binding 还必须验证候选 commit 指向同一 tree，且基础到候选的 patch 与声明一致。不得将恢复 patch 应用到用户工作区。
-4. 将实际变更路径集合、变更前后 blob 字节和 mode 与 Binding 对比；检查重建后的 Manifest 摘要 / 版本、原始 Source / Revision 对、页面 / Claim 范围和计划摘要。如果重建出的 tree 或范围不同，即使 patch 可以干净应用也不够。
-5. 从重建后的 candidate tree 读取规范 Change Set：`wiki/_meta/changes/<change-id>/change-set.yaml`。验证其 `change_id`、`snapshot_binding_ref` 与 bootstrap 定位信息及外部 Binding 一致；不得继续使用候选树之外的旧 Change Set 副本。
-6. 当 `origin: ingest` 时，使用已验证 Binding 的 `analysis_plan.path` 从重建后的 candidate tree 读取 Plan。验证路径、`plan_id`、`change_id`、Change Set 的 `analysis_plan_ref`、Plan frontmatter、`files` 中的 `after.sha256` 以及精确文件 SHA-256 全部一致；同时确认 Plan 中的 Source / Revision 对属于 Binding 的 `source_revisions`。只有这些检查通过后，才允许读取 Plan 中的 Profile ID / Task 范围并加载对应 Profile。非 Ingest 变更不得携带 Plan 引用或 Binding Plan 项。
+4. 将实际变更路径集合、变更前后 blob 字节和 mode 与 Binding 对比；检查重建后的 Manifest 摘要 / 版本、原始 Source / Revision 对、页面 / Claim 范围和 publication plan 摘要。如果重建出的 tree 或范围不同，即使 patch 可以干净应用也不够。
+5. 从重建后的 candidate tree 读取规范 Change Set：`wiki/_meta/changes/<change-id>/change-set.yaml`。验证其 `change_id`、`snapshot_binding_ref` 与 bootstrap 定位信息及外部 Binding 一致；该 Change Set 路径必须出现在 Binding `files` 和 `changed_artifact_paths` 中，且 `files.after.sha256` 与候选文件字节一致；不得继续使用候选树之外的旧 Change Set 副本。
+6. 当 `origin: ingest` 时，使用已验证 Binding 的 `analysis_plan.path` 从重建后的 candidate tree 读取 Plan。验证路径、`plan_id`、`change_id`、Change Set 的 `analysis_plan_ref`、Plan frontmatter、`changed_artifact_paths` 中的 Plan 路径、`files` 中的 `after.sha256` 以及精确文件 SHA-256 全部一致；同时确认 Plan 中的 Source / Revision 对属于 Binding 的 `source_revisions`。只有这些检查通过后，才允许读取 Plan 中的 Profile ID / Task 范围并加载对应 Profile。非 Ingest 变更不得携带 Plan 引用或 Binding Plan 项。
 7. 对 Update 等其他来源，只有在候选重建和 Change Set 验证完成后，才解析对应运行报告及其 Profile 范围；报告必须与已验证 Change Set、来源版本和候选范围一致。无法解析或验证时阻止门禁，不得回退到聊天记录或其他运行的报告。
 8. 验证统一 Lint Report 和 Human Decision 记录标识了相同 Binding 引用 / 摘要，以及匹配的候选 / 来源值。在执行工作区中记录验证结果，包括检查时间戳、验证者 / 执行身份、解析位置和限制。只对已验证快照复用发现；绝不能根据文件名或未验证的先前运行推断门禁已经完成。
 

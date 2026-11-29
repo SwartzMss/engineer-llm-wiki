@@ -234,6 +234,8 @@ def check(root):
     baseline = json.loads((root / "baseline.json").read_text())
     registry, wiki = root / "records", root / "wiki.git"
     progress = json.loads((registry / "publications/publish-001/progress.yaml").read_text())
+    binding = json.loads((registry / "bindings/binding-001/binding.yaml").read_text())
+    assert binding["analysis_plan"] is None
     final = git(wiki, "rev-parse", "refs/heads/published").decode()
     if baseline["scenario"] in BLOCKED_CASES:
         assert final == baseline["content_commit"], "Invalid Map advanced the target"
@@ -274,6 +276,7 @@ def check_completed(wiki, registry, baseline, progress, final):
     assert json.loads(git(wiki, "show", final + ":" + MAP_PATH)) == before_map
     assert modes[MAP_PATH] == "100644"
     change = json.loads(git(wiki, "show", final + ":" + baseline["change_path"]))
+    assert change["origin"] == "maintenance" and change["analysis_plan_ref"] is None
     assert change["status"] == "published" and change["publication"]["authorized"] is True
     assert change["publication"]["published_commit"] == baseline["content_commit"]
     index = git(wiki, "show", final + ":wiki/index.md")
