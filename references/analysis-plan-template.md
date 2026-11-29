@@ -1,10 +1,17 @@
+---
+schema_version: 1
+plan_id: <stable-plan-id>
+change_id: <change-id>
+---
+
 # 分析计划模板
+
+**规范路径：** `wiki/_meta/changes/<change-id>/analysis-plan.md`。每个 Ingest Change Set 对应一份 Plan；路径中的 Change ID 必须与 frontmatter 一致。
 
 每次 Ingest 使用一份精简 Analysis Plan，作为任务登记表、运行摘要及常规续作记录。
 
 ## 元数据
 
-- Change ID：
 - 选定 Profile ID：
 - Source ID / 不可变 Revision ID：
 
@@ -42,3 +49,4 @@
 - 记录运行及各任务实际应用的 Profile ID，不记录考虑过但未采用的 Profile。
 - Profile ID 描述运行范围，不是规范 Wiki Schema 新字段。
 - Plan 不是所有领域实体或工程问题的检查清单。
+- Plan 在候选冻结前可以随任务执行更新；冻结后它是候选快照的一部分，必须保持不可变。任何后续修改都产生新的候选快照和 Snapshot Binding，不得覆盖已绑定的 Plan。

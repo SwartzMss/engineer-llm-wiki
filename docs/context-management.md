@@ -7,7 +7,7 @@
 ## 2. 信息来源与权威记录
 
 - **Init Discovery Snapshot（初始化发现快照）**：由 Adapter 提供、绑定到不可变 Source Revision 的导航提示。它不是行为证据。
-- **Analysis Plan（分析计划）**：一次 Ingest 运行唯一的任务登记表，其中包括选定的 Profile ID、任务范围、验收标准、状态、输出引用和下一步操作。Profile ID 仅描述运行范围，不是规范 Wiki Schema 字段。
+- **Analysis Plan（分析计划）**：一次 Ingest 运行唯一的任务登记表，规范路径为 `wiki/_meta/changes/<change-id>/analysis-plan.md`，由 Change Set 和 Snapshot Binding 共同引用。它包括选定的 Profile ID、任务范围、验收标准、状态、输出引用和下一步操作。候选冻结后 Plan 不可变；Profile ID 仅描述运行范围，不是规范 Wiki Schema 字段。
 - **Canonical knowledge（规范知识）**：已完成的发现保存在符合 Profile 的知识页面和 Claim / Evidence 记录中。页面组织和可选概念由选定 Profile 决定，不由通用实体清单决定。
 - **Detailed Task Record（详细任务记录）**：可选记录。仅在工作部分完成 / 受阻 / 中断，或者复杂任务需要任务级抽取约定或补充分析记录时创建。
 
@@ -43,7 +43,7 @@ Snapshot 条目、文件名、目录名、构建目标、标题和注释都只�
 
 ## 5. 规划与任务完成
 
-在深入读取来源前，创建一份精简的 Analysis Plan。它只列出声明的 Source / Profile 范围内的任务；Source Manifest 仍然是 Source 身份和版本的权威记录。
+在深入读取来源前，创建一份精简的 Analysis Plan，保存到 `wiki/_meta/changes/<change-id>/analysis-plan.md`，并在 Change Set 中记录 `analysis_plan_ref`。它只列出声明的 Source / Profile 范围内的任务；Source Manifest 仍然是 Source 身份和版本的权威记录。候选冻结前可更新 Plan；冻结后必须保持字节不变，并由 Snapshot Binding 的路径、Plan ID 和 SHA-256 绑定。
 
 每个 Task 记录其适用的 Profile ID、目标、参与的 Source 范围、不可变版本、依赖、排除项、验收标准、一个状态（\`pending\`、\`in_progress\`、\`complete\`、\`partial\` 或 \`blocked\`），以及输出引用 / 下一步操作。只有在多个字段、比较或关系追踪确实需要时，才添加任务级抽取约定。
 
@@ -58,7 +58,7 @@ Snapshot 条目、文件名、目录名、构建目标、标题和注释都只�
 1. 将 Plan 中任务状态更新为 \`partial\` 或 \`blocked\`，并记录精确的下一步操作。
 2. 只有当 Plan 和规范输出无法保留安全续接所需的已验证发现、已检查范围或未解决细节时，才保存部分 Task Record。
 3. 在 Analysis Plan 运行摘要中记录未完成 Task ID、缺口和下一步操作。
-4. 后续调用时，先重新验证 Source Manifest Revision 和 Wiki 基础 / 候选 Revision，然后读取 Analysis Plan 和仅与当前任务相关的可选 Task Record。
+4. 后续调用时，先重新验证 Source Manifest Revision 和 Wiki 基础 / 候选 Revision。未冻结的 Ingest 可继续更新工作中的 Plan；已冻结候选必须先验证 Snapshot Binding，再从重建后的候选树读取绑定的 Analysis Plan。不得从工作区副本、旧会话或相同文件名的其他 Plan 恢复 Profile / Task 范围；冻结后若需修改 Plan，必须创建新的候选快照和 Binding。只有在 Plan 验证后，才读取与当前任务相关的可选 Task Record。
 5. 只有当来源 Revision 和输出引用仍然有效时，才复用已完成任务。
 
 Analysis Plan 是正常情况下唯一的续接记录和运行摘要。可选 Task Record 仅在必要时补充它；不使用 Session ID、Checkpoint、Context Pack、Handoff Note 或独立恢复协议。
