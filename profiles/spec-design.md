@@ -2,58 +2,58 @@
 profile_id: spec-design
 ---
 
-# Spec / Design Knowledge Profile
+# 规范 / 设计知识分析视角
 
-## Purpose
+## 目的
 
-Explain what an engineering system is required or intended to do, why it is designed that way, which constraints and assumptions shape it, and what its source material actually states.
+解释工程系统被要求或预期做什么、设计理由是什么、受到哪些约束和假设影响，以及来源资料实际陈述了什么。
 
-This Profile is source-format-neutral. It can interpret any source that an available Adapter can read and locate; it does not prescribe a file-format allowlist or parser.
+本 Profile 与来源格式无关，可以解释任何可用 Adapter 能读取并定位的来源，不规定文件格式白名单或解析器。
 
-## Current execution status
+## 当前执行状态
 
-The shared `skills/wiki-ingest/SKILL.md`, `skills/wiki-query/SKILL.md`, `skills/wiki-update/SKILL.md`, and `skills/wiki-lint/SKILL.md` can execute or review this Profile when the task objective requires it. Current source access is limited to the Git Adapter. A selected source unit is in scope only when the host can actually read it and the Adapter can create and reopen its locator at the pinned revision. This does not guarantee support for every binary, embedded, or structured format.
+任务目标需要时，共享的 `skills/wiki-ingest/SKILL.md`、`skills/wiki-query/SKILL.md`、`skills/wiki-update/SKILL.md` 和 `skills/wiki-lint/SKILL.md` 可以执行或审核本 Profile。当前来源访问限于 Git Adapter。仅当宿主确实能读取选定单元、Adapter 能在固定版本创建并重新打开定位时，该单元才在可执行范围内。不保证支持每种二进制、嵌入式或结构化格式。
 
-## When to apply
+## 适用场景
 
-Select this Profile when the expected answer is primarily about:
+预期答案主要涉及以下内容时选择本 Profile：
 
-- System requirements, intended behavior, or design rationale.
-- Responsibilities and boundaries described by design material.
-- Interfaces, workflows, constraints, assumptions, variants, and dependencies.
-- Verification intent, acceptance criteria, and unresolved specification gaps.
-- Conflicts or ambiguity among design sources.
+- 系统需求、预期行为或设计理由。
+- 设计资料描述的职责和边界。
+- 接口、工作流、约束、假设、变体和依赖。
+- 验证意图、验收标准和未解决的规范缺口。
+- 设计来源之间的冲突或歧义。
 
-Do not select it merely because a source happens to be a document or diagram. The task's knowledge objective determines Profile selection.
+不要仅因来源是文档或图示就选择本 Profile；由任务的知识目标决定。
 
-## First-pass questions
+## 首轮问题
 
-Start from the perspective of a reader who has not seen the source set:
+从未读过来源资料的读者角度出发：
 
-- What system, product, or scope do these materials describe?
-- What problem or need is being addressed?
-- What is required, intended, recommended, or explicitly out of scope?
-- What is the proposed high-level solution and why?
-- What are the important responsibilities, boundaries, interfaces, and workflows?
-- Which constraints, variants, assumptions, and dependencies affect the design?
-- How is the design expected to be verified?
-- Which statements conflict, remain ambiguous, or lack supporting detail?
+- 这些资料描述什么系统、产品或范围？
+- 要解决什么问题或需求？
+- 哪些内容是要求、意图、建议或明确排除项？
+- 提出的高层方案是什么，为什么？
+- 重要职责、边界、接口和工作流是什么？
+- 哪些约束、变体、假设和依赖影响设计？
+- 预期如何验证设计？
+- 哪些陈述冲突、仍有歧义或缺少支撑细节？
 
-These are prompts, not a mandatory checklist or page outline. Follow the user's question and the evidence.
+这些是提示，不是强制检查清单或页面大纲。遵循用户问题和证据。
 
-## Interpretation rules
+## 解释规则
 
-- Preserve normative strength: distinguish mandatory requirements, recommendations, permissions, examples, and explanatory rationale.
-- Keep requirement, rationale, design proposal, implementation observation, and test result as distinct kinds of statements.
-- A design diagram may be normative, illustrative, partial, or stale. Establish its stated role before treating its edges or labels as design commitments.
-- A verification plan or test requirement does not prove that a test was executed or passed.
-- Do not infer missing behavior, interface semantics, ownership, or ordering from titles, numbering, visual proximity, or naming conventions alone.
-- Preserve source conflicts and applicability boundaries. Do not choose an authority unless the source set or an explicit human decision establishes precedence.
+- 保留规范强度：区分强制要求、建议、许可、示例和解释性理由。
+- 将需求、理由、设计提案、实现观察和测试结果作为不同类型的陈述。
+- 设计图可能具有规范性、示意性，也可能不完整或过期。将边或标签当作设计承诺前，先确定其声明的用途。
+- 验证计划或测试要求不能证明测试已执行或通过。
+- 不得仅依据标题、编号、视觉邻近或命名约定推断缺失行为、接口语义、归属或顺序。
+- 保留来源冲突和适用边界。除非来源集合或明确人工决策规定优先级，否则不得选择权威来源。
 
-## Optional concepts
+## 可选概念
 
-Requirement, System, Design, Component, Interface, Workflow, Constraint, Assumption, Verification, and Diagram are optional concepts. Create or structure them only when the question, reuse value, and source evidence justify it.
+Requirement、System、Design、Component、Interface、Workflow、Constraint、Assumption、Verification 和 Diagram 都是可选概念。仅在问题、复用价值和来源证据证明必要时创建或组织。
 
-## Explicit exclusions
+## 明确排除
 
-This Profile does not parse source files, select an Adapter, establish source revisions, or define a mandatory requirements schema. It does not claim that intended behavior has been implemented or verified.
+本 Profile 不解析来源文件、不选择 Adapter、不确定来源版本，也不定义强制需求 Schema。不声称预期行为已经实现或验证。

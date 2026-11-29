@@ -1,97 +1,97 @@
-# Lint Report
+# Lint 报告
 
-## 1. Run metadata
+## 1. 运行元数据
 
-- Lint Report ID:
-- Run ID:
-- Timestamp:
-- Candidate Change ID:
-- Snapshot binding reference / expected digest:
-- Binding verification and reconstructed candidate result:
-- Wiki base commit / candidate commit or exact diff digest:
-- Source Manifest version/digest:
-- Source / Profile / page scope:
-- Profile IDs applied:
-- Run outcome: PASS / PARTIAL / BLOCKED / FAIL
-- Overall quality gate: PASS / FAIL / PARTIAL / BLOCKED
+- Lint Report ID：
+- Run ID：
+- 时间戳：
+- 候选 Change ID：
+- 快照绑定引用 / 预期摘要：
+- 绑定验证和候选重建结果：
+- Wiki 基础 commit / 候选 commit 或精确 Diff 摘要：
+- Manifest 版本 / 摘要：
+- 来源 / Profile / 页面范围：
+- 实际 Profile ID：
+- 运行结果：PASS / PARTIAL / BLOCKED / FAIL
+- 整体质量门禁：PASS / FAIL / PARTIAL / BLOCKED
 
-## 2. Phase 1 — Deterministic Lint
+## 2. Phase 1：确定性 Lint
 
-- Execution: COMPLETED / NOT_RUN
-- Result: PASS / FAIL / PARTIAL / NOT_RUN
+- 执行：COMPLETED / NOT_RUN
+- 结果：PASS / FAIL / PARTIAL / NOT_RUN
 
-| Check ID | Check | Result | Scope | Evidence / exact location | Finding |
+| 检查 ID | 检查 | 结果 | 范围 | 证据 / 精确位置 | 发现 |
 |---|---|---|---|---|---|
-| LINT-001 | Required files and schema | | | | |
-| LINT-002 | Stable IDs and metadata | | | | |
-| LINT-003 | Manifest and immutable source revisions | | | | |
-| LINT-004 | Claim-Evidence mapping | | | | |
-| LINT-005 | Locator resolution | | | | |
-| LINT-006 | Page-Source Map consistency | | | | |
-| LINT-007 | Internal links and references | | | | |
-| LINT-008 | Relationship endpoints, types, and scope | | | | |
-| LINT-009 | Stale / conflicting claims | | | | |
-| LINT-010 | Secret / sensitive-data scan | | | | |
-| LINT-011 | Wiki-local entry paths, policy, and package provenance | | | | |
-| LINT-012 | Index coverage, summaries, page/change visibility, cross-links | | | | |
-| LINT-013 | Append-only log and snapshot isolation | | | | |
-| LINT-014 | Query-capture scope and original evidence | | | | |
+| LINT-001 | 必需文件与 Schema | | | | |
+| LINT-002 | 稳定 ID 与元数据 | | | | |
+| LINT-003 | Manifest 与不可变来源版本 | | | | |
+| LINT-004 | Claim-Evidence 映射 | | | | |
+| LINT-005 | Locator 解析 | | | | |
+| LINT-006 | Map 一致性 | | | | |
+| LINT-007 | 内部链接与引用 | | | | |
+| LINT-008 | 关系端点、类型和范围 | | | | |
+| LINT-009 | 过期 / 冲突结论 | | | | |
+| LINT-010 | 秘密 / 敏感数据扫描 | | | | |
+| LINT-011 | 本地入口、策略和包溯源 | | | | |
+| LINT-012 | 索引覆盖、摘要、页面 / 变更可见性、交叉链接 | | | | |
+| LINT-013 | 只追加日志与快照隔离 | | | | |
+| LINT-014 | Capture 范围与原始证据 | | | | |
 
-For every NOT RUN check, state why and whether it blocks progression. Record not-applicable checks with their exact scope rationale.
+每个 NOT RUN 项说明原因及是否阻止继续。不适用检查说明精确范围理由。
 
-## 3. Phase 2 — AI Review
+## 3. Phase 2：AI Review
 
-- Execution status: NOT_RUN / RUNNING / COMPLETED / INVALID
-- Decision: PASS / REVISE / REJECT / null
-- Review mode: same_context_self_review
-- Same context as generation: true / false
-- Independent verification: false
-- Read-only: true / false
-- Pages / Claims / relationships reviewed:
-- Relevant source revisions reopened:
-- Excluded or inaccessible scope:
-- Explicit limitation: this phase shares the generation Agent context and is not independent verification.
+- 执行状态：NOT_RUN / RUNNING / COMPLETED / INVALID
+- 决策：PASS / REVISE / REJECT / null
+- 审核模式：same_context_self_review
+- 与生成同上下文：true / false
+- 独立验证：false
+- 只读：true / false
+- 已审核页面 / Claim / 关系：
+- 已重开的相关来源版本：
+- 排除或不可访问范围：
+- 明确限制：本阶段与生成 Agent 共用上下文，不构成独立验证。
 
-### AI Review findings
+### AI Review 发现
 
-| Finding ID | Severity | Page / Claim | Exact statement | Evidence inspected | Problem | Required correction | Remediation owner | Human decision required? |
+| Finding ID | 严重度 | 页面 / Claim | 精确陈述 | 已检查证据 | 问题 | 必需修正 | 修复责任方 | 是否需人工决策 |
 |---|---|---|---|---|---|---|---|---|
 
-Severity: BLOCKER / MAJOR / MINOR / INFO. Remediation owner: Generation Agent / Human / None.
+严重度：BLOCKER / MAJOR / MINOR / INFO。修复责任方：Generation Agent / Human / None。
 
-### Human-escalation triage
+### 人工升级分诊
 
-- Generation remediation items:
-- Human decisions required (only irreducible material decisions):
-- Non-blocking Unknowns / limitations:
-- Items deliberately not escalated and why:
+- 生成方修复项：
+- 必需人工决策（仅无法通过进一步检查解决的重要决策）：
+- 非阻断未知 / 限制：
+- 明确未升级的事项及理由：
 
-A BLOCKER or MAJOR finding prohibits PASS until corrected. Its severity alone does not mean the user must resolve it. A required check that did not run remains blocking and cannot be waived.
+BLOCKER / MAJOR 修复前不能 PASS。严重度本身不表示必须由用户解决。未运行的必需检查持续阻断且不可豁免。
 
-### Coverage and limitations
+### 覆盖与限制
 
-- Factual correctness:
-- Evidence traceability:
-- Applicable scope and variants:
-- Source / Profile boundaries:
-- Interface and relationship correctness:
-- Lifecycle / error-path completeness:
-- Cross-page consistency:
-- Unsupported / unknown claims:
-- Reviewer limitations and uninspected scope:
+- 事实正确性：
+- 证据可追溯性：
+- 适用范围和变体：
+- 来源 / Profile 边界：
+- 接口与关系正确性：
+- 生命周期 / 错误路径完整性：
+- 跨页一致性：
+- 无依据 / 未知结论：
+- 审核限制和未检查范围：
 
-## 4. Consolidated findings
+## 4. 汇总发现
 
-| Finding ID | Phase | Severity | File / Claim / locator | Problem | Required correction | Status |
+| Finding ID | 阶段 | 严重度 | 文件 / Claim / Locator | 问题 | 必需修正 | 状态 |
 |---|---|---|---|---|---|---|
 
-## 5. Overall recommendation
+## 5. 整体建议
 
-- PASS: Deterministic Lint is PASS and AI Review execution is COMPLETED with decision PASS; no BLOCKER / MAJOR findings remain.
-- FAIL: Deterministic Lint found an unresolved required violation, or AI Review returned REVISE / REJECT. Use the recommendation below to distinguish remediation from termination.
-- PARTIAL: the user explicitly requested deterministic-only diagnostics, or required checks / declared scope could not be fully inspected without a hard execution block.
-- BLOCKED: a required phase was expected but did not run, its result is invalid, or a required prerequisite prevents safe continuation.
+- PASS：确定性 PASS，AI Review COMPLETED 且决策 PASS，无剩余 BLOCKER / MAJOR。
+- FAIL：确定性检查有未解决必需违规，或 AI Review REVISE / REJECT。下述建议区分修复与终止。
+- PARTIAL：用户明确要求仅确定性诊断，或没有硬性执行阻断但必需检查 / 声明范围未完整检查。
+- BLOCKED：预期必需阶段未运行、结果无效，或必需前置条件阻止安全继续。
 
-Recommended action: PASS / REVISE / REJECT / NOT READY. REVISE means fix the candidate and rerun the complete Lint Skill; REJECT terminates this Change Set. PARTIAL and BLOCKED are never ready for human approval.
+建议操作：PASS / REVISE / REJECT / NOT READY。REVISE 表示修正候选并重跑完整 Lint；REJECT 终止本 Change Set。PARTIAL 和 BLOCKED 均不能进入人工批准。
 
-A deterministic-only report or AI Review NOT_RUN / INVALID is never an overall PASS. Lint is read-only and does not approve or publish the candidate.
+仅确定性报告或 AI Review NOT_RUN / INVALID 绝不等于整体 PASS。Lint 只读，不批准或发布候选。

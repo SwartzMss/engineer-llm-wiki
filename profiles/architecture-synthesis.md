@@ -2,51 +2,51 @@
 profile_id: architecture-synthesis
 ---
 
-# Architecture Synthesis Profile
+# 架构综合分析视角
 
-## Purpose
+## 目的
 
-Explain how multiple sources or knowledge perspectives describe the boundaries, responsibilities, interactions, and lifecycle of an engineering system.
+解释多个来源或知识视角如何描述工程系统的边界、职责、交互和生命周期。
 
-This is a synthesis lens over evidence already obtained through the relevant Source Adapters and domain Profiles. It is not a replacement for them and does not make unsupported sources equivalent.
+本视角综合相关 Source Adapter 与领域 Profile 已获得的证据，不替代它们，也不使缺少支持的来源具有相同可信度。
 
-## Current execution status
+## 当前执行状态
 
-The shared `skills/wiki-ingest/SKILL.md`, `skills/wiki-query/SKILL.md`, and `skills/wiki-update/SKILL.md` can apply this Profile inside a bounded task when the objective requires synthesis across selected Sources or domain Profiles. `skills/wiki-lint/SKILL.md` reviews the declared combined scope. Current Source Adapter support is limited to Git-backed Sources, and every participating source unit must be readable and locatable at its pinned revision. Non-Git Source support is not implemented.
+目标需要跨选定来源或领域 Profile 综合时，共享 `skills/wiki-ingest/SKILL.md`、`skills/wiki-query/SKILL.md` 和 `skills/wiki-update/SKILL.md` 可在有界任务内应用本 Profile。`skills/wiki-lint/SKILL.md` 审核声明的组合范围。当前 Adapter 仅支持 Git 来源，各参与来源单元必须能在固定版本读取并定位。非 Git 来源支持尚未实现。
 
-## When to apply
+## 适用场景
 
-Select this Profile only when the user's objective genuinely requires comparison or synthesis across sources or perspectives, such as:
+仅当用户目标确实需要跨来源或视角比较 / 综合时选择，例如：
 
-- Comparing specified design intent with observed code behavior.
-- Explaining a system boundary across multiple repositories or independently managed sources.
-- Tracing a contract across design, interface declaration, implementation, tests, and deployment evidence.
-- Identifying mismatches, missing links, or unresolved ownership across source boundaries.
+- 比较规定的设计意图与实际观察到的代码行为。
+- 解释跨多个仓库或独立管理来源的系统边界。
+- 跨设计、接口声明、实现、测试和部署证据追踪契约。
+- 发现来源边界之间的不匹配、缺失联系或未解决归属。
 
-Do not activate it for an ordinary single-source explanation merely because multiple files or repositories are present.
+普通单来源解释不能仅因存在多个文件或仓库就启用本 Profile。
 
-## Synthesis procedure
+## 综合步骤
 
-1. Identify the minimum participating Sources and the relevant domain Profile for each perspective.
-2. Resolve and inspect each Source independently through its responsible Adapter.
-3. Preserve source-specific Claims and their exact Evidence before synthesizing.
-4. State the relationship being tested, its direction, applicability, and expected evidence on each side.
-5. Connect the Claims only when the relationship is supported. Otherwise record a gap, uncertainty, or contradiction.
-6. Summarize the system-level view without erasing disagreements or source boundaries.
+1. 确定最少参与来源及各视角对应的领域 Profile。
+2. 通过各自 Adapter 独立解析并检查每个来源。
+3. 综合前先保留来源专属 Claim 和精确 Evidence。
+4. 说明要检验的关系、方向、适用范围和双方预期证据。
+5. 只有关系有依据时才连接 Claim；否则记录缺口、不确定性或矛盾。
+6. 概括系统级视图，同时保留分歧和来源边界。
 
-## Interpretation rules
+## 解释规则
 
-- Keep design intent, observed implementation, declared interface contracts, test behavior, and deployment configuration as distinct evidence perspectives.
-- A requirement does not prove implementation; implementation does not establish design intent; a test proves only its tested setup and assertion.
-- Do not infer conformance from similar names, matching diagrams, or superficial structural resemblance.
-- Distinguish build-time dependency, runtime dependency, communication, data flow, ownership, and lifecycle ordering.
-- A contradiction is a finding, not permission to select the most plausible source. Escalate material authority or applicability decisions to a human.
-- Every synthesized relationship must be traceable to the original Claims and Evidence on both sides where available.
+- 区分设计意图、实现观察、已声明接口契约、测试行为和部署配置。
+- 需求不能证明实现；实现不能确定设计意图；测试只能证明其测试设置和断言。
+- 不得根据相似名称、匹配图示或表面结构相似性推断符合性。
+- 区分构建时依赖、运行时依赖、通信、数据流、归属和生命周期顺序。
+- 矛盾是发现，不是选择最可信来源的许可。重要权威性或适用性决策应升级给人工。
+- 每条综合关系都必须在双方证据可用时追溯到双方原始 Claim 和 Evidence。
 
-## Optional relationship vocabulary
+## 可选关系词汇
 
-Relationships such as implements, conforms_to, realizes, depends_on, communicates_with, differs_from, and contradicts may be useful. Their meaning and direction must be defined for the task; this list is not a global enum or a mandatory schema.
+implements、conforms_to、realizes、depends_on、communicates_with、differs_from 和 contradicts 等关系可能有用。任务必须定义其含义和方向；本列表不是全局枚举或强制 Schema。
 
-## Explicit exclusions
+## 明确排除
 
-Do not create a new system inventory, architecture graph, universal relationship taxonomy, or separate Integrate stage by default. Synthesis belongs inside the bounded Ingest task that needs it and uses the shared Wiki Core lifecycle.
+不默认创建新的系统清单、架构图、通用关系分类或单独 Integrate 阶段。综合属于需要它的有界 Ingest 任务，并使用共享 Wiki Core 生命周期。

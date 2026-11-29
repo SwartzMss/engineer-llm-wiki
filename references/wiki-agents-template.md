@@ -1,49 +1,49 @@
-# Destination Wiki AGENTS.md Template
+# 目标 Wiki AGENTS.md 模板
 
-Render this section in the destination Wiki repository's root `AGENTS.md`. Preserve text outside the managed section. Fill paths and package provenance from inspected inputs; render user-facing prose in Simplified Chinese by default. This is a template for the Wiki, not instructions to install into source repositories. Keep the existing `CODE_LLM_WIKI_START` / `CODE_LLM_WIKI_END` delimiters stable: they are managed-section identifiers used to update existing Wiki AGENTS.md files, not user-facing product names.
+在目标 Wiki 根目录 `AGENTS.md` 渲染本章节，保留管理区外文本。路径和包溯源根据实际检查输入填写，面向用户正文默认简体中文。本模板用于 Wiki，不安装到来源仓库。保留 `CODE_LLM_WIKI_START` / `CODE_LLM_WIKI_END`：它们是更新管理区的稳定标识，不是面向用户的产品名。
 
 ```markdown
 <!-- CODE_LLM_WIKI_START -->
-## Engineering LLM Wiki maintenance
+## 工程 LLM Wiki 维护
 
-### Entry points
+### 入口
 
-- Wiki root: <repository-relative-wiki-root>
-- Navigation: <wiki-root>/index.md
-- Operation timeline: <wiki-root>/log.md
-- Source inventory: <wiki-root>/_meta/source-manifest.yaml
-- Source/page dependencies: <wiki-root>/_meta/page-source-map.yaml
-- Change and review records: <wiki-root>/_meta/changes/
-- Full workflow package: <repository-url-or-versioned-bundle-location>
-- Package revision/digest: <verified-revision-or-snapshot-digest-and-dirty-provenance>
-- Package entry: SKILL.md
-- Query logging policy: `query_logging: disabled`
-- Records registry: <registry-id-and-portable-workspace-relative-or-shared-locator>
+- Wiki 根目录：<repository-relative-wiki-root>
+- 导航：<wiki-root>/index.md
+- 操作时间线：<wiki-root>/log.md
+- 来源清单：<wiki-root>/_meta/source-manifest.yaml
+- 来源 / 页面依赖：<wiki-root>/_meta/page-source-map.yaml
+- 变更与审核记录：<wiki-root>/_meta/changes/
+- 完整工作流包：<repository-url-or-versioned-bundle-location>
+- 包版本 / 摘要：<verified-revision-or-snapshot-digest-and-dirty-provenance>
+- 包入口：SKILL.md
+- 查询日志策略：`query_logging: disabled`
+- 记录 Registry：<registry-id-and-portable-workspace-relative-or-shared-locator>
 
-### Answering questions
+### 回答问题
 
-Read the index of the selected accepted Wiki revision first, then relevant pages and their Claim/Evidence records. Use pages marked accepted only when the owning Change Set is published. Verify the underlying Source / Revision pair and Adapter-defined locator; identify stale, inferred, unknown, or conflicting information. Cite Source ID, immutable Revision ID, and exact source-native locator. For Git Sources, this includes repository, full commit, path, and line / symbol / configuration locator.
+先读选定已接受 Wiki 版本的索引，再读相关页面和 Claim/Evidence。只有所属 Change Set 为 published 时才使用 accepted 页面。验证底层 Source / Revision 对和 Adapter Locator，识别 stale、inferred、unknown 或冲突信息。引用 Source ID、不可变 Revision ID 和精确原生 Locator。Git 来源包括仓库、完整 commit、路径及行号 / 符号 / 配置定位。
 
-For every published change, resolve its durable receipt and require a verified completed publication matching the selected Wiki history. Withhold new knowledge from changes with a missing, incomplete, or mismatched receipt. Read docs/publication-recovery.md in the full package when that check is needed.
+对每个已发布变更解析持久回执，要求验证已完成发布且匹配选定 Wiki 历史。回执缺失、不完整或不匹配时不暴露该变更新知识。需要此检查时读取完整包的 docs/publication-recovery.md。
 
-Query is read-only by default, including index and log. If navigation is incomplete, search relevant pages and disclose the gap without repairing files. An explicit read-only request overrides any logging policy. With query logging explicitly enabled, append only a redacted operation event; this grants no authority to edit knowledge, commit, or publish.
+Query 默认只读，包括索引和日志。导航不完整时搜索相关页并披露缺口，不修复文件。明确只读请求优先于日志策略。明确启用查询日志时，只追加脱敏事件，不授权知识编辑、提交或发布。
 
-### Saving and maintaining knowledge
+### 保存和维护知识
 
-When the user requests retaining an answer, load the full workflow package and use Query → Update query-capture mode. Extend an existing appropriate page when possible. Link each new conclusion to original source evidence, preserve uncertainty, and prepare a draft Change Set with index, cross-link, and Page-Source Map updates.
+用户要求保存答案时，加载完整工作流包并使用 Query → Update 的 query-capture 模式。优先扩展合适页面。每条新结论链接原始证据，保留不确定性，准备 draft Change Set 及索引、交叉链接、Map 更新。
 
-For source changes, use Update with the previous Manifest / Page-Source Map and the new immutable Source revisions. Read sources only; preserve source content, Adapter metadata, human Wiki edits, and accepted history. On conflicting human changes, report the conflict rather than replacing their text.
+来源变化时，用原 Manifest / Map 和新不可变来源版本执行 Update。只读来源，保留来源内容、Adapter 元数据、人工 Wiki 编辑和已接受历史。人工变更冲突时报告，不替换其文本。
 
-Before a knowledge mutation, load the package's applicable schema, maintenance, state, evidence, and quality rules. If they cannot be located, explain the missing dependency; do not invent the workflow. These local instructions still support read-only navigation and answers.
+知识修改前加载包内适用 Schema、维护、状态、证据和质量规则。无法定位时解释缺失依赖，不虚构流程。本地指令仍支持只读导航和回答。
 
-For frozen candidates, load docs/snapshot-binding.md and verify the stable registry reference, expected digest, payloads, and reconstructed tree at each required gate and whenever execution resumes. For publication/retry, load docs/publication-recovery.md, inspect durable progress plus actual target history, and perform only missing authorized actions. Preserve bundle IDs and bytes when moving records to a verified archive.
+冻结候选在各必需门禁及恢复时加载 docs/snapshot-binding.md，验证稳定 Registry 引用、预期摘要、载荷及重建树。发布 / 重试加载 docs/publication-recovery.md，检查持久进度和实际目标历史，只执行缺失且获授权操作。迁入已验证归档时保留包 ID 和字节。
 
-### Checks and publication
+### 检查与发布
 
-Keep generated content candidate until the unified Lint Skill completes both deterministic checks and its same-context AI Review phase, followed by human approval and explicitly authorized publication. AI Review re-opens the candidate and pinned source evidence but shares the generation context; it is not independent verification. Missing checks are NOT RUN, not PASS. Preserve exact Wiki/source snapshot binding; never self-approve or silently push/merge.
+生成内容保持 candidate，直到统一 Lint 完成确定性检查和同上下文 AI Review，再经人工批准与明确授权发布。AI Review 重开候选和固定证据，但共享生成上下文，不是独立验证。缺失检查是 NOT RUN，不是 PASS。保持精确 Wiki / 来源绑定，不自行批准或静默推送 / 合并。
 
-Update navigation with candidate page changes. Log observed operations by append-only event ID. The unified Lint Skill returns one event with both phase results to the orchestrator; it does not edit its input. Write post-freeze events outside the reviewed snapshot and reconcile them later under existing authorization. Never change an approved diff merely to add a log entry.
+随候选页面同步导航。按只追加事件 ID 记录实际操作。统一 Lint 向编排方返回包含两阶段结果的一个事件，不修改输入。冻结后事件写到审核快照外，之后按已有授权协调。不得仅为增加日志改变已批准 Diff。
 
-Human-facing knowledge and reports default to Simplified Chinese. Preserve identifiers, paths, schema keys, status enums, and source excerpts verbatim.
+面向人的知识与报告默认简体中文。标识、路径、Schema 键、状态枚举和来源摘录保持原样。
 <!-- CODE_LLM_WIKI_END -->
 ```

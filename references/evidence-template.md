@@ -1,6 +1,6 @@
-# Evidence Record Template
+# Evidence 记录模板
 
-Use one Evidence record per independently reusable source observation. Evidence v2 is source-neutral; locator semantics are owned by the Source Adapter.
+每个可独立复用的来源观察使用一条 Evidence。Evidence v2 与来源类型无关，定位语义由 Adapter 负责。
 
 ```yaml
 schema_version: 2
@@ -12,14 +12,14 @@ locator:
   value: <adapter-defined-scalar-or-structured-payload>
 evidence_type: <profile-appropriate-evidence-category>
 status: valid # valid | unverified | stale | inaccessible | conflicting | redacted
-# Optional:
+# 可选：
 # checked_at: "<ISO-8601 timestamp>"
 # excerpt: "<short safe excerpt>"
 ```
 
-Rules:
-- The Source ID and Revision ID must resolve in the Source Manifest.
-- The locator type and payload must be resolvable by that Source's Adapter at that exact revision.
-- Do not add source-specific top-level fields such as `repository_id`, `commit`, or `path`.
-- Keep excerpts short and redact secrets / sensitive values.
-- Derived-tool provenance is supplemental and never replaces the original source locator.
+规则：
+- Source ID 和 Revision ID 必须在 Manifest 中可解析。
+- Locator 类型和载荷必须能由对应 Adapter 在该精确版本解析。
+- 不增加 `repository_id`、`commit`、`path` 等来源专属顶层字段。
+- 摘录保持简短，秘密 / 敏感值需脱敏。
+- 派生工具溯源仅作补充，不替代原始来源定位。

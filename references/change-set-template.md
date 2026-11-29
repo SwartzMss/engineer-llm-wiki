@@ -1,6 +1,6 @@
-# Change Set Record Template
+# Change Set 记录模板
 
-A Change Set groups one proposed Wiki update through the unified Lint gate (deterministic checks plus AI Review), human decision, and publication. All Change Sets use the canonical Source ID / Revision ID reference shape and bind Source Manifest schema version 4.
+Change Set 将一次拟议更新组织为统一 Lint（确定性检查与 AI Review）、人工决策和发布流程。使用规范 Source ID / Revision ID 引用形状，绑定 Manifest schema version 4。
 
 ```yaml
 change_id: <stable-change-id>
@@ -50,13 +50,13 @@ publication_record_ref: null
 supersedes_change_id: null
 ```
 
-## Rules
+## 规则
 
-- Create a new Change Set for each materially new candidate attempt.
-- Include administrative changes in the exact candidate diff and changed_artifact_paths.
-- Keep rejected Change Sets immutable; retries use a new ID and link to the rejected predecessor.
-- Bind approval to candidate/base revisions, diff digest, changed pages, Source Manifest version/digest, relevant Source / Revision pairs, and the unified Lint Report ID/digest.
-- Any material post-approval change makes approval stale.
-- Do not authorize publication or set published_commit until a human explicitly authorizes publication.
-- A candidate is not accepted knowledge until publication is recorded.
-- Follow docs/snapshot-binding.md and docs/publication-recovery.md for exact candidate binding and safe retry.
+- 每次实质性新候选尝试建立新 Change Set。
+- 精确候选 Diff 和 changed_artifact_paths 包含管理文件变化。
+- rejected Change Set 保持不可变，重试用新 ID 并关联被拒前身。
+- 批准绑定候选 / 基础版本、Diff 摘要、变化页面、Manifest 版本 / 摘要、相关来源 / 版本对，以及统一报告 ID / 摘要。
+- 批准后实质变化使批准 stale。
+- 人工明确授权发布前，不授权发布或设置 published_commit。
+- 发布被记录前候选不是已接受知识。
+- 精确绑定和安全重试遵循 docs/snapshot-binding.md 与 docs/publication-recovery.md。

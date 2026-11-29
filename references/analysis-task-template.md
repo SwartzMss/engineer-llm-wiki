@@ -1,32 +1,32 @@
-# Detailed Task Record Template (Optional)
+# 详细任务记录模板（可选）
 
-Do not create this record for a normal task. Use it only when the Analysis Plan and canonical Wiki outputs cannot preserve a task-specific extraction contract, supplemental findings, or partial/blocked/interrupted continuation details. The Analysis Plan remains authoritative for the task objective, scope, pinned revisions, dependencies, acceptance criteria, and status. Do not copy those fields here.
+普通任务不创建此记录。只有 Plan 和规范输出无法保存任务级抽取约定、补充发现或部分完成 / 阻塞 / 中断续作细节时使用。任务目标、范围、固定版本、依赖、验收标准和状态仍以 Plan 为准，不在此复制。
 
-## Reference
+## 引用
 
-- Task ID:
-- Analysis Plan path:
+- Task ID：
+- Analysis Plan 路径：
 
-## Optional task-specific extraction contract
+## 可选任务级抽取约定
 
-Use only when the task needs multiple attributes, a structured comparison, or explicit relationship tracing.
+仅任务需要多个属性、结构化比较或明确关系追踪时使用。
 
-| Field / relationship | Meaning and value type | Required for this task? | Evidence needed |
+| 字段 / 关系 | 含义与值类型 | 本任务是否必需 | 所需证据 |
 |---|---|---|---|
-| <only task-relevant field> | <meaning / type / unit> | yes / no | <source / test / configuration evidence> |
+| <仅与任务相关的字段> | <含义 / 类型 / 单位> | yes / no | <来源 / 测试 / 配置证据> |
 
-This contract is local to this task. It does not add fields to the global Wiki Schema. Missing values remain Unknown / Partial with a stated evidence gap.
+约定只在本任务生效，不向全局 Wiki Schema 加字段。缺失值保持 Unknown / Partial 并说明证据缺口。
 
-## Supplemental findings / continuation
+## 补充发现 / 续作
 
-Do not duplicate Claims, Evidence, or page content already persisted in canonical outputs. Reference their IDs instead.
+不重复已保存的 Claim、Evidence 或正文，改为引用 ID。
 
-- Verified findings not yet promoted to canonical pages:
-- Claim IDs / Evidence IDs already created:
-- Inspected source locators / ranges:
-- Unknowns / contradictions:
-- Remaining acceptance criteria:
-- Exact next action:
-- Tool/output limitations:
+- 尚未纳入规范页面的已验证发现：
+- 已创建的 Claim ID / Evidence ID：
+- 已检查的来源定位 / 范围：
+- 未知 / 矛盾：
+- 剩余验收标准：
+- 精确下一步：
+- 工具 / 输出限制：
 
-Task status is workflow metadata only. `complete` means this task's stated acceptance criteria are met; it does not imply exhaustive Source, Profile, or Wiki coverage.
+任务状态仅为工作流元数据。`complete` 表示本任务声明的验收标准满足，不表示已穷尽来源、Profile 或 Wiki。

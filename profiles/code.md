@@ -2,74 +2,74 @@
 profile_id: code
 ---
 
-# Code Knowledge Profile
+# 代码知识分析视角
 
-## Purpose
+## 目的
 
-Explain what a software repository or selected code scope does, how its important responsibilities are organized, and how the main behavior is implemented.
+解释软件仓库或选定代码范围做什么、重要职责如何组织，以及主要行为如何实现。
 
-This Profile defines domain reasoning only. Source identity, revision resolution, reads, and locators belong to the selected Source Adapter. The current executable Code workflow uses the Git Adapter.
+本 Profile 只定义领域推理。来源身份、版本解析、读取和定位由选定 Source Adapter 负责。当前可执行的代码工作流使用 Git Adapter。
 
-## When to apply
+## 适用场景
 
-Select this Profile when the expected answer is primarily about software behavior or implementation, for example:
+预期答案主要涉及软件行为或实现时选择本 Profile，例如：
 
-- Understanding a repository, subsystem, or module from a new reader's perspective.
-- Explaining the main execution path, data path, interfaces, or component boundaries.
-- Understanding how a requirement or design is implemented in code, while keeping design intent distinct from observed implementation.
-- Investigating a code-level question that needs bounded source inspection.
+- 从新读者的角度理解仓库、子系统或模块。
+- 解释主要执行路径、数据路径、接口或组件边界。
+- 理解需求或设计如何在代码中实现，同时区分设计意图与实际观察到的实现。
+- 调查需要有界来源检查的代码问题。
 
-The presence of code files or a Git source alone does not require this Profile. Select it because the task asks for code or implementation knowledge.
+仅存在代码文件或 Git 来源不要求使用本 Profile；应根据任务是否需要代码或实现知识来选择。
 
-## First-pass questions
+## 首轮问题
 
-Start with the few questions needed to build a useful mental model:
+从建立有用理解所需的少量问题开始：
 
-- What problem does this repository or scope solve, and who or what uses it?
-- What are its major responsibilities and boundaries?
-- Where does execution or data entry begin?
-- What are the main execution and data paths?
-- Which components, interfaces, or dependencies are important to those paths?
-- Which configuration, build, platform, or deployment variants materially change the behavior?
-- What remains unknown or needs a focused follow-up?
+- 该仓库或范围解决什么问题，由谁或什么使用？
+- 主要职责和边界是什么？
+- 执行或数据入口在哪里？
+- 主要执行路径和数据路径是什么？
+- 哪些组件、接口或依赖对这些路径重要？
+- 哪些配置、构建、平台或部署变体会实质改变行为？
+- 哪些内容仍未知或需要聚焦跟进？
 
-These are prompts, not mandatory headings. Derive better questions from the actual source and user objective.
+这些是提示，不是强制标题。根据实际来源和用户目标推导更适合的问题。
 
-## Analysis guidance
+## 分析指导
 
-For a general first-pass Ingest:
+一般性首轮 Ingest：
 
-- Normally create one baseline understanding task per selected repository.
-- If the objective genuinely spans repositories, add one bounded synthesis task to the same Analysis Plan. Do not create a task per directory, file, function, or possible engineering topic.
-- Use the first-pass questions above as prompts, not mandatory headings. Stop when the repository-level explanation or task acceptance criteria are met.
+- 通常为每个选定仓库创建一个基线理解任务。
+- 目标确实跨仓库时，在同一 Analysis Plan 增加一个有界综合任务。不要按目录、文件、函数或所有可能的工程主题逐项创建任务。
+- 使用上述首轮问题作为提示，不要求固定标题。达到仓库级解释目标或任务验收标准时停止。
 
-For bounded source discovery and reading:
+有界来源发现与读取：
 
-- Search for relevant entry points, symbols, APIs, registrations, configuration keys, callers, and tests before opening implementation files.
-- Read the smallest useful logical units: implementation, declarations / types, necessary caller / callee context, configuration, maintained documentation, and tests as needed.
-- Follow state transitions, resource ownership, concurrency, and error paths only when they materially explain the behavior or satisfy the task.
-- Expand the read scope only when current evidence shows additional source units are needed.
-- For multi-repository tasks, verify material cross-repository relationships against evidence from both sides where available. Keep build dependencies, runtime behavior, interfaces, data flow, and ownership distinct; state inaccessible counterparts or unresolved direction explicitly.
+- 打开实现文件前，先查找相关入口、符号、API、注册、配置键、调用者和测试。
+- 按需读取最小有用逻辑单元：实现、声明 / 类型、必要的调用上下文、配置、维护中的文档和测试。
+- 只有能实质解释行为或满足任务时，才追踪状态转换、资源归属、并发和错误路径。
+- 只有当前证据表明需要更多来源单元时才扩大读取范围。
+- 多仓库任务应在可用时根据双方证据验证重要跨仓库关系。区分构建依赖、运行时行为、接口、数据流和归属；明确无法访问的另一侧或未解决的方向。
 
-## Interpretation rules
+## 解释规则
 
-- Distinguish declared interfaces from interfaces actually used at runtime.
-- Distinguish build dependencies, runtime dependencies, data flow, and ownership.
-- Do not infer runtime behavior from directory names, target names, symbol names, or diagrams alone.
-- A test proves only what its assertion, setup, and executed configuration demonstrate.
-- Scope behavior to the inspected revision and applicable configuration / platform variants.
-- Keep observed implementation separate from specified or intended behavior.
-- Treat documentation inside a repository as supporting source material; do not silently convert normative statements into implementation facts.
+- 区分已声明接口和运行时实际使用的接口。
+- 区分构建依赖、运行时依赖、数据流和归属。
+- 不得仅从目录名、目标名、符号名或图示推断运行时行为。
+- 测试只能证明其断言、设置和实际执行配置所展示的内容。
+- 行为结论限定于已检查版本及适用配置 / 平台变体。
+- 实际观察到的实现与规定或预期行为保持区分。
+- 仓库文档可作为支持性来源；不得静默把规范性陈述变成实现事实。
 
-## Knowledge organization
+## 知识组织
 
-Use the [Code-specific page organization](../docs/wiki-schema.md):
+使用[代码专属页面组织规则](../docs/wiki-schema.md)：
 
-- One repository overview is the default human-readable entry point for a selected repository.
-- Add Module, Component, Interface, Workflow, Configuration Variant, Relation, or Diagram pages only when the task and evidence justify durable value.
-- Keep one-off details as Claims on the most relevant existing page.
-- Do not create exhaustive symbol, file, function, or entity inventories.
+- 选定仓库默认以一篇仓库概览作为人类可读入口。
+- 仅当任务与证据证明有持续价值时，增加 Module、Component、Interface、Workflow、Configuration Variant、Relation 或 Diagram 页面。
+- 一次性细节作为 Claim 保存在最相关的现有页面中。
+- 不建立穷举的符号、文件、函数或实体清单。
 
-## Explicit exclusions
+## 明确排除
 
-Do not default to exhaustive function inventories, AST extraction, call graphs, security audits, complete dependency graphs, or every possible engineering concern. Deeper analysis is question-driven and must materially improve the answer.
+不默认进行完整函数枚举、AST 抽取、调用图、安全审计、完整依赖图或所有工程主题分析。深入分析由问题驱动，必须实质改善答案。
