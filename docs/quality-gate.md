@@ -36,16 +36,16 @@ PASS 不等于 approved 或 published。必需检查如果没有运行，其状�
 
 ## 5. 统一 Lint 门禁
 
-面向用户的 Lint 门禁是一次 wiki-lint 调用，内部包含两个按顺序执行的阶段：确定性结构 / 溯源检查和 AI Review。检查内容包括：
+面向用户的 Lint 门禁是一次 wiki-lint 调用，内部包含两个按顺序执行的阶段：确定性结构 / 溯源检查和 AI Review。确定性阶段仅执行可重复的结构与溯源检查：
 
 - 必需文件、元数据、稳定 ID 和 Schema；
 - Source Manifest 和精确的不可变 Revision；
 - Source 身份、版本和声明范围；
 - Claim-Evidence 引用，以及宿主能够验证时的 Locator 解析；
-- Page-Source Map 覆盖情况和依赖关系；
+- Map 条目覆盖、字段一致性与已声明依赖引用；
 - 内部链接和关系类型；
-- stale、矛盾或过度泛化的 Claims；
-- 敏感数据泄漏；
+- 已声明的 Claim / Evidence 状态和枚举约束；
+- 按明确规则执行的敏感信息扫描；
 - docs/wiki-maintenance.md 定义的 Wiki 本地维护指令、索引覆盖 / 状态、上下文链接、只追加日志完整性和 Query capture 溯源。管理文件不需要伪造 Claims。
 
 确定性 Lint 结果为 PASS / FAIL / PARTIAL。每项确定性检查的结果为 PASS / FAIL / PARTIAL / NOT RUN，并记录范围和原因。确定性检查 PASS 后，同一次 Skill 调用自动执行 AI Review。只有确定性检查通过且 AI Review 完成并返回 PASS，统一质量门禁才是 PASS。不存在强制实体清单或逐实体页面覆盖门禁。必需检查 NOT RUN 会阻止流程继续。
@@ -61,9 +61,10 @@ PASS 不等于 approved 或 published。必需检查如果没有运行，其状�
 当前 Agent 必须：
 
 - 获取精确来源版本、相关来源摘录、候选页面、Claim-Evidence 映射、Page-Source Map 和此前的问题；
-- 枚举重要 Claims，并验证证据是否匹配；
+- 枚举重要 Claims，核对原文是否支持精确措辞、范围与强度，检查跨页面语义一致性；
 - 检查 Source / Profile 范围、相关领域边界、接口方向、关系类型、生命周期、失败路径、安全性和部署情况（适用时）；
 - 质疑 always、never、all platforms、required 和 guaranteed 等宽泛表述；
+- 判断是否遗漏重要依赖、流程或导航，检查索引摘要的语义准确性及敏感信息的上下文；
 - 报告精确的 Claim、Evidence、问题、严重级别和修正建议。
 
 审核由当前 Agent 自己执行。它必须重新打开精确候选和来源快照，将统一 Lint Report 绑定到这些版本，并声明 Review 与生成共享上下文。参见 docs/ai-review-execution.md 和 references/ai-review-checklist.md。

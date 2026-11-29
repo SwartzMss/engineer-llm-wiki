@@ -106,7 +106,7 @@ Change Set 和 Human Decision 记录必须保存相同的值。
 
 将 patch、基础 Revision、patch 摘要、Manifest 摘要、文件范围和来源版本，存储在候选快照**之外的不可变绑定记录**中。候选 Change Set 可以在冻结前通过 \`snapshot_binding_ref\` 指向该记录；其内嵌的 \`candidate_wiki_commit\` 和 \`diff_digest\` 可以保持 null，以避免在自己的输入字节中嵌入自身摘要。Review 和人工决策记录必须引用并重复解析出的绑定值；不得将 null 解释为已证明。没有完整绑定时，允许输出 candidate-only，但不能进入批准 / 发布。
 
-Commit-backed 候选同样遵循外部记录规则：候选内容与报告 / 状态进度是两类不同内容。冻结后，将报告和 Change Set 实时进度写入通过 \`snapshot_binding_ref\` 解析得到的授权登记目录。冻结的 draft Change Set 是初始快照，不是可变进度文件。规范的 \`_meta/changes/<change-id>/\` 路径用于归档；只有在不重写已审核快照的前提下才能纳入这些记录。不得将某个 commit 自身的 SHA 或某个 patch 自身的摘要嵌入其冻结内容。
+Commit-backed 候选同样遵循外部记录规则：候选内容与报告 / 状态进度是两类不同内容。冻结后，将报告和 Change Set 实时进度写入通过 \`snapshot_binding_ref\` 解析得到的授权登记目录。实时进度按 references/change-progress-template.md 写入。冻结的 draft Change Set 是初始快照，不是可变进度文件。规范的 \`_meta/changes/<change-id>/\` 路径用于归档；只有在不重写已审核快照的前提下才能纳入这些记录。不得将某个 commit 自身的 SHA 或某个 patch 自身的摘要嵌入其冻结内容。
 
 候选内容任何变化都需要新的绑定和重新验证。报告必须标识它审核的是哪个绑定；后续审计 commit 不会静默变成已审核候选。
 
