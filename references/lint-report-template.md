@@ -12,6 +12,7 @@
 - Manifest 版本 / 摘要：
 - 来源 / Profile / 页面范围：
 - 实际 Profile ID：
+- Ingest Analysis Plan（适用时）：规范路径 / Plan ID / 精确文件 SHA-256 / Binding 验证结果：
 - 运行结果：PASS / PARTIAL / BLOCKED / FAIL
 - 整体质量门禁：PASS / FAIL / PARTIAL / BLOCKED
 

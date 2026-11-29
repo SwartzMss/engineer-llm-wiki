@@ -86,7 +86,7 @@ Git 来源可包含多类文件，但 Adapter 不保证每种嵌入式、二进�
 
 ### 2. 建立一份精简 Analysis Plan
 
-为本次 Ingest 创建一份 Analysis Plan。
+为本次 Ingest 创建一份 Analysis Plan，保存到 `wiki/_meta/changes/<change-id>/analysis-plan.md`。文件开头使用 YAML frontmatter：`schema_version: 1`、唯一稳定的 `plan_id` 和 `change_id`。Change Set 保存 `analysis_plan_ref: {plan_id, path}`，其中路径必须使用上述规范路径；将 Plan 和 `change-set.yaml` 都纳入候选 `changed_artifact_paths` / Snapshot Binding `files`。Plan 在 Ingest 执行期间可更新；候选冻结前完成任务状态、输出引用、缺口和下一步。冻结后不得再编辑该 Plan，任何修改都必须重新冻结候选并创建新的 Binding。
 
 - 按不同知识目标划分任务，不按来源数、Profile 数、目录、文件或实体划分。
 - 多个 Source ID / Revision ID 和 Profile ID 共同回答同一目标时可在一个任务中。
@@ -132,7 +132,7 @@ Git 来源可包含多类文件，但 Adapter 不保证每种嵌入式、二进�
 
 - 选定 Profile ID、参与 Source ID / 不可变 Revision ID。
 - 复用 Init Snapshot 引用，或带理由的精简定向发现更新。
-- 一份包含有界知识任务、验收标准、状态、输出、缺口和下一步的 Analysis Plan。
+- 一份位于 `wiki/_meta/changes/<change-id>/analysis-plan.md`、具有稳定身份并纳入 Snapshot Binding 的 Analysis Plan，包含有界知识任务、验收标准、状态、输出、缺口和下一步。
 - 适合 Profile 的页面及仅在需要时的跨来源 / 跨视角综合。
 - 重要事实的原子 Claim 和精确 Evidence v2。
 - 实际检查页面和来源的 Map 条目。

@@ -64,7 +64,7 @@ Agent **不得**仅仅因为自己执行过生成，就跳过 AI Review。进入
 - 快照绑定引用和预期摘要。
 - 候选 Wiki commit 或精确 Diff 摘要，以及基础 commit。
 - Source Manifest 版本 / 摘要，以及相关 Source ID / 不可变 Revision ID。
-- 选定的 Profile ID，以及从 Analysis Plan（Ingest）或 Update Report（Update）取得的任务 / 验收标准。
+- 选定的 Profile ID，以及从 Analysis Plan（Ingest）或 Update Report（Update）取得的任务 / 验收标准；Ingest 必须同时记录已验证的 Plan 路径、Plan ID 和精确文件 SHA-256。
 - 确定性 Lint 结果和每项必需检查结果。
 - AI Review 执行状态和决策。
 - Review 模式：\`same_context_self_review\`。
