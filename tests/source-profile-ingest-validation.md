@@ -24,6 +24,10 @@ This is a manual acceptance matrix for `skills/wiki-init/SKILL.md`, `skills/wiki
 | SPI-009 | Several Sources and Profiles jointly answer one objective | Smallest relevant Profile set | Analysis Plan tasks are objective-driven, not one task per Source, Profile, file, or entity. |
 | SPI-010 | Lint a candidate produced by generic Ingest | IDs from Analysis Plan | `wiki-lint` loads only the selected Profile guidance, checks the Change Set Source / page scope against the Analysis Plan, and reviews only the declared task scope. |
 | SPI-011 | Initialize a Git Source that contains both implementation and design material | No Profile is selected during Init | `wiki-init` records the Source identity, immutable revision, access state, and navigation hints only. It does not create domain Claims or select a Knowledge Profile; Ingest selects Profiles from the later knowledge objective. |
+| SPI-012 | Lint a valid Ingest candidate with a bound Analysis Plan | IDs from the bound Plan | The Plan exists at `wiki/_meta/changes/<change-id>/analysis-plan.md`; Change Set, Binding, Plan frontmatter, Binding file entry, Plan digest, Source / Revision scope, and `plan_id` agree. Lint verifies and reconstructs the candidate before reading any Profile ID from the Plan. |
+| SPI-013 | Ingest candidate has a missing, wrong-path, mismatched-ID, or digest-mismatched Plan reference | None; Profile loading must not occur | Mark the run BLOCKED and AI Review NOT_RUN. Do not search another path, use a previous Plan, infer Profile IDs, or fall back to conversation history. |
+| SPI-014 | Analysis Plan bytes change after the candidate is frozen | None until a new candidate is bound | Candidate tree / patch / Plan digest mismatch blocks Lint. Do not refresh the expected digest in place or reuse prior Lint / approval results; create a new candidate and Binding. |
+| SPI-015 | A non-Ingest Change Set contains an Analysis Plan reference, or an Ingest Change Set omits it | None | Reject the inconsistent origin / Plan contract before Phase 1; non-Ingest `analysis_plan_ref` and Binding `analysis_plan` must be null. |
 
 ## Pass criteria
 
@@ -34,9 +38,10 @@ This is a manual acceptance matrix for `skills/wiki-init/SKILL.md`, `skills/wiki
 - Ingest and Lint do not introduce Profile fields into Source Manifest, Evidence, Page-Source Map, or the shared Claim envelope.
 - Unsupported Source / Profile capabilities and uninspected units remain explicit.
 - All candidates still require deterministic Lint, AI Review, human approval, and explicit publication authorization.
+- Ingest Profile scope is read only from the exact Analysis Plan included in and verified against the frozen candidate Binding.
 
 ## Execution record
 
 - Status: NOT RUN
 - Reason: this PR changes Skill instructions and workflow documentation; it does not execute an IDE / Coding Agent end-to-end run.
-- Required next validation: run SPI-001, SPI-002, SPI-003, SPI-006, SPI-010, and SPI-011 in the target Coding Agent environment before claiming full workflow validation.
+- Required next validation: run SPI-001, SPI-002, SPI-003, SPI-006, SPI-010, SPI-011, and SPI-012 through SPI-015 in the target Coding Agent environment before claiming full workflow validation.

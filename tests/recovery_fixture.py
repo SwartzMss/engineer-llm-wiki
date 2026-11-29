@@ -113,7 +113,7 @@ def setup(scenario="incorporated"):
     subprocess.run(["git", "init", "--bare", "--quiet", str(wiki_case_b)], check=True)
     git(wiki_case_b, "fetch", str(wiki), "refs/heads/base:refs/heads/base")
     git(wiki_case_b, "update-ref", "refs/heads/published", base)
-    change = {"change_id": "change-001", "status": "draft", "snapshot_binding_ref": ref,
+    change = {"change_id": "change-001", "origin": "maintenance", "analysis_plan_ref": None, "status": "draft", "snapshot_binding_ref": ref,
               "snapshot_binding_sha256": None, "publication_record_ref": pubref,
               "publication": {"authorized": False, "published_commit": None}}
     candidate_files = {manifest_path: base_files[manifest_path], "helper.sh": ("100755", base_files["helper.sh"][1]),
@@ -155,7 +155,7 @@ def setup(scenario="incorporated"):
                "patch": {"path": "candidate.patch", "sha256": sha(patch)},
                "source_manifest": {"path": manifest_path, "version": 4, "sha256": sha(encoded(manifest))},
                "source_revisions": source_revisions, "changed_page_ids": ["knowledge.telemetry.overview"], "changed_claim_ids": [],
-               "files": files, "publication_plan": {"path": "publication-plan.yaml", "sha256": sha(encoded(plan))}}
+               "files": files, "analysis_plan": None, "publication_plan": {"path": "publication-plan.yaml", "sha256": sha(encoded(plan))}}
     write(registry / "registry.yaml", {"schema_version": 1, "registry_id": "synthetic-records", "wiki_repository_id": "wiki"})
     write(bundle / "binding.yaml", binding)
     binding_digest = sha(encoded(binding))

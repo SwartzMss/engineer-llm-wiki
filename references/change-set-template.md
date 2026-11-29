@@ -7,6 +7,7 @@ change_id: <stable-change-id>
 purpose: "<bounded change description>"
 origin: source_update # init | ingest | source_update | query_capture | maintenance
 query_capture_path: null
+analysis_plan_ref: null # origin=ingest 时必填：{plan_id: <stable-plan-id>, path: wiki/_meta/changes/<change-id>/analysis-plan.md}
 changed_artifact_paths: []
 status: draft
 run_outcome: null # PASS | PARTIAL | BLOCKED | FAIL
@@ -54,6 +55,7 @@ supersedes_change_id: null
 
 - 每次实质性新候选尝试建立新 Change Set。
 - 精确候选 Diff 和 changed_artifact_paths 包含管理文件变化。
+- `origin: ingest` 时，`analysis_plan_ref` 必须指向规范路径并与 Plan frontmatter / Snapshot Binding 一致；`changed_artifact_paths` 必须包含该 Plan 路径。其他 origin 的 `analysis_plan_ref` 必须为 null。
 - rejected Change Set 保持不可变，重试用新 ID 并关联被拒前身。
 - 批准绑定候选 / 基础版本、Diff 摘要、变化页面、Manifest 版本 / 摘要、相关来源 / 版本对，以及统一报告 ID / 摘要。
 - 批准后实质变化使批准 stale。
