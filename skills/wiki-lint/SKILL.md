@@ -41,7 +41,7 @@ Lint 包含两个有序内部阶段：
 
 ### 0. 确定范围和快照
 
-1. 确认请求的候选、Change Set 和明确停止边界。初始 Change Set 输入只用于取得 `change_id`、`snapshot_binding_ref` 和预期 Binding 摘要；在候选重建前，不读取或信任其中的 Profile ID、Task / Source 范围或 `analysis_plan_ref`。
+1. 确认请求的候选、Change Set 和明确停止边界。初始 Change Set 输入只用于取得 `change_id` 和 `snapshot_binding_ref`；预期 Binding 摘要必须来自外部已授权交接记录或上游报告 / 决策，不能从冻结 Change Set 的 null 字段或重新计算值推导。在候选重建前，不读取或信任其中的 Profile ID、Task / Source 范围或 `analysis_plan_ref`。
 2. 按 `docs/snapshot-binding.md` 验证 Binding、不可变 payload、完整 patch 和候选 tree OID，并在隔离位置重建精确候选。任何缺失 / 损坏 / 不匹配都将运行结果设为 BLOCKED，停止后续阶段。
 3. 从重建后的 candidate tree 读取 `wiki/_meta/changes/<change-id>/change-set.yaml`，验证 `change_id` 和 Binding 引用与已验证记录一致；该 Change Set 路径必须出现在 Binding `files` 和 `changed_artifact_paths` 中，且 `files.after.sha256` 与候选文件字节一致。不得继续使用候选树外的 Change Set 副本。
 4. 对 `origin: ingest`，必须从已验证 Binding 的 `analysis_plan` 定位 `wiki/_meta/changes/<change-id>/analysis-plan.md`。验证 Change Set 的 `analysis_plan_ref`、Plan frontmatter 中的 `schema_version` / `plan_id` / `change_id`、Binding 的路径 / ID / SHA-256、`changed_artifact_paths` 中的 Plan 路径，以及 Binding `files` 中该路径的 `after.sha256` 完全一致；同时确认 Plan 的 Source / Revision 对包含于 Binding 的 `source_revisions`。任一项缺失或不匹配时，记录 BLOCKED，AI Review 为 NOT_RUN，禁止从其他路径、旧报告或对话记录回退读取 Profile。

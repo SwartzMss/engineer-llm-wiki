@@ -1,5 +1,7 @@
 # Change Set 记录模板
 
+**规范路径：** `wiki/_meta/changes/<change-id>/change-set.yaml`。
+
 Change Set 将一次拟议更新组织为统一 Lint（确定性检查与 AI Review）、人工决策和发布流程。使用规范 Source ID / Revision ID 引用形状，绑定 Manifest schema version 4。
 
 ```yaml

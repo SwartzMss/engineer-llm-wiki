@@ -1,6 +1,6 @@
 # 快照绑定记录
 
-在外部 Registry 的 `bindings/<binding-id>/binding.yaml` 写入不可变 UTF-8/LF YAML。下列载荷路径相对此文件。只填实际检查值，最终字节在外部计算摘要，不加入自身摘要。存储、恢复、验证和归档遵循 docs/snapshot-binding.md。
+在外部 Registry 的 `bindings/<binding-id>/binding.yaml` 写入不可变 UTF-8/LF YAML。绑定包内的 payload 路径（如 `patch.path`、`publication_plan.path`）相对此文件；`source_manifest.path`、`analysis_plan.path` 和 `files[].path` 相对于 Wiki 仓库根目录。只填实际检查值，最终字节在外部计算摘要，不加入自身摘要。存储、恢复、验证和归档遵循 docs/snapshot-binding.md。
 
 ```yaml
 schema_version: 1
