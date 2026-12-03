@@ -15,7 +15,7 @@ Ingest 由 Source 和 Profile 驱动，不以仓库为唯一中心：
 - **Profile** 定义知识视角，按用户知识目标选择，不按来源类型或文件扩展名选择。
 - **Ingest 任务** 是有界知识目标，一个任务可以使用多个来源和 Profile。默认不按来源、Profile、文件或实体逐一建任务。
 
-当前可执行 Adapter 是 Git。选定 Git 来源单元确实可被宿主读取并定位时，可应用 `code`、`spec-design`、`architecture-synthesis`。不支持外部非 Git 来源，也不承诺所有二进制 / 结构化格式可读。访问或抽取不受支持时报告 PARTIAL / BLOCKED，不得推断已成功覆盖。
+当前可执行 Adapter 为 Git 与 filesystem。选定来源单元确实可被宿主读取并定位时，可应用 `code`、`spec-design`、`architecture-synthesis`，包括混合来源。普通文件遵循 docs/filesystem-source.md 的版本 / 字节校验，仍不承诺所有二进制 / 结构化格式可读。访问或抽取不受支持时报告 PARTIAL / BLOCKED，不得推断已成功覆盖。
 
 ## 规范性引用
 
@@ -78,11 +78,11 @@ Ingest 由 Source 和 Profile 驱动，不以仓库为唯一中心：
 2. 确认满足 `docs/source-model.md` 的必需操作：有界读取、精确定位创建 / 重开、明确限制报告。仅任务需要时检查可选搜索、结构化抽取或版本比较。
 3. 只有来源身份、Adapter、不可变 Revision ID、定位语义和相关访问状态仍匹配时才复用 Init Discovery Snapshot。
 4. 发现结果、文件名、目录名、标题、符号和图示标签仅作导航提示，不是行为或设计证据。
-5. 通过 Adapter 读取适用来源指令。Git 来源按记录路径读取适用 `AGENTS.md`；不假定其他 Adapter 也使用该约定。
+5. 通过 Adapter 读取适用来源指令。Git 与 filesystem 来源按获授权的记录路径读取适用 `AGENTS.md`；普通来源不要求存在该文件。
 6. Snapshot 缺失或过期时，仅进行任务必要的定向发现并记录理由，不重建完整来源清单。
 7. 来源 dirty、不匹配、不可访问或无法重开固定版本时，停止该来源的证据分析，不得把未提交变更引用为固定版本证据。
 
-Git 来源可包含多类文件，但 Adapter 不保证每种嵌入式、二进制、渲染或结构化资料可解释。只使用宿主确实可检查且 Adapter 可复现定位的单元；记录不支持单元及影响，不暗示已覆盖。
+Git 和 filesystem 来源可包含多类文件，但 Adapter 不保证每种嵌入式、二进制、渲染或结构化资料可解释。只使用宿主确实可检查且 Adapter 可复现定位的单元；记录不支持单元及影响，不暗示已覆盖。
 
 ### 2. 建立一份精简 Analysis Plan
 

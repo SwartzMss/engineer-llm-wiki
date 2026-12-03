@@ -13,6 +13,7 @@
 | 可选 Git submodule 尚未初始化 | 如果该 submodule 属于选定范围，将该来源范围标记为 \`inaccessible\` / 清单状态标记为 \`partial\`；继续处理独立范围 | 不得推断其文件、内容或 commit | 报告路径和预期固定 SHA；请用户初始化它，或排除该范围 |
 | Source 无法访问 / 权限被拒绝 | 将受影响 Source 标记为 blocked；只保留已知元数据 | 不得替换为名称相似的来源或其他 Revision | 报告 Source ID / 引用和权限错误；恢复访问后才可重试 |
 | 已检出的 commit 与声明的 submodule pin 不同 | 将该 submodule 来源快照标记为不一致；阻止分析该来源范围 | 不得静默分析 HEAD，却声称它代表声明的 pin | 报告预期和实际完整 SHA；恢复 pin，或明确授权使用新的快照 |
+| filesystem 来源清单 / 字节不一致或历史文件无法复核 | 停止受影响来源范围的证据核验 | 不回退到最新内容或伪造版本；不得 Lint PASS | 记录不匹配 / 不可访问，重新建立当前版本或使用获授权的精确历史副本，见 docs/filesystem-source.md |
 | Git Source 的受跟踪工作区不干净 | 阻止该 Git Source 的 Ingest，因为其内容无法绑定到固定 commit | 不得将未提交内容引用为 Manifest Revision 的证据，也不得信任其 Discovery Snapshot | 报告修改路径 / 状态；要求干净检出，或明确授权新的 Git Revision 快照 |
 | 可选 Module / Component 边界不清楚 | 将拟议分组保持为 \`candidate\` 或 \`unknown\`；继续独立的 Source 分析 | 不得编造归属关系或运行时边界 | 记录不同解释和来源缺口；只有当区别会实质影响请求答案时才升级处理 |
 | 未检查构建 / 配置变体 | 将 Claim 限定为已检查变体，或标记为 \`unknown\` | 不得将一个变体的结论泛化到所有构建或部署 | 记录实际检查的精确变体，以及仍未验证的内容 |

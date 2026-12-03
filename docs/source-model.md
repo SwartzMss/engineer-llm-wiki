@@ -26,6 +26,7 @@ Source ID 用于标识跨版本保持逻辑连续的来源。同一个逻辑来�
 所有用作 Evidence 的来源都必须解析到不可变的 Revision ID。Wiki Core 将该 ID 视为不透明标识，由 Adapter 负责解释。
 
 - 对 Git，使用归属于该 Source ID 的完整 commit SHA。
+- 对普通文件 / 目录，使用 `filesystem` Adapter，按 [文件来源契约](filesystem-source.md) 计算 SHA-256 清单版本、复核原始字节并比较变更；无需 Git。历史内容无法重开时如实报告，不把 Hash 当作备份。
 - 其他 Adapter 自行定义不可变版本标识，以及如何重新打开对应版本。
 - 单独的分支、标签、时间戳、文件名、标题或可变 URL，都不构成不可变版本。
 - 可以为显式比较任务选择同一个 Source 的多个版本。
@@ -79,6 +80,8 @@ Adapter 元数据是扩展点，不是第二套全局 Schema。Core 负责保留
 
 如果某个 submodule 被独立分析，应将它表示为单独的 Source 条目。它与父仓库的关系以及预期固定版本保留在 Git Adapter 元数据中。如果 submodule 与当前分析范围无关，则不要求创建对应记录。
 
+Filesystem Adapter 的清单和范围保存在 `adapter_metadata.revision_inventories` 中；详见 [文件来源契约](filesystem-source.md)。
+
 参见 [Source Manifest 模板](../references/source-manifest-template.md)。
 
 ## 5. Evidence Schema v2
@@ -110,7 +113,7 @@ locator:
     end_line: 24
 \`\`\`
 
-Git Adapter 还可以为符号、配置项或生成的分析产物定义其他 Locator 类型。其他 Adapter 自行定义其 Locator 类型和载荷。Core 只负责存储和绑定载荷，不重新解释它。
+Git Adapter 还可以为符号、配置项或生成的分析产物定义其他 Locator 类型。Filesystem Adapter 使用 `filesystem.line_range`、`filesystem.file` 及可复核的 `filesystem.section`，详见 [文件来源契约](filesystem-source.md)。其他 Adapter 自行定义其 Locator 类型和载荷。Core 只负责存储和绑定载荷，不重新解释它。
 
 每条 Claim-to-Evidence 关系仍然必须记录 \`supports\`、\`contradicts\` 或 \`qualifies\`。Evidence 本身不意味着 Claim 为真。
 

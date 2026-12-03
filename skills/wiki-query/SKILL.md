@@ -33,7 +33,7 @@ description: 使用最小适用 Knowledge Profile 集合，基于已接受工程
 - Wiki 证据不足或要求来源核验时，可选提供通过对应 Adapter 对精确固定来源版本的访问。
 - 可访问 `docs/knowledge-profiles.md` 和 `profiles/`，以选择指导。
 
-当前可执行 Adapter 是 Git。不暗示可检查外部非 Git 来源或不可读的 Git 跟踪资料。
+当前可执行 Adapter 为 Git 与 filesystem；源级核验遵循 docs/filesystem-source.md 或 Git 契约，不暗示能读取所有格式。
 
 ## Profile 选择
 
@@ -94,7 +94,7 @@ Profile ID 属于查询执行范围，不是 Page、Claim、Evidence、Manifest 
 3. 确认 Adapter 能在该精确版本重开所需 Locator；可变分支、标签、路径、文件名、标题或 URL 都不是不可变版本。
 4. 按 Profile 和问题只读最小必要来源单元。可做有界搜索 / 发现，再读原文；搜索结果只是导航。
 5. 保留 Locator、Source ID、Revision ID 和抽取溯源。无法重开或访问时报告限制，不替换成相邻单元或当前版本。
-6. Git Adapter 是唯一可执行 Adapter；依赖外部非 Git 来源或不可读资料时，指出缺失能力，只回答受支持部分。
+6. 使用对应 Git 或 filesystem Adapter；依赖无法重开的历史版本或不可读资料时指出限制，只回答受支持部分，不改写 Wiki。
 
 ### 5. 仅在需要时综合
 
@@ -108,7 +108,7 @@ Profile ID 属于查询执行范围，不是 Page、Claim、Evidence、Manifest 
 
 1. 按请求层次直接回答，不扩展到无关问题。
 2. 引用相关页面 / Claim；重要事实还需原始 Source ID、不可变 Revision ID 和 Locator。
-3. Git 来源在可用时包含仓库、完整 SHA、路径 / 行号 / 符号 / 配置定位。
+3. Git 来源在可用时包含仓库、完整 SHA、路径 / 行号 / 符号 / 配置定位；filesystem 来源包含 Source ID、清单 Revision 和可复核文件 Locator。
 4. 说明答案是否依赖已接受 Evidence、本次是否重开来源，以及剩余未知和未检查范围。
 5. Query 保持只读，包括 Wiki 文件和操作日志。只读来源检查不授权 Wiki 写入。
 6. 仅明确请求或 Wiki 本地 `query_logging` 策略授权时追加脱敏查询事件。严格只读请求优先。日志策略不授权 Page / Claim / Evidence 修改、提交或发布。
