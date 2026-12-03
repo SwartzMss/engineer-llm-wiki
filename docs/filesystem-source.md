@@ -23,13 +23,15 @@ adapter_metadata:
   workspace_path: <authorized-root-or-portable-mapping>
   revision_inventories:
     "sha256:<inventory-digest>":
-      scope: <declared-scope>
+      scopes:
+        - include: ['.'] # 根目录，或声明的相对文件 / 目录路径
+          exclude: [] # 声明的相对排除路径
       files:
         - path: design/overview.md
           sha256: <64-lowercase-hex>
 ```
 
-实际 Scope 必须明确选择文件、目录和排除规则；不同范围不得被当作完整可比版本。保留仍被引用版本的清单；相同摘要对应相同文件路径及内容，若相同摘要被用于不同范围则报告范围差异而非扩大原有覆盖。可在同一版本记录多个已声明范围（不得覆盖旧范围）。文件清单本身不含原始内容。空目录可登记为空清单，但不能产生实质性 Evidence。枚举失败或文件无法完整读取时，不得把不完整清单当作整个请求范围；可登记明确缩小、完整可读的子范围并报告 PARTIAL。
+每个 scopes 条目记录明确的 include / exclude 路径列表（目录递归，`.` 仅用于表示根范围；排除目录包含其后代）。安全边界强制排除项同样记录；单文件来源 include 仅为文件路径。比较范围时必须使用同一声明范围及排除规则；不同范围不得被当作完整可比版本。保留仍被引用版本的清单；相同摘要对应相同文件路径及内容，若相同摘要被用于不同范围则报告范围差异而非扩大原有覆盖。可在同一版本记录多个已声明范围（不得覆盖旧范围）。文件清单本身不含原始内容。空目录可登记为空清单，但不能产生实质性 Evidence。枚举失败或文件无法完整读取时，不得把不完整清单当作整个请求范围；可登记明确缩小、完整可读的子范围并报告 PARTIAL。
 
 初次读取、每次读取 / 解析和写入候选前均核对来源身份与字节摘要；对当前 selected 版本在分析与门禁时重新枚举声明范围并比较清单（包括新增、删除）。解析应使用已核验的同一字节缓冲或隔离只读副本；不能确保读到相同字节、路径解析发生变化或检测到并发写入时停止受影响范围，重新建立版本。不得默默切到当前版本或将不同版本混入同一观察。
 
@@ -37,7 +39,7 @@ adapter_metadata:
 
 支持以下原生 Locator（均需文件存在于该 Revision 的清单，并与清单摘要一致）：
 
-- `filesystem.line_range`：value 为 {path, start_line, end_line}；文本按明确的编码解码（默认 UTF-8，其他编码须记录在 locator 的 encoding 字段并可重复解码），行分隔仅 LF、CRLF 或 CR，最后未终止行计一行，末尾换行不额外创建空行；空文件没有行。行号为整数、从 1 开始的闭区间，拒绝布尔值、字符串、反向、越界、range 别名或无法无损解码的文本。
+- `filesystem.line_range`：value 为 {path, start_line, end_line}，可选 encoding；文本按明确的编码解码（默认 UTF-8，其他编码须记录在 locator.value 的可选 encoding 字段并可重复解码），行分隔仅 LF、CRLF 或 CR，最后未终止行计一行，末尾换行不额外创建空行；空文件没有行。行号为整数、从 1 开始的闭区间，拒绝布尔值、字符串、反向、越界、range 别名或无法无损解码的文本。
 - `filesystem.file`：value 为 {path}，只证明整个文件级观察，不得用于声称未经检查的细节。
 - `filesystem.section`：value 为 {path, selector, extraction}，selector 必须唯一定位实际检查的原生章节、页、表格单元或结构单元；extraction 记录工具、版本、配置及复现所需上下文。只有宿主能从相同原始字节重开同一单元时才允许使用；不支持时报告限制，不猜测。
 

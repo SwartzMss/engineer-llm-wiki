@@ -36,7 +36,7 @@ description: 初始化 Git 或普通文件 / 目录来源和目标 Wiki，记录
 ## 步骤
 
 1. 按实际来源选择 Adapter：Git 来源记录稳定 Source ID、完整 commit SHA、分支和状态；普通文件 / 目录按 docs/filesystem-source.md 登记稳定 Source ID、授权范围及 SHA-256 文件清单 Revision。禁止为普通来源执行 git init。
-2. 读取根目录及适用上级目录的 AGENTS.md。
+2. 读取授权范围内根目录及适用上级目录的 AGENTS.md；普通来源不存在该文件时正常记录，不为此扩大授权范围。
 3. 仅对 Git 来源发现相关 submodule，在 Git Adapter 元数据中记录预期固定 SHA、实际检出 SHA 和状态。独立分析的 submodule 注册为独立 Source；不影响范围的 submodule 不要求记录。
 4. 记录相关嵌套 AGENTS.md，并在分析对应范围前读取。
 5. 记录不可访问、未初始化、权限拒绝和版本不匹配的位置。

@@ -51,7 +51,7 @@
       <rect x="251" y="469" width="58" height="29" rx="8" fill="#EEF3FD"/><text x="280" y="488" fill="#315DB6">读取</text>
       <rect x="317" y="469" width="70" height="29" rx="8" fill="#EEF3FD"/><text x="352" y="488" fill="#315DB6">定位</text>
     </g>
-    <text x="91" y="526" fill="#71829A" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="12">固定 commit 版本，提供可复核的来源定位</text>
+    <text x="91" y="526" fill="#71829A" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="12">Commit / 文件摘要，提供可复核的定位</text>
   </g>
 
   <!-- Profile -->

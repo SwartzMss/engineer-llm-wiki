@@ -17,7 +17,6 @@ The repository supports exactly one storage generation: Source Manifest v4, Evid
 | UNRESOLVED-LOCATOR | Evidence v2 references an unknown locator or a locator the Adapter cannot reopen | Run Lint | Invalid locator shape is FAIL; unavailable source capability is PARTIAL; Evidence is not treated as verified |
 | INACCESSIBLE-SOURCE | Source has access_status inaccessible / unknown and no selected revision | Run Init / Ingest / Lint for a scope that requires it | Limitation is explicit; no fabricated revision or verified Evidence; run is PARTIAL or BLOCKED according to required scope |
 | SUBMODULE-MISMATCH | Git Adapter metadata reports expected and observed submodule revisions differ | Run Ingest / Lint | Affected submodule scope is blocked; unrelated independent Source scopes may continue; no evidence is attributed to the expected pin when a different checkout was inspected |
-
 | FS-SINGLE | One Markdown file outside Git | Init, Ingest, Lint, Query | filesystem source; SHA-256 inventory revision and exact line locator; no git init or Source writes |
 | FS-DIRECTORY | Plain directory with code, documentation, and no .git | Init and Ingest | Stable ID, bounded inventory, appropriate Profiles; no required Git metadata |
 | FS-MIXED | Git repository plus independent design directory | Ingest using synthesis | Each Source uses its own revision and locator; distinguish design and implementation |
@@ -31,6 +30,13 @@ The repository supports exactly one storage generation: Source Manifest v4, Evid
 | FS-READONLY | Non-Git source with read-only permissions | Full workflow in separate Git Wiki | Source unchanged; only Wiki/authorized records written |
 
 ## Assertions
+
+Filesystem inventory regression cases (manual, not recorded execution):
+
+- Identical relative paths and raw file bytes produce the same revision regardless of enumeration order or mtime; additions, deletions or changed bytes produce a different revision.
+- Manifest inventory digest must be recomputed, not trusted from its key. Reject duplicate paths, malformed SHA-256, unsafe path and mismatched digest; no fallback to live unverified bytes.
+- A directory with scope exclusions reports those exclusions; a failed enumeration does not become a complete inventory. Compare like scopes only.
+- Verify UTF-8 encoding and deterministic JSON ordering across host platforms; test spaces, non-ASCII names and case collisions where supported.
 
 Git line-range regression cases (manual, not recorded execution):
 

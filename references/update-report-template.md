@@ -19,7 +19,7 @@
 | Source ID | 旧 Revision ID | 新 Revision ID | 变化的来源原生 Locator | Adapter 状态 |
 |---|---|---|---|---|
 
-Capture 时来源版本可以不变，须明确记录并描述知识变化，不虚构来源变化。Git Adapter 可将变化路径作为原生 Locator 报告。
+Capture 时来源版本可以不变，须明确记录并描述知识变化，不虚构来源变化。Git Adapter 可将变化路径作为原生 Locator 报告；filesystem Adapter 记录文件清单比较的新增、修改、删除路径和范围限制。
 
 ## 影响分析
 

@@ -83,7 +83,7 @@ Map 文件缺失或结构无效时，写入前停止 Update 并报告 INVALID。
 ## 来源更新步骤
 
 1. 读取原 Manifest、Map、已接受 Wiki 版本、Change Set、相关 Plan / Update Report 和待处理人工编辑。
-2. 通过 Adapter 解析选定来源当前不可变版本。可变分支、标签、时间戳、路径或检出名不是版本身份。Git 使用完整 SHA，仅在相关时检查 submodule 固定版本。
+2. 通过 Adapter 解析选定来源当前不可变版本。可变分支、标签、时间戳、路径或检出名不是版本身份。Git 使用完整 SHA，仅在相关时检查 submodule 固定版本；filesystem 使用声明范围的 SHA-256 文件清单并保留历史清单。
 3. 使用可用的 Adapter 版本比较 / 变更检测比较旧、新 Revision ID。Git 通过历史 / Diff 定位变化。
 4. 变更检测不完整时把影响视为未知，不推断没有变化；扩大到最小安全重验范围，或报告 PARTIAL / BLOCKED。
 5. 通过 Evidence 和 Map 将变化定位映射到全部受影响 Claim 和页面。覆盖不全不代表无影响；文件缺失或格式错误已在前置条件阻止流程。
