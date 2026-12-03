@@ -19,7 +19,7 @@ Init 通过对应 Source Adapter 负责初始发现，并在 Initialization Repo
 
 1. 对照 Source Manifest 和 Init Report，验证 Source 身份、Adapter、访问状态和精确不可变 Revision ID。
 2. 只有在 Source 身份、Revision 以及相关访问 / 检出状态仍然一致时，才复用候选 Locator。
-3. 通过 Adapter 读取适用的来源指令。对于 Git Source，这包括记录路径下适用的 \`AGENTS.md\` 文件；不得假设其他 Adapter 也采用这一约定。
+3. 通过 Adapter 读取适用的来源指令。对于 Git 和 filesystem Source，这包括授权范围内适用的 \`AGENTS.md\` 文件（普通来源不要求存在）；不得假设其他 Adapter 也采用这一约定。
 4. 如果 Snapshot 缺失、不完整或已过期，只刷新受影响的 Source / 范围，并记录原因。
 5. 已存在有效 Init 数据时，不要重新构建全来源清单。
 6. 对于 Git Source，受跟踪工作区存在未提交修改时，禁止基于固定 commit 进行证据分析。未跟踪文件必须排除，或确认其与当前范围无关。其他来源类型执行对应 Adapter 的一致性检查。

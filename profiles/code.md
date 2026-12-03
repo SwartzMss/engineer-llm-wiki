@@ -8,7 +8,7 @@ profile_id: code
 
 解释软件仓库或选定代码范围做什么、重要职责如何组织，以及主要行为如何实现。
 
-本 Profile 只定义领域推理。来源身份、版本解析、读取和定位由选定 Source Adapter 负责。当前可执行的代码工作流使用 Git Adapter。
+本 Profile 只定义领域推理。来源身份、版本解析、读取和定位由选定 Source Adapter 负责。代码工作流可使用 Git 或 filesystem Adapter。
 
 ## 适用场景
 

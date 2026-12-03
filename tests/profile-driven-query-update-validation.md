@@ -6,8 +6,8 @@ This is a manual acceptance matrix for `skills/wiki-query/SKILL.md` and `skills/
 
 - Use a valid Wiki workspace: Source Manifest v4, Evidence v2, and Page-Source Map v2.
 - Use published, accepted knowledge for normal Query; candidate / historical inspection must be explicitly requested and clearly labeled.
-- Use exact immutable Git commit SHAs and reproducible Git locators for source-assisted operations.
-- Confirm the host can read selected source units and the Git Adapter can reopen their locators.
+- Use exact Git commit SHAs or filesystem inventory revisions and reproducible native locators for source-assisted operations.
+- Confirm the host can read selected source units and the corresponding Adapter can reopen their locators.
 - Use a candidate Wiki branch / worktree for Update. Do not approve, publish, or merge during validation.
 
 ## Acceptance cases
@@ -21,7 +21,7 @@ This is a manual acceptance matrix for `skills/wiki-query/SKILL.md` and `skills/
 | QUP-005 | A published Page has no recoverable Profile attribution in its originating Plan / Report | Profile selected for the current question | Do not invent historical Profile IDs or infer them from path / title alone. Disclose the attribution gap and answer only what the evidence supports. |
 | QUP-006 | A published Claim is verified but its owning Change Set is not published or has no valid publication receipt | Any | Do not present it as accepted / published knowledge. Report the actual state and missing receipt / binding. |
 | QUP-007 | Query evidence is stale and the pinned Source revision is available | Relevant domain Profile(s) | Reopen exact locators at the exact immutable revision; distinguish refreshed observations from stale Wiki Claims. Do not write Wiki content. |
-| QUP-008 | Query depends on an external non-Git Source | Requested Profile | Report the missing Adapter. Do not fabricate revision IDs / locators or silently substitute another Source. |
+| QUP-008 | Query depends on an external non-Git Source | Requested Profile | Use filesystem if the requested source is a readable file/directory; reopen exact recorded bytes read-only. If unavailable, disclose limitation; do not fabricate revisions / locators. |
 | QUP-009 | User asks an ordinary question but does not request writeback | Relevant domain Profile(s) | No candidate, capture record, Page, Claim, or Evidence writes. Query logging remains disabled unless explicitly requested or authorized by local policy. |
 | QUP-010 | User explicitly asks to save a query finding | Relevant domain Profile(s) | Route to Query Capture in `wiki-update`; create a new candidate Change Set and capture record, reuse original Evidence, then run ordinary Lint / AI Review and approval gates. |
 | QUP-011 | A Source revision changes and affected Pages contain Code and Spec / Design perspectives | `code` + `spec-design`; add `architecture-synthesis` only if affected relationships require it | Map changed locators through Evidence and Page-Source Map, revalidate each perspective independently, and do not relabel existing Claims. |
@@ -29,7 +29,7 @@ This is a manual acceptance matrix for `skills/wiki-query/SKILL.md` and `skills/
 | QUP-013 | Page-Source Map exists and is structurally valid but dependency/page coverage is incomplete | Profiles of affected knowledge | Report impact analysis PARTIAL and broaden inspection; reconstruct only inspected coverage in the candidate. Unresolved required coverage blocks full Lint PASS and human approval. |
 | QUP-014 | Existing knowledge has no recoverable Profile attribution and its semantics are materially ambiguous during Update | No guessed Profile | Leave affected semantic Claims stale and report PARTIAL / BLOCKED pending clarification. Do not silently reclassify. |
 | QUP-015 | Human edits overlap semantically with proposed Update | Profiles of affected knowledge | Stop affected Page writes and report conflict; preserve both versions. |
-| QUP-016 | Run Update on supported Git-backed Sources containing readable Spec / Design material | `spec-design` or combined set as required | Generic Update can revalidate and update the Profile-appropriate knowledge; no external non-Git capability is implied. |
+| QUP-016 | Run Update on supported Git-backed Sources containing readable Spec / Design material | `spec-design` or combined set as required | Generic Update can revalidate and update the Profile-appropriate knowledge; repeat with a plain directory and verify inventory diff. |
 | QUP-017 | Run unified Lint after Update | IDs recorded in Update Report | `wiki-lint` loads only the Profile guidance actually applied and checks the Change Set's Source / Page scope against the Update Report. |
 
 ## Additional gate and handoff cases
@@ -60,7 +60,7 @@ Additional regression cases:
 - Update Report records only Profile IDs actually applied; no Profile fields are added to canonical Page, Claim, Evidence, Source Manifest, Page-Source Map, or Change Set schemas.
 - Cross-Profile synthesis is used only when the task requires a material relationship between perspectives.
 - Human edits and accepted history are preserved; ambiguous Profile attribution, incomplete impact, inaccessible Sources, and conflicts remain explicit.
-- External non-Git Source support is not claimed.
+- Filesystem source-assisted Query and Update use exact inventory revisions; unavailable historical content is explicitly reported.
 
 ## Execution record
 

@@ -24,14 +24,14 @@ description: 根据受支持来源构建和维护有证据支撑的工程知识�
 
 ## 当前实现边界
 
-工作流 Skill 由 Profile 驱动，但来源访问尚未完全通用化：
+工作流 Skill 由 Profile 驱动，来源可为 Git 仓库、普通文件或普通目录：
 
-- **Git Source Adapter** 是当前唯一可执行的 Source Adapter。外部非 Git 来源尚无可执行 Adapter。
-- 共享 **`wiki-ingest`** 在宿主能读取必要来源单元且 Adapter 能提供可复现定位时，对 Git 来源应用 `code`、`spec-design` 和 `architecture-synthesis`。不保证每种二进制、嵌入式或结构化资料都可读。
+- **Git Source Adapter** 使用固定 commit；**Filesystem Source Adapter** 使用普通文件 / 目录的内容摘要。按实际来源自动选择，用户无需指定 Adapter。遵循 `docs/filesystem-source.md`。
+- 共享 **`wiki-ingest`** 在宿主能读取必要来源单元且 Adapter 能提供可复现定位时，对受支持来源应用 `code`、`spec-design` 和 `architecture-synthesis`。不保证每种二进制、嵌入式或结构化资料都可读。
 - **`wiki-lint`** 从 Analysis Plan（Ingest）或 Update Report（Update）加载 Profile ID，并根据 Change Set 影响的 Source / 页面范围验证。
-- **`wiki-query`** 和 **`wiki-update`** 将选定 Profile 应用于受支持的 Git 来源。Query 默认只读；Update 创建候选变更并保留各受影响知识视角。
+- **`wiki-query`** 和 **`wiki-update`** 将选定 Profile 应用于受支持来源。Query 默认只读；Update 创建候选变更并保留各受影响知识视角。
 - 不得从文件类型推断 Profile。设计意图任务使用 `spec-design`，即使资料保存在 Git 中；实现任务使用 `code`。
-- 对应 Adapter 及其验证路径建立前，不得声称已处理外部非 Git 来源。来源单元不可读或无法定位时，报告精确的不支持范围。
+- 普通文件和 Git 来源均可使用；不得声称已处理宿主不可读取或不可复核的格式。来源单元不可读或无法定位时，报告精确的不支持范围。
 
 所有 Wiki 工作区使用唯一规范存储契约：Manifest v4 / Evidence v2 / Page-Source Map v2。拒绝不受支持或不匹配的 Schema 代际，不提供旧版读取模式或迁移流程。
 
@@ -54,7 +54,7 @@ description: 根据受支持来源构建和维护有证据支撑的工程知识�
 - `docs/language-policy.md`
 - `docs/wiki-maintenance.md`
 
-所有工作区使用来源无关的 Manifest v4、Evidence v2 和 Page-Source Map v2。Profile 专属页面组织由选定的 `profiles/*.md` 指导。Git Adapter 的来源访问和版本规则由来源模型与 Adapter 契约定义。
+所有工作区使用来源无关的 Manifest v4、Evidence v2 和 Page-Source Map v2。Profile 专属页面组织由选定的 `profiles/*.md` 指导。Git / Filesystem Adapter 的来源访问和版本规则由来源模型与 Adapter 契约定义。
 
 Ingest 还遵循 `docs/context-management.md`。Analysis Plan 是常规任务登记、运行摘要和续作记录。详细 Task Record 不是默认产物；仅当复杂任务级抽取约定或部分完成 / 阻塞 / 中断发现无法充分保存在 Plan 和规范 Wiki 输出中时创建。
 
@@ -65,7 +65,7 @@ Ingest 还遵循 `docs/context-management.md`。Analysis Plan 是常规任务登
 ## 任务路由
 
 当前实现：
-- 初始化受支持的 Git 来源和目标 Wiki：使用 `skills/wiki-init/SKILL.md`。
+- 初始化受支持的来源和目标 Wiki：使用 `skills/wiki-init/SKILL.md`。
 - 使用最小适用 Profile 集合入库受支持的来源范围：使用 `skills/wiki-ingest/SKILL.md`。
 - 跨受支持知识视角回答工程问题：使用 `skills/wiki-query/SKILL.md`。Query 默认只读，选择最小适用 Profile 集合。
 - 来源变化后刷新受影响知识，或保存明确要求保留的发现：使用 `skills/wiki-update/SKILL.md`。Update 保留受影响知识的 Profile 范围并创建候选变更。
@@ -73,13 +73,13 @@ Ingest 还遵循 `docs/context-management.md`。Analysis Plan 是常规任务登
 
 只使用共享的 `wiki-*` 入口。通过 `code` Knowledge Profile 选择代码推理，不使用单独的 Code Wiki 工作流。
 
-任务需要非 Git 来源时，报告其 Adapter 尚未实现。不得静默替换成 Code Profile，也不得假装 Git Adapter 能检查不支持的来源单元。
+普通文件和目录无需 Git 初始化或 commit。根据实际来源选择 Adapter；无法安全读取或精确定位时报告限制，不替换 Profile。
 
 ## 必需质量流程
 
 Init → Ingest → Lint（确定性检查 → AI Review）→ 人工批准 → 明确授权发布。
 
-Init 是一次性的轻量初始化；Ingest 是首次实质性知识生产操作。共享 Ingest / Lint 支持对选定 Git 来源进行有界 Source / Profile 分析与综合；外部非 Git 来源仍不可用。相关 Adapter 和 Profile 实现后，涉及非 Git 来源的综合仍使用同一 Ingest 阶段。
+Init 是一次性的轻量初始化；Ingest 是首次实质性知识生产操作。共享 Ingest / Lint 支持对选定 Git 或普通文件 / 目录来源进行有界 Source / Profile 分析与综合，包括混合来源。
 
 遵守明确要求的阶段边界，例如仅 Init 或仅候选。完成该范围，并说明后续门禁因未被要求而未运行。仅候选输出保持未发布。没有停止边界时执行适用门禁。
 

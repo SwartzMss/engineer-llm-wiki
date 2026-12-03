@@ -14,7 +14,7 @@
 - Source Adapter 负责来源身份、不可变版本、读取、定位及可用的变更检测能力。
 - Knowledge Profile 根据工程问题决定理解哪些内容，以及如何解释证据。
 
-当前可执行 Adapter 为 Git；同一仓库可以保存代码、需求和设计资料。Profile 包括 `code`、`spec-design` 和 `architecture-synthesis`，按问题选择。跨视角综合需要分别建立各侧证据，避免将设计意图等同于实现事实。文件可读性和定位能力由实际执行环境确认。
+当前可执行 Adapter 为 Git 与 filesystem；普通文件 / 目录无需 Git，来源版本通过文件清单 SHA-256 标识。Profile 包括 `code`、`spec-design` 和 `architecture-synthesis`，按问题选择。跨视角综合需要分别建立各侧证据，避免将设计意图等同于实现事实。文件可读性和定位能力由实际执行环境确认。
 
 参见 [来源模型](source-model.md) 和 [知识分析视角](knowledge-profiles.md)。
 

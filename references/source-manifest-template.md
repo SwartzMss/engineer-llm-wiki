@@ -34,12 +34,14 @@ sources:
     #       status: matches_pin # matches_pin | mismatch | uninitialized | inaccessible
 ```
 
+普通文件 / 目录使用 `adapter: filesystem`；在 `adapter_metadata.revision_inventories` 记录每个引用版本的声明范围、相对路径和 SHA-256 文件摘要。详见 [文件来源契约](../docs/filesystem-source.md)。不要求 Git 仓库或 commit。
+
 ## 规则
 
 - `id` 标识逻辑来源，跨版本稳定。同一逻辑 Git 仓库保持相同 Source ID，不从 commit SHA 或检出路径派生。
 - `adapter` 标识解析来源与 Locator 的 Adapter，名称可扩展，不定义固定 Adapter 或格式白名单。
 - `reference` 是规范、受控来源引用。无安全稳定引用时省略，绝不包含凭据或秘密查询参数。
-- 各 `revisions[].id` 为 Adapter 解释的不可变版本。Git 使用完整 SHA；分支、标签、时间戳、文件名或标题本身不是不可变版本。
+- 各 `revisions[].id` 为 Adapter 解释的不可变版本。Git 使用完整 SHA，filesystem 使用 `sha256:<inventory-digest>`；分支、标签、时间戳、文件名或标题本身不是不可变版本。
 - `selected` 表示当前分析范围，可为明确比较选多个版本。已有 Evidence 引用的版本保留为 `historical`，更新时不删除身份。
 - `access_status` 描述可访问性，Git 检出是否干净等专属状态放 `adapter_metadata`。
 - 实际检查且可访问的来源至少有一个 `selected` 版本；不可访问或未解析来源可没有。

@@ -22,7 +22,7 @@
 
 ### 回答问题
 
-先读选定已接受 Wiki 版本的索引，再读相关页面和 Claim/Evidence。只有所属 Change Set 为 published 时才使用 accepted 页面。验证底层 Source / Revision 对和 Adapter Locator，识别 stale、inferred、unknown 或冲突信息。引用 Source ID、不可变 Revision ID 和精确原生 Locator。Git 来源包括仓库、完整 commit、路径及行号 / 符号 / 配置定位。
+先读选定已接受 Wiki 版本的索引，再读相关页面和 Claim/Evidence。只有所属 Change Set 为 published 时才使用 accepted 页面。验证底层 Source / Revision 对和 Adapter Locator，识别 stale、inferred、unknown 或冲突信息。引用 Source ID、不可变 Revision ID 和精确原生 Locator。Git 来源包括仓库、完整 commit、路径及行号 / 符号 / 配置定位；filesystem 来源包括 Source ID、清单 Revision 和文件 Locator。
 
 对每个已发布变更解析持久回执，要求验证已完成发布且匹配选定 Wiki 历史。回执缺失、不完整或不匹配时不暴露该变更新知识。需要此检查时读取完整包的 docs/publication-recovery.md。
 

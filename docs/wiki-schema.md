@@ -39,7 +39,7 @@
 
 ## 3. 初始化与分析
 
-对于 Code Profile，Init 会在 Source Manifest 和 Initialization Report 中记录 Git Source 身份、工作区状态、完整 commit SHA、相关 submodule 固定版本以及有用的导航提示。它不会创建单独的 Repository Inventory 页面，也不会识别所有运行时组件、模块、函数或关系。
+对于 Code Profile，Init 会在 Source Manifest 和 Initialization Report 中记录来源身份、访问状态、版本及有用的导航提示；Git 来源记录完整 commit SHA 和相关 submodule，普通文件 / 目录记录 SHA-256 清单。它不会创建单独的 Repository Inventory 页面，也不会识别所有运行时组件、模块、函数或关系。
 
 Ingest 应在所选仓库或请求范围的 \`overview.md\` 页面中，建立有用的首轮解释。根据实际情况回答：
 

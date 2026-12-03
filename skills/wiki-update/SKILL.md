@@ -76,14 +76,14 @@ description: 在来源版本变化或明确请求知识沉淀时维护工程 Wik
 
 Map 文件缺失或结构无效时，写入前停止 Update 并报告 INVALID。先从历史恢复精确有效 Map，或走另行获授权的 Init / 重建流程再重试；空 Map 不能证明已有页面覆盖。Map 结构有效但依赖 / 页面覆盖不全时，报告影响分析 PARTIAL，保守扩大审核范围。仅根据实际检查的页面和来源在候选中重建覆盖。必需覆盖未解决时，不得完整 Lint PASS 或进入人工批准。
 
-当前可执行 Adapter 是 Git。只使用精确版本和原生定位可解析的 Git 来源，不声称支持外部非 Git 更新或完整抽取不可读 / 不支持资料。
+当前可执行 Adapter 为 Git 与 filesystem。普通文件按 docs/filesystem-source.md 比较新旧 SHA-256 清单、识别新增 / 修改 / 删除；只使用精确版本和原生定位可解析的来源，不声称完整抽取不可读 / 不支持资料。
 
 遵循 `docs/skill-contracts.md` 中明确的仅候选 / 仅确定性请求。仅候选在 Lint 前停止；仅确定性只运行 Phase 1，AI Review 标为 NOT_RUN，不是完整门禁 PASS，也不能进入人工批准。包括未提交候选在内的快照绑定遵循 `docs/human-review.md` 第 4 节。
 
 ## 来源更新步骤
 
 1. 读取原 Manifest、Map、已接受 Wiki 版本、Change Set、相关 Plan / Update Report 和待处理人工编辑。
-2. 通过 Adapter 解析选定来源当前不可变版本。可变分支、标签、时间戳、路径或检出名不是版本身份。Git 使用完整 SHA，仅在相关时检查 submodule 固定版本。
+2. 通过 Adapter 解析选定来源当前不可变版本。可变分支、标签、时间戳、路径或检出名不是版本身份。Git 使用完整 SHA，仅在相关时检查 submodule 固定版本；filesystem 使用声明范围的 SHA-256 文件清单并保留历史清单。
 3. 使用可用的 Adapter 版本比较 / 变更检测比较旧、新 Revision ID。Git 通过历史 / Diff 定位变化。
 4. 变更检测不完整时把影响视为未知，不推断没有变化；扩大到最小安全重验范围，或报告 PARTIAL / BLOCKED。
 5. 通过 Evidence 和 Map 将变化定位映射到全部受影响 Claim 和页面。覆盖不全不代表无影响；文件缺失或格式错误已在前置条件阻止流程。

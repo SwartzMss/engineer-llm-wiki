@@ -12,7 +12,7 @@ profile_id: spec-design
 
 ## 当前执行状态
 
-任务目标需要时，共享的 `skills/wiki-ingest/SKILL.md`、`skills/wiki-query/SKILL.md`、`skills/wiki-update/SKILL.md` 和 `skills/wiki-lint/SKILL.md` 可以执行或审核本 Profile。当前来源访问限于 Git Adapter。仅当宿主确实能读取选定单元、Adapter 能在固定版本创建并重新打开定位时，该单元才在可执行范围内。不保证支持每种二进制、嵌入式或结构化格式。
+任务目标需要时，共享的 `skills/wiki-ingest/SKILL.md`、`skills/wiki-query/SKILL.md`、`skills/wiki-update/SKILL.md` 和 `skills/wiki-lint/SKILL.md` 可以执行或审核本 Profile。当前支持 Git 与普通文件 / 目录来源（filesystem Adapter）。仅当宿主确实能读取选定单元、Adapter 能在固定版本创建并重新打开定位时，该单元才在可执行范围内。不保证支持每种二进制、嵌入式或结构化格式。
 
 ## 适用场景
 

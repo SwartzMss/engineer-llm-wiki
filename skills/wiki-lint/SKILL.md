@@ -67,6 +67,7 @@ Lint 包含两个有序内部阶段：
 - 缺失、不支持或不匹配的 Schema 代际均为 INVALID，不迁移或推断旧别名。
 - Locator 结构符合 Adapter 定义。valid Evidence 必须在精确版本解析。unverified、stale、inaccessible、conflicting Evidence 说明限制，不计为 verified Claim 的当前支持。redacted Evidence 保留安全定位和关联限制 / 报告中的脱敏理由；仅在精确来源 / 版本 / 定位实际解析并检查后才可支持 verified Claim，被省略摘录本身不是证据。
 - Git 来源验证完整 SHA、检出状态及相关 submodule 固定版本。
+- filesystem 来源按 docs/filesystem-source.md 验证清单 Revision、声明范围、路径安全、原始字节摘要及原生 Locator；当前选定范围检查新增 / 修改 / 删除，历史版本只接受与记录摘要一致的原始字节。结构无效 FAIL，必要来源无法重开 PARTIAL / BLOCKED，不进入 AI Review。
 - 按 docs/source-model.md 验证 `git.line_range`：仓库相对路径、整数且从 1 开始的闭区间行号、固定版本范围；拒绝不支持的 `range` 别名，不猜测其含义。
 - 披露 dirty、不匹配、未初始化或不可访问状态。
 - 仅适用时检查 Adapter 专属发现和指令记录。

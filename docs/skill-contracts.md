@@ -1,4 +1,4 @@
-> **范围：** 共享 Ingest / Query / Update / Lint Skills 支持在可读取、可定位的 Git 来源上执行 \`code\`、\`spec-design\` 和 \`architecture-synthesis\` Profiles。当前 Adapter 仍然只有 Git。每个 Wiki 工作区使用唯一的来源无关存储契约：Manifest v4 / Evidence v2 / Page-Source Map v2。
+> **范围：** 共享 Ingest / Query / Update / Lint Skills 支持在可读取、可定位的 Git 或 filesystem 来源上执行 \`code\`、\`spec-design\` 和 \`architecture-synthesis\` Profiles。普通文件 / 目录遵循 docs/filesystem-source.md。每个 Wiki 工作区使用唯一的来源无关存储契约：Manifest v4 / Evidence v2 / Page-Source Map v2。
 
 # Skill 契约
 
@@ -24,19 +24,19 @@
 
 可选实体类型不是必交付项。除非任务明确需要且来源证据能够支撑，否则任何 Skill 都不得要求创建可选实体类型。
 
-Adapter 操作名称描述的是逻辑职责，不代表必须提供 API 或运行时。共享 Ingest / Query / Update / Lint Skills 通过宿主可用能力执行 Adapter 操作，并加载选定的 Profile 指导。当前来源边界仍然是 Git Adapter；非 Git Source 尚不可执行。
+Adapter 操作名称描述的是逻辑职责，不代表必须提供 API 或运行时。共享 Ingest / Query / Update / Lint Skills 通过宿主可用能力执行 Adapter 操作，并加载选定的 Profile 指导。当前来源边界为 Git 和 filesystem，按实际来源选择。
 
 ## 2. Skill 契约矩阵
 
 | Skill | 必需输入 | 主要输出 | 修改边界 |
 |---|---|---|---|
-| init | 当前受支持的 Git Source、Wiki 目标目录、Adapter 访问与版本信息 | Source Manifest、选定版本清单、轻量发现快照、Wiki 骨架、Init Report | 仅允许修改已授权的 Wiki 清单类产物 |
+| init | 当前受支持的 Source（Git / 文件 / 目录）、Wiki 目标目录、Adapter 访问与版本信息 | Source Manifest、选定版本清单、轻量发现快照、Wiki 骨架、Init Report | 仅允许修改已授权的 Wiki 清单类产物 |
 | wiki-ingest | Manifest、选定 Source ID / Revision 或有界范围、选定 Profile ID、适用指令、已有 Wiki | Analysis Plan、符合 Profile 的知识页面、有界跨 Source / 跨 Profile 综合、Claims / Evidence、Page-Source Map | 仅修改候选 Wiki |
 | wiki-query | 用户问题、已接受 Wiki、选定 Profile 范围、可用时的来源访问能力 | 考虑 Profile 的证据支撑答案，包含不确定性、发布状态和来源引用 | 默认只读；仅允许按策略授权追加 Query 日志 |
 | wiki-update | Manifest、Page-Source Map、来源版本变化或明确要求的知识记录、受影响的 Profile 范围 | 考虑 Profile 的影响评估、重新验证的知识、拟议 Wiki diff、Update Report | 仅修改候选 Wiki |
 | wiki-lint | 候选 Wiki、Manifest、Change Set、Claims / Evidence、Page-Source Map、声明的 Profile 范围和来源访问能力 | 一份包含确定性检查与同上下文 AI Review 的 Lint Report | 只读 |
 
-该表定义共享契约。当前可执行的 Source 支持范围仅限 Git Adapter。当选定的 Git 来源单元可读取且可定位时，共享 Ingest / Query / Update / Lint 可以应用全部三个已定义 Profile。
+该表定义共享契约。当前支持 Git 和 filesystem Adapter。当选定来源单元可读取且可定位时，共享 Ingest / Query / Update / Lint 可以应用全部三个已定义 Profile。
 
 ## 3. 规范存储契约
 
@@ -52,7 +52,7 @@ Source Manifest、Evidence 记录和 Page-Source Map **必须**使用同一套�
 
 ## 4. 生命周期
 
-- **Init** 是一次性的轻量初始化。记录 Source 身份、不可变版本、适用指令和导航提示。当前实现的 Init Adapter 是 Git；非 Git 来源访问尚不可执行。
+- **Init** 是一次性的轻量初始化。记录 Source 身份、不可变版本、适用指令和导航提示。Init 支持 Git 和普通文件 / 目录；仅 Git 来源需要 commit。
 - **Ingest** 是第一个实质性的知识生产操作。它应用选定的 Knowledge Profile，并写入有证据支撑的页面。它不是按实体或按来源文件强制执行的流水线。
 - **Ingest** 在任务需要时负责多个选定来源之间的有界综合；不存在单独的 Integrate 阶段。
 - **Lint（确定性检查 + AI Review）、Human Approval 和 Publication** 是候选变更的质量门禁。
