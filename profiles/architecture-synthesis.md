@@ -12,7 +12,7 @@ profile_id: architecture-synthesis
 
 ## 当前执行状态
 
-目标需要跨选定来源或领域 Profile 综合时，共享 `skills/wiki-ingest/SKILL.md`、`skills/wiki-query/SKILL.md` 和 `skills/wiki-update/SKILL.md` 可在有界任务内应用本 Profile。`skills/wiki-lint/SKILL.md` 审核声明的组合范围。当前 Adapter 仅支持 Git 来源，各参与来源单元必须能在固定版本读取并定位。非 Git 来源支持尚未实现。
+目标需要跨选定来源或领域 Profile 综合时，共享 `skills/wiki-ingest/SKILL.md`、`skills/wiki-query/SKILL.md` 和 `skills/wiki-update/SKILL.md` 可在有界任务内应用本 Profile。`skills/wiki-lint/SKILL.md` 审核声明的组合范围。支持 Git 与普通文件 / 目录混合来源，各参与来源单元必须能在记录版本读取并定位。
 
 ## 适用场景
 

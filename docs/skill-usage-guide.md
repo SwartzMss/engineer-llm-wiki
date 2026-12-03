@@ -4,9 +4,9 @@
 
 ## 1. 使用前准备
 
-- **Source（当前仅 Git Adapter）**：待分析的 Git 仓库。代码、规范和设计资料可以同属一个 Git Source；使用干净工作区并确认目标 commit。
+- **Source**：待分析的 Git 仓库、普通文件或目录，可混合使用。Git 来源使用干净工作区并确认目标 commit；普通资料使用 SHA-256 清单，无需 Git。
 - **Wiki 工作区**：用于保存知识的独立目录或 Git 仓库。源码和 Wiki 应是两个明确的工作区。
-- **Coding Agent**：能够读取 Skill 文件，并具备访问源码、读写指定 Wiki 目录和执行必要 Git 操作的权限。
+- **Coding Agent**：能够读取 Skill 文件，并具备访问源码、读写指定 Wiki 目录和执行必要的版本核验操作的权限（Git 操作仅在适用时需要）。
 
 首次使用时，先让 Agent 读取本项目根目录的 `SKILL.md`。如果 Agent 不会自动发现 Skill，可以直接告诉它：
 
@@ -14,14 +14,14 @@
 请先读取当前项目根目录的 SKILL.md，并按照其中的任务路由和安全边界执行。
 ```
 
-不要把 Wiki 输出写回 Git Source 仓库，除非你明确选择这种布局。
+不要把 Wiki 输出写回来源目录，除非你明确选择这种布局。
 
 ## 2. Skill 清单
 
 | Skill | 职责 | 什么时候使用 |
 |---|---|---|
 | `llm-wiki`（根入口） | 识别任务、路由到具体 Skill、执行公共约束 | 默认入口；不确定选哪个 Skill 时 |
-| `wiki-init` | 初始化当前支持的 Git Source、版本和 Wiki 工作区 | 首次接入 Git 来源，或重新核对来源基线 |
+| `wiki-init` | 初始化当前支持的 Source、版本和 Wiki 工作区 | 首次接入来源，或重新核对来源基线 |
 | `wiki-ingest` | 按知识目标选择 Source / Profile，生成证据驱动的 Wiki | 首次建立知识、理解代码、分析设计资料或跨来源问题 |
 | `wiki-query` | 按问题选择 Profile，检索已发布知识并在必要时检查固定版本 Source | 日常工程问答；默认只读 |
 | `wiki-update` | 按受影响知识的 Profile 更新内容，或保存明确授权的查询结果 | Source 变化、知识修正、查询结果沉淀 |
@@ -47,10 +47,10 @@
 ```text
 请使用 skills/wiki-init/SKILL.md。
 
-Git Source 目录：<source-path>
+资料文件或目录：<source-path>
 Wiki 目录：<wiki-path>
 
-本次只执行 Init。确认仓库身份、当前 commit、Submodule 状态和
+本次只执行 Init。确认来源身份、版本（Git commit 或文件清单）、适用指令和
 Wiki 工作区；不要开始 Ingest，不要提交或发布。
 ```
 
@@ -73,7 +73,7 @@ Profile：code
 ```text
 对 <source-id> 完成一次 Code Profile 知识构建：
 
-1. 检查现有 Init 结果、Source Manifest 和源码 commit。
+1. 检查现有 Init 结果、Source Manifest 和来源版本。
 2. 如果初始化信息缺失或过期，先完成必要的 Init。
 3. 执行 Ingest，生成有源码证据的候选 Wiki。
 4. 调用一次 Lint；其内部先执行确定性检查，通过后自动执行同一 Agent 上下文中的 AI Review。
@@ -82,9 +82,11 @@ Profile：code
 不要替我进行 Human Approval，不要 push、merge 或发布。
 ```
 
-不要要求每个任务都从 Init 重新开始。已有 Manifest 和发现快照仍与当前源码身份、commit、工作区状态匹配时，应复用它们；过期或不匹配时才重新初始化相关范围。
+不要要求每个任务都从 Init 重新开始。已有 Manifest 和发现快照仍与当前来源身份、版本、工作区状态匹配时，应复用它们；过期或不匹配时才重新初始化相关范围。
 
 ## 4. 按任务选择 Skill
+
+普通文件和目录无需 Git，使用方式与 Git 来源一致；候选冻结和发布仍遵循 Wiki 自身的 Git 快照契约。
 
 ### 首次初始化
 
@@ -93,7 +95,7 @@ Profile：code
 Source: <source-path>
 Wiki: <wiki-path>
 
-检查 Git Source 身份、commit、Submodule 和适用的 AGENTS.md，
+检查来源身份、版本（Git 来源含适用的 Submodule）、适用的 AGENTS.md，
 创建必要的 Wiki 工作区文件，并输出 Init Report。
 本次只做 Init。
 ```
@@ -103,7 +105,7 @@ Init 是轻量准备，不负责解释完整架构，也不应批量生成模块
 ### 首次理解仓库（Code Profile）
 
 ```text
-对当前 Git Source 执行 Ingest，使用 code Profile。
+对当前 Source 执行 Ingest，使用 code Profile。
 
 我第一次接触这个项目。请先回答：
 - 这个项目是做什么的，主要解决什么问题？
@@ -130,7 +132,7 @@ Profile：spec-design
 只在理解主线需要时展开细节，并为重要结论保留精确来源证据。
 ```
 
-该示例要求 Source Adapter 能读取所选资料并提供可复核 locator。当前只支持 Git Adapter；外部非 Git 来源或宿主无法读取的文件格式会被报告为不可用，不会自动转换或猜测。
+该示例要求 Source Adapter 能读取所选资料并提供可复核 locator。Git 与普通文件 / 目录均可接入；宿主无法读取或复核的文件格式会被报告为不可用，不会自动转换或猜测。
 
 ### 理解指定模块
 

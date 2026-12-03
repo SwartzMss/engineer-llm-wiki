@@ -12,7 +12,7 @@
 
 ![Engineer LLM Wiki 架构图](docs/assets/architecture.svg)
 
-Source 与 Profile 是两个独立维度：同一个 Git Source 可以包含代码、需求、设计资料、测试和配置，并根据不同知识目标应用不同 Profile。Profile 由问题决定，而不是由文件扩展名决定。
+Source 与 Profile 是两个独立维度：同一个 Source 可以包含代码、需求、设计资料、测试和配置，并根据不同知识目标应用不同 Profile。Profile 由问题决定，而不是由文件扩展名决定。
 
 ## 知识分析视角
 
@@ -43,7 +43,7 @@ Profile 是领域理解指导，不是独立解析器、工作流引擎或单独
 | Skill | 职责 |
 |---|---|
 | 根入口（SKILL.md） | 识别任务、选择工作流和加载所需 Profile |
-| **wiki-init** | 初始化 Git Source 与目标 Wiki 工作区 |
+| **wiki-init** | 初始化文件 / 目录 / Git Source 与目标 Wiki 工作区 |
 | **wiki-ingest** | 按问题和 Profile 生成证据驱动的候选知识 |
 | **wiki-query** | 查询已发布知识，必要时核验来源 |
 | **wiki-update** | 增量维护知识并生成候选变更 |
@@ -53,19 +53,13 @@ Profile 是领域理解指导，不是独立解析器、工作流引擎或单独
 
 ## 来源支持范围
 
-当前实现 Git Source Adapter。它使用 Git commit 绑定不可变 Revision，并通过 Git 路径、行范围及 Adapter 支持的 locator 精确定位来源内容。
+当前支持 Git 仓库、普通目录和单个文件，可混合使用。Git 来源以 commit SHA 绑定版本；普通文件来源使用 SHA-256 文件清单，不要求 Git 初始化、提交或上传资料。详见[文件来源契约](docs/filesystem-source.md)。
 
-代码、设计文档、需求、测试和配置可以来自同一个 Git 仓库。一个来源单元只有在以下条件满足时，才能作为本次分析的有效来源：
-
-1. 当前宿主环境能够实际读取该内容；
-2. Git Adapter 能在指定 commit 上创建并重新解析精确 locator；
-3. 无法读取、无法定位或存在解析限制的范围得到明确说明。
-
-独立的非 Git 来源尚未接入可执行 Adapter。不能仅凭 Profile 指导文件的存在，就认为外部文档、文件或媒体来源已经受到支持；也不代表所有二进制、嵌入式或结构化内容都可读取。
+宿主须能实际读取资料并在记录版本上复核定位；不能读取或定位的格式明确报告限制。普通目录的 Hash 可检测变化，但不能恢复历史字节；需要历史核验时由用户提供授权副本。
 
 ## 快速开始
 
-1. 准备一个 Git Source 和一个独立的 Wiki 工作区，并确认目标 commit。
+1. 准备一个文件、资料目录或 Git 仓库，以及独立的 Wiki 工作区。仅 Git 来源需要确认 commit；候选冻结和发布仍遵循 Wiki 自身的 Git 快照契约。
 2. 让 Coding Agent 读取本仓库根目录的 SKILL.md。
 3. 直接描述希望理解或维护的工程问题。
 
@@ -78,8 +72,8 @@ Profile 是领域理解指导，不是独立解析器、工作流引擎或单独
 从第一次接触这个项目的工程师视角梳理主线，不要逐文件罗列，
 也不要一开始就深入非关键细节。
 
-Git Source：<source-path>
-目标 commit：<commit-sha>
+资料路径：<source-path>
+（若为 Git 来源，可指定目标 commit）
 Wiki 目录：<wiki-path>
 ~~~
 
@@ -88,8 +82,8 @@ Wiki 目录：<wiki-path>
 ~~~text
 请使用 skills/wiki-init/SKILL.md。
 
-Git Source：<source-path>
-目标 commit：<commit-sha>
+资料路径：<source-path>
+（若为 Git 来源，可指定目标 commit）
 Wiki 目录：<wiki-path>
 
 本次只执行 Init，不要开始 Ingest。
@@ -124,6 +118,7 @@ Wiki 目录：<wiki-path>
 
 - [总体架构](docs/architecture.md)
 - [来源模型与适配器契约](docs/source-model.md)
+- [普通文件与目录来源](docs/filesystem-source.md)
 - [知识分析视角契约](docs/knowledge-profiles.md)
 - [Skill 使用指南](docs/skill-usage-guide.md)
 - [问题驱动知识抽取](docs/question-driven-extraction.md)

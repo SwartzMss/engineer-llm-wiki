@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780" role="img" aria-labelledby="title desc">
   <title id="title">Engineer LLM Wiki 系统架构图</title>
-  <desc id="desc">工程来源通过 Git Source Adapter 提供固定版本和精确定位；工程问题通过 Knowledge Profile 提供理解视角；两者共同进入 Wiki Core，管理知识页面、Claims、Evidence、来源映射和变更。</desc>
+  <desc id="desc">工程来源通过 Git / Filesystem Adapter 提供固定版本和精确定位；工程问题通过 Knowledge Profile 提供理解视角；两者共同进入 Wiki Core，管理知识页面、Claims、Evidence、来源映射和变更。</desc>
   <defs>
     <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#5276C8"/></marker>
     <marker id="arrow-violet" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8064C5"/></marker>
@@ -13,7 +13,7 @@
   <text x="64" y="135" fill="#64748B" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="16">来源读取、领域理解与知识治理彼此解耦，围绕工程问题协同工作。</text>
   <rect x="1001" y="72" width="215" height="38" rx="19" fill="#E8EFFD" stroke="#C9D8F7"/>
   <circle cx="1021" cy="91" r="5" fill="#3867C8"/>
-  <text x="1035" y="96" fill="#3159A6" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="13" font-weight="700">当前可执行：Git Adapter</text>
+  <text x="1035" y="96" fill="#3159A6" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="13" font-weight="700">Git / 文件目录</text>
 
   <!-- Source input -->
   <g filter="url(#shadow)">
@@ -22,7 +22,7 @@
     <text x="132" y="211" text-anchor="middle" fill="#315DB6" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="11" font-weight="800" letter-spacing="1">来源</text>
     <text x="88" y="251" fill="#1D3152" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="23" font-weight="700">工程来源</text>
     <text x="88" y="281" fill="#52657F" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="15">代码 · 需求 · 设计 · 测试 · 配置</text>
-    <text x="88" y="302" fill="#8190A5" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="12">多种工程资料可以共存于同一 Git 仓库</text>
+    <text x="88" y="302" fill="#8190A5" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="12">Git 仓库或普通文件 / 目录</text>
   </g>
 
   <!-- Task input -->
@@ -44,7 +44,7 @@
     <rect x="64" y="374" width="350" height="174" rx="18" fill="#FFFFFF" stroke="#C9D8F7"/>
     <rect x="64" y="374" width="7" height="174" rx="3.5" fill="#5276C8"/>
     <text x="91" y="414" fill="#315DB6" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="12" font-weight="800" letter-spacing="1.3">来源访问</text>
-    <text x="91" y="448" fill="#1D3152" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="22" font-weight="700">Git Source Adapter</text>
+    <text x="91" y="448" fill="#1D3152" font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="22" font-weight="700">Source Adapter</text>
     <g font-family="Inter,Segoe UI,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="12" font-weight="650" text-anchor="middle">
       <rect x="91" y="469" width="66" height="29" rx="8" fill="#EEF3FD"/><text x="124" y="488" fill="#315DB6">身份</text>
       <rect x="165" y="469" width="78" height="29" rx="8" fill="#EEF3FD"/><text x="204" y="488" fill="#315DB6">版本</text>

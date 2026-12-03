@@ -25,7 +25,7 @@ Engineer LLM Wiki 是一个以 Skill 为入口的工程知识构建与维护框�
        Git 仓库       文件 / 文档 / 媒体       其他来源
           |                |                   |
           v                v                   v
-      Git Adapter      Source Adapter       其他 Adapter
+      Git Adapter      Filesystem Adapter   其他 Adapter
           |                |                   |
           +----------------+-------------------+
                            |
@@ -110,11 +110,11 @@ Adapter 不负责判断某段文字是否是 Requirement、某个代码文件是
 | Adapter | 来源身份 / 版本 | 定位示例 | 状态 |
 |---|---|---|---|
 | Git Repository | 仓库身份 + 完整 commit SHA | 仓库路径、行范围、符号、配置项 | 已实现 |
-| 文件 / 文档来源 | 逻辑来源身份 + 不可变版本或精确内容摘要 | 结构路径、章节 / block、表格坐标、渲染页 / 区域、嵌入资源引用 | 计划中 |
+| 文件 / 目录（filesystem） | 稳定来源身份 + SHA-256 文件清单 | 相对路径、行范围、文件、可复核结构定位 | Skill 契约支持，见 [文件来源契约](filesystem-source.md) |
 | 媒体 / 图示资源 | 资源身份 + 精确资源摘要及其父来源关系 | 资源区域、边界框、可见标签 / 元素 | 计划中 |
 | 其他来源 | Adapter 定义的稳定身份和不可变版本 | Adapter 定义的原生定位 | 后续扩展 |
 
-该表描述架构方向，不是文件格式清单，也不是实现承诺。当前阶段不定义文件格式白名单、首选解析器或固定来源分类。只有真实工作流需要时才增加 Adapter。
+该表区分当前 Skill 契约与未来扩展，不是文件格式清单。当前阶段不定义文件格式白名单、首选解析器或固定来源分类。只有真实工作流需要时才增加 Adapter。
 
 ### 解析器与抽取器的边界
 
@@ -144,9 +144,9 @@ Profile 不是强制检查清单。它不得要求每次运行都生成所有列
 
 | Profile ID | 指导文档 | 主要关注点 | 当前状态 |
 |---|---|---|---|
-| \`code\` | [代码知识分析视角](../profiles/code.md) | 软件做什么，以及关键路径如何实现 | 可通过共享 Ingest / Query / Update / Lint 与 Git Adapter 执行 |
-| \`spec-design\` | [规范 / 设计知识分析视角](../profiles/spec-design.md) | 系统被要求或预期做什么，以及适用的约束 | 当 Git 来源单元可被宿主读取和定位时，可通过共享 Ingest / Query / Update / Lint 执行 |
-| \`architecture-synthesis\` | [架构综合分析视角](../profiles/architecture-synthesis.md) | 不同来源和视角的证据如何关联 | 可在受支持的 Git 来源及选定领域 Profile 上，通过共享 Ingest / Query / Update / Lint 执行 |
+| \`code\` | [代码知识分析视角](../profiles/code.md) | 软件做什么，以及关键路径如何实现 | 可通过共享 Ingest / Query / Update / Lint 与 Git / filesystem Adapter 执行 |
+| \`spec-design\` | [规范 / 设计知识分析视角](../profiles/spec-design.md) | 系统被要求或预期做什么，以及适用的约束 | 当 来源单元可被宿主读取和定位时，可通过共享 Ingest / Query / Update / Lint 执行 |
+| \`architecture-synthesis\` | [架构综合分析视角](../profiles/architecture-synthesis.md) | 不同来源和视角的证据如何关联 | 可在受支持来源及选定领域 Profile 上，通过共享 Ingest / Query / Update / Lint 执行 |
 
 Profile 文档是推理指导，不是解析器、Schema 或来源 Adapter。共享 Ingest / Query / Update / Lint Skills 根据知识目标或受影响知识范围加载选定的 Profile。来源类型不会决定 Profile；选择了 Profile 也不会自动补齐缺失的 Adapter 能力。
 
@@ -194,7 +194,7 @@ Ingest 是唯一负责实质性知识生产的阶段：
 
 仅有文件名、标题、页码、分支名、脱离抽取快照的解析器 block ID，或未固定版本的 URL，都不足以构成来源追溯。必须使用精确来源版本；如果无法证明定位连续性，应保留不确定状态。
 
-Wiki 工作区使用来源无关的 Source ID、Revision ID 和 Adapter 定义的 Locator，序列化 Source Manifest v4、Evidence v2 和 Page-Source Map v2。Git Adapter 提供完整 commit SHA 和 Git 原生定位载荷。这是唯一受支持的存储代际；旧版本或不匹配的版本会被拒绝，不执行自动迁移。
+Wiki 工作区使用来源无关的 Source ID、Revision ID 和 Adapter 定义的 Locator，序列化 Source Manifest v4、Evidence v2 和 Page-Source Map v2。Git Adapter 提供完整 commit SHA 和 Git 原生定位载荷；filesystem Adapter 提供 SHA-256 清单 Revision 和文件 Locator。这是唯一受支持的存储代际；旧版本或不匹配的版本会被拒绝，不执行自动迁移。
 
 ## 8. 统一工作流与状态边界
 
@@ -230,24 +230,24 @@ Update ：重新验证已变化的来源和受影响知识，然后进入相同�
 
 ## 10. 当前实现边界
 
-本架构定义了一套规范的来源无关存储契约。共享 Ingest / Query / Update / Lint 路由可在宿主能够读取且能够精确定位的 Git 来源上执行已定义的 Profile；非 Git 来源 Adapter 尚未实现。
+本架构定义了一套规范的来源无关存储契约。共享 Ingest / Query / Update / Lint 路由可在宿主能够读取且能够精确定位的 Git 或 filesystem 来源上执行已定义的 Profile。
 
 | 能力 | 当前状态 |
 |---|---|
-| Wiki Core 生命周期与质量治理 | 已针对当前 Git 来源工作流实现 |
+| Wiki Core 生命周期与质量治理 | 适用于 Git 和 filesystem 来源工作流 |
 | 来源无关的 Source Manifest v4 / Evidence v2 / Page-Source Map v2 | 已实现，是唯一受支持的存储代际 |
 | Git Source Adapter | 已实现 |
-| Code Knowledge Profile | 已通过共享 Ingest / Query / Update / Lint 实现；Git Adapter 是唯一可执行的来源路径 |
-| Spec / Design Profile | 当 Git 来源单元可被宿主读取和定位时，可通过共享 Ingest / Query / Update / Lint 执行 |
-| Architecture Synthesis Profile | 可在受支持的 Git 来源和选定领域 Profile 上，通过共享 Ingest / Query / Update / Lint 执行 |
-| 独立的非 Git Source Adapter | 尚未实现 |
-| 涉及非 Git 来源的跨来源 Ingest | 尚未实现 |
+| Code Knowledge Profile | 已通过共享 Ingest / Query / Update / Lint 实现；支持 Git 和 filesystem 来源 |
+| Spec / Design Profile | 当 来源单元可被宿主读取和定位时，可通过共享 Ingest / Query / Update / Lint 执行 |
+| Architecture Synthesis Profile | 可在受支持来源和选定领域 Profile 上，通过共享 Ingest / Query / Update / Lint 执行 |
+| 普通文件与目录 Adapter | Skill 契约支持；无需 Git |
+| 涉及普通文件 / 目录的跨来源 Ingest | 共享 Skill 支持；待宿主实际验证 |
 
 实施验证顺序：
 
-1. **验证当前 Git 工作流**——使用一个真实仓库，记录可复现的 Init、Ingest、仅基于 Wiki 的 Query、辅助来源核验的 Query、Lint / AI Review、人工批准和显式发布结果。仓库内跟踪的文档属于同一个 Git Source；这不等于具备独立外部文档来源追踪能力。
+1. **验证当前 Git 工作流**——使用一个真实仓库，记录可复现的 Init、Ingest、仅基于 Wiki 的 Query、辅助来源核验的 Query、Lint / AI Review、人工批准和显式发布结果。另用普通文件 / 目录和混合来源验证同一流程及字节摘要核验。
 2. **验证增量维护**——使用后续来源版本，验证变更路径影响映射、Evidence / Claim / Page 的过期与重新验证、人工编辑保留、批准失效和安全发布恢复。
 3. **在真实用例需要时增加外部文档支持**——实现格式无关的 Document Source Adapter，并决定扩展 Spec / Design Profile，还是增加更广义的 Engineering Document Profile。在获得代表性来源之前，不预先确定文件格式白名单或解析器。
-4. **验证代码与设计联合理解**——对 Git 中跟踪的代码和设计资料，使用共享 Ingest 组合 \`code\`、\`spec-design\` 和 \`architecture-synthesis\`，并始终区分设计意图与实际观察到的实现。只有非 Git Adapter 实现后，才将相同工作流扩展到独立文档来源。
+4. **验证代码与设计联合理解**——对 Git 中跟踪的代码和设计资料，使用共享 Ingest 组合 \`code\`、\`spec-design\` 和 \`architecture-synthesis\`，并始终区分设计意图与实际观察到的实现。使用同一流程验证独立文档来源及混合 Git / filesystem 来源。
 
-以上是能力验证顺序，不代表必须迁移或废弃独立的 Spec 仓库。当前 Source Adapter 仍然只有 Git；独立非 Git 文档入库尚不可用。
+以上是能力验证顺序。普通文件 / 目录不要求 Git；格式支持和端到端效果仍需在目标宿主验证。

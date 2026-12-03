@@ -78,9 +78,9 @@ Profile 不得：
 
 | Profile ID | 指导文档 | 用途 | 当前执行状态 |
 |---|---|---|---|
-| \`code\` | [Code Knowledge Profile](../profiles/code.md) | 理解软件目的、边界、主流程和实现 | 可通过 \`wiki-ingest\`、\`wiki-query\`、\`wiki-update\`、\`wiki-lint\` 与 Git Adapter 执行 |
-| \`spec-design\` | [Spec / Design Knowledge Profile](../profiles/spec-design.md) | 理解需求、设计意图、设计理由、约束和验证意图 | 当 Git Adapter 和宿主能够读取并定位所选来源单元时，可通过共享 Ingest / Query / Update / Lint 执行 |
-| \`architecture-synthesis\` | [Architecture Synthesis Profile](../profiles/architecture-synthesis.md) | 比较并综合不同来源和领域视角的证据 | 可在受支持的 Git 来源及选定领域 Profile 上，通过共享 Ingest / Query / Update / Lint 执行 |
+| \`code\` | [Code Knowledge Profile](../profiles/code.md) | 理解软件目的、边界、主流程和实现 | 可通过 \`wiki-ingest\`、\`wiki-query\`、\`wiki-update\`、\`wiki-lint\` 与 Git / filesystem Adapter 执行 |
+| \`spec-design\` | [Spec / Design Knowledge Profile](../profiles/spec-design.md) | 理解需求、设计意图、设计理由、约束和验证意图 | 当对应 Adapter 和宿主能够读取并定位所选来源单元时，可通过共享 Ingest / Query / Update / Lint 执行 |
+| \`architecture-synthesis\` | [Architecture Synthesis Profile](../profiles/architecture-synthesis.md) | 比较并综合不同来源和领域视角的证据 | 可在受支持来源及选定领域 Profile 上，通过共享 Ingest / Query / Update / Lint 执行 |
 
 ## 7. 共享知识模型
 

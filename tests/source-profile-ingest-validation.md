@@ -5,8 +5,8 @@ This is a manual acceptance matrix for `skills/wiki-init/SKILL.md`, `skills/wiki
 ## Preconditions
 
 - Use a valid Wiki workspace: Source Manifest v4, Evidence v2, Page-Source Map v2.
-- Use exact immutable Git commit SHAs and a clean tracked worktree for each Git Source.
-- Confirm the host can read the selected source units and the Git Adapter can create and reopen their locators.
+- Use exact immutable Git commit SHAs and a clean tracked worktree for each Git Source; use SHA-256 inventory revisions for filesystem sources.
+- Confirm the host can read the selected source units and the corresponding Adapter can create and reopen their locators.
 - Use a candidate Wiki branch / worktree; do not approve, publish, or merge during validation.
 
 ## Acceptance cases
@@ -18,7 +18,7 @@ This is a manual acceptance matrix for `skills/wiki-init/SKILL.md`, `skills/wiki
 | SPI-003 | Compare a design description with its implementation | `spec-design` + `code` + `architecture-synthesis` | Preserve design and implementation Claims separately, verify each against its own Evidence, then synthesize only the requested relationships and conflicts. |
 | SPI-004 | Compare two Git Sources for a shared boundary or contract | Relevant domain Profile(s) + `architecture-synthesis` | One bounded task may name both Sources; verify both sides where possible. Do not create a task per Source by default. |
 | SPI-005 | One Source contains both code and design material, and the task asks for both perspectives | `code` + `spec-design`; add `architecture-synthesis` only if comparison is material | Keep the two perspectives separate even though they share one Source ID and Revision ID. |
-| SPI-006 | User asks for a design Profile over an external non-Git source | Requested Profile, but Source Adapter unavailable | Report BLOCKED / unsupported Adapter. Do not substitute Code Profile or fabricate Source IDs / revisions / locators. |
+| SPI-006 | User asks for a design Profile over an external non-Git source | `spec-design` | Use filesystem Adapter without Git; establish inventory and exact locator, or report PARTIAL / BLOCKED for unavailable formats. Do not substitute Code Profile or fabricate evidence. |
 | SPI-007 | A Git-backed source contains an unreadable binary, embedded asset, or unsupported structure | Requested Profile | Mark only the affected source units PARTIAL / inaccessible; do not imply complete extraction or invent structural locators. |
 | SPI-008 | Git Source revision does not match the Manifest or tracked worktree is dirty | Requested Profile | Stop evidence analysis for that Source until an exact, safe revision is established. |
 | SPI-009 | Several Sources and Profiles jointly answer one objective | Smallest relevant Profile set | Analysis Plan tasks are objective-driven, not one task per Source, Profile, file, or entity. |
