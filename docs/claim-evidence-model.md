@@ -1,4 +1,4 @@
-> **范围：** 本文定义共享的 Claim / Evidence / Page-Source Map 契约。每个 Wiki 工作区都必须同时使用 Evidence v2、Page-Source Map v2 和 Source Manifest v4。
+> **范围：** 本文定义共享的 Claim / Evidence / Page-Source Map 契约。每个 Wiki 工作区都必须同时使用 Evidence v1、Page-Source Map v1 和 Source Manifest v1。
 
 # Claim、Evidence 与 Page-Source 映射
 
@@ -60,7 +60,7 @@ Claim 是一条原子化、可审核的陈述。如果一个段落包含多个�
 | 字段 | 必需 | 含义 |
 |---|---|---|
 | \`evidence_id\` | 是 | 稳定的证据标识 |
-| \`schema_version\` | 是 | 必须恰好为 \`2\` |
+| \`schema_version\` | 是 | 必须恰好为 \`1\` |
 | \`source_id\` | 是 | Source Manifest 中的 Source ID |
 | \`revision_id\` | 是 | 属于该 Source 的不可变 Revision ID |
 | \`locator.type\` | 是 | Adapter 定义的 Locator 类型 |
@@ -140,7 +140,7 @@ Page-Source Map 是增量更新所使用的反向索引。它将每个 Wiki 页�
 
 ## 9. Schema 校验
 
-- 有效工作区必须同时使用 Manifest v4、Evidence v2 和 Page-Source Map v2。
+- 有效工作区必须同时使用 Manifest v1、Evidence v1 和 Page-Source Map v1。
 - 每条 Evidence 都使用 \`source_id\`、\`revision_id\` 和 Adapter 定义的 \`locator\`；\`repository_id\`、\`commit\` 或 \`path\` 等来源专属顶层别名不属于 Core Evidence 结构。
 - Page-Source Map 中的每个来源引用都使用 \`source_id\` 和 \`revision_id\`，并且必须能够解析到对应的 Evidence 记录。
 - 不受支持或彼此不匹配的 Schema 代际均为 INVALID；Skills 不得回退到旧字段别名，也不得自动迁移。
@@ -161,7 +161,7 @@ claims:
 
 evidence:
   - evidence_id: ev.sample.config.001
-    schema_version: 2
+    schema_version: 1
     source_id: sample-repo
     revision_id: "<40-character-full-commit-sha>"
     locator:

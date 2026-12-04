@@ -2,10 +2,10 @@
 
 Map 是增量更新的反向索引，关联每个实质性页面及其依赖的 Claim 和来源版本。原生 Locator 由对应 Adapter 解释，Core 不要求通用 path 字段。
 
-所有工作区使用 Page-Source Map schema version 2，不支持其他代际。
+所有工作区使用 Page-Source Map schema version 1，不支持其他代际。
 
 ```yaml
-schema_version: 2
+schema_version: 1
 pages:
   - page_id: <stable-page-id>
     path: wiki/<profile-or-knowledge-scope>/<page>.md

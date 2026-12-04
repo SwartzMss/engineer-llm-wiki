@@ -93,7 +93,7 @@ def setup(scenario="incorporated"):
     page = "wiki/knowledge/telemetry.md"
     manifest_path = "wiki/_meta/source-manifest.yaml"
     change_path = "wiki/_meta/changes/change-001/change-set.yaml"
-    manifest = {"schema_version": 4, "manifest_id": "synthetic", "generated_at": "2026-11-24T16:00:00+08:00",
+    manifest = {"schema_version": 1, "manifest_id": "synthetic", "generated_at": "2026-11-24T16:00:00+08:00",
                 "sources": [{"id": "source", "name": "Synthetic source", "adapter": "git", "access_status": "accessible",
                              "revisions": [{"id": source_commit, "status": "selected", "display_ref": "main"}],
                              "adapter_metadata": {"workspace_path": "source.git", "checkout_status": "clean"}}]}
@@ -106,7 +106,7 @@ def setup(scenario="incorporated"):
     unrelated = {"page_id": "unrelated", "path": unrelated_path, "page_type": "overview",
                  "content_status": "accepted", "claim_ids": [], "source_refs": []}
     base_files[unrelated_path] = ("100644", b"---\nid: unrelated\ncontent_status: accepted\n---\n# Unrelated\n")
-    base_files[MAP_PATH] = ("100644", encoded({"schema_version": 2, "pages": [unrelated]}))
+    base_files[MAP_PATH] = ("100644", encoded({"schema_version": 1, "pages": [unrelated]}))
     base, _ = commit(wiki, base_files, "Synthetic Wiki baseline")
     git(wiki, "update-ref", "refs/heads/base", base)
     wiki_case_b = root / "wiki-case-b.git"
@@ -128,7 +128,7 @@ def setup(scenario="incorporated"):
     if scenario == "duplicate-id":
         rows.append(row)
     if scenario != "missing-map":
-        candidate_files[MAP_PATH] = ("100644", encoded({"schema_version": 2, "pages": rows}))
+        candidate_files[MAP_PATH] = ("100644", encoded({"schema_version": 1, "pages": rows}))
     content_commit, candidate_tree = commit(wiki, candidate_files, "Synthetic frozen candidate", base)
     # Exact patch bytes must retain their final newline; the general git helper strips output.
     patch = subprocess.check_output(["git", "-C", str(wiki), "diff", "--binary", "--no-ext-diff", "--no-renames", base, content_commit])

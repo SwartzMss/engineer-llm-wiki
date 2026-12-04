@@ -16,7 +16,7 @@ candidate_wiki_commit: <full-commit-sha-or-null>
 diff_digest: <digest-of-exact-diff>
 changed_page_ids:
   - <page-id>
-source_manifest_version: 4 # Source Manifest schema_version
+source_manifest_version: 1 # Source Manifest schema_version
 source_manifest_digest: <digest>
 source_revisions:
   - source_id: <source-id>

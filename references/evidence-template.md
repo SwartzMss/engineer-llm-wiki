@@ -1,9 +1,9 @@
 # Evidence 记录模板
 
-每个可独立复用的来源观察使用一条 Evidence。Evidence v2 与来源类型无关，定位语义由 Adapter 负责。
+每个可独立复用的来源观察使用一条 Evidence。Evidence v1 与来源类型无关，定位语义由 Adapter 负责。
 
 ```yaml
-schema_version: 2
+schema_version: 1
 evidence_id: <stable-evidence-id>
 source_id: <manifest-source-id>
 revision_id: <immutable-revision-id>

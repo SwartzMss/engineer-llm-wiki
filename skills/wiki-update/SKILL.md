@@ -64,8 +64,8 @@ description: 在来源版本变化或明确请求知识沉淀时维护工程 Wik
 
 ## 前置条件
 
-- Manifest v4 和 Map v2 存在且有效。
-- 已有 Evidence 均符合 schema v2；空集合有效。
+- Manifest v1 和 Map v1 存在且有效。
+- 已有 Evidence 均符合 schema v1；空集合有效。
 - 选定 Source ID 和不可变版本可由对应 Adapter 解析。
 - Change Set 和 Map 标明相关来源 / 页面范围。
 - 已接受 Wiki 基础版本、人工编辑工作状态及相关历史可用。

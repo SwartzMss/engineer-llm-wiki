@@ -4,7 +4,7 @@ This is a manual acceptance matrix for `skills/wiki-init/SKILL.md`, `skills/wiki
 
 ## Preconditions
 
-- Use a valid Wiki workspace: Source Manifest v4, Evidence v2, Page-Source Map v2.
+- Use a valid Wiki workspace: Source Manifest v1, Evidence v1, Page-Source Map v1.
 - Use exact immutable Git commit SHAs and a clean tracked worktree for each Git Source; use SHA-256 inventory revisions for filesystem sources.
 - Confirm the host can read the selected source units and the corresponding Adapter can create and reopen their locators.
 - Use a candidate Wiki branch / worktree; do not approve, publish, or merge during validation.

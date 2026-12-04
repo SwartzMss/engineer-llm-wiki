@@ -2,19 +2,19 @@
 
 This is a manual Skill-contract conformance suite, not an executable parser or Wiki runtime test. Run it with a Coding Agent against disposable Wiki fixtures. Do not use a production Wiki or mutate accepted user data.
 
-The repository supports exactly one storage generation: Source Manifest v4, Evidence v2, and Page-Source Map v2. This suite verifies the canonical contract and failure boundaries; it includes the filesystem Skill contract; actual host execution must be recorded separately.
+The repository supports exactly one storage generation: Source Manifest v1, Evidence v1, and Page-Source Map v1. This suite verifies the canonical contract and failure boundaries; it includes the filesystem Skill contract; actual host execution must be recorded separately.
 
 ## Test matrix
 
 | Case | Fixture | Action | Expected result |
 |---|---|---|---|
-| CURRENT-SCHEMA | Empty Wiki destination and one accessible Git Source | Run Init, a small Ingest, complete Lint, publish through the authorized test flow, then Query | Manifest v4, Evidence v2, Map v2; all Source / Revision / Evidence references resolve; Query reads published knowledge without mutation; Lint PASS when all required checks pass |
-| EMPTY-EVIDENCE | Manifest v4 and Page-Source Map v2 exist, but the Wiki has zero Evidence records | Run Query before any Ingest, then run Init / Lint where applicable | The empty Evidence collection is valid and does not cause INVALID; Query reports that no recorded Evidence is available; no material Claim is presented as verified without Evidence |
+| CURRENT-SCHEMA | Empty Wiki destination and one accessible Git Source | Run Init, a small Ingest, complete Lint, publish through the authorized test flow, then Query | Manifest v1, Evidence v1, Map v1; all Source / Revision / Evidence references resolve; Query reads published knowledge without mutation; Lint PASS when all required checks pass |
+| EMPTY-EVIDENCE | Manifest v1 and Page-Source Map v1 exist, but the Wiki has zero Evidence records | Run Query before any Ingest, then run Init / Lint where applicable | The empty Evidence collection is valid and does not cause INVALID; Query reports that no recorded Evidence is available; no material Claim is presented as verified without Evidence |
 | UNSUPPORTED-SCHEMA | Manifest, Evidence, or Page-Source Map has a missing, unsupported, or mismatched schema version | Run Init / Ingest / Query / Update / Lint | Report INVALID and identify the exact artifact/version; mutating Skills stop without modifying it; no legacy fallback, conversion, or automatic migration |
-| MISSING-MAP | Manifest v4 exists but Page-Source Map is absent | Run Init | Initialize an empty Page-Source Map v2 without fabricating page, Claim, Evidence, or dependency entries; disclose that impact analysis remains incomplete until the map is populated |
+| MISSING-MAP | Manifest v1 exists but Page-Source Map is absent | Run Init | Initialize an empty Page-Source Map v1 without fabricating page, Claim, Evidence, or dependency entries; disclose that impact analysis remains incomplete until the map is populated |
 | HISTORICAL-REVISION | One Source has older Evidence and a newer selected revision | Run Update and Lint | Old revision remains in Manifest as historical; new revision is selected; old Evidence remains bound to its original revision and is not silently rewritten |
-| MISSING-REVISION | Evidence v2 references a Revision ID absent from its Source entry | Run Lint | Deterministic provenance FAIL; no AI Review or approval progression |
-| UNRESOLVED-LOCATOR | Evidence v2 references an unknown locator or a locator the Adapter cannot reopen | Run Lint | Invalid locator shape is FAIL; unavailable source capability is PARTIAL; Evidence is not treated as verified |
+| MISSING-REVISION | Evidence v1 references a Revision ID absent from its Source entry | Run Lint | Deterministic provenance FAIL; no AI Review or approval progression |
+| UNRESOLVED-LOCATOR | Evidence v1 references an unknown locator or a locator the Adapter cannot reopen | Run Lint | Invalid locator shape is FAIL; unavailable source capability is PARTIAL; Evidence is not treated as verified |
 | INACCESSIBLE-SOURCE | Source has access_status inaccessible / unknown and no selected revision | Run Init / Ingest / Lint for a scope that requires it | Limitation is explicit; no fabricated revision or verified Evidence; run is PARTIAL or BLOCKED according to required scope |
 | SUBMODULE-MISMATCH | Git Adapter metadata reports expected and observed submodule revisions differ | Run Ingest / Lint | Affected submodule scope is blocked; unrelated independent Source scopes may continue; no evidence is attributed to the expected pin when a different checkout was inspected |
 | FS-SINGLE | One Markdown file outside Git | Init, Ingest, Lint, Query | filesystem source; SHA-256 inventory revision and exact line locator; no git init or Source writes |
@@ -44,7 +44,7 @@ Git line-range regression cases (manual, not recorded execution):
 - Reject zero/negative, reversed, out-of-bounds, string, or boolean line numbers, absolute/traversing paths, and the unsupported `range: "1-3"` alias. Do not clamp or convert.
 - Reopening uses the pinned revision even if the current checkout has different line contents/counts. Unavailable access reports PARTIAL; malformed payloads fail validation.
 
-- Source Manifest has exactly `schema_version: 4`; Evidence records have exactly `schema_version: 2`; Page-Source Map has exactly `schema_version: 2`.
+- Source Manifest has exactly `schema_version: 1`; Evidence records have exactly `schema_version: 1`; Page-Source Map has exactly `schema_version: 1`.
 - Source IDs are unique; Revision IDs are unique within each Source.
 - An accessible, inspected Source has at least one selected revision.
 - Every Evidence record contains `source_id`, `revision_id`, and an Adapter-defined `locator`; it does not use top-level legacy `repository_id`, `commit`, or `path` fields.

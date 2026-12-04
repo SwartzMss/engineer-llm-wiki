@@ -194,7 +194,7 @@ Ingest 是唯一负责实质性知识生产的阶段：
 
 仅有文件名、标题、页码、分支名、脱离抽取快照的解析器 block ID，或未固定版本的 URL，都不足以构成来源追溯。必须使用精确来源版本；如果无法证明定位连续性，应保留不确定状态。
 
-Wiki 工作区使用来源无关的 Source ID、Revision ID 和 Adapter 定义的 Locator，序列化 Source Manifest v4、Evidence v2 和 Page-Source Map v2。Git Adapter 提供完整 commit SHA 和 Git 原生定位载荷；filesystem Adapter 提供 SHA-256 清单 Revision 和文件 Locator。这是唯一受支持的存储代际；旧版本或不匹配的版本会被拒绝，不执行自动迁移。
+Wiki 工作区使用来源无关的 Source ID、Revision ID 和 Adapter 定义的 Locator，序列化 Source Manifest v1、Evidence v1 和 Page-Source Map v1。Git Adapter 提供完整 commit SHA 和 Git 原生定位载荷；filesystem Adapter 提供 SHA-256 清单 Revision 和文件 Locator。这是唯一受支持的存储代际；旧版本或不匹配的版本会被拒绝，不执行自动迁移。
 
 ## 8. 统一工作流与状态边界
 
@@ -235,7 +235,7 @@ Update ：重新验证已变化的来源和受影响知识，然后进入相同�
 | 能力 | 当前状态 |
 |---|---|
 | Wiki Core 生命周期与质量治理 | 适用于 Git 和 filesystem 来源工作流 |
-| 来源无关的 Source Manifest v4 / Evidence v2 / Page-Source Map v2 | 已实现，是唯一受支持的存储代际 |
+| 来源无关的 Source Manifest v1 / Evidence v1 / Page-Source Map v1 | 已实现，是唯一受支持的存储代际 |
 | Git Source Adapter | 已实现 |
 | Code Knowledge Profile | 已通过共享 Ingest / Query / Update / Lint 实现；支持 Git 和 filesystem 来源 |
 | Spec / Design Profile | 当 来源单元可被宿主读取和定位时，可通过共享 Ingest / Query / Update / Lint 执行 |

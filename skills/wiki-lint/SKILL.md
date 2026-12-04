@@ -28,7 +28,7 @@ Lint 包含两个有序内部阶段：
 ## 输入
 
 - 候选 Wiki 树和基础版本。
-- Source Manifest v4，包含有效 Source ID 和不可变 Revision ID。
+- Source Manifest v1，包含有效 Source ID 和不可变 Revision ID。
 - Claim-Evidence 记录。
 - Page-Source Map。
 - Change Set 和声明的来源 / Profile / 页面范围，Profile ID 来自 Ingest / Update 运行记录。
@@ -58,11 +58,11 @@ Lint 包含两个有序内部阶段：
 
 #### 1. 来源溯源
 
-- Source Manifest 存在并符合 schema v4。
+- Source Manifest 存在并符合 schema v1。
 - Source ID 唯一；每个来源有有效 Adapter 标识、合法 access_status 和唯一不可变 Revision ID。
-- Revision 状态为 selected / historical / inaccessible / mismatch。可访问且已检查的 v4 来源至少有一个 selected 版本；不可访问或未解析来源说明无 selected 版本的原因。
+- Revision 状态为 selected / historical / inaccessible / mismatch。Manifest 中可访问且已检查的来源至少有一个 selected 版本；不可访问或未解析来源说明无 selected 版本的原因。
 - 引用的 Source ID / Revision ID 均可解析；Evidence 引用版本在 Manifest 中保留为 selected 或 historical。
-- 每条 Evidence 使用 schema_version 2 和 source_id / revision_id / locator；Map 使用 schema_version 2 和 source_id / revision_id / evidence_ids。
+- 每条 Evidence 使用 schema_version 1 和 source_id / revision_id / locator；Map 使用 schema_version 1 和 source_id / revision_id / evidence_ids。
 - Evidence 来源 / 版本对存在于 Manifest；Map 引用对应相同来源 / 版本的 Evidence。
 - 缺失、不支持或不匹配的 Schema 代际均为 INVALID，不迁移或推断旧别名。
 - Locator 结构符合 Adapter 定义。valid Evidence 必须在精确版本解析。unverified、stale、inaccessible、conflicting Evidence 说明限制，不计为 verified Claim 的当前支持。redacted Evidence 保留安全定位和关联限制 / 报告中的脱敏理由；仅在精确来源 / 版本 / 定位实际解析并检查后才可支持 verified Claim，被省略摘录本身不是证据。

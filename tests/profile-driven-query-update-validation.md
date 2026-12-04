@@ -4,7 +4,7 @@ This is a manual acceptance matrix for `skills/wiki-query/SKILL.md` and `skills/
 
 ## Preconditions
 
-- Use a valid Wiki workspace: Source Manifest v4, Evidence v2, and Page-Source Map v2.
+- Use a valid Wiki workspace: Source Manifest v1, Evidence v1, and Page-Source Map v1.
 - Use published, accepted knowledge for normal Query; candidate / historical inspection must be explicitly requested and clearly labeled.
 - Use exact Git commit SHAs or filesystem inventory revisions and reproducible native locators for source-assisted operations.
 - Confirm the host can read selected source units and the corresponding Adapter can reopen their locators.
