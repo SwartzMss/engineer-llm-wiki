@@ -255,8 +255,8 @@ Update ：重新验证已变化的来源和受影响知识，然后进入相同�
 
 ## 11. 目标知识组织与多源对齐
 
-当前 Page / Claim / Evidence 契约提供来源追溯基础，但尚未正式定义 Module + Topic 双视角知识组织、历史 Wiki 与设计文档的系统性对齐，以及 Chat / Engineering Design 两类上下文消费者的差异。
+当前 Page / Claim / Evidence 契约提供来源追溯基础，但尚未正式定义两套关联的知识成果：工程认知 Wiki（Code-light）与代码实现 Wiki（Code-deep），也尚未完整定义 Module + Topic 双视角、多源知识对齐及两套知识的更新关系。
 
-这些属于下一阶段目标设计，不应误认为当前已实现能力。目标模型、来源角色、对齐流程、上下文组装和 _meta 简化建议统一记录在[工程知识组织、多源对齐与元数据简化方案](knowledge-organization-reconciliation-and-meta-simplification.md)。
+这些属于下一阶段目标设计，不应误认为当前已实现能力。两套知识成果的边界、来源角色、对齐流程、上下文使用方式和 _meta 简化建议统一记录在[工程知识组织、多源对齐与元数据简化方案](knowledge-organization-reconciliation-and-meta-simplification.md)。
 
 在真实模块完成端到端验证前，不修改现有 Schema、不自动迁移现有 Wiki，也不新增独立 reconcile Skill。
