@@ -60,7 +60,7 @@ Claim 是一条原子化、可审核的陈述。如果一个段落包含多个�
 | 字段 | 必需 | 含义 |
 |---|---|---|
 | \`evidence_id\` | 是 | 稳定的证据标识 |
-| \`schema_version\` | 是 | 必须恰好为 \`2\` |
+| \`schema_version\` | 是 | 必须恰好为 \`1\` |
 | \`source_id\` | 是 | Source Manifest 中的 Source ID |
 | \`revision_id\` | 是 | 属于该 Source 的不可变 Revision ID |
 | \`locator.type\` | 是 | Adapter 定义的 Locator 类型 |

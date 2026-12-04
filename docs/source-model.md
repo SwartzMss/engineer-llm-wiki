@@ -90,7 +90,7 @@ Evidence v1 记录包含：
 
 | 字段 | 必需 | 含义 |
 |---|---|---|
-| \`schema_version\` | 是 | 必须恰好为 \`2\` |
+| \`schema_version\` | 是 | 必须恰好为 \`1\` |
 | \`evidence_id\` | 是 | 稳定的 Evidence ID |
 | \`source_id\` | 是 | Manifest 中的 Source ID |
 | \`revision_id\` | 是 | 属于该 Source 的不可变 Revision ID |
