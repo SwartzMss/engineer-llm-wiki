@@ -22,7 +22,7 @@
 
 采用精简的 Page、Claim、Evidence 和 Page-Source Map。模块、接口、流程、关系、图示等概念仅在实际问题与复用价值需要时创建。完整性依据声明的任务范围和验收标准判断。
 
-每条重要事实关联精确来源版本和 Locator；推断、未知、冲突与过期状态必须明确。统一使用 Manifest v4、Evidence v2 和 Page-Source Map v2，不匹配的记录停止处理并报告问题。
+每条重要事实关联精确来源版本和 Locator；推断、未知、冲突与过期状态必须明确。统一使用 Manifest v1、Evidence v1 和 Page-Source Map v1，不匹配的记录停止处理并报告问题。
 
 参见 [页面规范](wiki-schema.md) 和 [结论与证据模型](claim-evidence-model.md)。
 

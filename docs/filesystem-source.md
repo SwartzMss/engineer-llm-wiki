@@ -1,6 +1,6 @@
 # 普通文件与目录来源契约（filesystem）
 
-本 Adapter 是由 Skill / 宿主文件读取、枚举及 SHA-256 能力实现的逻辑契约，不需要 Git、服务、数据库或专用解析器。遵循 [Source Model](source-model.md) 的 Manifest v4 / Evidence v2 / Page-Source Map v2；本节仅定义 Adapter 专属数据。Git 来源仍使用 Git Adapter。
+本 Adapter 是由 Skill / 宿主文件读取、枚举及 SHA-256 能力实现的逻辑契约，不需要 Git、服务、数据库或专用解析器。遵循 [Source Model](source-model.md) 的 Manifest v1 / Evidence v1 / Page-Source Map v1；本节仅定义 Adapter 专属数据。Git 来源仍使用 Git Adapter。
 
 ## 1. 选择与身份
 

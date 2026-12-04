@@ -33,7 +33,7 @@ description: 根据受支持来源构建和维护有证据支撑的工程知识�
 - 不得从文件类型推断 Profile。设计意图任务使用 `spec-design`，即使资料保存在 Git 中；实现任务使用 `code`。
 - 普通文件和 Git 来源均可使用；不得声称已处理宿主不可读取或不可复核的格式。来源单元不可读或无法定位时，报告精确的不支持范围。
 
-所有 Wiki 工作区使用唯一规范存储契约：Manifest v4 / Evidence v2 / Page-Source Map v2。拒绝不受支持或不匹配的 Schema 代际，不提供旧版读取模式或迁移流程。
+所有 Wiki 工作区使用唯一规范存储契约：Manifest v1 / Evidence v1 / Page-Source Map v1。拒绝不受支持或不匹配的 Schema 代际，不提供旧版读取模式或迁移流程。
 
 ## 规范性架构文档
 
@@ -54,7 +54,7 @@ description: 根据受支持来源构建和维护有证据支撑的工程知识�
 - `docs/language-policy.md`
 - `docs/wiki-maintenance.md`
 
-所有工作区使用来源无关的 Manifest v4、Evidence v2 和 Page-Source Map v2。Profile 专属页面组织由选定的 `profiles/*.md` 指导。Git / Filesystem Adapter 的来源访问和版本规则由来源模型与 Adapter 契约定义。
+所有工作区使用来源无关的 Manifest v1、Evidence v1 和 Page-Source Map v1。Profile 专属页面组织由选定的 `profiles/*.md` 指导。Git / Filesystem Adapter 的来源访问和版本规则由来源模型与 Adapter 契约定义。
 
 Ingest 还遵循 `docs/context-management.md`。Analysis Plan 是常规任务登记、运行摘要和续作记录。详细 Task Record 不是默认产物；仅当复杂任务级抽取约定或部分完成 / 阻塞 / 中断发现无法充分保存在 Plan 和规范 Wiki 输出中时创建。
 

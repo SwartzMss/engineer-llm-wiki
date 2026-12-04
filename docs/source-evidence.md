@@ -2,7 +2,7 @@
 
 > 普通文件 / 目录来源同样支持证据定位，规范见 [Filesystem Source](filesystem-source.md)。以下 Git 专属规则只适用于 Git Adapter。
 
-> **范围：** 本文定义 Git-backed Source 的证据和 Locator 约定。当任何 Knowledge Profile 使用 Git Adapter 时，都适用这些约定；Profile 专属解释仍由选定 Profile 的指导负责。来源无关的记录契约定义在 [Source Model](source-model.md) 和 [Claim / Evidence Model](claim-evidence-model.md) 中。Evidence v2 将 Git 路径存放在 Adapter 定义的 Locator 载荷中；本文不定义全局 Locator Schema。
+> **范围：** 本文定义 Git-backed Source 的证据和 Locator 约定。当任何 Knowledge Profile 使用 Git Adapter 时，都适用这些约定；Profile 专属解释仍由选定 Profile 的指导负责。来源无关的记录契约定义在 [Source Model](source-model.md) 和 [Claim / Evidence Model](claim-evidence-model.md) 中。Evidence v1 将 Git 路径存放在 Adapter 定义的 Locator 载荷中；本文不定义全局 Locator Schema。
 
 ## 1. 目的
 

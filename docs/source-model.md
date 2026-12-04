@@ -33,13 +33,13 @@ Source ID 用于标识跨版本保持逻辑连续的来源。同一个逻辑来�
 - 只要仍有 Evidence 或已接受的 Wiki 历史引用某个历史版本，就必须保留该版本标识。
 - 如果无法解析某个版本，应将其记录为不可访问 / 未验证，不得编造标识。
 
-## 4. Source Manifest Schema v4
+## 4. Source Manifest Schema v1
 
 Source Manifest 是逻辑 Source 及 Wiki 所使用版本的规范登记表。
 
 顶层必需字段：
 
-- \`schema_version: 4\`
+- \`schema_version: 1\`
 - \`manifest_id\`
 - \`generated_at\`
 - \`sources\`
@@ -84,9 +84,9 @@ Filesystem Adapter 的清单和范围保存在 `adapter_metadata.revision_invent
 
 参见 [Source Manifest 模板](../references/source-manifest-template.md)。
 
-## 5. Evidence Schema v2
+## 5. Evidence Schema v1
 
-Evidence v2 记录包含：
+Evidence v1 记录包含：
 
 | 字段 | 必需 | 含义 |
 |---|---|---|
@@ -132,7 +132,7 @@ Claim 结构保持精简，不要求采用来源专属 Schema：
 
 参见 [Claim 与 Evidence 模板](../references/claim-template.md)。
 
-## 7. Page-Source Map Schema v2
+## 7. Page-Source Map Schema v1
 
 每个实质性页面条目包含：
 
@@ -152,11 +152,11 @@ Page-Source Map 是反向索引，不是规范 Evidence 存储。Claim 支撑关
 
 每个 Wiki 工作区都必须使用以下唯一存储契约：
 
-- Source Manifest：\`schema_version: 4\`
-- Evidence：\`schema_version: 2\`
-- Page-Source Map：\`schema_version: 2\`
+- Source Manifest：\`schema_version: 1\`
+- Evidence：\`schema_version: 1\`
+- Page-Source Map：\`schema_version: 1\`
 
-Init、Ingest、Query、Update 和 Lint 在依赖这些产物之前，都必须验证它们。Source Manifest 和 Page-Source Map 必须存在，并且使用精确指定的版本。Evidence 集合可以为空；如果存在 Evidence 记录，则每条记录都必须使用 Schema v2。
+Init、Ingest、Query、Update 和 Lint 在依赖这些产物之前，都必须验证它们。Source Manifest 和 Page-Source Map 必须存在，并且使用精确指定的版本。Evidence 集合可以为空；如果存在 Evidence 记录，则每条记录都必须使用 Schema v1。
 
 必需产物缺失、已有记录缺少版本字段、版本不受支持或记录版本不匹配，均属于 INVALID。此时必须停止，指出有问题的产物，不得猜测、自动修复、转换或回退到其他代际。只处理本节规定的记录格式，不自动迁移。
 
@@ -207,7 +207,7 @@ Adapter 必须声明当前执行环境中可用的可选能力。这些能力可
 - 派生单元到原始 Source Revision 和来源原生 Locator 的映射。
 - 抽取警告和已知覆盖限制。
 
-这些信息应保存在 Adapter 自有元数据或 Evidence 的可选抽取来源信息中。不要仅因为某个 Adapter 需要，就给所有来源增加通用字段；也不要为此修改当前 Manifest v4 / Evidence v2 / Page-Source Map v2 契约。
+这些信息应保存在 Adapter 自有元数据或 Evidence 的可选抽取来源信息中。不要仅因为某个 Adapter 需要，就给所有来源增加通用字段；也不要为此修改当前 Manifest v1 / Evidence v1 / Page-Source Map v1 契约。
 
 如果 Locator 依赖派生抽取快照，就必须标识或绑定解释它所需的抽取上下文。如果上下文缺失或已经变化，并且无法明确重新打开原始来源单元，则将 Evidence 标记为 unverified 或 stale；不得猜测解析器生成的标识仍然指向相同内容。
 

@@ -41,7 +41,7 @@ Ingest 由 Source 和 Profile 驱动，不以仓库为唯一中心：
 
 ## 必需输入
 
-- 有效 Source Manifest v4，包含选定 Source ID 和不可变 Revision ID。
+- 有效 Source Manifest v1，包含选定 Source ID 和不可变 Revision ID。
 - 用户知识目标，或明确的一般性首轮理解请求。
 - 最小相关来源范围、获授权 Wiki 目标和基础版本。
 - 可访问 `docs/knowledge-profiles.md` 和 `profiles/` 以选择指导；用户明确提供的 Profile ID 与目标一致时应遵循。
@@ -50,7 +50,7 @@ Ingest 由 Source 和 Profile 驱动，不以仓库为唯一中心：
 - 通过对应 Adapter 读取适用来源指令。
 - 仅在续接中断工作时提供原 Analysis Plan 和相关可选 Task Record。
 
-写入前要求有效 Manifest v4、Page-Source Map v2，并验证已有 Evidence 均为 schema v2。空 Evidence 集合有效。必需产物缺失、格式错误、版本不受支持或不匹配均为 INVALID；停止并指出问题产物。不推断别名、修复记录或迁移其他代际。
+写入前要求有效 Manifest v1、Page-Source Map v1，并验证已有 Evidence 均为 schema v1。空 Evidence 集合有效。必需产物缺失、格式错误、版本不受支持或不匹配均为 INVALID；停止并指出问题产物。不推断别名、修复记录或迁移其他代际。
 
 无法确定来源身份、不可变版本、必需 Adapter 操作或获授权 Wiki 基础版本时，不开始证据抽取。仅当 Init 支持该来源时才路由到 Init，否则报告精确缺失能力。
 
@@ -119,7 +119,7 @@ Git 和 filesystem 来源可包含多类文件，但 Adapter 不保证每种嵌�
 1. 按选定 Profile 组织页面。只有 Code Profile 生效且仓库概览有用时才默认采用仓库概览。
 2. 优先扩展相关已有页面；任务、证据与未来导航证明持续价值时才增加页面。
 3. 不把所有 Profile 强制装入统一领域实体集合。可选概念保持可选，一次性属性保留在普通正文或任务级结构中。
-4. 将重要事实拆成原子 Claim，映射到 Evidence v2：Source ID、不可变 Revision ID、Locator、证据类型、状态及 supports / contradicts / qualifies 关系。
+4. 将重要事实拆成原子 Claim，映射到 Evidence v1：Source ID、不可变 Revision ID、Locator、证据类型、状态及 supports / contradicts / qualifies 关系。
 5. 只更新实际检查页面和来源的 Map 条目，保留已接受内容、人工编辑和已有历史。
 6. 同步索引与上下文链接。冻结候选前完成 Plan 运行摘要、缺口 / 下一步和实际操作事件。
 7. 生成候选 Change Set，将精确 Diff / 证据包交给编排方。Ingest 不自行批准、发布或绕过必需 Lint / AI Review。
@@ -134,7 +134,7 @@ Git 和 filesystem 来源可包含多类文件，但 Adapter 不保证每种嵌�
 - 复用 Init Snapshot 引用，或带理由的精简定向发现更新。
 - 一份位于 `wiki/_meta/changes/<change-id>/analysis-plan.md`、具有稳定身份并纳入 Snapshot Binding 的 Analysis Plan，包含有界知识任务、验收标准、状态、输出、缺口和下一步。
 - 适合 Profile 的页面及仅在需要时的跨来源 / 跨视角综合。
-- 重要事实的原子 Claim 和精确 Evidence v2。
+- 重要事实的原子 Claim 和精确 Evidence v1。
 - 实际检查页面和来源的 Map 条目。
 - 更新后的索引和上下文链接。
 - 完成的 Plan 运行摘要、候选 Change Set 和拟议 Wiki Diff。

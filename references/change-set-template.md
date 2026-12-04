@@ -2,7 +2,7 @@
 
 **规范路径：** `wiki/_meta/changes/<change-id>/change-set.yaml`。
 
-Change Set 将一次拟议更新组织为统一 Lint（确定性检查与 AI Review）、人工决策和发布流程。使用规范 Source ID / Revision ID 引用形状，绑定 Manifest schema version 4。
+Change Set 将一次拟议更新组织为统一 Lint（确定性检查与 AI Review）、人工决策和发布流程。使用规范 Source ID / Revision ID 引用形状，绑定 Manifest schema version 1。
 
 ```yaml
 change_id: <stable-change-id>
@@ -31,7 +31,7 @@ changed_pages:
     path: <wiki-relative-page-path>
 changed_claim_ids: []
 source_manifest:
-  version: 4 # Source Manifest schema_version
+  version: 1 # Source Manifest schema_version
   digest: <manifest-digest>
 relevant_source_revisions:
   - source_id: <source-id>

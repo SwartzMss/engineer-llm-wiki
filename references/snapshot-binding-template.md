@@ -16,7 +16,7 @@ patch:
   sha256: <sha256-of-exact-binary-patch-bytes>
 source_manifest:
   path: wiki/_meta/source-manifest.yaml
-  version: 4 # Source Manifest schema_version，摘要标识内容
+  version: 1 # Source Manifest schema_version，摘要标识内容
   sha256: <sha256-of-manifest-bytes-in-candidate>
 analysis_plan: null # origin=ingest 时必填：{path: wiki/_meta/changes/<change-id>/analysis-plan.md, plan_id: <stable-plan-id>, sha256: <sha256-of-exact-plan-file-bytes>}
 source_revisions:

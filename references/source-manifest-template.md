@@ -2,10 +2,10 @@
 
 Manifest 记录逻辑来源及 Wiki 使用的不可变版本。Core 不强制固定来源类型或文件格式列表；各 Adapter 负责版本语义及可选元数据。
 
-所有 Wiki 工作区使用 Source Manifest schema version 4，不支持其他代际。
+所有 Wiki 工作区使用 Source Manifest schema version 1，不支持其他代际。
 
 ```yaml
-schema_version: 4
+schema_version: 1
 manifest_id: <stable-manifest-id>
 generated_at: <ISO-8601-timestamp>
 sources:

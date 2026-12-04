@@ -52,7 +52,7 @@ Profile ID 属于查询执行范围，不是 Page、Claim、Evidence、Manifest 
 
 ## 前置条件与信任策略
 
-- 要求 Manifest v4、Map v2，依赖已有 Evidence 前验证每条为 schema v2。空集合有效。必需产物缺失、版本不支持或记录不匹配均为 INVALID；指出问题，不猜测、修复、迁移或回退。
+- 要求 Manifest v1、Map v1，依赖已有 Evidence 前验证每条为 schema v1。空集合有效。必需产物缺失、版本不支持或记录不匹配均为 INVALID；指出问题，不猜测、修复、迁移或回退。
 - 默认只查询 `content_status: accepted` 且所属 Change Set 为 `published` 的页面。
 - 部分替换不使整批 Change Set 变为 superseded；未改页面保留原 owner 和回执。按选定 Wiki 快照解析归属，不按影响同批其他页面的最新变更判断。
 - draft、pending、rejected、superseded、stale 和 contradicted Claim 不得作为未加限定的事实回答。
