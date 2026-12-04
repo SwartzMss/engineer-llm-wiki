@@ -114,6 +114,10 @@ Wiki 目录：<wiki-path>
 └── tests/        # 验收矩阵与测试夹具
 ~~~
 
+## 知识组织与多源对齐
+
+目标知识模型采用 Module + Topic 双视角，并将代码、设计文档和历史 Wiki 分别抽取后再对齐；同一套 Wiki 同时服务 Web Chat 和需求 / 详细设计工作流。元数据简化建议及分阶段方案见[工程知识组织、多源对齐与元数据简化方案](docs/knowledge-organization-reconciliation-and-meta-simplification.md)。该文档目前是架构提案，不代表相关能力已经实现。
+
 ## 文档
 
 - [总体架构](docs/architecture.md)
