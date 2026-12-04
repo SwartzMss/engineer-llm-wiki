@@ -216,24 +216,25 @@ Update 的触发可以来自代码、设计文档或历史 Wiki 中的任一来�
 ### 8.2 建议的最小长期目录
 
 ~~~text
-wiki/
+wiki/                           # 工程认知 Wiki：Code-light
 ├── index.md
-├── knowledge/                 # 工程认知 Wiki：Code-light
-│   ├── overview.md
-│   ├── modules/
-│   ├── topics/
-│   ├── workflows/             # 需要时创建
-│   ├── concepts/              # 需要时创建
-│   └── decisions/             # 有真实决策证据时创建
-├── implementation/            # 代码实现 Wiki：Code-deep
-│   ├── modules/                # 只为需要深挖的模块创建
-│   ├── workflows/              # 关键执行路径
-│   └── interfaces/              # 关键接口实现
-└── _meta/                      # 共享来源版本与证据追溯
-    └── source-manifest.yaml
+├── overview.md
+├── modules/
+├── topics/
+├── workflows/                  # 需要时创建
+├── concepts/                   # 需要时创建
+├── decisions/                  # 有真实决策证据时创建
+└── _meta/                      # 保持当前 Wiki / Web 读取入口和契约
+
+implementation-wiki/            # 代码实现 Wiki：Code-deep
+├── index.md
+├── modules/                     # 只为需要深挖的模块创建
+├── workflows/                   # 关键执行路径
+├── interfaces/                  # 关键接口实现
+└── _meta/                       # 复用相同 Schema 和来源标识规则
 ~~~
 
-两套 Wiki 共享 Source ID、Revision ID 和证据追溯规则，但证据深度不同：工程认知 Wiki 主要引用能支持架构和模块结论的证据；代码实现 Wiki 必须提供精确到文件、符号或行范围的实现 Locator。
+两套 Wiki 共享稳定的 Source ID、Revision ID 和证据追溯规则，但各自维护页面与对应 Evidence：工程认知 Wiki 主要引用能支持架构和模块结论的证据；代码实现 Wiki 必须提供精确到文件、符号或行范围的实现 Locator。工程认知 Wiki 保持现有 `wiki/` 入口，代码实现 Wiki 使用独立的 `implementation-wiki/` 目录，避免在本阶段改变现有 Web 的知识库路径和读取行为。
 
 当前 Claim / Evidence / Page-Source Map 仍按 Schema v1 保留，暂不为了简化目录而改变其存储格式。是否将 Page-Source Map 改为派生索引、是否调整 Claim / Evidence 的物理组织，需要在不改造 Web 的前提下先完成生产端可重建性验证，再单独决策。索引、图谱缓存和检索索引原则上应可从 Canonical Wiki 重建。
 
