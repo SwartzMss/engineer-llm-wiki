@@ -116,7 +116,7 @@ Wiki 目录：<wiki-path>
 
 ## 知识组织与多源对齐
 
-目标知识模型采用 Module + Topic 双视角，并将代码、设计文档和历史 Wiki 分别抽取后再对齐；同一套 Wiki 同时服务 Web Chat 和需求 / 详细设计工作流。元数据简化建议及分阶段方案见[工程知识组织、多源对齐与元数据简化方案](docs/knowledge-organization-reconciliation-and-meta-simplification.md)。该文档目前是架构提案，不代表相关能力已经实现。
+目标知识模型明确区分两套关联的知识成果：工程认知 Wiki（Code-light）用于系统理解和通用问答；代码实现 Wiki（Code-deep）用于关键模块和流程的源码级分析，支撑需求影响分析与详细设计。两者共享来源版本、模块 / 主题标识和证据规则；代码、设计文档和历史 Wiki 分别抽取后再对齐。元数据简化建议及分阶段方案见[工程知识组织、多源对齐与元数据简化方案](docs/knowledge-organization-reconciliation-and-meta-simplification.md)。该文档目前是架构提案，不代表相关能力已经实现。
 
 ## 文档
 
