@@ -27,12 +27,12 @@ Lint 检查结果，不替代人工批准，也不负责修复或发布候选。
 1. Markdown 文件可读取，内部链接和索引链接有效。
 2. 不存在无意义的空页面、占位目录或明显重复页面。
 3. 重要结论附近有 Evidence 引用。
-4. 每条 Evidence 符合[最小知识模型](../../docs/knowledge-model.md)定义的脚注格式，能解析到唯一 Source、不可变 Revision 和 Locator。
+4. 按[Evidence 与候选快照检查规则](references/lint-rules.md#evidence)核对脚注。每条 Evidence 都应解析到唯一 Source、不可变 Revision 和精确 Locator。
 5. Locator 格式符合对应 Adapter 约定；有能力时重新打开精确来源位置。
 6. 来源版本、页面 Evidence 和 `sources.yaml` 登记之间没有明显不一致；页面 Evidence 可以引用其实际使用的历史 Revision，但不得被误报为当前版本证据。
 7. 不把当前代码、设计意图、测试结果和其他说明资料混为同一种证据。
 8. 没有明显秘密、凭据、Token 或不必要的敏感内容。
-9. 如果进入人工批准流程，将候选 Wiki 工作区冻结为只读副本或不可变归档，并按[知识质量与审核](../../docs/quality.md)的规则计算 `base_snapshot` 和 `candidate_snapshot`。必须覆盖完整发布范围，包括未跟踪文件和隐藏文件；不能把普通 Git Diff 当成完整候选快照。
+9. 如果进入人工批准流程，将候选 Wiki 工作区冻结为只读副本或不可变归档，并按[候选快照规则](references/lint-rules.md#候选快照)计算 `base_snapshot` 和 `candidate_snapshot`。清单须覆盖完整发布范围，包括未跟踪文件和隐藏文件。普通 Git Diff 无法代替候选快照。
 10. 确定性检查和 AI Review 都必须从同一不可变候选快照读取。阶段结束时重新计算摘要，确认快照仍与记录一致；仅对可写工作目录前后计算摘要不足以证明审查期间内容未变化。
 
 如果确定性检查发现结构错误，列出具体文件和位置，不进入语义 PASS 结论。
