@@ -8,6 +8,6 @@
 - 增加统一 Raw Source 访问约定：Git / filesystem Adapter、不可变 Revision、精确 Locator 和只读边界。
 - Query 先使用 Wiki，证据不足或需要最新实现时按需调查 Raw；不再区分强制 Standard / Deep 模式。
 - 简化 Ingest、Update 和 Lint，使用候选 Diff、独立 AI Review 和人工批准承担必要治理。
-- 保留旧工作区读取兼容：不自动删除或迁移既有 `_meta` 记录；新内容优先采用页面内 Evidence。
+- 明确不提供旧版预发布 Wiki 元数据的读取兼容或迁移；新架构是唯一知识格式。
 
-本次改造属于首版发布前的架构收敛，不承诺自动迁移旧 Wiki。详见 [README](README.md)。
+本次改造属于首版发布前的架构收敛。旧版预发布输出不属于兼容范围，也不提供自动迁移。详见 [README](README.md)。

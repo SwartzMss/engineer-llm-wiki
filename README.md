@@ -1,140 +1,132 @@
 # Engineer LLM Wiki
 
-面向软件与系统工程的知识构建和维护框架。通过 Skills / Prompts 驱动 Coding Agent，从工程来源中提取有证据支撑的知识，并将其组织为可追溯、可审查、可持续更新的 Wiki。
+一个面向软件与系统工程的轻量知识系统。它让 Coding Agent 自主理解代码、设计文档、测试和其他工程资料，并把值得长期复用的知识沉淀为可查询、可追溯、可持续维护的 Markdown Wiki。
 
-项目将来源读取、领域理解和知识治理分离：
+**设计原则：尽量少定义，让 Agent 自己理解工程；只对原始来源、证据和知识维护设定必要约束。**
 
-- **Source Adapter**：识别来源、绑定不可变版本、读取内容，并提供可复核的精确定位。
-- **Knowledge Profile**：根据工程目标确定分析视角、关键问题和知识表达方式。
-- **Wiki Core**：统一管理 Pages、Claims、Evidence、来源映射、候选变更、审核和发布。
+## 核心模型
+
+- **Raw Sources**：原始代码、设计文档、测试、配置和用户指定的其他资料。通过只读 Adapter 访问，不要求复制整个仓库。当前 Skill 契约支持 Git 和本地文件 / 目录；在线 Wiki 或企业知识库需要实际可用的连接器或专用 Adapter。
+- **Revision**：Raw Source 的不可变版本，用于确保同一结论始终指向同一份来源内容。
+- **Wiki Pages**：Agent 自主生成和组织的 Markdown 知识。没有强制实体类型、目录树或页面数量。
+- **Evidence**：重要结论就近引用 Source、Revision 和精确 Locator。
+- **Relations**：普通 Markdown 链接即可表达知识页面之间的关系，不是额外实体。
+
+不强制 Profile、独立 Claim 文件、Evidence YAML、Page-Source Map 或固定的 Module / Topic / Workflow 分类。
 
 ## 架构
 
-![Engineer LLM Wiki 架构图](docs/assets/architecture.svg)
+```text
+Raw Sources  <---- read / verify ---->  Agent
+                                         |
+                                         v
+                                    Wiki Pages
+                                         |
+                              Query / Update / Lint
+```
 
-Source 与 Profile 是两个独立维度：同一个 Source 可以包含代码、需求、设计资料、测试和配置，并根据不同知识目标应用不同 Profile。Profile 由问题决定，而不是由文件扩展名决定。
+Raw 是事实核验的原始依据，但不同来源有不同语义：代码用于确认实际实现，设计文档表达设计意图，测试说明其实际验证范围。Wiki 是长期工程认知，不需要提前复制或记录整个代码仓库的所有细节，Agent 可以在回答问题时按需回到 Raw。
 
-## 知识分析视角
+## 推荐工作区
 
-| Profile ID | 分析视角 | 典型问题 |
-|---|---|---|
-| **code** | 软件目的、模块职责、关键入口、实际实现和运行行为 | 系统如何工作？核心流程如何实现？ |
-| **spec-design** | 需求、设计意图、设计理由、约束和验证意图 | 系统应该如何工作？为什么这样设计？ |
-| **architecture-synthesis** | 跨来源、跨领域视角的证据比较与综合 | 设计与实现是否一致？不同资料之间有哪些关联或冲突？ |
+```text
+workspace/
+├── AGENTS.md              # 可选：本地维护约定
+├── sources.yaml           # 多来源时登记来源和当前 Revision
+└── wiki/
+    ├── index.md           # 导航入口
+    ├── overview.md        # 有价值时生成整体概览
+    └── ...                # Agent 根据工程内容自主组织
+```
 
-根据用户问题选择最小的 Profile 集合。只有确实需要跨视角比较或综合时，才组合多个 Profile。
+这只是推荐起点，不是强制 Schema。简单任务可以不创建 `sources.yaml`；没有实际内容时不创建空目录。Raw Sources 通常位于工作区之外，通过 Git / filesystem Adapter 访问；只有用户明确要求纳入 Wiki 工作区时，才使用 `raw/` 保存资料副本。
 
-Profile 是领域理解指导，不是独立解析器、工作流引擎或单独的 Wiki。
+来源登记示例：
 
-## 工作流
+```yaml
+schema_version: 1
+sources:
+  - id: product-code
+    adapter: git
+    location: ../product
+    revision: <full-commit-sha>
+  - id: design-docs
+    adapter: filesystem
+    location: ../design
+    revision: sha256:<inventory-digest>
+```
 
-![Engineer LLM Wiki 工作流图](docs/assets/workflow.svg)
+## 知识库与设计产物
 
-- **Init**：登记 Source 身份、不可变 Revision 和 Wiki 工作区，完成轻量初始化。
-- **Ingest**：围绕用户目标理解来源主线，选择 Profile，提取 Claims / Evidence，并生成候选 Wiki 内容。跨来源综合属于有界 Ingest 任务。
-- **Query**：查询已发布知识；必要时通过可用 Adapter 核验固定版本的来源，默认不修改 Wiki。
-- **Update**：根据来源变化或明确的知识维护请求，重新验证受影响的 Evidence、Claims 和页面，生成候选变更。
-- **Lint**：统一质量门禁，先执行确定性结构与来源检查；通过后由当前 Agent 在同一上下文执行 AI Review，并在同一份报告中记录结果。该 AI Review 是同上下文自审，不是独立验证。
-- **Human Approval**：人工审核候选变更和质量报告。
-- **Explicit Publication**：获得明确授权后才发布。Lint PASS 或人工批准本身都不等于发布授权。
+Wiki 是可复用的工程知识层，不等同于最终详细设计文档。Web 问答可以直接使用 Wiki；需求分析或详细设计任务可以把 Wiki 作为上下文，再按需回到 Raw 核验并生成独立设计产物。详细设计文档是知识的消费者和任务输出，不需要变成固定 Wiki 页面类型或新的 Profile。
 
 ## Skills
 
 | Skill | 职责 |
 |---|---|
-| 根入口（SKILL.md） | 识别任务、选择工作流和加载所需 Profile |
-| **wiki-init** | 初始化文件 / 目录 / Git Source 与目标 Wiki 工作区 |
-| **wiki-ingest** | 按问题和 Profile 生成证据驱动的候选知识 |
-| **wiki-query** | 查询已发布知识，必要时核验来源 |
-| **wiki-update** | 增量维护知识并生成候选变更 |
-| **wiki-lint** | 执行确定性检查与同上下文 AI Review |
+| `wiki-init` | 建立来源连接、确认版本、准备 Wiki 工作区 |
+| `wiki-ingest` | 阅读 Raw，理解工程并生成 Wiki |
+| `wiki-query` | 优先使用 Wiki，必要时定向调查 Raw |
+| `wiki-update` | 根据来源变化重新验证并更新知识 |
+| `wiki-lint` | 检查链接、证据、事实准确性和知识质量 |
 
-默认从仓库根目录的 SKILL.md 进入，由根 Skill 根据任务路由。需要控制执行阶段时，也可以显式调用 skills 目录下对应的 Skill。
-
-## 来源支持范围
-
-当前支持 Git 仓库、普通目录和单个文件，可混合使用。Git 来源以 commit SHA 绑定版本；普通文件来源使用 SHA-256 文件清单，不要求 Git 初始化、提交或上传资料。详见[文件来源契约](docs/filesystem-source.md)。
-
-宿主须能实际读取资料并在记录版本上复核定位；不能读取或定位的格式明确报告限制。普通目录的 Hash 可检测变化，但不能恢复历史字节；需要历史核验时由用户提供授权副本。
+Query 会自主决定调查深度。它可以只读取 Wiki，也可以按需深入代码、设计文档、配置或测试；不需要 Profile、Standard / Deep 选择或单独 DeepQuery Skill。
 
 ## 快速开始
 
-1. 准备一个文件、资料目录或 Git 仓库，以及独立的 Wiki 工作区。仅 Git 来源需要确认 commit；候选冻结和发布仍遵循 Wiki 自身的 Git 快照契约。
-2. 让 Coding Agent 读取本仓库根目录的 SKILL.md。
-3. 直接描述希望理解或维护的工程问题。
+1. 准备需要分析的代码仓库、设计资料和独立 Wiki 工作区。
+2. 让 Coding Agent 读取本仓库根目录的 `SKILL.md`。
+3. 描述你希望理解的工程问题。
 
 例如：
 
-~~~text
-帮我理解这个仓库。先说明项目解决什么问题、主要模块分别负责什么、
-关键入口在哪里，以及核心执行流程是什么。
+```text
+帮我理解这个工程，并建立一套长期可维护的 Wiki。
 
-从第一次接触这个项目的工程师视角梳理主线，不要逐文件罗列，
-也不要一开始就深入非关键细节。
+当前代码是最新的；设计文档和其他历史资料可能没有同步。
+请先理解系统主线和主要模块，再对照代码、设计资料和历史知识：
+识别重复、互补、过期和冲突的内容。
 
-资料路径：<source-path>
-（若为 Git 来源，可指定目标 commit）
-Wiki 目录：<wiki-path>
-~~~
+由你决定需要读取哪些资料、知识页面如何组织，以及哪些实现细节值得深入。
+重要结论必须引用精确来源版本和位置。不要逐文件罗列，也不要为了覆盖率制造低价值页面。
 
-如果只希望执行某个阶段，可以显式指定 Skill：
+Raw Sources：
+- 代码：<code-path>
+- 设计资料：<design-path>
+- 其他资料（可选）：<docs-path>
 
-~~~text
-请使用 skills/wiki-init/SKILL.md。
+目标 Wiki：<wiki-path>
+```
 
-资料路径：<source-path>
-（若为 Git 来源，可指定目标 commit）
-Wiki 目录：<wiki-path>
+常见操作：
 
-本次只执行 Init，不要开始 Ingest。
-~~~
+```text
+只初始化来源和 Wiki 工作区，不开始知识分析。
+```
 
-## 设计原则
+```text
+基于现有 Wiki 回答这个问题。如果现有知识不足或需要确认最新实现，请回到固定版本的原始代码核验。
+```
 
-- **问题驱动**：从工程目标和关键问题出发，不机械穷举文件、实体或字段。
-- **先主线，后细节**：先理解系统目的、主要模块、入口和核心流程，再按问题需要深入。
-- **证据优先**：重要 Claims 必须关联到不可变来源版本和可复核 locator。
-- **语义与来源解耦**：Adapter 负责读取和定位，Profile 负责领域理解，Wiki Core 负责知识治理。
-- **轻量模型**：按实际问题提取必要知识，不预设庞大的通用 Schema。
-- **保留不同视角**：设计意图、实际实现和测试结果分别记录；冲突不被静默合并。
-- **渐进维护**：根据来源变化定位受影响知识，重新验证后再更新。
-- **保护人工决策**：保留人工修改；审核、批准和发布是不同的治理边界。
-- **明确未知与限制**：不把未读取、无法定位或证据不足的内容写成已验证事实。
-- **中文交付**：除非用户另有要求，Wiki 页面、报告和面向用户的回答默认使用简体中文；Skill 指令和可复用 Prompt 使用英文。
+```text
+代码来源已更新。检查哪些 Wiki 页面可能受到影响，重新验证相关结论并生成候选 Diff。保留人工编辑，不要自行发布。
+```
 
-## 项目结构
+## 质量与安全
 
-~~~text
-.
-├── SKILL.md
-├── skills/       # 工作流 Skills
-├── profiles/     # Knowledge Profiles
-├── docs/         # 架构、数据模型和治理规范
-├── references/   # 报告与记录模板
-└── tests/        # 验收矩阵与测试夹具
-~~~
-
-## 知识组织与多源对齐
-
-目标知识模型采用 Module + Topic 双视角，并将代码、设计文档和历史 Wiki 分别抽取后再对齐；同一套 Wiki 同时服务 Web Chat 和需求 / 详细设计工作流。元数据简化建议及分阶段方案见[工程知识组织、多源对齐与元数据简化方案](docs/knowledge-organization-reconciliation-and-meta-simplification.md)。该文档目前是架构提案，不代表相关能力已经实现。
+- 重要事实能追溯到 Source、不可变 Revision 和 Locator。
+- 设计意图、实际实现、测试结果和推断明确区分。
+- 证据不足、来源冲突和未检查范围如实披露。
+- Raw 默认只读；Wiki 写入只发生在指定工作区。
+- 候选变更先做确定性检查和独立 AI Review，再由人工决定是否接受。
+- 只有获得明确授权后才提交、合并或发布。
 
 ## 文档
 
 - [总体架构](docs/architecture.md)
-- [来源模型与适配器契约](docs/source-model.md)
+- [最小知识模型](docs/knowledge-model.md)
+- [Raw Source 与 Adapter](docs/source-model.md)
+- [知识质量与审核](docs/quality.md)
+- [工作流](docs/workflow.md)
 - [普通文件与目录来源](docs/filesystem-source.md)
-- [知识分析视角契约](docs/knowledge-profiles.md)
 - [Skill 使用指南](docs/skill-usage-guide.md)
-- [问题驱动知识抽取](docs/question-driven-extraction.md)
-- [Claim / Evidence 模型](docs/claim-evidence-model.md)
-- [Wiki 页面 Schema](docs/wiki-schema.md)
-- [质量门禁](docs/quality-gate.md)
-- [工作流状态模型](docs/state-machine.md)
-- [Wiki 维护规范](docs/wiki-maintenance.md)
-- [当前设计原则](docs/decisions.md)
-
-### Profile 指导
-
-- [Code](profiles/code.md)
-- [Spec / Design](profiles/spec-design.md)
-- [Architecture Synthesis](profiles/architecture-synthesis.md)
