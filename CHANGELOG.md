@@ -6,7 +6,7 @@
 - 移除强制 Knowledge Profile 和固定领域实体分类；由 Agent 自主决定分析路径、知识页面和目录结构。
 - 将 Page 作为主要知识载体，Evidence 就近写在页面中；不再要求独立 Claim / Evidence 文件或 Page-Source Map。
 - 增加统一 Raw Source 访问约定：Git / filesystem Adapter、不可变 Revision、精确 Locator 和只读边界。
-- Query 先使用 Wiki，证据不足或需要最新实现时按需调查 Raw；不再区分强制 Standard / Deep 模式。
+- 将查询入口明确拆分：`wiki-query` 严格只读 Wiki Markdown；新增 `wiki-deepquery`，先读取 Wiki 再定向调查 Raw。两者共享知识模型且均不修改来源或 Wiki。
 - 简化 Ingest、Update 和 Lint，使用候选 Diff、独立 AI Review 和人工批准承担必要治理。
 - 明确不提供旧版预发布 Wiki 元数据的读取兼容或迁移；新架构是唯一知识格式。
 

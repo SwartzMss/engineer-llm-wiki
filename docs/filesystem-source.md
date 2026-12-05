@@ -45,4 +45,4 @@ Locator 必须相对于授权根目录，不能包含绝对路径、路径遍历
 - Raw 文件只读，不修改、不生成源侧索引，也不默认复制到 Wiki。
 - Evidence 引用 Source ID、filesystem Revision 和原生 Locator。
 - Update 通过新旧文件清单识别新增、修改和删除；范围变化或清单不完整时，扩大检查并披露。
-- Query 只在 Wiki 不足或用户要求核验时读取对应文件。
+- DeepQuery 在需要核验或深入调查时读取授权范围内的对应文件；普通 Query 不访问 Raw。

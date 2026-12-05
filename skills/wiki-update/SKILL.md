@@ -28,9 +28,9 @@ description: 根据 Raw Source 变化或明确的知识维护请求，更新受�
 8. **更新来源登记**：对已实际检查的新 Revision，更新 `sources.yaml` 中对应 Source 的当前 Revision。页面中的历史 Evidence 保持原 Revision，不得批量改写。
 9. **生成候选**：检查 Wiki Diff、索引链接和 Evidence。报告变更来源、受影响页面、已重新验证的结论、未解决问题及未检查范围。
 
-## Query 发现的保存
+## Query / DeepQuery 发现的保存
 
-普通 Query 不修改 Wiki。只有用户明确要求保存、沉淀或修正某项发现时，才执行本 Skill：
+Query 和 DeepQuery 都不修改 Wiki。只有用户明确要求保存、沉淀或修正某项发现时，才执行本 Skill：
 
 - 重新打开原始来源核验发现，不把聊天答案当作证据。
 - 选择最相关的现有页面；只有确有长期复用价值时才创建新页面。

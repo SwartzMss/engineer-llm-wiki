@@ -16,11 +16,12 @@ Raw 默认只读，不要求复制到 Wiki 仓库。
 |---|---|
 | `wiki-init` | 建立来源连接和 Wiki 工作区 |
 | `wiki-ingest` | 理解 Raw 并生成知识页面 |
-| `wiki-query` | 使用 Wiki 回答，必要时调查 Raw |
+| `wiki-query` | 只在 Wiki Markdown 页面中查询和回答 |
+| `wiki-deepquery` | 先读 Wiki，再定向调查 Raw 并给出深入分析 |
 | `wiki-update` | 重新验证并维护受影响知识 |
 | `wiki-lint` | 检查结构、证据和语义质量 |
 
-没有 Profile 选择。Agent 根据问题自行决定读取哪些资料、生成哪些页面和深入到什么程度。
+没有 Profile 选择。Query 与 DeepQuery 的读取边界由入口明确限定：Query 只读 Wiki；DeepQuery 只读 Wiki + 授权 Raw。
 
 ## 3. 常见任务
 
@@ -47,20 +48,19 @@ Wiki 工作区：<wiki-path>
 ### 日常问答
 
 ```text
-请基于 Wiki 回答：<question>
-如果知识不足、证据过期，或问题要求具体实现细节，请回到对应 Raw Source 核验。
-说明本次是否读取了原始来源，并区分事实、推断和未知。保持只读。
+请使用 wiki-query，只基于 Wiki 回答：<question>
+只检索 Wiki Markdown 页面，不读取 Raw、sources.yaml 或外部文件。
+如果 Wiki 信息不足，明确指出缺口，不要猜测或自动深入源码。
 ```
 
-### 深入代码调查
+### 深入调查
 
 ```text
-请调查 <feature> 的实际实现。
-先使用 Wiki 确定相关模块和流程，再从固定版本的代码追踪关键入口、调用链、状态和异常路径。
-只调查回答问题所需的范围，引用精确源码位置。
+请使用 wiki-deepquery 调查：<question>
+先阅读 Wiki 建立上下文，再按问题定向读取授权 Raw Sources。
+固定来源 Revision，追踪必要的调用链和实现细节，引用精确 Source、Revision 和 Locator。
+只输出调查结果，不修改 Wiki 或来源登记。
 ```
-
-这只是普通 Query 的深入执行，不需要另一个 DeepQuery Skill。
 
 ### 来源变化后更新
 
@@ -83,5 +83,5 @@ Wiki 工作区：<wiki-path>
 - 不要求每次都从 Init 开始；来源和 Wiki 状态有效时直接执行目标操作。
 - 不要求固定目录、实体类型、页面数量或分析步骤。
 - 复杂任务可临时规划；只有确有续作价值时才保存计划。
-- 普通 Query 不写入 Wiki。保存发现必须得到用户明确要求。
+- Query 和 DeepQuery 都不写入 Wiki。保存发现必须得到用户明确要求，并转交 `wiki-update`。
 - 候选变更先检查，再由人工决定是否接受；未经明确授权不提交、推送、合并或发布。

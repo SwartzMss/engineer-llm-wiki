@@ -23,7 +23,7 @@ description: 使用原始工程资料构建、查询和维护轻量、可追溯�
 1. **Raw 保持原样**：只读原始来源，不修改来源仓库、文件或历史。
 2. **Wiki 自主组织**：不规定固定目录树、页面数量、实体清单或分析步骤。优先生成有用的整体概览和导航，再按工程实际深入。
 3. **证据可追溯**：重要事实引用精确 Source、不可变 Revision 和 Locator。区分代码实现、设计意图、测试结果、推断、未知和冲突。
-4. **按需深入**：先使用 Wiki 建立上下文；需要最新实现或证据不足时，再定向读取 Raw。不要默认扫描整个来源。
+4. **查询边界明确**：`wiki-query` 只读取 Wiki Markdown；`wiki-deepquery` 先读取 Wiki，再按问题定向调查 Raw。两者均只读，不默认扫描整个来源。
 5. **持续维护**：来源变化后重新验证受影响知识；无法确定影响范围时扩大检查并说明。
 6. **保护人工内容**：保留人工编辑。候选修改需要检查和批准；未经明确授权，不提交、推送、合并或发布。
 7. **保持简单**：不引入没有真实消费者的 Schema、索引、模板、运行记录或工作流状态。
@@ -39,11 +39,12 @@ description: 使用原始工程资料构建、查询和维护轻量、可追溯�
 
 - 初始化来源和 Wiki 工作区：`skills/wiki-init/SKILL.md`
 - 理解来源并生成知识：`skills/wiki-ingest/SKILL.md`
-- 基于 Wiki 回答，必要时调查 Raw：`skills/wiki-query/SKILL.md`
+- 只基于已有 Wiki 回答问题：`skills/wiki-query/SKILL.md`
+- 调查实现细节、源码证据或跨来源差异：`skills/wiki-deepquery/SKILL.md`
 - 根据来源变化维护知识：`skills/wiki-update/SKILL.md`
 - 检查候选 Wiki：`skills/wiki-lint/SKILL.md`
 
-Query 的调查深度由问题和证据决定，不需要单独的 DeepQuery Skill 或 Profile 选择。
+`wiki-query` 与 `wiki-deepquery` 是两个明确的入口：前者严格限定在 Wiki 内，后者可以读取授权的 Raw；不需要 Profile 选择。
 
 ## 默认语言
 
@@ -55,5 +56,5 @@ Query 的调查深度由问题和证据决定，不需要单独的 DeepQuery Ski
 - 只读取用户授权的来源范围。
 - 不把凭据、Token、私钥或不必要的敏感内容复制到 Wiki。
 - 不声称已读取、验证或覆盖无法访问的来源。
-- Query 默认只读；保存查询发现必须得到用户明确要求。
+- Query 和 DeepQuery 默认只读；Query 不得访问 Raw，DeepQuery 不得修改 Raw 或 Wiki。保存调查发现必须得到用户明确要求，并转交 `wiki-update`。
 - 未经明确授权，不批准、不提交、不推送、不合并、不发布。
