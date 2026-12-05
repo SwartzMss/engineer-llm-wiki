@@ -17,15 +17,14 @@
 ## 架构
 
 ```text
-Raw Sources  <---- read / verify ---->  Agent
-                                         |
-                                         v
-                                    Wiki Pages
-                                         |
-                              Query / Update / Lint
+Raw Sources --read-only--> Ingest / Update --write--> Wiki Pages
+      |                                             |
+      +----read-only----> wiki-deepquery <----------+
+                                                    |
+Wiki Pages ------------read-only---------------> wiki-query
 ```
 
-Raw 是事实核验的原始依据，但不同来源有不同语义：代码用于确认实际实现，设计文档表达设计意图，测试说明其实际验证范围。Wiki 是长期工程认知，不需要提前复制或记录整个代码仓库的所有细节，Agent 可以在回答问题时按需回到 Raw。
+Raw 是事实核验的原始依据，但不同来源有不同语义：代码用于确认实际实现，设计文档表达设计意图，测试说明其实际验证范围。Wiki 是长期工程认知，不需要提前复制或记录整个代码仓库的所有细节。`wiki-query` 只检索 Wiki；`wiki-deepquery` 才会在问题需要时读取 Raw。
 
 ## 推荐工作区
 
@@ -66,11 +65,12 @@ Wiki 是可复用的工程知识层，不等同于最终详细设计文档。Web
 |---|---|
 | `wiki-init` | 建立来源连接、确认版本、准备 Wiki 工作区 |
 | `wiki-ingest` | 阅读 Raw，理解工程并生成 Wiki |
-| `wiki-query` | 优先使用 Wiki，必要时定向调查 Raw |
+| `wiki-query` | 只在 Wiki Markdown 页面中检索和回答 |
+| `wiki-deepquery` | 先读取 Wiki，再定向调查 Raw，输出有源码证据的深入分析 |
 | `wiki-update` | 根据来源变化重新验证并更新知识 |
 | `wiki-lint` | 检查链接、证据、事实准确性和知识质量 |
 
-Query 会自主决定调查深度。它可以只读取 Wiki，也可以按需深入代码、设计文档、配置或测试；不需要 Profile、Standard / Deep 选择或单独 DeepQuery Skill。
+`wiki-query` 与 `wiki-deepquery` 是两个独立入口，而不是自动升级关系：Query 严格 Wiki-only；DeepQuery 使用 Wiki + Raw。两者共享同一套 Source、Revision、Evidence 规则，均不修改 Wiki。无需 Profile 或额外知识模型。
 
 ## 快速开始
 
@@ -105,7 +105,13 @@ Raw Sources：
 ```
 
 ```text
-基于现有 Wiki 回答这个问题。如果现有知识不足或需要确认最新实现，请回到固定版本的原始代码核验。
+只基于现有 Wiki 回答这个问题。仅检索 Wiki Markdown 页面，不读取原始代码、设计文档、sources.yaml 或其他 Raw 来源。信息不足时明确说明，不要猜测。
+```
+
+```text
+请使用 wiki-deepquery 深入调查 <question>。
+先阅读 Wiki 建立上下文，再按问题定向读取固定 Revision 的代码、设计文档、配置或测试。
+追踪必要的调用链和关键行为，引用精确 Source、Revision 和 Locator。只输出调查结果，不修改 Wiki。
 ```
 
 ```text
@@ -118,6 +124,7 @@ Raw Sources：
 - 设计意图、实际实现、测试结果和推断明确区分。
 - 证据不足、来源冲突和未检查范围如实披露。
 - Raw 默认只读；Wiki 写入只发生在指定工作区。
+- `wiki-query` 只读 Wiki；`wiki-deepquery` 只读 Wiki 与授权 Raw；两者都不写入知识库。
 - 候选变更先做确定性检查和独立 AI Review，再由人工决定是否接受。
 - 只有获得明确授权后才提交、合并或发布。
 

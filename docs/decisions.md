@@ -4,7 +4,7 @@
 
 ## 1. Raw 与 Wiki 分离
 
-Raw 是原始资料，Wiki 是 Agent 整理的长期知识。Raw 默认只读，不要求复制到 Wiki。Agent 可以在 Ingest、Query 和 Update 中按需回到 Raw。
+Raw 是原始资料，Wiki 是 Agent 整理的长期知识。Raw 默认只读，不要求复制到 Wiki。Ingest、DeepQuery 和 Update 可以按任务需要读取 Raw；Query 严格限定在 Wiki 内。
 
 ## 2. Agent 自主理解和组织
 

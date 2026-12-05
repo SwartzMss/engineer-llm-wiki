@@ -1,6 +1,6 @@
 # Wiki 工作流
 
-Engineer LLM Wiki 提供五个简单操作。它们是职责边界，不要求 Agent 按固定内部步骤思考。
+Engineer LLM Wiki 提供六个简单操作。它们是职责边界，不要求 Agent 按固定内部步骤思考。
 
 ## Init
 
@@ -28,15 +28,30 @@ Engineer LLM Wiki 提供五个简单操作。它们是职责边界，不要求 A
 
 ## Query
 
-使用 Wiki 回答问题，必要时读取 Raw：
+只在 Wiki 中检索和回答问题，不访问 Raw：
 
-1. 如果存在 `wiki/index.md`，先从索引和相关页面建立上下文；如果索引缺失或不完整，对 Markdown 页面执行有界搜索。Query 不负责自动创建或修复索引。
-2. 检查已有知识的来源和版本是否足以支持答案。
-3. 如果用户要求最新实现、Wiki 缺少细节、证据过期或存在冲突，使用 Adapter 只读访问对应 Raw Source。
-4. 按问题需要逐步扩大调查范围，不默认扫描整个仓库。
-5. 回答时区分 Wiki 已有知识、本次 Raw 核验、推断、未知和冲突。
+1. 以用户指定的 Wiki 根目录为唯一读取范围。
+2. 如果存在 `index.md`，先从索引找到相关页面；索引缺失或不完整时，对 Wiki 根目录内的 Markdown 页面执行有界搜索。
+3. 只跟随解析后仍位于 Wiki 根目录内的相对 Markdown 链接。不得打开外部链接、Evidence 中的 Raw Locator、`sources.yaml` 或 Wiki 目录之外的文件。
+4. 仅根据 Wiki 页面内容和页面内已有 Evidence 回答。Evidence 可以作为页面内容引用，但不得据此访问 Raw。
+5. 信息缺失、证据不足或版本状态不明时，明确说明 Wiki 当前无法回答；不得猜测，也不得自动切换到 DeepQuery。
 
-Query 默认只读。无需单独的 DeepQuery Skill 或强制 Standard / Deep 模式；调查深度由问题和证据决定。
+Query 严格只读 Wiki，不读取代码、设计文档、配置、测试或其他 Raw 来源，不修改任何文件。
+
+## DeepQuery
+
+对需要深入工程调查的问题，先使用 Wiki 建立上下文，再定向读取 Raw：
+
+1. 明确用户要调查的问题、目标版本和范围；不默认全仓库扫描。
+2. 阅读相关 Wiki 页面，了解已有模块职责、流程、术语、证据和已知缺口。
+3. 通过用户提供的来源信息或 `sources.yaml` 解析授权 Raw Sources。不得从 Wiki Locator 推断并访问未授权路径；来源不可访问或版本无法固定时，明确报告限制。
+4. 固定本次调查使用的不可变 Revision：Git 使用完整 commit SHA；filesystem 使用规范文件清单摘要。未提交工作区内容不得冒充 Git commit 内容。
+5. 从问题涉及的入口、模块或资料开始定向搜索和读取；根据证据逐步扩大范围，必要时追踪调用链、数据流、状态变化、配置差异、异常路径及相关测试。
+6. 区分代码实际实现、设计意图、测试覆盖、推断和未知；用精确 Source、Revision、Locator 支撑关键结论。
+7. 对照 Wiki，指出哪些已有知识得到验证、哪些可能过时、哪些存在冲突或尚未沉淀。
+8. 输出调查结果和实际检查范围，不修改 Wiki、`sources.yaml` 或 Raw。
+
+DeepQuery 是只读调查入口，不是 Ingest 或 Update。用户明确要求将发现沉淀到 Wiki 时，再转交 `wiki-update`。
 
 ## Update
 
@@ -72,7 +87,8 @@ Query 默认只读。无需单独的 DeepQuery Skill 或强制 Standard / Deep �
 
 ## 一般执行约定
 
-- 用户可以只要求 Init、Ingest、Query、Update 或 Lint 中的一个操作。
+- 用户可以只要求 Init、Ingest、Query、DeepQuery、Update 或 Lint 中的一个操作。
 - 不要为了流程完整而重复运行已经有效的步骤。
 - 复杂任务可以由 Agent 临时规划；除非确有续作价值，不要求把计划写成永久知识元数据。
+- `wiki-query` 只读取 Wiki；`wiki-deepquery` 只读访问 Wiki 和 Raw；两者均不写入。
 - 来源读取和 Wiki 写入始终分开。

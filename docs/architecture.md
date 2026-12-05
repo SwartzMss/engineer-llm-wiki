@@ -5,27 +5,11 @@ Engineer LLM Wiki 是一套由 Agent 驱动的工程知识系统。它不规定 
 ## 1. 架构
 
 ```text
-       Raw Sources
-  (code / design / tests / config / history)
-                 |
-          read-only Adapter
-                 |
-                 v
-          Coding Agent
-       /       |        \
-   Ingest    Query     Update
-       \       |        /
-                 v
-             Wiki Pages
-          (Markdown + links)
-                 |
-               Lint
-                 |
-        Independent Review (when available)
-                 | PASS
-          Human Approval
-                 |
-        Explicit Publication
+Raw Sources --read-only--> Ingest / Update --write--> Wiki Pages
+      |                                             |
+      +----read-only----> wiki-deepquery <----------+
+                                                    |
+Wiki Pages ------------read-only---------------> wiki-query
 ```
 
 只有三个组成部分：
@@ -74,11 +58,12 @@ Wiki 以 Markdown 页面为中心。推荐提供 `index.md`，并在有价值时
 
 - Init：连接来源并准备 Wiki。
 - Ingest：理解 Raw，生成长期知识。
-- Query：先读取 Wiki，必要时调查 Raw。
+- Query：只读取 Wiki Markdown 页面，不访问 Raw。
+- DeepQuery：先读取 Wiki，再按问题定向调查 Raw；只读，不修改 Wiki。
 - Update：根据来源变化重新验证并维护 Wiki。
 - Lint：检查结构、证据和语义质量。
 
-Query 的调查深度由任务决定，不需要独立 DeepQuery 或强制模式切换。
+Query 与 DeepQuery 是两个明确入口，不是自动升级模式；两者共享知识模型，但读取边界不同。
 
 ## 6. 治理边界
 
