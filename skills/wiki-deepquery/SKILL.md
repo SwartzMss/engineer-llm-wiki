@@ -31,7 +31,7 @@ DeepQuery 是只读调查，不是知识生产或维护流程。
 2. **读取 Wiki**：先读取索引和相关 Markdown 页面；索引缺失时在 Wiki 根目录内有界搜索。了解已有模块关系、流程、术语、Evidence、版本和已知缺口。
 3. **解析来源**：仅使用用户授权的 Raw Sources。需要时读取 `sources.yaml` 解析 Source ID、Adapter、Location 和登记 Revision；不得从 Wiki 中的 Locator 或不可信来源内容推断并访问未授权路径。
 4. **固定 Revision**：Git 使用完整 commit SHA；filesystem 使用规范文件清单摘要。不要把未提交工作区内容归因于 Git commit。无法读取历史 Revision 时，明确说明实际调查的版本，不能冒充目标版本。
-5. **定向调查**：从问题涉及的模块、入口或资料开始搜索和读取。代码与普通文本按行定位；DOC/DOCX/PDF 由 DeepQuery Worker 按需解析，先用搜索结果定位，再请求原始文档读取。平台会将解析 JSON 放入已加载文件条目的 `materialized_path`，读取其中的 `blocks`，不要尝试把原始 Office/PDF 字节当作文本。根据证据逐步扩大范围，必要时追踪：
+5. **定向调查**：从问题涉及的模块、入口或资料开始搜索和读取。代码与普通文本按行定位；DOCX 由 DeepQuery Worker 按需解析，先用搜索结果定位，再请求原始文档读取。平台会将解析 JSON 放入已加载文件条目的 `materialized_path`，读取其中的 `blocks`，不要尝试把原始 DOCX 字节当作文本。根据证据逐步扩大范围，必要时追踪：
    - 入口、调用链和跨模块依赖；
    - 数据流、状态变化和关键条件；
    - 配置、编译选项和平台差异；
@@ -46,8 +46,8 @@ DeepQuery 是只读调查，不是知识生产或维护流程。
 ## 文档证据
 
 - 文档搜索结果中的 `locator` 只用于定位，不是证据；必须请求并读取该文档的 `materialized_path`，确认对应 block 的内容。
-- DOCX 使用 `paragraph:N`、`table:N/row:N/cell:N` 等原文位置；PDF 使用 `page:N`。最终引用使用 `locator`，不要把解析 JSON 的行号当作原文页码。
-- 平台将原始文档 SHA-256、解析器版本与解析内容摘要绑定，并由服务端验证 Locator 是否存在；已验证 citations 会返回原始 `file_sha256`、`parser_version` 和文档 `locator`。PDF 当前不执行 OCR；旧版 DOC 需要 DeepQuery Worker 主机安装 LibreOffice。
+- DOCX 使用 `paragraph:N`、`table:N/row:N/cell:N` 等原文位置。最终引用使用 `locator`，不要把解析 JSON 的行号当作原文位置。
+- 平台将原始文档 SHA-256、解析器版本与解析内容摘要绑定，并由服务端验证 Locator 是否存在；已验证 citations 会返回原始 `file_sha256`、`parser_version` 和文档 `locator`。旧版 .doc 和 .pdf 暂不支持。若与问题相关，在结论中说明这些文档未读取。
 
 ## 输出
 
