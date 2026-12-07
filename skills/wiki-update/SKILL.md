@@ -33,7 +33,7 @@ description: 根据 Raw Source 变化或明确的知识维护请求，更新受�
 - 对变化的 DOC/DOCX/PDF，先用 `engineer-wiki-document search` 找到受影响的段落、表格或页面，再解析并对照新 Revision。
 - Evidence 保留原始文件 SHA-256 和文档 Locator；解析后的文本行号不能冒充原文行号或页码。
 - `.doc` 需要 LibreOffice；PDF 文本提取不包含 OCR。未支持或解析失败的内容必须列入未核验范围。
-- CLI 安装与使用见 [Document Parser](document-parser.md)。
+- CLI 安装与使用见 [Document Parser](https://github.com/SwartzMss/engineer-llm-wiki/blob/main/docs/document-parser.md)。
 
 ## Query / DeepQuery 发现的保存
 
