@@ -28,7 +28,7 @@ Lint 检查结果，不替代人工批准，也不负责修复或发布候选。
 2. 不存在无意义的空页面、占位目录或明显重复页面。
 3. 重要结论附近有 Evidence 引用。
 4. 按[Evidence 与候选快照检查规则](references/lint-rules.md#evidence)核对脚注。每条 Evidence 都应解析到唯一 Source、不可变 Revision 和精确 Locator。
-5. Locator 格式符合对应 Adapter 约定；有能力时重新打开精确来源位置。
+5. Locator 格式符合对应 Adapter 约定；DOC/DOCX/PDF 使用 `document.block(path#block-locator)`，并检查 `file_sha256` 与 `parser_version`；有能力时运行 `engineer-wiki-document parse <file>`，确认原始 SHA-256、解析器版本和 block Locator 均匹配。CLI 不可用或解析失败时标记未验证，不得判为 PASS。 若命令不在 PATH，使用 `engineer-wiki-web` 虚拟环境的 Python 执行 `-m engineer_wiki_web.document_parser parse <file>`。
 6. 来源版本、页面 Evidence 和 `sources.yaml` 登记之间没有明显不一致；页面 Evidence 可以引用其实际使用的历史 Revision，但不得被误报为当前版本证据。
 7. 不把当前代码、设计意图、测试结果和其他说明资料混为同一种证据。
 8. 没有明显秘密、凭据、Token 或不必要的敏感内容。
