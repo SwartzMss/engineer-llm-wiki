@@ -4,6 +4,24 @@ Engineer LLM Wiki 的 Ingest / Update 与 Engineer Wiki Web 的 DeepQuery 共用
 
 解析器实现位于 [engineer-wiki-web](https://github.com/SwartzMss/engineer-wiki-web) 的 `backend/engineer_wiki_web/document_parser.py`，命令入口为 `engineer-wiki-document`。
 
+## 能力检查与提前告知
+
+Init 轻量发现 DOCX 后就检查解析能力，并告知用户是否可用及受影响功能。终端直接调用 Ingest、Update、DeepQuery 或文档 Evidence 核验且没有有效的初始化检查结果时，在使用前补做检查。
+
+在选定的 `engineer-wiki-web` Python 环境中检查依赖和模块入口：
+
+```bash
+python --version
+python -c "import docx; import engineer_wiki_web.document_parser"
+python -m engineer_wiki_web.document_parser --help
+```
+
+Python 需为 3.11 或更新版本；如计划使用命令入口，再检查 `engineer-wiki-document --help`。模块可用而命令不在 PATH 时，直接使用该环境的模块入口即可。只安装 `python-docx` 不会注册 `engineer-wiki-document`，该命令由 `engineer-wiki-web` 提供。
+
+文档读取仅支持 DOCX。PDF 和旧版 DOC 不在支持范围，轻量发现时告知用户相关文件未读取，无需检查或安装它们的解析依赖。
+
+Web DeepQuery 复用 Worker 的解析环境和能力信息；已有 Wiki Markdown 的 Query 不需要 DOCX 解析能力。缺失时报告安装指引及 DOCX 未读取的范围，继续可用工作。此检查不解析文档正文，也不隐式安装依赖或其他 Skill。
+
 ## 安装
 
 在 `engineer-wiki-web` 仓库根目录安装 Python 项目：
@@ -18,7 +36,7 @@ Windows：
 py -3.11 -m pip install -e .
 ```
 
-这会安装 `python-docx`，并注册 `engineer-wiki-document` 命令。DOCX 解析依赖的 `lxml` 会由 `python-docx` 自动安装，不需要单独调用解析脚本。
+这会按 `engineer-wiki-web` 的依赖声明安装 Python 包，并注册 `engineer-wiki-document` 命令。DOCX 读取使用 `python-docx`；其依赖 `lxml` 会自动安装。
 
 
 如果命令不在 PATH，但 Web 项目使用独立虚拟环境，可以直接调用该环境中的 Python 模块：
@@ -68,5 +86,5 @@ DeepQuery 不会预先解析整个来源：搜索时只解析命中的文档候�
 
 ## 失败处理
 
-- 旧版 .doc、.pdf 等不支持的扩展名、损坏文件或超过大小 / 内容块限制时，返回明确错误。
+- PDF、旧版 DOC 和其他不支持的扩展名应跳过并说明原因。DOCX 损坏或超过大小 / 内容块限制时，报告解析失败。
 - 解析失败的文档必须列入 Ingest / Update / DeepQuery 的未读取或未核验范围。
