@@ -34,7 +34,7 @@ Agent 自主决定分析路径、读取范围、知识页面和细节深度。�
 - 解析结果保留原始文件 SHA-256 和解析器版本。Evidence 使用 `document.block(<source-relative-path>#<block-locator>)`，并记录 `file_sha256`、`parser_version`、Source 和 Revision；DOCX 使用段落 / 表格单元格 Locator，PDF 使用页码 Locator。
 - `.doc` 需要运行环境安装 LibreOffice；PDF 当前提取可复制文本，不包含 OCR。图片或扫描件不能据此视为已读取。
 - 命令不可用、格式不支持或解析失败时，明确报告该文档未读取；不得静默跳过，也不要临时编写不受验证的 ZIP/XML 解包脚本。
-- CLI 随 `engineer-wiki-web` Python 包安装；安装和命令说明见 [Document Parser](https://github.com/SwartzMss/engineer-llm-wiki/blob/main/docs/document-parser.md)。
+- CLI 随 `engineer-wiki-web` Python 包安装；安装和命令说明见 [Document Parser](https://github.com/SwartzMss/engineer-llm-wiki/blob/main/docs/document-parser.md)。 若命令不在 PATH，使用 `engineer-wiki-web` 虚拟环境的 Python 执行 `-m engineer_wiki_web.document_parser`。
 
 ## 输出
 
