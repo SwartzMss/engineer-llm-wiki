@@ -83,17 +83,26 @@ Evidence 应靠近它支持的陈述。推荐使用 Markdown 脚注，保持人�
 该接口的设计目标是保证唤醒请求可重入。[^ev-002]
 
 [^ev-002]: source=design-docs; revision=sha256:<inventory-digest>; locator=filesystem.line_range(power/design.md#L12-L27); kind=design-intent
+
+DOCX 表格证据示例：
+
+```markdown
+电源管理要求包含 500 ms 的超时约束。[^ev-003]
+
+[^ev-003]: source=design-docs; revision=sha256:<inventory-digest>; locator=document.block(power/design.docx#table:2/row:3/cell:1); file_sha256=<original-file-sha256>; parser_version=1.0.0; kind=design-intent
+```
 ```
 
 最小格式为：
 
 ```text
-source=<source-id-or-stable-location>; revision=<immutable-revision>; locator=<adapter-locator>[; kind=<short-token>]
+source=<source-id-or-stable-location>; revision=<immutable-revision>; locator=<adapter-locator>[; file_sha256=<sha256>][; parser_version=<version>][; kind=<short-token>]
 ```
 
-- `source`、`revision` 和 `locator` 必须各出现一次；`kind` 可选，仅作分类 token，不是封闭枚举。
+- `source`、`revision` 和 `locator` 必须各出现一次；`kind` 可选，仅作分类 token，不是封闭枚举。 文档 Locator 必须同时记录原始文件 `file_sha256` 和 `parser_version`。
 - 如果 `source` 是 ID，必须能在 `sources.yaml` 中找到；没有登记文件时，`source` 必须是足以唯一识别来源的稳定位置。
 - Git 行范围使用 `git.line_range(<repo-relative-path>#L<start>-L<end>)`；Filesystem 行范围使用 `filesystem.line_range(<source-relative-path>#L<start>-L<end>)`。行号从 1 开始。
+- DOC/DOCX/PDF 使用 `document.block(<source-relative-path>#<block-locator>)`；block locator 如 `paragraph:12`、`table:2/row:3/cell:1`、`page:4`。
 - Locator 路径使用相对来源根目录的 POSIX 路径，并按[Filesystem Source 规则](filesystem-source.md)进行百分号编码；行范围分隔符 `#L` 保持原样。
 - 字段以分号分隔；字段值不得包含未转义分号。若 `source` 使用位置而非 ID，该位置使用稳定的 POSIX 相对路径并进行百分号编码。`kind` 使用单个短 token，例如 `implementation`、`design-intent` 或 `test-result`。
 
