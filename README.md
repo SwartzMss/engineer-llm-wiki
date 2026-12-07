@@ -136,4 +136,5 @@ Raw Sources：
 - [知识质量与审核](docs/quality.md)
 - [工作流](docs/workflow.md)
 - [普通文件与目录来源](docs/filesystem-source.md)
+- [Document Parser](docs/document-parser.md)
 - [Skill 使用指南](docs/skill-usage-guide.md)
