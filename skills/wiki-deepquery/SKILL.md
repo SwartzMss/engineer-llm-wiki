@@ -47,7 +47,7 @@ DeepQuery 是只读调查，不是知识生产或维护流程。
 
 - 文档搜索结果中的 `locator` 只用于定位，不是证据；必须请求并读取该文档的 `materialized_path`，确认对应 block 的内容。
 - DOCX 使用 `paragraph:N`、`table:N/row:N/cell:N` 等原文位置；PDF 使用 `page:N`。最终引用使用 `locator`，不要把解析 JSON 的行号当作原文页码。
-- 平台将原始文档 SHA-256 与解析内容摘要绑定，并由服务端验证 Locator 是否存在。PDF 当前不执行 OCR；旧版 DOC 需要 DeepQuery Worker 主机安装 LibreOffice。
+- 平台将原始文档 SHA-256、解析器版本与解析内容摘要绑定，并由服务端验证 Locator 是否存在；已验证 citations 会返回原始 `file_sha256`、`parser_version` 和文档 `locator`。PDF 当前不执行 OCR；旧版 DOC 需要 DeepQuery Worker 主机安装 LibreOffice。
 
 ## 输出
 
