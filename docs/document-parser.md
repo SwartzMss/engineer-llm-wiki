@@ -51,7 +51,7 @@ engineer-wiki-document parse path/to/design.docx
 - `parser_version` 与实际解析后端。
 - `blocks[]`：每个内容块包含稳定的 `locator`、`kind` 和 `text`。
 
-Evidence 必须同时绑定 Source、不可变 Revision、原始文件路径、原始文件 SHA-256 和 Locator。解析后的文本行号不能冒充 DOCX 段落号或 PDF 页码。
+Evidence 必须同时绑定 Source、不可变 Revision、原始文件路径、原始文件 SHA-256 和 Locator。统一写法为 `document.block(<source-relative-path>#<block-locator>)`，并增加 `file_sha256=<64 位小写摘要>` 与 `parser_version=<版本>` 字段。解析后的文本行号不能冒充 DOCX 段落号或 PDF 页码。
 
 DeepQuery 不会预先解析整个来源：搜索时只解析命中的文档候选；Agent 请求读取后，Worker 才将结构化 JSON 放入本轮隔离目录，并在服务端验证原始 SHA-256、解析摘要和 Locator。Agent 必须引用 JSON block 的原文 Locator。
 
