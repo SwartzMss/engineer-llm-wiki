@@ -18,9 +18,8 @@ Windows：
 py -3.11 -m pip install -e .
 ```
 
-这会安装 `python-docx` 和 `pypdf`，并注册 `engineer-wiki-document` 命令。DOCX 解析依赖的 `lxml` 会由 `python-docx` 自动安装，不需要单独调用解析脚本。
+这会安装 `python-docx`，并注册 `engineer-wiki-document` 命令。DOCX 解析依赖的 `lxml` 会由 `python-docx` 自动安装，不需要单独调用解析脚本。
 
-旧版 `.doc` 还需要在运行解析器的机器上安装 LibreOffice，并确保 `soffice` 或 `libreoffice` 位于 PATH。DOCX 和 PDF 不需要 LibreOffice。
 
 如果命令不在 PATH，但 Web 项目使用独立虚拟环境，可以直接调用该环境中的 Python 模块：
 
@@ -54,8 +53,6 @@ engineer-wiki-document parse path/to/design.docx
 | 格式 | 提取内容 | 原文 Locator | 限制 |
 |---|---|---|---|
 | DOCX | 正文段落、标题样式、表格单元格、页眉 / 页脚 | `paragraph:N`、`table:N/row:N/cell:N`、section Locator | 不提取图片 OCR；复杂嵌套对象可能不完整 |
-| DOC | LibreOffice 转换后提取段落、表格 | 转换后保留的段落 / 表格 Locator | 不保证与原 Word 页码一致；需要 LibreOffice |
-| PDF | 每页可提取文本 | `page:N` | 不执行 OCR；扫描件可能没有可提取文本；复杂表格不保证结构化 |
 
 ## 输出与 Evidence
 
@@ -65,13 +62,11 @@ engineer-wiki-document parse path/to/design.docx
 - `parser_version` 与实际解析后端。
 - `blocks[]`：每个内容块包含稳定的 `locator`、`kind` 和 `text`。
 
-Evidence 必须同时绑定 Source、不可变 Revision、原始文件路径、原始文件 SHA-256 和 Locator。统一写法为 `document.block(<source-relative-path>#<block-locator>)`，并增加 `file_sha256=<64 位小写摘要>` 与 `parser_version=<版本>` 字段。解析后的文本行号不能冒充 DOCX 段落号或 PDF 页码。
+Evidence 必须同时绑定 Source、不可变 Revision、原始文件路径、原始文件 SHA-256 和 Locator。统一写法为 `document.block(<source-relative-path>#<block-locator>)`，并增加 `file_sha256=<64 位小写摘要>` 与 `parser_version=<版本>` 字段。解析后的文本行号不能冒充 DOCX 段落号。
 
 DeepQuery 不会预先解析整个来源：搜索时只解析命中的文档候选；Agent 请求读取后，Worker 才将结构化 JSON 放入本轮隔离目录，并在服务端验证原始 SHA-256、解析摘要和 Locator。Agent 必须引用 JSON block 的原文 Locator。
 
 ## 失败处理
 
-- 不支持的扩展名、损坏文件、加密 PDF、超过大小 / 页数 / 内容块限制时，返回明确错误。
-- 缺少 LibreOffice 时，旧版 DOC 解析失败并说明依赖，不会静默退化成乱码文本。
-- PDF 无可提取文本时，不能据此宣称扫描件已读取；需要 OCR 时应作为独立能力另行设计。
+- 旧版 .doc、.pdf 等不支持的扩展名、损坏文件或超过大小 / 内容块限制时，返回明确错误。
 - 解析失败的文档必须列入 Ingest / Update / DeepQuery 的未读取或未核验范围。

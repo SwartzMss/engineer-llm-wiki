@@ -21,7 +21,7 @@ description: 根据 Raw Source 变化或明确的知识维护请求，更新受�
 1. **读取现状**：阅读 Wiki 索引和相关页面，检查已有 Evidence、来源登记和人工编辑。
 2. **确认新版本**：通过 Adapter 固定当前不可变 Revision。Git 使用完整 commit SHA；filesystem 使用原始字节清单。不能固定版本时，不把混合内容当作同一来源版本。
 3. **识别影响范围**：优先使用页面 Evidence 中的 Source / Revision / Locator，结合 Git Diff、文件变化和页面搜索定位可能受影响的知识；无法精确定位时扩大检查并说明。
-4. **重新核验**：读取变化位置及必要上下文，确认原结论是否仍然成立。DOC/DOCX/PDF 使用 `engineer-wiki-document` 搜索和解析，按段落、表格单元格或 PDF 页码定位；核对新文件 SHA-256，不要只因文件变化就把所有相关知识判定为错误，也不要把旧 Evidence 静默改绑到新 Revision。解析失败或 CLI 不可用时，将对应文档标记为未核验，不得静默略过。
+4. **重新核验**：读取变化位置及必要上下文，确认原结论是否仍然成立。DOCX 使用 `engineer-wiki-document` 搜索和解析，按段落或表格单元格定位；核对新文件 SHA-256，不要只因文件变化就把所有相关知识判定为错误，也不要把旧 Evidence 静默改绑到新 Revision。解析失败或 CLI 不可用时，将对应文档标记为未核验，不得静默略过。
 5. **更新知识**：只修改有依据的页面。优先扩展已有页面，移除或标注过时内容时保留必要历史语境。新证据就近写入对应陈述。
 6. **处理多源差异**：区分当前代码、设计意图、测试结果和其他说明资料。识别变化是否使设计与实现关系发生变化；无法解决的冲突明确保留。
 7. **保护人工内容**：检查与用户编辑的重叠。发生实质冲突时暂停相关页面，不覆盖人工内容。
@@ -30,9 +30,9 @@ description: 根据 Raw Source 变化或明确的知识维护请求，更新受�
 
 ## 文档重新核验
 
-- 对变化的 DOC/DOCX/PDF，先用 `engineer-wiki-document search` 找到受影响的段落、表格或页面，再解析并对照新 Revision。
+- 对变化的 DOCX，先用 `engineer-wiki-document search` 找到受影响的段落、表格或页面，再解析并对照新 Revision。
 - Evidence 使用 `document.block(<source-relative-path>#<block-locator>)`，并保留原始 `file_sha256`、`parser_version`、Source 和 Revision；解析后的文本行号不能冒充原文行号或页码。
-- `.doc` 需要 LibreOffice；PDF 文本提取不包含 OCR。未支持或解析失败的内容必须列入未核验范围。
+- 旧版 `.doc` 与 `.pdf` 暂不支持。将其和解析失败的文档列入未核验范围。
 - CLI 安装与使用见 [Document Parser](https://github.com/SwartzMss/engineer-llm-wiki/blob/main/docs/document-parser.md)。 若命令不在 PATH，使用 `engineer-wiki-web` 虚拟环境的 Python 执行 `-m engineer_wiki_web.document_parser`。
 
 ## Query / DeepQuery 发现的保存
