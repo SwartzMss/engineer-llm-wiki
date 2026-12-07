@@ -22,6 +22,20 @@ py -3.11 -m pip install -e .
 
 旧版 `.doc` 还需要在运行解析器的机器上安装 LibreOffice，并确保 `soffice` 或 `libreoffice` 位于 PATH。DOCX 和 PDF 不需要 LibreOffice。
 
+如果命令不在 PATH，但 Web 项目使用独立虚拟环境，可以直接调用该环境中的 Python 模块：
+
+```powershell
+<engineer-wiki-web>\.venv\Scripts\python.exe -m engineer_wiki_web.document_parser parse path\to\design.docx
+```
+
+Linux / macOS：
+
+```bash
+<engineer-wiki-web>/.venv/bin/python -m engineer_wiki_web.document_parser parse path/to/design.docx
+```
+
+Ingest / Update Skill 应使用已安装的 Web 项目 Python 环境；不要为了让命令可用而把依赖安装到系统 Python。
+
 依赖安装完成后，解析过程本身不访问网络。内网部署应在联网环境预先准备 Python wheels，再按现有 Python 离线安装流程安装。
 
 ## 使用
