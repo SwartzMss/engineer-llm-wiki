@@ -8,7 +8,7 @@
 source=<source-id-or-stable-location>; revision=<immutable-revision>; locator=<adapter-locator>[; kind=<short-token>]
 ```
 
-- `source`、`revision`、`locator` 各出现一次。`kind` 是可选的单个分类 token，例如 `implementation`、`design-intent` 或 `test-result`。字段值中不得出现未转义的分号。
+- `source`、`revision`、`locator` 各出现一次。`kind` 是可选的单个分类 token，例如 `implementation`、`design-intent` 或 `test-result`。`document.block(...)` Locator 必须额外包含 `file_sha256` 和 `parser_version`，且各出现一次。字段值中不得出现未转义的分号。
 - Source ID 必须能在工作区根目录的 `sources.yaml` 中解析到唯一来源。一次性单来源任务若没有登记文件，`source` 应使用可唯一识别来源的稳定 POSIX 相对路径，并进行百分号编码。
 - Git Revision 使用完整 commit SHA，Filesystem Revision 使用 `sha256:<inventory-digest>`。引用可以绑定实际使用的历史版本。无法重新读取历史版本时，记录为未验证。
 - 行范围使用 `git.line_range(<repo-relative-path>#L<start>-L<end>)` 或 `filesystem.line_range(<source-relative-path>#L<start>-L<end>)`。行号从 1 开始，起止行均包含在范围内。
