@@ -23,6 +23,17 @@ Raw 默认只读，不要求复制到 Wiki 仓库。
 
 没有 Profile 选择。Query 与 DeepQuery 的读取边界由入口明确限定：Query 只读 Wiki；DeepQuery 只读 Wiki + 授权 Raw。
 
+## 2.5 文档解析工具
+
+`wiki-ingest` 与 `wiki-update` 处理 DOC/DOCX/PDF 时使用 `engineer-wiki-document` CLI。该命令随 `engineer-wiki-web` Python 包安装；在该仓库根目录执行 `python -m pip install -e .` 后即可使用。旧版 `.doc` 另外要求安装 LibreOffice；PDF 当前只提取文本，不执行 OCR。
+
+```bash
+engineer-wiki-document search path/to/design.docx "startup"
+engineer-wiki-document parse path/to/design.docx
+```
+
+命令输出包含原始文件 SHA-256、解析器版本、结构化 blocks 和原文 Locator。解析失败时应报告未核验范围，不得静默跳过。完整说明见 [Document Parser](document-parser.md)。
+
 ## 3. 常见任务
 
 ### 初始化
