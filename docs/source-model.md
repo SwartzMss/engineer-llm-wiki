@@ -61,11 +61,10 @@ Adapter 只负责来源访问，不决定 Wiki 应有哪些页面或工程实体
 
 ## 5. 文档解析与 Locator
 
-DOC/DOCX/PDF 是 Raw Source 的一种文件内容格式，不是新的 Wiki 实体或 Adapter。统一 Document Parser 负责提取可读内容并保留原文定位；Git / filesystem Adapter 仍负责固定来源 Revision 和读取原始字节。
+DOCX 是 Raw Source 的一种文件内容格式，不是新的 Wiki 实体或 Adapter。统一 Document Parser 负责提取可读内容并保留原文定位；Git / filesystem Adapter 仍负责固定来源 Revision 和读取原始字节。
 
 - DOCX：段落使用 `paragraph:N`，表格单元格使用 `table:N/row:N/cell:N`；可读取的页眉 / 页脚使用独立 section Locator。
-- PDF：按页提取文本，使用 `page:N`。当前不包含 OCR，也不保证复杂表格的结构化还原。
-- 旧版 DOC：通过 LibreOffice 转换后解析；Evidence 仍绑定原始 DOC 文件 SHA-256，Locator 表示转换后保留的段落 / 表格结构，不承诺原版 Word 页码。
+- 旧版 .doc 和 .pdf 暂不解析。Init 预告已发现的格式限制，Ingest 报告实际跳过的文档。
 - 文档 Evidence 使用 `document.block(<source-relative-path>#<block-locator>)`，并记录 `file_sha256`（原始文件 SHA-256）和 `parser_version`。解析内容不能替代原始文件身份；引用必须能回到原始文件及其固定 Revision。
 
 Ingest / Update 可调用 `engineer-wiki-document` CLI；Web DeepQuery Worker 在按需读取时调用同一解析实现。安装与使用见 [Document Parser](document-parser.md)。

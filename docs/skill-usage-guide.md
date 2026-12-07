@@ -25,7 +25,7 @@ Raw 默认只读，不要求复制到 Wiki 仓库。
 
 ## 2.5 文档解析工具
 
-`wiki-ingest` 与 `wiki-update` 处理 DOC/DOCX/PDF 时使用 `engineer-wiki-document` CLI。该命令随 `engineer-wiki-web` Python 包安装；在该仓库根目录执行 `python -m pip install -e .` 后即可使用。旧版 `.doc` 另外要求安装 LibreOffice；PDF 当前只提取文本，不执行 OCR。
+`wiki-ingest` 与 `wiki-update` 处理 DOCX 时使用 `engineer-wiki-document` CLI。该命令随 `engineer-wiki-web` Python 包安装；在该仓库根目录执行 `python -m pip install -e .` 后即可使用。旧版 `.doc` 和 `.pdf` 暂不支持。Init 提醒已发现的不支持格式，Ingest 列出实际跳过的文件。
 
 ```bash
 engineer-wiki-document search path/to/design.docx "startup"
