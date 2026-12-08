@@ -22,18 +22,38 @@ Lint 检查结果，不替代人工批准，也不负责修复或发布候选。
 
 ## Phase 1：确定性检查
 
+先运行随本 Skill 提供的标准库检查器：
+
+```bash
+python <wiki-lint-skill-dir>/scripts/validate.py <candidate-wiki-root> --json
+```
+
+如果提供了变更前基线目录，再增加 `--base <base-wiki-root>`，让报告同时记录 `base_snapshot` 和 `candidate_snapshot`。脚本要求 Python 3.10+，不需要第三方 Python 包，不修改候选文件。
+
+退出码和报告解释：
+
+- `0`：确定性结构检查通过；不代表 Evidence 内容或语义已验证。
+- `1`：发现结构 / 格式问题，必须逐项处理。
+- `2`：无法完整枚举或计算快照，结果为 BLOCKED。
+- `evidence_content_status=NOT_CHECKED`：脚本只校验 Evidence 语法和 Locator 格式，不会重新打开 Raw 历史版本，也不会判断证据是否支持陈述。
+
+脚本缺失或无法运行时，明确报告确定性检查未执行；不得把 Agent 手工阅读规则描述成自动化检查通过。脚本支持 `sources.yaml` 当前定义的最小 block 格式；不支持 YAML anchor、alias、flow collection 等高级语法，遇到时会报告错误，不猜测解析。
+
+脚本通过后，继续完成下列需要来源访问能力的检查：
+
 检查：
 
 1. Markdown 文件可读取，内部链接和索引链接有效。
-2. 不存在无意义的空页面、占位目录或明显重复页面。
-3. 重要结论附近有 Evidence 引用。
+2. 空 Markdown 文件由脚本报告为 Warning；占位页面、重复页面和知识组织质量由 AI Review 判断，不能伪装成确定性检查。
+3. 重要结论附近有 Evidence 引用；脚本检查脚注引用 / 定义完整性和 Evidence 字段格式，是否应有 Evidence 以及 Evidence 是否支持陈述由 AI Review 判断。
 4. 按[Evidence 与候选快照检查规则](references/lint-rules.md#evidence)核对脚注。每条 Evidence 都应解析到唯一 Source、不可变 Revision 和精确 Locator。
-5. Locator 格式符合对应 Adapter 约定；DOCX 使用 `document.block(path#block-locator)`，并检查 `file_sha256` 与 `parser_version`；有能力时运行 `engineer-wiki-document parse <file>`，确认原始 SHA-256、解析器版本和 block Locator 均匹配。旧版 .doc、.pdf 的历史引用，以及 CLI 不可用或解析失败的引用，标记未验证，不得判为 PASS。 若命令不在 PATH，使用 `engineer-wiki-web` 虚拟环境的 Python 执行 `-m engineer_wiki_web.document_parser parse <file>`。
+5. Locator 格式符合对应 Adapter 约定；DOCX 使用 `document.block(path#block-locator)`，并检查 `file_sha256` 与 `parser_version`；有能力时运行 `engineer-wiki-document parse <file>`，确认原始 SHA-256、解析器版本和 block Locator 均匹配。旧版 .doc、.pdf 的历史引用，以及 CLI 不可用或解析失败的引用，标记未验证，不得判为 PASS。若命令不在 PATH，使用 `engineer-wiki-web` 虚拟环境的 Python 执行 `-m engineer_wiki_web.document_parser parse <file>`。
 6. 来源版本、页面 Evidence 和 `sources.yaml` 登记之间没有明显不一致；页面 Evidence 可以引用其实际使用的历史 Revision，但不得被误报为当前版本证据。
 7. 不把当前代码、设计意图、测试结果和其他说明资料混为同一种证据。
 8. 没有明显秘密、凭据、Token 或不必要的敏感内容。
 9. 如果进入人工批准流程，将候选 Wiki 工作区冻结为只读副本或不可变归档，并按[候选快照规则](references/lint-rules.md#候选快照)计算 `base_snapshot` 和 `candidate_snapshot`。清单须覆盖完整发布范围，包括未跟踪文件和隐藏文件。普通 Git Diff 无法代替候选快照。
 10. 确定性检查和 AI Review 都必须从同一不可变候选快照读取。阶段结束时重新计算摘要，确认快照仍与记录一致；仅对可写工作目录前后计算摘要不足以证明审查期间内容未变化。
+
 
 如果确定性检查发现结构错误，列出具体文件和位置，不进入语义 PASS 结论。
 
