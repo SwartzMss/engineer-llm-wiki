@@ -34,7 +34,7 @@
 人工批准必须绑定实际审核过的候选内容，而不是一个可继续变化的工作目录或模糊的 Diff 描述。
 
 - 在 Lint / AI Review 前，冻结一份独立的候选 Wiki 工作区；同时保留变更前的基线工作区。
-- 分别计算 `base_snapshot` 和 `candidate_snapshot`。两者使用[Filesystem Source](filesystem-source.md)定义的规范文件清单算法：对发布范围内的全部普通文件按相对路径和文件字节计算 SHA-256 清单摘要。
+- 分别计算 `base_snapshot` 和 `candidate_snapshot`。两者复用[Filesystem Source](filesystem-source.md) Revision v1 的路径编码、记录序列化、排序和 SHA-256 算法；候选 Wiki 快照额外按本节规则排除 Git 自身的 `.git` 元数据。
 - 清单覆盖整个 Wiki 发布根目录，而不只是已跟踪文件或 Diff 中显示的文件；新增、修改、删除和隐藏文件都必须反映在候选快照中。仅排除 Git 自身的 `.git` 元数据；其他排除项必须明确记录。存在未读取文件、特殊文件或无法完整枚举的范围时，不得声称快照完整。
 - `base_snapshot` 标识变更前的完整 Wiki 状态；`candidate_snapshot` 标识拟议发布的完整 Wiki 状态。二者均使用 `sha256:<inventory-digest>` 格式。Git commit SHA 可以作为辅助定位信息，但不能代替候选内容摘要。
 - 候选快照在审核期间必须保持不变。优先使用只读候选副本或不可变归档；Lint 和 AI Review 必须从该快照读取。确定性检查器在单次运行结束时会重新计算基线和候选摘要，以发现检查期间的变化，但这不能替代跨阶段的只读副本 / 不可变归档。
