@@ -2,7 +2,7 @@
 name: llm-wiki
 description: 使用原始工程资料构建、查询和维护轻量、可追溯的工程 Wiki。
 metadata:
-  compatibility: DOCX 原始资料读取需要 engineer-wiki-web 的文档解析能力（Python 3.11+、python-docx）；Web DeepQuery 可由 Worker 提供。Git 来源需要 Git。
+  compatibility: DOCX 原始资料读取需要独立 engineer-wiki-document 包（Python 3.11+）；Web DeepQuery Worker 也使用该包。Git 来源需要 Git。
 ---
 
 # Engineer LLM Wiki
@@ -14,7 +14,7 @@ metadata:
 初始化时按授权来源的 Adapter 和轻量发现的文件格式检查所需能力，并尽早向用户说明可用能力、缺失项、受影响功能和补齐方式。
 
 - Git 来源需要 Git；Markdown 和普通文本使用宿主的文件读取能力。
-- DOCX 的 Ingest、Update、DeepQuery 和文档 Evidence 核验共用 `engineer-wiki-web` 的解析能力。终端使用 `engineer-wiki-document` 或已配置环境中的 Python 模块；Web DeepQuery 使用 Worker 提供的解析结果。安装和检查见 [Document Parser](docs/document-parser.md)。
+- DOCX 的 Ingest、Update、DeepQuery 和文档 Evidence 核验共用独立的 `engineer-wiki-document` 包。终端 Skill 使用其 CLI；Web DeepQuery Worker 使用同一包的 Python API。安装和检查见 [Document Parser](docs/document-parser.md)。
 - `wiki-query` 只读已有 Wiki Markdown，不因原始来源含 DOCX 而要求解析依赖。
 - 其他 Skill 的可用性由宿主决定。缺失时说明功能影响和安装指引，不假定存在跨宿主的自动安装能力。
 

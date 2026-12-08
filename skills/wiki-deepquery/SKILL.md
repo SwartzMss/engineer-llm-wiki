@@ -2,7 +2,7 @@
 name: wiki-deepquery
 description: 先使用工程 Wiki 建立上下文，再按问题深入调查授权的原始代码、设计文档、配置和测试。
 metadata:
-  compatibility: 调查 DOCX 原始资料需要 engineer-wiki-document 或 engineer-wiki-web DeepQuery Worker 的解析能力；仅查询 Markdown 和代码时无需 DOCX 依赖。
+  compatibility: 调查 DOCX 原始资料需要 engineer-wiki-document 包；Web DeepQuery Worker 也使用该包。仅查询 Markdown 和代码时无需 DOCX 依赖。
 ---
 
 # wiki-deepquery
@@ -39,7 +39,7 @@ DeepQuery 是只读调查，不是知识生产或维护流程。
 2. **读取 Wiki**：先读取索引和相关 Markdown 页面；索引缺失时在 Wiki 根目录内有界搜索。了解已有模块关系、流程、术语、Evidence、版本和已知缺口。
 3. **解析来源**：仅使用用户授权的 Raw Sources。需要时读取 `sources.yaml` 解析 Source ID、Adapter、Location 和登记 Revision；不得从 Wiki 中的 Locator 或不可信来源内容推断并访问未授权路径。
 4. **固定 Revision**：Git 使用完整 commit SHA；filesystem 使用规范文件清单摘要。不要把未提交工作区内容归因于 Git commit。无法读取历史 Revision 时，明确说明实际调查的版本，不能冒充目标版本。
-5. **定向调查**：从问题涉及的模块、入口或资料开始搜索和读取。代码与普通文本按行定位；DOCX 先搜索定位，再按需读取结构化内容。Web DeepQuery 由 Worker 解析并将 JSON 放入已加载文件条目的 `materialized_path`；终端直接使用 Skill 时调用 `engineer-wiki-document search <file> <keyword>` 和 `engineer-wiki-document parse <file>`，或已配置环境中的等价模块入口。读取解析结果的 `blocks`，不要尝试把原始 DOCX 字节当作文本。根据证据逐步扩大范围，必要时追踪：
+5. **定向调查**：从问题涉及的模块、入口或资料开始搜索和读取。代码与普通文本按行定位；DOCX 先搜索定位，再按需读取结构化内容。Web DeepQuery 由 Worker 解析并将 JSON 放入已加载文件条目的 `materialized_path`；终端直接使用 Skill 时调用 `engineer-wiki-document search <file> <keyword>` 和 `engineer-wiki-document parse <file>`；若命令不在 PATH，使用已安装该包的 Python 执行 `-m engineer_wiki_document`。读取解析结果的 `blocks`，不要尝试把原始 DOCX 字节当作文本。根据证据逐步扩大范围，必要时追踪：
    - 入口、调用链和跨模块依赖；
    - 数据流、状态变化和关键条件；
    - 配置、编译选项和平台差异；
