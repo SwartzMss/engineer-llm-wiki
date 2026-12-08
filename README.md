@@ -125,7 +125,7 @@ Raw Sources：
 - 证据不足、来源冲突和未检查范围如实披露。
 - Raw 默认只读；Wiki 写入只发生在指定工作区。
 - `wiki-query` 只读 Wiki；`wiki-deepquery` 只读 Wiki 与授权 Raw；两者都不写入知识库。
-- 候选变更先做确定性检查和独立 AI Review，再由人工决定是否接受。
+- 候选变更先运行 `skills/wiki-lint/scripts/validate.py` 做无第三方依赖的确定性结构 / Evidence / Snapshot 检查，再做独立 AI Review，最后由人工决定是否接受。脚本只证明结构检查结果，不替代 Raw 来源核验或语义审核。
 - 只有获得明确授权后才提交、合并或发布。
 
 ## 文档
