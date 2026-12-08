@@ -34,7 +34,7 @@ Agent 自主决定分析路径、读取范围、知识页面和细节深度。�
 - 解析结果保留原始文件 SHA-256 和解析器版本。Evidence 使用 `document.block(<source-relative-path>#<block-locator>)`，并记录 `file_sha256`、`parser_version`、Source 和 Revision，使用原文段落或表格单元格 Locator。
 - 旧版 `.doc`、`.pdf` 及其他当前无受支持读取方式的格式，应跳过并在结果中列出来源、相对路径、跳过原因及可能的覆盖缺口。继续处理其余可读来源。可请用户提供 DOCX 或可读文本副本。
 - 命令不可用、格式不支持或解析失败时，明确报告该文档未读取；不得静默跳过，也不要临时编写不受验证的 ZIP/XML 解包脚本。
-- CLI 随 `engineer-wiki-web` Python 包安装；安装和命令说明见 [Document Parser](https://github.com/SwartzMss/engineer-llm-wiki/blob/main/docs/document-parser.md)。 若命令不在 PATH，使用 `engineer-wiki-web` 虚拟环境的 Python 执行 `-m engineer_wiki_web.document_parser`。
+- CLI 随 `engineer-wiki-web` Python 包安装；安装和命令说明见 [Document Parser](references/document-parser.md)。 若命令不在 PATH，使用 `engineer-wiki-web` 虚拟环境的 Python 执行 `-m engineer_wiki_web.document_parser`。
 
 ## 输出
 
