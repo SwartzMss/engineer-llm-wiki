@@ -33,7 +33,7 @@ metadata:
 在确认来源边界和轻量发现格式后、准备 Wiki 页面前，向用户报告本次来源需要的基础能力。
 
 - Git 来源检查 Git 是否可调用；按目标环境确认文件读取与 Wiki 目录写入能力。
-- 发现 DOCX 时，按 [Document Parser](../../docs/document-parser.md) 检查命令或已配置的 Python 模块入口。Web 环境使用宿主提供的 Worker 能力信息，不要求本地终端另装一套解析器。
+- 发现 DOCX 时，按 [Document Parser](references/document-parser.md) 检查命令或已配置的 Python 模块入口。Web 环境使用宿主提供的 Worker 能力信息，不要求本地终端另装一套解析器。
 - 说明 DOCX 能力是否就绪，以及对 Ingest、Update、DeepQuery 和 Evidence 核验的影响。PDF 和旧版 DOC 不在支持范围；轻量发现时报告相关格式及代表性路径，无需检查其解析依赖。
 - 缺失时给出具体补齐方式，继续准备可用来源；明确 DOCX 尚不能读取。能力检查不读取文档正文、不自动安装其他 Skill，也不因 Init 隐式安装 Python 包。
 

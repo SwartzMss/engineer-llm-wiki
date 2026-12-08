@@ -29,7 +29,7 @@ DeepQuery 是只读调查，不是知识生产或维护流程。
 
 ## 开始调查前的能力检查
 
-复用 Init 在同一环境下的能力检查。跳过 Init、环境变化或上次检查缺失时，按实际需要检查来源访问、Git 及 DOCX 解析入口。DOCX 检查方式见 [Document Parser](../../docs/document-parser.md)。
+复用 Init 在同一环境下的能力检查。跳过 Init、环境变化或上次检查缺失时，按实际需要检查来源访问、Git 及 DOCX 解析入口。DOCX 检查方式见 [Document Parser](references/document-parser.md)。
 
 需要读取 DOCX 而解析能力不可用时，在深入调查前说明缺失项、补齐方式和证据覆盖缺口，继续调查其余可读来源。不要自动安装其他 Skill；依赖安装按用户授权及宿主能力处理。
 
