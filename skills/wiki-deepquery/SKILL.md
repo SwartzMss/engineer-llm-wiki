@@ -2,7 +2,7 @@
 name: wiki-deepquery
 description: 先使用工程 Wiki 建立上下文，再按问题深入调查授权的原始代码、设计文档、配置和测试。
 metadata:
-  compatibility: 调查 DOCX 原始资料需要 engineer-wiki-document 或 engineer-wiki-web DeepQuery Worker 的解析能力；仅查询 Markdown 和代码时无需 DOCX 依赖。
+  compatibility: 调查 DOCX 原始资料需要 engineer-wiki-document 包；Web DeepQuery Worker 也使用该包。仅查询 Markdown 和代码时无需 DOCX 依赖。
 ---
 
 # wiki-deepquery
