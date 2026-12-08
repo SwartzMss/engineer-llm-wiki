@@ -33,7 +33,7 @@ description: 根据 Raw Source 变化或明确的知识维护请求，更新受�
 - 对变化的 DOCX，先用 `engineer-wiki-document search` 找到受影响的段落、表格或页面，再解析并对照新 Revision。
 - Evidence 使用 `document.block(<source-relative-path>#<block-locator>)`，并保留原始 `file_sha256`、`parser_version`、Source 和 Revision；解析后的文本行号不能冒充原文行号或页码。
 - 旧版 `.doc` 与 `.pdf` 暂不支持。将其和解析失败的文档列入未核验范围。
-- CLI 安装与使用见 [Document Parser](https://github.com/SwartzMss/engineer-llm-wiki/blob/main/docs/document-parser.md)。 若命令不在 PATH，使用 `engineer-wiki-web` 虚拟环境的 Python 执行 `-m engineer_wiki_web.document_parser`。
+- CLI 安装与使用见 [Document Parser](references/document-parser.md)。 若命令不在 PATH，使用 `engineer-wiki-web` 虚拟环境的 Python 执行 `-m engineer_wiki_web.document_parser`。
 
 ## Query / DeepQuery 发现的保存
 
