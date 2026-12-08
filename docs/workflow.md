@@ -68,8 +68,10 @@ DeepQuery 是只读调查入口，不是 Ingest 或 Update。用户明确要求�
 
 检查候选知识质量：
 
-- 运行确定性结构、链接、来源和 Locator 检查。
-- 执行 AI Review，或明确报告未执行。
+- 先运行 `python skills/wiki-lint/scripts/validate.py <candidate-wiki-root> --json`；有基线时增加 `--base <base-wiki-root>`。脚本只使用 Python 标准库，输出确定性状态、发现项和 Snapshot。
+- 退出码 `0` 表示结构检查通过，`1` 表示发现问题，`2` 表示无法完整枚举或计算快照。结构 PASS 不代表 Evidence 内容或语义已验证；脚本会明确报告 Raw Evidence 内容未检查。
+- 根据脚本报告修复链接、脚注、Evidence 格式、Source 登记或快照问题；不自动修改 Wiki。
+- 再对同一冻结候选执行 AI Review，或明确报告未执行。
 - 给出具体问题、原始证据和修正建议。
 - 不修改候选，不代替人工批准。
 
