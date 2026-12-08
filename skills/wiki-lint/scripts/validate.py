@@ -137,15 +137,19 @@ class Validator:
         directories: set[str] = {"."}
 
         def visit(directory: Path, relative_parts: tuple[str, ...]) -> None:
+            if relative_parts:
+                try:
+                    directory_info = directory.lstat()
+                except OSError as exc:
+                    raise InventoryError(f"无法检查目录 {directory}: {exc}") from exc
+                if cls._is_link_or_reparse(directory, directory_info) or not stat.S_ISDIR(directory_info.st_mode):
+                    raise InventoryError(f"目录在枚举期间变成链接、重解析点或非目录: {'/'.join(relative_parts)}")
             try:
                 with os.scandir(directory) as iterator:
                     entries = sorted(list(iterator), key=lambda item: item.name)
             except OSError as exc:
                 raise InventoryError(f"无法完整枚举目录 {directory}: {exc}") from exc
             for entry in entries:
-                # Git metadata is excluded; all other hidden and untracked files participate.
-                if entry.name == ".git":
-                    continue
                 path = Path(entry.path)
                 relative = "/".join((*relative_parts, entry.name))
                 try:
@@ -154,6 +158,11 @@ class Validator:
                     raise InventoryError(f"无法检查文件系统条目 {relative}: {exc}") from exc
                 if cls._is_link_or_reparse(path, info):
                     raise InventoryError(f"不允许符号链接、junction 或重解析点: {relative}")
+                # Exclude real Git metadata only; a symlink or special entry named .git is rejected above.
+                if entry.name == ".git":
+                    if not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode)):
+                        raise InventoryError(f".git 元数据必须是普通文件或目录: {relative}")
+                    continue
                 if stat.S_ISDIR(info.st_mode):
                     directories.add(relative)
                     visit(path, (*relative_parts, entry.name))
@@ -554,6 +563,9 @@ class Validator:
                 self.report["base_snapshot_stability"] = "not_checked"
         except InventoryError as exc:
             self.add("error", "SNAPSHOT_BLOCKED", ".", str(exc))
+            self.report["snapshot_stability"] = "not_verified"
+            if self.base_root is not None:
+                self.report["base_snapshot_stability"] = "not_verified"
             self.report["deterministic_status"] = "BLOCKED"
             return self.report
 
