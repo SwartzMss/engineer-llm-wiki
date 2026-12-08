@@ -39,9 +39,9 @@ Revision ID 格式：
 编码并排序后的清单记录如下；字段之间是一个实际 TAB，最后一个字段后是 LF。`}` 文件名使该向量能够区分原始路径排序与编码后路径排序：
 
 ```text
+%7Dz%25name%231.txt	ae9a6306a205417afddd14316cc1d0d5e04a98f1be10865dce643925ee070ce2
 a%20b.txt	b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060
 docs/%E8%AE%BE%E8%AE%A1.md	f2c82decdd7181cf98945929a62598db7e6b477e11f6e0eb0ae97020eff151ad
-z%25name%231.txt	ae9a6306a205417afddd14316cc1d0d5e04a98f1be10865dce643925ee070ce2
 ```
 
 该清单的预期 Revision 为：
