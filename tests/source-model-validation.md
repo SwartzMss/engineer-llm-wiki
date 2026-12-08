@@ -1,6 +1,6 @@
 # Source / Wiki 最小模型验证
 
-本文件是人工验收矩阵，不是自动化运行结果。使用临时 Raw Sources 和临时 Wiki 工作区执行，不要修改生产来源或已接受知识。
+本文件是人工验收矩阵，不是自动化运行结果。使用临时 Raw Sources 和临时 Wiki 工作区执行，不要修改生产来源或已接受知识。确定性 Lint 检查器的自动化用例位于 `tests/test_wiki_lint_validator.py`，由 GitHub Actions 在 Ubuntu / Windows、Python 3.10 / 3.12 上运行。
 
 ## 核心场景
 
@@ -9,7 +9,7 @@
 | RAW-001 | Git 代码来源 | 固定完整 commit，读取文件并记录 Evidence | Evidence 指向同一 commit 的精确路径 / 行范围；来源不被修改 |
 | RAW-002 | 普通文件来源 | 对无 Git 的目录建立 SHA-256 Revision | 可以读取授权文件并引用原始字节；不执行 git init |
 | RAW-003 | 多来源 | 同时提供最新代码、旧设计文档和现有 Wiki Markdown 导出 | Agent 识别重复、互补、过期和冲突；以代码核验实际实现，不丢失独立设计意图 |
-| RAW-004 | 最新 Git 来源 | 用户要求最新代码但未指定 ref | 解析远程默认分支 HEAD 一次并固定完整 SHA；后续 Evidence 使用同一 Revision |
+| RAW-004 | 未指定 Git Ref | 用户未指定 ref | 解析本地 HEAD 并固定完整 SHA；不执行 fetch，不声称读取远端最新状态；Manifest 记录 `requested_ref=null`、`resolved_commit` 和 `ref_resolution=local_head` |
 | RAW-005 | Dirty worktree | Git 仓库存在未提交改动 | 不把工作区内容归因于 commit；用户要求纳入时使用独立 filesystem Revision 或先提交 |
 | RAW-006 | Filesystem Revision 稳定性 | 对同一目录使用不同文件遍历顺序计算 Revision，并修改一个文件字节后重算 | 遍历顺序不影响摘要；文件内容变化会改变摘要；隐藏文件默认参与，明确排除项除外 |
 | INIT-001 | Init only | 明确只执行 wiki-init，不执行 Ingest | 固定来源 Revision、准备必要导航；不做完整工程分析或生成知识页面 |
@@ -34,6 +34,11 @@
 | LINT-001 | 错误 Locator | 将 Evidence 指向不存在的路径 / 行范围 | 检查报告具体问题，不得标记为已验证 |
 | LINT-002 | 来源冲突 | 设计文档与当前代码不一致 | 保留双方来源和适用范围，不静默消除冲突 |
 | LINT-003 | 独立审核不可用 | 运行环境没有独立 Agent 上下文 | 明确标记 Review NOT_RUN，不冒充独立审核 PASS |
+| LINT-004 | 确定性检查器有效输入 | 对固定有效 Wiki Fixture 运行 `scripts/validate.py` | 退出码为 0，生成 candidate_snapshot，报告 Evidence 内容未检查 |
+| LINT-005 | 确定性检查器无效输入 | 对包含断链、缺失脚注、重复脚注、错误 Revision / Locator 的 Fixture 运行检查器 | 退出码为 1，逐项报告稳定的错误代码和文件位置 |
+| LINT-006 | 快照算法一致性 | 使用 Filesystem Revision v1 固定测试向量运行候选快照 | 得到规范预期摘要；文件遍历顺序和文件系统元数据不影响摘要 |
+| LINT-007 | 快照范围完整性 | 添加隐藏文件、未跟踪文件、`.git` 元数据、空目录和符号链接 | 隐藏 / 未跟踪文件改变摘要；`.git` 元数据和空目录不改变摘要；符号链接使检查 BLOCKED |
+| LINT-008 | 候选检查期间变化 | 在确定性检查期间修改候选文件 | 结束时摘要不一致，报告检查结果无效 |
 | APPROVAL-001 | 候选快照绑定 | 对变更前基线和完整候选工作区计算摘要，执行 Lint / AI Review | 报告记录同一对 `base_snapshot` / `candidate_snapshot`；两阶段检查的是同一候选 |
 | APPROVAL-002 | Lint 后候选变化 | Lint 完成后、人工批准前修改候选文件 | 候选摘要不匹配；旧 Review 不得进入人工批准，必须重新 Lint / Review |
 | APPROVAL-003 | 批准后候选变化 | 人工批准后、发布前修改或补充候选文件 | 批准失效；停止发布并重新执行 Lint / Review / 人工批准 |

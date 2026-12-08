@@ -34,10 +34,11 @@
 人工批准必须绑定实际审核过的候选内容，而不是一个可继续变化的工作目录或模糊的 Diff 描述。
 
 - 在 Lint / AI Review 前，冻结一份独立的候选 Wiki 工作区；同时保留变更前的基线工作区。
-- 分别计算 `base_snapshot` 和 `candidate_snapshot`。两者使用[Filesystem Source](filesystem-source.md)定义的规范文件清单算法：对发布范围内的全部普通文件按相对路径和文件字节计算 SHA-256 清单摘要。
+- 分别计算 `base_snapshot` 和 `candidate_snapshot`。两者复用[Filesystem Source](filesystem-source.md) Revision v1 的路径编码、记录序列化、排序和 SHA-256 算法；候选 Wiki 快照额外按本节规则排除 Git 自身的 `.git` 元数据。
 - 清单覆盖整个 Wiki 发布根目录，而不只是已跟踪文件或 Diff 中显示的文件；新增、修改、删除和隐藏文件都必须反映在候选快照中。仅排除 Git 自身的 `.git` 元数据；其他排除项必须明确记录。存在未读取文件、特殊文件或无法完整枚举的范围时，不得声称快照完整。
 - `base_snapshot` 标识变更前的完整 Wiki 状态；`candidate_snapshot` 标识拟议发布的完整 Wiki 状态。二者均使用 `sha256:<inventory-digest>` 格式。Git commit SHA 可以作为辅助定位信息，但不能代替候选内容摘要。
-- 候选快照在审核期间必须保持不变。优先使用只读候选副本或不可变归档；Lint 和 AI Review 必须从该快照读取。
+- 候选快照在审核期间必须保持不变。优先使用只读候选副本或不可变归档；Lint 和 AI Review 必须从该快照读取。确定性检查器在单次运行结束时会重新计算基线和候选摘要，以发现检查期间的变化，但这不能替代跨阶段的只读副本 / 不可变归档。
+- 检查器清单覆盖隐藏文件和未跟踪文件，只排除名为 `.git` 的 Git 元数据；空目录不参与。符号链接、junction、reparse point、特殊文件、无法读取的文件、无法 UTF-8 编码的路径或不完整目录枚举会阻止快照通过。
 - 仅对可写工作目录在审核前后重新计算摘要，不足以证明审核期间内容没有被临时修改。宿主无法提供稳定、不可变的候选快照时，仍可提供 Diff 和检查发现，但不得将其标记为可供人工批准或发布。
 
 不要求为此增加专用 YAML、数据库、Change Set 状态机或 Snapshot Registry。两个摘要记录在现有 Lint / Review 报告和人工审核记录中即可。
@@ -46,7 +47,7 @@
 
 质量门禁按以下顺序执行：
 
-1. **确定性检查**：按[最小知识模型](knowledge-model.md)的 Evidence 格式检查 Markdown、内部链接、来源 ID、Revision、Locator 和引用完整性。
+1. **确定性检查**：运行 `skills/wiki-lint/scripts/validate.py <candidate-wiki-root> --json`；有基线时增加 `--base <base-wiki-root>`。检查器使用 Python 标准库，无第三方依赖；校验 Markdown UTF-8 可读性、行内本地链接和标题锚点、脚注引用 / 定义、Evidence 必需字段 / Revision / Locator 格式、最小 `sources.yaml` 结构，并按[Filesystem Source](filesystem-source.md)的规范算法计算完整候选摘要。退出码 `0/1/2` 分别表示结构检查 PASS / ISSUES / BLOCKED。它不重新打开历史 Raw Revision、不验证 DOCX block 内容，也不判断 Evidence 是否支持陈述；报告中的 `evidence_content_status=NOT_CHECKED` 必须保留，不能把结构 PASS 描述成完整质量 PASS。YAML anchor、alias 和 flow collection 不属于当前最小 `sources.yaml` 语法。
 2. **AI Review**：对冻结的候选快照检查事实准确性、证据匹配、关键遗漏、冲突和表达范围。审核者必须检查与确定性检查相同的 `candidate_snapshot`，不能改为读取工作区中的更新版本。
 3. **人工批准**：由用户检查精确 Diff、基线和候选摘要以及审核结果。批准记录必须明确包含 `base_snapshot` 和 `candidate_snapshot`，并与对应的 Lint / Review 结果关联。PR Review、审核评论或现有审核摘要均可作为记录载体，不要求新增专用元数据文件。
 4. **发布**：只有获得明确授权后，才发布已批准的候选内容。发布前重新计算基线和候选摘要；发布后的 Wiki 内容摘要必须与已批准的 `candidate_snapshot` 一致。

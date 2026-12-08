@@ -25,3 +25,23 @@ source=<source-id-or-stable-location>; revision=<immutable-revision>; locator=<a
 3. 每条清单记录序列化为 `<encoded-path>\t<lowercase-file-sha256>\n`，其中分隔符为真正的制表符和 LF。按编码后路径的 UTF-8 字节升序排序，将记录拼接为无 BOM 的 UTF-8 字节并计算 SHA-256。两个快照 ID 均使用 `sha256:<inventory-digest>` 格式。
 
 将 `base_snapshot` 和 `candidate_snapshot` 写入检查报告。确定性检查和 AI Review 从同一冻结候选读取，阶段结束时重新核对两个摘要。任一摘要变化时，重新冻结候选并重新检查。没有稳定快照或无法确认清单完整时，报告已完成的检查和限制，标记快照未验证。
+
+## 确定性检查器
+
+执行 `skills/wiki-lint/scripts/validate.py`，不依赖第三方 Python 包：
+
+```bash
+python skills/wiki-lint/scripts/validate.py <candidate-wiki-root> --json
+python skills/wiki-lint/scripts/validate.py <candidate-wiki-root> --base <base-wiki-root> --json
+```
+
+- 退出码 `0`：结构检查 PASS；`1`：发现结构 / 格式问题；`2`：快照无法完整计算，检查 BLOCKED。
+- 检查器校验 Markdown UTF-8 可读性、行内本地链接和标题锚点、脚注引用 / 定义、Evidence 字段 / Revision / Locator 语法，以及当前最小 `sources.yaml` block 格式。
+- Snapshot 与 Filesystem Revision v1 使用相同的路径编码、编码后路径字节排序和 `<path> TAB <file-sha256> LF` 序列化。隐藏文件和未跟踪文件参与；仅排除 `.git` 元数据；空目录和文件元数据不参与。
+- 符号链接、junction、reparse point、特殊文件、无法读取的文件、无法 UTF-8 编码的路径或不完整目录枚举会阻止 Snapshot 通过。检查结束时会重新计算基线和候选摘要，检测单次运行期间的变化；任一变化都会使结果 BLOCKED。
+- `base_snapshot` 只有在提供 `--base` 时计算。检查器不会冻结目录；跨阶段审核仍必须使用只读候选副本或不可变归档。
+- `evidence_content_status=NOT_CHECKED` 是有意的边界：脚本不访问 Raw，不验证历史 Revision 是否仍可读取，不验证 DOCX block Locator，也不判断 Evidence 是否支持陈述。上述内容必须由来源核验和 AI Review 完成。
+- 当前 `sources.yaml` 解析器只支持本仓库定义的最小 block 结构（`schema_version: 1`、`sources:`、每项 `id/adapter/location/revision`）；不支持 YAML anchor、alias、flow collection 或任意 YAML 扩展。遇到不支持的语法会报错，不静默猜测。
+
+检查器的自动化测试位于 `tests/test_wiki_lint_validator.py)，固定输入位于 `tests/fixtures/wiki-lint/`。CI 在 Ubuntu / Windows 和 Python 3.10 / 3.12 上运行。
+
