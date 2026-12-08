@@ -65,7 +65,7 @@ Windows 示例：
 py -3.11 -m pip install --no-index --find-links=D:\packages\wheelhouse engineer-wiki-document
 ~~~
 
-lxml 是平台相关的二进制 Wheel，Windows 和 Linux 的 wheelhouse 不可混用；Python 主次版本也应匹配。仓库 CI 会生成 Windows / Linux、Python 3.11 / 3.12 的离线包，可从 GitHub Actions Workflow Artifacts 下载。
+lxml 是平台相关的二进制 Wheel，Windows 和 Linux 的 wheelhouse 不可混用；Python 主次版本也应匹配。仓库 CI 会生成 Windows / Linux、Python 3.11 / 3.12 / 3.13 的离线包，可从 GitHub Actions Workflow Artifacts 下载。
 
 Ingest / Update 使用安装环境中的 CLI。Web DeepQuery 必须在 Worker 实际运行的 Python 环境安装同一包；如果 Skill 与 Worker 使用不同虚拟环境，需要分别安装到对应环境。安装完成后，解析过程不访问网络。
 
