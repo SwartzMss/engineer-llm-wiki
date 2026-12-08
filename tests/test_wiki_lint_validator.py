@@ -111,6 +111,50 @@ class ValidationTests(unittest.TestCase):
         self.assertNotEqual(report["base_snapshot"], report["candidate_snapshot"])
         self.assertEqual(report["base_snapshot_stability"], "unchanged_during_check")
 
+    def test_candidate_change_during_check_is_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.md").write_text("# Original\n", encoding="utf-8")
+
+            class MutatingValidator(Validator):
+                mutated = False
+
+                @classmethod
+                def inventory_directory(cls, target):
+                    result = super().inventory_directory(target)
+                    if Path(target) == root and not cls.mutated:
+                        cls.mutated = True
+                        (root / "index.md").write_text("# Changed\n", encoding="utf-8")
+                    return result
+
+            report = MutatingValidator(root).run()
+        self.assertEqual(report["deterministic_status"], "BLOCKED")
+        self.assertEqual(report["snapshot_stability"], "changed_during_check")
+
+    def test_base_change_during_check_is_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base, candidate = Path(tmp) / "base", Path(tmp) / "candidate"
+            base.mkdir()
+            candidate.mkdir()
+            (base / "index.md").write_text("# Base\n", encoding="utf-8")
+            (candidate / "index.md").write_text("# Candidate\n", encoding="utf-8")
+
+            class MutatingBaseValidator(Validator):
+                mutated = False
+
+                @classmethod
+                def inventory_directory(cls, target):
+                    result = super().inventory_directory(target)
+                    if Path(target) == base and not cls.mutated:
+                        cls.mutated = True
+                        (base / "index.md").write_text("# Changed base\n", encoding="utf-8")
+                    return result
+
+            report = MutatingBaseValidator(candidate, base).run()
+        self.assertEqual(report["deterministic_status"], "BLOCKED")
+        self.assertEqual(report["base_snapshot_stability"], "changed_during_check")
+        self.assertIn("BASE_CHANGED_DURING_CHECK", {item["code"] for item in report["findings"]})
+
     def test_same_page_anchor_link_is_resolved(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
