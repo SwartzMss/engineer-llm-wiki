@@ -78,6 +78,20 @@ class SnapshotTests(unittest.TestCase):
                 Validator.inventory_directory(root)
 
 
+    def test_git_metadata_symlink_is_rejected_not_silently_excluded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "external"
+            target.mkdir()
+            (target / "secret.txt").write_text("outside", encoding="utf-8")
+            try:
+                (root / ".git").symlink_to(target, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlink creation is unavailable on this platform")
+            with self.assertRaises(validate.InventoryError):
+                Validator.inventory_directory(root)
+
+
 class ValidationTests(unittest.TestCase):
     def test_valid_fixture_passes_and_reports_snapshot(self):
         report = Validator(FIXTURES / "valid").run()
@@ -154,6 +168,17 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(report["deterministic_status"], "BLOCKED")
         self.assertEqual(report["base_snapshot_stability"], "changed_during_check")
         self.assertIn("BASE_CHANGED_DURING_CHECK", {item["code"] for item in report["findings"]})
+
+    def test_missing_base_snapshot_blocks_and_marks_stability_unverified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            candidate = Path(tmp) / "candidate"
+            candidate.mkdir()
+            (candidate / "index.md").write_text("# Candidate\n", encoding="utf-8")
+            missing_base = Path(tmp) / "missing-base"
+            report = Validator(candidate, missing_base).run()
+        self.assertEqual(report["deterministic_status"], "BLOCKED")
+        self.assertEqual(report["snapshot_stability"], "not_verified")
+        self.assertEqual(report["base_snapshot_stability"], "not_verified")
 
     def test_same_page_anchor_link_is_resolved(self):
         with tempfile.TemporaryDirectory() as tmp:
