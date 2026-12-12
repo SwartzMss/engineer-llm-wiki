@@ -19,7 +19,8 @@ Raw 默认只读，不要求复制到 Wiki 仓库。
 | `wiki-query` | 只在 Wiki Markdown 页面中查询和回答 |
 | `wiki-deepquery` | 先读 Wiki，再定向调查 Raw 并给出深入分析 |
 | `wiki-update` | 重新验证并维护受影响知识 |
-| `wiki-lint` | 检查结构、证据和语义质量 |
+
+Ingest 和 Update 在交付前自动执行[候选校验](candidate-checks.md#默认候选校验)，并随 Diff 报告结果。
 
 没有 Profile 选择。Query 与 DeepQuery 的读取边界由入口明确限定：Query 只读 Wiki；DeepQuery 只读 Wiki + 授权 Raw。
 
@@ -78,15 +79,6 @@ Wiki 工作区：<wiki-path>
 ```text
 代码已更新到 <revision>。检查哪些 Wiki 知识受到影响，重新读取相关代码和必要上下文，更新有变化的页面。
 保留人工编辑，输出候选 Diff 和未解决问题，不要自行发布。
-```
-
-### 质量检查
-
-```text
-请使用 wiki-lint 检查当前 Wiki 候选。
-检查链接、来源版本、Evidence 定位、重要事实、关键遗漏和跨来源冲突。
-尽可能使用独立 Agent 上下文进行 Review；如果无法做到，明确报告未执行。
-不要修改或发布候选。
 ```
 
 ## 4. 使用约定
