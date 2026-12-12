@@ -47,8 +47,8 @@ class Validator:
             "evidence_content_status": "NOT_CHECKED",
             "findings": self.findings,
             "limitations": [
-                "This tool validates Markdown structure, inline local links, Evidence syntax, source registry shape, and content snapshots.",
-                "Reference-style Markdown links and HTML href attributes are not parsed by this first version.",
+                "This tool validates Markdown structure, inline local links, local link reference definitions, Evidence syntax, source registry shape, and content snapshots.",
+                "Link checks recognize common Markdown syntax; HTML href attributes and complex Markdown constructs are not parsed.",
                 "It does not prove that a cited statement is semantically supported by its source.",
                 "It does not reopen historical Raw revisions or validate DOCX block locators; those remain source-verification / AI Review tasks.",
                 "A digest does not itself freeze a directory across separate review stages. Use an immutable candidate copy as required by docs/quality.md.",
@@ -359,9 +359,16 @@ class Validator:
             clean = self._remove_inline_code(self._mask_fenced_code(text))
         except ValueError:
             return
-        pattern = re.compile(r"!?\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)")
-        for match in pattern.finditer(clean):
-            destination = match.group(1) if match.group(1) is not None else match.group(2)
+        inline_link = re.compile(r"!?\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)")
+        reference_definition = re.compile(
+            r"^ {0,3}\[(?!\^)[^\[\]\r\n]+\]:[ \t]*(?:\r?\n[ \t]*)?"
+            r"(?:<([^<>\r\n]*)>|([^\s<>]+))"
+            r"(?:[ \t]+(?:\"[^\"\r\n]*\"|'[^'\r\n]*'|\([^()\r\n]*\)))?[ \t]*\r?$",
+            re.MULTILINE,
+        )
+        destinations = [angle or bare for angle, bare in inline_link.findall(clean)]
+        destinations.extend(angle or bare for angle, bare in reference_definition.findall(clean))
+        for destination in destinations:
             if not destination:
                 continue
             try:
@@ -451,7 +458,7 @@ class Validator:
         for part in body.split(";"):
             if not part.strip():
                 continue
-            match = re.fullmatch(r"\s*([a-z_]+)\s*=\s*(.*?)\s*", part)
+            match = re.fullmatch(r"\s*([a-z_][a-z_0-9]*)\s*=\s*(.*?)\s*", part)
             if not match:
                 self.add("error", "INVALID_EVIDENCE_FIELD", relative, f"第 {line_number} 行 Evidence 字段格式无效: {part.strip()!r}")
                 return
@@ -500,13 +507,10 @@ class Validator:
             expected_adapter = "filesystem"
             match = re.fullmatch(r"filesystem\.line_range\((.+)#L([1-9][0-9]*)-L([1-9][0-9]*)\)", locator)
         elif locator.startswith("document.block("):
-            expected_adapter = "filesystem"
+            expected_adapter = None
             match = re.fullmatch(r"document\.block\((.+)#(paragraph:[1-9][0-9]*|table:[1-9][0-9]*/row:[1-9][0-9]*/cell:[1-9][0-9]*|section:[1-9][0-9]*/(?:header|footer)/paragraph:[1-9][0-9]*)\)", locator)
             if "file_sha256" not in fields or "parser_version" not in fields:
                 self.add("error", "DOCX_EVIDENCE_METADATA_MISSING", relative, f"第 {line_number} 行 DOCX Evidence 必须包含 file_sha256 和 parser_version")
-                return
-            if not HEX_SHA256_RE.fullmatch(fields["file_sha256"]):
-                self.add("error", "INVALID_DOCX_FILE_SHA256", relative, f"第 {line_number} 行 DOCX file_sha256 必须是 64 位小写 SHA-256")
                 return
         else:
             self.add("error", "INVALID_LOCATOR", relative, f"第 {line_number} 行 Locator 类型不受支持: {locator}")
@@ -514,7 +518,7 @@ class Validator:
         if not match:
             self.add("error", "INVALID_LOCATOR", relative, f"第 {line_number} 行 Locator 格式无效: {locator}")
             return
-        if source_info and source_info["adapter"] != expected_adapter:
+        if expected_adapter and source_info and source_info["adapter"] != expected_adapter:
             self.add("error", "LOCATOR_ADAPTER_MISMATCH", relative, f"第 {line_number} 行 Locator 类型与 Source Adapter 不一致")
             return
         encoded_path = match.group(1)

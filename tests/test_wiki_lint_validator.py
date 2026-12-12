@@ -193,6 +193,30 @@ class ValidationTests(unittest.TestCase):
             report = Validator(root).run()
         self.assertIn("BROKEN_ANCHOR", {item["code"] for item in report["findings"]})
 
+    def test_reference_link_resolves_local_file_and_anchor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.md").write_text(
+                '# Overview\n\n[Details][design]\n\n[design]:\n  <Design Notes.md#setup> "Setup"\n'
+                '\n```md\n[example]: missing.md\n```\n',
+                encoding="utf-8",
+            )
+            (root / "Design Notes.md").write_text("# Setup\n", encoding="utf-8")
+            report = Validator(root).run()
+        self.assertEqual(report["deterministic_status"], "PASS", report["findings"])
+
+    def test_reference_links_report_broken_target_and_anchor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.md").write_text(
+                "# Overview\n\n[Details][missing] and [Jump][bad-anchor].\n\n"
+                "[missing]: missing.md\n[bad-anchor]: #missing\n",
+                encoding="utf-8",
+            )
+            report = Validator(root).run()
+        self.assertEqual(report["deterministic_status"], "ISSUES")
+        self.assertEqual({item["code"] for item in report["findings"]}, {"BROKEN_LINK", "BROKEN_ANCHOR"})
+
     def test_docx_evidence_requires_original_hash_and_parser_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -200,6 +224,30 @@ class ValidationTests(unittest.TestCase):
             (root / "index.md").write_text(body, encoding="utf-8")
             report = Validator(root).run()
         self.assertIn("DOCX_EVIDENCE_METADATA_MISSING", {item["code"] for item in report["findings"]})
+
+    def test_docx_evidence_accepts_git_and_filesystem_sources(self):
+        for adapter, revision in (("git", "a" * 40), ("filesystem", "sha256:" + "b" * 64)):
+            with self.subTest(adapter=adapter), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "sources.yaml").write_text(
+                    f"schema_version: 1\nsources:\n  - id: specs\n    adapter: {adapter}\n"
+                    f"    location: ../specs\n    revision: {revision}\n",
+                    encoding="utf-8",
+                )
+                evidence = (
+                    f"source=specs; revision={revision}; locator=document.block(power.docx#paragraph:2); "
+                    f"file_sha256={'c' * 64}; parser_version=1.0"
+                )
+                page = root / "index.md"
+                page.write_text(f"# Docs\n\nStatement. [^doc]\n\n[^doc]: {evidence}\n", encoding="utf-8")
+                report = Validator(root).run()
+                self.assertEqual(report["deterministic_status"], "PASS", report["findings"])
+                self.assertEqual(report["evidence_content_unverified"], 1)
+
+                invalid_evidence = evidence.replace("c" * 64, "invalid-hash")
+                page.write_text(f"# Docs\n\nStatement. [^doc]\n\n[^doc]: {invalid_evidence}\n", encoding="utf-8")
+                report = Validator(root).run()
+                self.assertIn("INVALID_DOCX_FILE_SHA256", {item["code"] for item in report["findings"]})
 
     def test_duplicate_source_ids_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
