@@ -55,7 +55,8 @@ metadata:
 - 只基于已有 Wiki 回答问题：`skills/wiki-query/SKILL.md`
 - 调查实现细节、源码证据或跨来源差异：`skills/wiki-deepquery/SKILL.md`
 - 根据来源变化维护知识：`skills/wiki-update/SKILL.md`
-- 检查候选 Wiki：`skills/wiki-lint/SKILL.md`
+
+Ingest 和 Update 在交付前自动执行[候选校验](docs/candidate-checks.md#默认候选校验)，并随候选 Diff 报告结果。用户要求只检查现有候选时，按同一份指南执行只读检查。
 
 `wiki-query` 与 `wiki-deepquery` 是两个明确的入口：前者严格限定在 Wiki 内，后者可以读取授权的 Raw；不需要 Profile 选择。
 
