@@ -1,6 +1,6 @@
 # Wiki 工作流
 
-Engineer LLM Wiki 提供六个简单操作。它们是职责边界，不要求 Agent 按固定内部步骤思考。
+Engineer LLM Wiki 提供五个任务入口。Ingest 和 Update 的候选交付包含自动校验。
 
 ## Init
 
@@ -22,7 +22,7 @@ Engineer LLM Wiki 提供六个简单操作。它们是职责边界，不要求 A
 - 综合重复和互补资料，保留来源差异与冲突。
 - 在重要事实旁记录精确 Evidence。
 - 优先扩展已有页面，避免重复和无价值细节。
-- 输出候选 Diff，不自动批准或发布。
+- 校验候选，输出 Diff 和检查结果，不自动批准或发布。
 
 不要求 Profile、固定目录、固定实体清单或强制 Analysis Plan。
 
@@ -62,18 +62,11 @@ DeepQuery 是只读调查入口，不是 Ingest 或 Update。用户明确要求�
 - 重新读取必要的 Raw 内容，判断知识是否仍成立。
 - 更新受影响页面，保留历史语境和人工编辑。
 - 无法精确判断影响范围时扩大检查并说明限制。
-- 输出候选 Diff，不自动批准或发布。
+- 校验候选，输出 Diff 和检查结果，不自动批准或发布。
 
-## Lint
+## 候选校验
 
-检查候选知识质量：
-
-- 先运行 `python skills/wiki-lint/scripts/validate.py <candidate-wiki-root> --json`；有基线时增加 `--base <base-wiki-root>`。脚本只使用 Python 标准库，输出确定性状态、发现项和 Snapshot。
-- 退出码 `0` 表示结构检查通过，`1` 表示发现问题，`2` 表示无法完整枚举或计算快照。结构 PASS 不代表 Evidence 内容或语义已验证；脚本会明确报告 Raw Evidence 内容未检查。
-- 根据脚本报告修复链接、脚注、Evidence 格式、Source 登记或快照问题；不自动修改 Wiki。
-- 再对同一冻结候选执行 AI Review，或明确报告未执行。
-- 给出具体问题、原始证据和修正建议。
-- 不修改候选，不代替人工批准。
+Ingest 和 Update 交付前执行[默认候选校验](candidate-checks.md#默认候选校验)。进入人工批准时，按[候选校验与审核](candidate-checks.md#进入人工批准时)对冻结的候选重新校验，核对来源并执行独立 AI Review。
 
 ## 候选审核与发布
 
@@ -89,7 +82,7 @@ DeepQuery 是只读调查入口，不是 Ingest 或 Update。用户明确要求�
 
 ## 一般执行约定
 
-- 用户可以只要求 Init、Ingest、Query、DeepQuery、Update 或 Lint 中的一个操作。
+- 用户可以只要求 Init、Ingest、Query、DeepQuery 或 Update 中的一个操作。
 - 不要为了流程完整而重复运行已经有效的步骤。
 - 复杂任务可以由 Agent 临时规划；除非确有续作价值，不要求把计划写成永久知识元数据。
 - `wiki-query` 只读取 Wiki；`wiki-deepquery` 只读访问 Wiki 和 Raw；两者均不写入。

@@ -27,7 +27,7 @@ description: 根据 Raw Source 变化或明确的知识维护请求，更新受�
 7. **保护人工内容**：检查与用户编辑的重叠。发生实质冲突时暂停相关页面，不覆盖人工内容。
 8. **更新来源登记**：对已实际检查的新 Revision，更新 `sources.yaml` 中对应 Source 的当前 Revision。页面中的历史 Evidence 保持原 Revision，不得批量改写。
 9. **生成候选**：检查 Wiki Diff、索引链接和 Evidence。报告变更来源、受影响页面、已重新验证的结论、未解决问题及未检查范围。
-10. **校验候选**：交付前按 [wiki-lint 的 Phase 1](../wiki-lint/SKILL.md#phase-1确定性检查) 对完整候选 Wiki 根目录运行 `validate.py <candidate-wiki-root> --json`（Python 3.10+）。根据退出码和 JSON 报告确定性状态，有问题时修正后重跑。仍有问题、检查阻塞或无法运行时，可报告候选 Diff 和具体问题，但将候选标为待处理；只有退出码 `0` 才能报告确定性检查通过。证据内容核验及人工批准按 `wiki-lint` 继续处理。
+10. **校验候选**：交付前按[默认候选校验](../../docs/candidate-checks.md#默认候选校验)对完整候选 Wiki 根目录运行 Python 检查器，并随 Diff 交付检查状态。
 
 ## 文档重新核验
 
@@ -43,7 +43,7 @@ Query 和 DeepQuery 都不修改 Wiki。只有用户明确要求保存、沉淀�
 - 重新打开原始来源核验发现，不把聊天答案当作证据。
 - 选择最相关的现有页面；只有确有长期复用价值时才创建新页面。
 - 把结论和 Evidence 写入候选 Wiki。
-- 与普通 Update 一样执行 Lint 和审核。
+- 与普通 Update 一样执行候选校验，并按相同规则进入审核。
 
 ## 输出
 

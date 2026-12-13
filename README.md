@@ -68,7 +68,8 @@ Wiki 是可复用的工程知识层，不等同于最终详细设计文档。Web
 | `wiki-query` | 只在 Wiki Markdown 页面中检索和回答 |
 | `wiki-deepquery` | 先读取 Wiki，再定向调查 Raw，输出有源码证据的深入分析 |
 | `wiki-update` | 根据来源变化重新验证并更新知识 |
-| `wiki-lint` | 检查链接、证据、事实准确性和知识质量 |
+
+Ingest 和 Update 都会在交付候选前自动运行[结构校验](docs/candidate-checks.md#默认候选校验)，并随 Diff 报告结果。
 
 `wiki-query` 与 `wiki-deepquery` 是两个独立入口，而不是自动升级关系：Query 严格 Wiki-only；DeepQuery 使用 Wiki + Raw。两者共享同一套 Source、Revision、Evidence 规则，均不修改 Wiki。无需 Profile 或额外知识模型。
 
@@ -125,7 +126,7 @@ Raw Sources：
 - 证据不足、来源冲突和未检查范围如实披露。
 - Raw 默认只读；Wiki 写入只发生在指定工作区。
 - `wiki-query` 只读 Wiki；`wiki-deepquery` 只读 Wiki 与授权 Raw；两者都不写入知识库。
-- 候选变更先运行 `skills/wiki-lint/scripts/validate.py` 做无第三方依赖的确定性结构 / Evidence / Snapshot 检查，再做独立 AI Review，最后由人工决定是否接受。脚本只证明结构检查结果，不替代 Raw 来源核验或语义审核。
+- 候选进入人工批准时，对冻结快照执行结构校验、Raw 来源核验和独立 AI Review，由人工决定是否接受。详见[候选校验与审核](docs/candidate-checks.md#进入人工批准时)。
 - 只有获得明确授权后才提交、合并或发布。
 
 ## 文档
